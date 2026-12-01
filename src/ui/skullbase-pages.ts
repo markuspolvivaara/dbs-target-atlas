@@ -3,7 +3,7 @@ import { APPROACH_REF, APPROACH_REFS, type ApproachClaim } from '../skullbase/ap
 import { SB_GROUP } from '../skullbase/groups';
 import { TRIGEMINAL } from '../skullbase/trigeminal';
 import { HERNIATION } from '../skullbase/herniation';
-import { V1_NO_MVD } from '../skullbase/trigeminal-text';
+import { V1_NO_MVD, V1_NO_PERC } from '../skullbase/trigeminal-text';
 
 /** the model's own landmarks, without the points the trigeminal neuralgia views add (described in their own section) */
 const OWN_LMS = LANDMARKS.filter((l) => !(TRIGEMINAL?.landmarks ?? []).some((t) => t.id === l.id));
@@ -228,20 +228,18 @@ function temporalCreditsPage() {
 }
 
 /** The trigeminal neuralgia views on the Sources page: how their points, the needle and the foramen's measure are drawn
- * (v3 and v1; v1 says why it has no decompression view). */
+ * (v3); v1 says why it has neither view. */
 function tnSources(): HTMLElement[] {
   const T = TRIGEMINAL;
   if (!T) return [];
-  const v1 = SB_MODEL === 'zanatomy';
+  const n = T.needle;
   return [h('section', { class: 'card', id: 'trigeminal' },
     h('h2', {}, 'The trigeminal neuralgia views'),
-    v1 ? h('p', {}, V1_NO_MVD) : h('p', {}, 'The root entry zone of the trigeminal nerve (labelled on both sides) is where the nerve as drawn on this CT meets the fitted pons: the centre of the nerve’s end there, each routed nerve being cut where it enters the drawn brainstem (pipeline/skullbase_trigeminal.py). The microvascular decompression view is drawn through the retrosigmoid view’s craniotomy, its camera placed inside the posterior fossa along the petrous ridge, aimed at the root entry zone and clear of everything the view draws with the cerebellum drawn back; its card gives the distances measured from the root.'),
-    h('p', {}, v1
-      ? 'The percutaneous route’s needle is a straight line along Härtel’s trigeminal axis on this model, which has no trigeminal ganglion or Meckel’s cave (its three divisions leave the nerve inside the pons): from the point on the trigeminal nerve’s run down to the foramen, 12 mm beyond the centre of the right foramen ovale (as far as Skull base v3’s cave lies from its foramen) out through that centre and 40 mm on below it, checked clear of the bone along its whole length. The right foramen ovale is labelled as the mirror of the left one Z-Anatomy labels, the model being mirror-symmetric there.'
-      : `The percutaneous route’s needle is a straight line along Härtel’s trigeminal axis: from Meckel’s cave (the landmark) out through the right foramen ovale and 40 mm on below it, checked clear of the bone along its whole length. On this CT the line through the opening’s centre meets the greater wing below the foramen, so the needle passes through the opening’s medial part: of the clear lines, the one with the most room round it (${T?.needle.clearanceMm ?? 0} mm, so the needle is drawn that thin here).`),
-    h('p', {}, v1
-      ? 'The foramen ovale is measured in its narrowest section square to its canal, in the bone field the skull is drawn from.'
-      : 'The foramen ovale is measured in its narrowest section square to its canal, both in the bone field the skull is drawn from and across the CT itself (half-maximum profiles), which shows more of the opening than the bone as drawn.'))];
+    // (v1 has neither view, and says why)
+    ...(!n ? [h('p', {}, V1_NO_MVD), h('p', {}, V1_NO_PERC)] : [
+      h('p', {}, 'The root entry zone of the trigeminal nerve (labelled on both sides) is where the nerve as drawn on this CT meets the fitted pons: the centre of the nerve’s end there, each routed nerve being cut where it enters the drawn brainstem (pipeline/skullbase_trigeminal.py). The microvascular decompression view is drawn through the retrosigmoid view’s craniotomy, its camera placed inside the posterior fossa along the petrous ridge, aimed at the root entry zone and clear of everything the view draws with the cerebellum drawn back; its card gives the distances measured from the root.'),
+      h('p', {}, `The percutaneous route’s needle is a straight line along Härtel’s trigeminal axis: from ${n.impression.liftMm} mm above the middle of the trigeminal impression out through the centre of the right foramen ovale and 40 mm on below it, checked clear of the bone along its whole length. The impression’s middle is placed by rule on this CT’s bone (pipeline/skullbase_trigeminal.py): under the trigeminal nerve’s centre line where the nerve crosses the petrous apex, between the apex’s front edge, where the bone falls away to the carotid canal, and its back edge, where it falls away to the posterior fossa, the point of the bone’s surface below the middle of that run. The bone as drawn leaves ${n.clearanceMm} mm of room round the line at its tightest, so the needle is drawn that thin here.`),
+      h('p', {}, 'The foramen ovale is measured in its narrowest section square to its canal, both in the bone field the skull is drawn from and across the CT itself (half-maximum profiles), which shows more of the opening than the bone as drawn.')]))];
 }
 
 /** The Sources page's note on the tonsillar herniation view (v3 only): how McRae's line and the shape are drawn. */

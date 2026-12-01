@@ -2200,9 +2200,17 @@ test('a teaching tour: started from its approach, played through with Next and P
 });
 
 // module plan A3 (the owner's decisions of 26 November 2026): trigeminal neuralgia's two views, the microvascular
-// decompression on v3 only and the percutaneous route on v3 and v1, from pipeline/skullbase_trigeminal.py's measurements
+// decompression and the percutaneous route, on v3 only (the percutaneous route taken off v1 on 1 December 2026: Härtel's
+// axis cannot be drawn on Z-Anatomy's bone), from pipeline/skullbase_trigeminal.py's measurements
 type TnPose = { position: number[]; target: number[] };
-type TnFile = { mvd: null | { camera: TnPose; cisternalMm: number; arteries: { name: string; toRootMm: number }[] }; needle: { outer: number[]; tip: number[]; crossing: number[]; views: { along: TnPose; overview: TnPose } } };
+type TnAngles = { fromVerticalDeg: number; medialDeg: number; backwardDeg: number };
+type TnFile = {
+  mvd: null | { camera: TnPose; cisternalMm: number; arteries: { name: string; toRootMm: number }[] };
+  needle: {
+    outer: number[]; tip: number[]; crossing: number[]; angles: TnAngles; tipBeyondCrossingMm: number; views: { along: TnPose; overview: TnPose };
+    impression: { liftMm: number; runMm: number; tipFromPorusMm: number; tipFromCaveMm: number; axis: { angles: TnAngles; toNeedleDeg: number } };
+  };
+};
 const tnFile = (prefix: string) => JSON.parse(readFileSync(new URL(`../../src/data/generated/${prefix}-trigeminal.json`, import.meta.url), 'utf8')) as TnFile;
 const tnCam = (page: Page) => page.evaluate(() => (window as unknown as { __atlas: { state(): { cam: { pos?: number[]; tgt?: number[] } } } }).__atlas.state().cam);
 /** a distance as the page prints it (fmtMm in src/ui/widgets.ts rounds half up: 3.65 → 3.7, where toFixed(1) gives 3.6) */
@@ -2261,7 +2269,7 @@ test('trigeminal neuralgia (v3): the decompression opens inside the posterior fo
   expect(g.errors).toEqual([]);
 });
 
-for (const [dir, prefix, model] of [['skullbase', 'sbv3', 'v3'], ['skullbase-v1', 'sb', 'v1']] as const) {
+for (const [dir, prefix, model] of [['skullbase', 'sbv3', 'v3']] as const) {
   test(`trigeminal neuralgia (${model}): the percutaneous route draws its needle, looks along it, hides it and lists it`, async ({ page }) => {
     const g = guard(page);
     const T = tnFile(prefix);
@@ -2271,11 +2279,25 @@ for (const [dir, prefix, model] of [['skullbase', 'sbv3', 'v3'], ['skullbase-v1'
     await expect.poll(async () => tnNear((await tnCam(page)).pos, n.views.overview.position, 0.2)).toBe(true);
     const card = page.locator('.pane:not([hidden]) article.card').last();
     await expect(card.locator('h2')).toHaveText('Trigeminal neuralgia: percutaneous route');
-    await expect(card.locator('[data-measured="tnNeedle"]')).toContainText('Bone crossed from the outer end to the tip: 0.0 mm');
-    await expect(card.locator('[data-measured="tnNeedle"]')).toContainText('in front of the bony ear canal at the height of the articular eminence');
+    const readout = card.locator('[data-measured="tnNeedle"]');
+    await expect(readout).toContainText('Bone crossed from the outer end to the tip: 0.0 mm');
+    await expect(readout).toContainText('in front of the bony ear canal at the height of the articular eminence');
+    // the needle's direction, as the file gives it
+    await expect(readout).toContainText(`tilted ${tnMm(n.angles.medialDeg)}° toward the midline seen from the front and ${tnMm(n.angles.backwardDeg)}° backward seen from the side`);
+    {
+      // Härtel's axis (the review of 30 November 2026, F1): the tip just above the trigeminal impression's middle, near the
+      // porus and not at the cave landmark; the drawn line checked against the axis from the bone point itself
+      const imp = n.impression;
+      await expect(readout).toContainText(`The line from its tip (${tnMm(imp.liftMm)} mm above the middle of the trigeminal impression) to where it crosses the foramen ovale: ${tnMm(n.tipBeyondCrossingMm)} mm`);
+      await expect(readout).toContainText(`half-way along the ${tnMm(imp.runMm)} mm over which the nerve crosses the petrous apex`);
+      await expect(readout).toContainText(`The tip lies ${tnMm(imp.tipFromPorusMm)} mm from the porus trigeminus and ${tnMm(imp.tipFromCaveMm)} mm from the Meckel’s cave landmark`);
+      await expect(readout).toContainText(`is tilted ${tnMm(imp.axis.angles.medialDeg)}° toward the midline and ${tnMm(imp.axis.angles.backwardDeg)}° backward, and the drawn line, its tip lifted off the bone, lies ${tnMm(imp.axis.toNeedleDeg)}° from it`);
+      expect(n.angles.backwardDeg).toBeGreaterThan(40);
+      await expect(card).toContainText('above the middle of the trigeminal impression, out through the centre of the right foramen ovale');
+      await expect(card).not.toContainText('from its tip at Meckel’s cave');
+    }
     await expect(card.locator('[data-measured="tnOvale"]')).toContainText('The foramen as drawn');
-    if (model === 'v3') await expect(card.locator('[data-measured="tnOvale"]')).toContainText('As the CT itself shows it');
-    else await expect(card).toContainText('There is no microvascular decompression view on this model');
+    await expect(card.locator('[data-measured="tnOvale"]')).toContainText('As the CT itself shows it');
     // looking along the needle: the camera on its line, below the foramen, aimed at the crossing, and the link keeps it
     await card.locator('button[data-tn="along"]').click();
     await settle(page);
@@ -2309,18 +2331,42 @@ for (const [dir, prefix, model] of [['skullbase', 'sbv3', 'v3'], ['skullbase-v1'
   });
 }
 
-test('trigeminal neuralgia (v1): the surgical views have no decompression chip, and its Sources page says why', async ({ page }) => {
+test('trigeminal neuralgia (v1): the surgical views have neither view’s chip, a link to either falls back with the note, and its Sources page says why', async ({ page }) => {
   const g = guard(page);
   await open(page, './skullbase-v1/#/atlas?g=retrosigmoid');
   const chips = page.locator('.grp-chips[aria-label="Surgical views"] .chip');
-  await expect(chips.filter({ hasText: 'Trigeminal neuralgia: percutaneous route' })).toHaveCount(1);
-  await expect(page.locator('.grp-chips[aria-label="Surgical views"] .chip[data-v="trigeminal_mvd"]')).toHaveCount(0);
-  await expect(chips.filter({ hasText: 'microvascular decompression' })).toHaveCount(0);
-  // a decompression link opens the default view instead
-  await open(page, './skullbase-v1/#/atlas?g=trigeminal_mvd');
-  expect(new URL(page.url()).hash).not.toContain('g=trigeminal_mvd');
+  await expect(chips.filter({ hasText: 'Retrosigmoid approach' })).toHaveCount(1);
+  for (const [id, name] of [['trigeminal_mvd', 'microvascular decompression'], ['trigeminal_percutaneous', 'percutaneous route']] as const) {
+    await expect(page.locator(`.chip[data-v="${id}"]`), id).toHaveCount(0);
+    await expect(chips.filter({ hasText: name }), id).toHaveCount(0);
+  }
+  await expect(page.locator('.chip', { hasText: 'Trigeminal neuralgia' })).toHaveCount(0);
+  await expect(page.locator('.link-note')).toHaveCount(0);
+  // a link to either opens the default view instead, with the page's note on what the link named; no needle is drawn
+  await open(page, './skullbase-v1/#/atlas');
+  const dflt = (await page.evaluate(() => (window as unknown as { __atlas: { state(): { grp: string } } }).__atlas.state().grp));
+  for (const id of ['trigeminal_mvd', 'trigeminal_percutaneous']) {
+    await open(page, `./skullbase-v1/#/atlas?g=${id}`);
+    expect(new URL(page.url()).hash, id).not.toContain(`g=${id}`);
+    expect(await page.evaluate(() => (window as unknown as { __atlas: { state(): { grp: string } } }).__atlas.state().grp), id).toBe(dflt);
+    const note = page.locator('.link-note');
+    await expect(note, id).toBeVisible();
+    await expect(note, id).toContainText(`the view “${id}”, which this section does not have: the nearest view is shown instead`);
+    expect(await needleParts(page), id).toBe(0);
+    await expect(page.locator('.legend3d li', { hasText: 'Needle path' }), id).toHaveCount(0);
+    await expect(page.locator('button[data-tn]'), id).toHaveCount(0);
+  }
+  // (as the model chips make it from v3's view: the view, its camera and the hidden needle carried over)
+  await open(page, './skullbase-v1/#/atlas?g=trigeminal_percutaneous&h=R&hid=tn_needle');
+  await expect(page.locator('.link-note')).toContainText('the view “trigeminal_percutaneous”');
+  expect(await textVersion(page)).not.toContain('Needle path');
   await open(page, './skullbase-v1/#/sources');
-  await expect(page.locator('#trigeminal')).toContainText('There is no microvascular decompression view on this model');
+  const why = page.locator('#trigeminal');
+  await expect(why).toContainText('There is no microvascular decompression view on this model');
+  await expect(why).toContainText('There is no percutaneous route view on this model: Härtel’s axis runs from the trigeminal impression on the petrous apex through the foramen ovale');
+  await expect(why).toContainText('about 12.6 mm above its petrous apex, and no straight line from the apex below it through the foramen ovale clears the bone. Skull base v3 shows the view.');
+  await expect(why.locator('p')).toHaveCount(2);
+  await expect(page.locator('body')).not.toContainText('The percutaneous route’s needle');
   expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
 });

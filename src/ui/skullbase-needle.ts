@@ -3,9 +3,10 @@ import { NEEDLE_ID, NEEDLE_NAME, type NeedlePath } from '../skullbase/trigeminal
 
 /**
  * Trigeminal neuralgia's percutaneous needle, drawn by rule along Härtel's trigeminal axis (pipeline/
- * skullbase_trigeminal.py): a thin shaft from its outer end, 40 mm below the foramen ovale, to its tip (Meckel's cave on
- * v3, on v1 the trigeminal nerve's run down to the foramen, 12 mm beyond it); a see-through copy drawn over everything, so that the part in
- * the foramen and above it stays in sight through the bone; and a small ring square to it where it crosses the foramen.
+ * skullbase_trigeminal.py; skull base v3 only): a thin shaft from its outer end, 40 mm below the foramen ovale, to its
+ * tip (just above the middle of the trigeminal impression on the petrous apex); a see-through copy drawn over everything,
+ * so that the part in the foramen and above it stays in sight through the bone; and a small ring square to it where it
+ * crosses the foramen.
  * Meshes only, coloured by a palette token (the viewer recolours them on a change of theme); the shaft can
  * be pointed at (its hover tip names it), and each part counts as the drawn needle (the text version lists it).
  */
@@ -13,9 +14,9 @@ import { NEEDLE_ID, NEEDLE_NAME, type NeedlePath } from '../skullbase/trigeminal
 // scripts/check-palette.ts)
 export const NEEDLE_TOKEN = 'sbMedialWall';
 /** the shaft's greatest radius, mm (a 0.9 mm needle); no more than the room the bone leaves round the line (on v3's
- * narrow foramen 0.25 mm), and no less than 0.2 mm */
+ * narrow foramen 0.15 mm), and no less than 0.15 mm */
 const RADIUS = 0.45;
-const radiusOf = (n: NeedlePath) => Math.max(0.2, Math.min(RADIUS, n.clearanceMm));
+const radiusOf = (n: NeedlePath) => Math.max(0.15, Math.min(RADIUS, n.clearanceMm));
 
 const v = (a: readonly number[]) => new THREE.Vector3(a[0], a[1], a[2]);
 

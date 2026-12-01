@@ -367,23 +367,24 @@ describe('e2e group list stays in step with the groups module', () => {
     // (the overview, the regions, three systems, six bone views and the surgical views cut on this model's skull)
     // (and the six temporal-bone views)
     // (and the six temporal-bone views, the cavernous sinus and the endonasal view; and the tumours: Knosp 0-3A, Koos I-IV, four sites;
-    // and trigeminal neuralgia's percutaneous route, but not its decompression, which v1 does not have)
-    expect(SB_GROUPS.length).toBe(1 + REGIONS.length + 3 + 6 + Object.keys(APPROACH_GEOM).length + 6 + 2 + 12 + 1);
+    // neither of trigeminal neuralgia's views, which v1 does not have)
+    expect(SB_GROUPS.length).toBe(1 + REGIONS.length + 3 + 6 + Object.keys(APPROACH_GEOM).length + 6 + 2 + 12);
     expect(SB_GROUPS.filter((g) => g.kind === 'tumour').map((g) => g.id)).toEqual(['knosp_0', 'knosp_1', 'knosp_2', 'knosp_3a', 'koos_i', 'koos_ii',
       'koos_iii', 'koos_iv', 'meningioma_olfactory', 'meningioma_tuberculum', 'meningioma_petroclival', 'meningioma_foramen_magnum']);
     expect(SB_GROUPS.filter((g) => g.kind === 'approach').map((g) => g.id).sort())
-      .toEqual(['endonasal', 'far_lateral', 'interhemispheric', 'kawase', 'lso', 'orbitozygomatic', 'retrosigmoid', 'subtemporal', 'telovelar', 'transsylvian', 'trigeminal_percutaneous']);
+      .toEqual(['endonasal', 'far_lateral', 'interhemispheric', 'kawase', 'lso', 'orbitozygomatic', 'retrosigmoid', 'subtemporal', 'telovelar', 'transsylvian']);
     expect(SB_GROUP.has('trigeminal_mvd')).toBe(false);
+    expect(SB_GROUP.has('trigeminal_percutaneous')).toBe(false);
     // (the herniation views are v3's only: the owner's decision of 26 November 2026)
     expect(SB_GROUPS.filter((g) => g.kind === 'herniation')).toEqual([]);
     expect(SB_GROUPS.filter((g) => ['temporal', 'ear_r', 'ear_l', 'facial', 'inner_ear', 'middle_ear'].includes(g.id)).length).toBe(6);
-    // the all-bones view draws every bone and every landmark of the model's own; the points the trigeminal neuralgia
-    // views add (here v1's mirrored right foramen ovale) are labelled in those views only
+    // the all-bones view draws every bone and every landmark of the model's own; the point the trigeminal neuralgia
+    // step adds (here v1's mirrored right foramen ovale) is labelled in no view, v1 having neither of those views
     const all = SB_GROUPS.find((g) => g.id === 'bone_all_bones')!;
     const tn = new Set((TRIGEMINAL?.landmarks ?? []).map((l) => l.id));
     expect(tn.has('lm_foramen_ovale_r')).toBe(true);
     expect(all.landmarks.length).toBe(LANDMARKS.length - tn.size);
-    expect(SB_GROUPS.filter((g) => g.landmarks.some((id) => tn.has(id))).map((g) => g.id)).toEqual(['trigeminal_percutaneous']);
+    expect(SB_GROUPS.filter((g) => g.landmarks.some((id) => tn.has(id))).map((g) => g.id)).toEqual([]);
     expect(all.structures.length).toBe(SB_MANIFEST.structures.filter((s) => s.type === 'bone').length);
   });
 });
@@ -1104,7 +1105,9 @@ describe('v3 surgical view: the pterional craniotomy and the template brain fitt
     // from below meets the mastoid, so it keeps its level one
     expect(Object.fromEntries(SB_GROUPS.filter((g) => g.kind === 'approach').map((g) => [g.id, g.camera]))).toMatchObject({
       transsylvian: 'pterional', orbitozygomatic: 'orbitozygomaticFront', interhemispheric: 'vertexFront', retrosigmoid: 'retrosigmoidLevel',
-      far_lateral: 'farLateralLow', telovelar: 'suboccipital', subtemporal: 'subtemporalLow', trigeminal_percutaneous: 'aim' });
+      far_lateral: 'farLateralLow', telovelar: 'suboccipital', subtemporal: 'subtemporalLow' });
+    // (v1 has neither trigeminal neuralgia view, so no view of its own opens on an 'aim' camera)
+    expect(SB_GROUPS.filter((g) => g.camera === 'aim')).toEqual([]);
     // every tumour drawn in one view is framed on the same structures, so that going from one to another keeps the camera
     const tumours = G3.SB_GROUPS.filter((g) => g.tumour);
     const byView = new Map<string, typeof tumours>();
