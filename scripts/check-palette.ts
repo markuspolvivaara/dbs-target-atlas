@@ -189,11 +189,10 @@ for (const [view, list] of [['skull base v3: ear', ['sbBone', 'sbArtery', 'sbNer
   ['skull base v3: other craniotomies', ['sbBone', 'sbArtery', 'sbVein', 'sbNerve', 'sbBrain', 'sbBrainstem', 'sbTonsil', 'sbGuide']],
   ['skull base v3: endonasal', ['sbBone', 'sbArtery', 'sbVein', 'sbNerve', 'sbSoft']],
   // trigeminal neuralgia's percutaneous route: the skull base with the trigeminal nerve, the carotid, the meningeal
-  // arteries, the cavernous sinus (v3: a vein in its walls; v1: Z-Anatomy's soft-tissue volume, its walls not drawn) and
-  // the needle drawn by rule (ui/skullbase-needle.ts NEEDLE_TOKEN: not the instruments' 'electrode', which in the dark
+  // arteries, the cavernous sinus (a vein in its walls) and the needle drawn by rule (v3 only; v1 has no such view)
+  // (ui/skullbase-needle.ts NEEDLE_TOKEN: not the instruments' 'electrode', which in the dark
   // theme is too close to the walls' sbDura)
   ['skull base v3: trigeminal, percutaneous', ['sbBone', 'sbArtery', 'sbVein', 'sbNerve', 'sbDura', 'sbMedialWall']],
-  ['skull base v1: trigeminal, percutaneous', ['sbBone', 'sbArtery', 'sbNerve', 'sbSoft', 'sbMedialWall']],
   // the tonsillar herniation view (v3): the posterior fossa's contents (the tonsils apart, the fourth ventricle) with the
   // vertebral, basilar, posterior and anterior inferior cerebellar and anterior spinal arteries, the lower cranial nerves,
   // the bone see-through, and McRae's line (purple, sbMembrane: at least ΔE00 14 from every colour here in both themes and

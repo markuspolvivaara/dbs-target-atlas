@@ -93,95 +93,125 @@
  "needle": {
   "side": "R",
   "outer": [
-   46.03,
-   10.53,
-   -44.5
+   39.55,
+   29.48,
+   -35.84
   ],
   "crossing": [
-   23.72,
-   1.37,
-   -12.59
+   24.5,
+   0.4,
+   -12.87
   ],
   "tip": [
-   17.4,
-   -1.22,
-   -3.56
+   18.2,
+   -11.78,
+   -3.25
   ],
-  "tipAt": "Meckel's cave",
+  "tipAt": "the trigeminal impression",
+  "impression": {
+   "middle": [
+    18.2,
+    -11.78,
+    -4.75
+   ],
+   "liftMm": 1.5,
+   "front": [
+    18.43,
+    -6.79,
+    -8.44
+   ],
+   "back": [
+    17.81,
+    -16.81,
+    -5.16
+   ],
+   "runMm": 10.3,
+   "tipFromPorusMm": 2.1,
+   "tipFromCaveMm": 10.59,
+   "axis": {
+    "angles": {
+     "fromVerticalDeg": 59.4,
+     "medialDeg": 37.8,
+     "backwardDeg": 56.3
+    },
+    "toNeedleDeg": 4.4,
+    "boneCrossedMm": 7.85
+   }
+  },
   "ovaleCentre": [
    24.5,
    0.4,
    -12.87
   ],
-  "crossingFromCentreMm": 1.28,
-  "tipBeyondCrossingMm": 11.32,
+  "crossingFromCentreMm": 0.0,
+  "tipBeyondCrossingMm": 16.75,
   "outerBelowCrossingMm": 40,
   "angles": {
-   "fromVerticalDeg": 37.1,
-   "medialDeg": 35.0,
-   "backwardDeg": 16.0
+   "fromVerticalDeg": 54.9,
+   "medialDeg": 33.2,
+   "backwardDeg": 51.7
   },
   "boneCrossedMm": 0.0,
-  "clearanceMm": 0.2,
+  "clearanceMm": 0.15,
   "nearest": [
    {
-    "name": "Cavernous sinus",
-    "mm": 2.75,
-    "atMm": -11.32
+    "name": "Trigeminal nerve (V)",
+    "mm": 1.23,
+    "atMm": -16.75
+   },
+   {
+    "name": "Middle meningeal artery",
+    "mm": 3.07,
+    "atMm": -8.5
    },
    {
     "name": "Internal carotid artery (petrous and lacerum parts)",
-    "mm": 3.58,
-    "atMm": -11.32
-   },
-   {
-    "name": "Walls of the cavernous sinus",
-    "mm": 1.1,
-    "atMm": -11.32
-   },
-   {
-    "name": "Maxillary nerve (V2)",
-    "mm": 5.47,
-    "atMm": -10.82
-   },
-   {
-    "name": "Mandibular nerve (V3)",
-    "mm": 1.51,
-    "atMm": -1.57
+    "mm": 2.31,
+    "atMm": -7.25
    },
    {
     "name": "Accessory branch of middle meningeal artery",
-    "mm": 1.67,
-    "atMm": -0.32
+    "mm": 0.0,
+    "atMm": -5.75
+   },
+   {
+    "name": "Trigeminal ganglion",
+    "mm": 0.0,
+    "atMm": -5.75
+   },
+   {
+    "name": "Mandibular nerve (V3)",
+    "mm": 0.64,
+    "atMm": -1.5
    }
   ],
   "lateralAim": {
-   "lineAheadOfMeatusMm": 22.11,
+   "lineAheadOfMeatusMm": 28.7,
    "eminenceAheadOfMeatusMm": 16.5
   },
   "views": {
    "along": {
     "position": [
-     73.93,
-     21.98,
-     -84.38
+     58.36,
+     65.83,
+     -64.56
     ],
     "target": [
-     23.72,
-     1.37,
-     -12.59
+     24.5,
+     0.4,
+     -12.87
     ]
    },
    "overview": {
     "position": [
-     168.18,
-     -74.13,
-     -51.81
+     121.55,
+     -83.83,
+     -111.32
     ],
     "target": [
-     31.72,
-     4.66,
-     -24.03
+     28.87,
+     8.85,
+     -19.55
     ]
    }
   },

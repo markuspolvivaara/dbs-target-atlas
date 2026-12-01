@@ -2,7 +2,8 @@
 
   pipeline/.venv/bin/python -u -I -W ignore pipeline/skullbase_trigeminal.py
 
-Writes src/data/generated/sbv3-trigeminal.json (Skull base v3, the default model) and sb-trigeminal.json (v1, Z-Anatomy).
+Writes src/data/generated/sbv3-trigeminal.json (Skull base v3, the default model) and sb-trigeminal.json (v1, Z-Anatomy:
+it has neither view, only its right foramen ovale's landmark and size, which no view of it shows).
 It writes no meshes and changes no other file. It reads the shipped meshes as the site draws them (public/assets, decoded
 by pipeline/glb_dump.mjs into a temporary folder: they are meshopt-compressed), the generated manifests, landmarks and
 craniotomies (src/data/generated), each model's bone field (pipeline/data/build/<model>/skull_bone.npz), on v3 the CT
@@ -10,19 +11,33 @@ craniotomies (src/data/generated), each model's bone field (pipeline/data/build/
 none; should its inputs have changed, that class rebuilds its cache, pipeline/data/build/skullbase-v3/tentorium.npz).
 About 45 s on the desktop. Deterministic: fixed grids, seeded surface samples, no iteration over sets; two runs give the same bytes.
 
-The owner's decisions (26 November 2026), which this follows:
+The owner's decisions (26 November 2026; item 2 as decided again on 1 December 2026), which this follows:
  1. The microvascular decompression (MVD) view is on v3 only. On v1 the trigeminal root enters the front of the pons,
-    and from the retrosigmoid side the pons hides it: v1's file has "mvd": null and only the percutaneous route.
- 2. The needle is Haertel's "trigeminal axis" as Slettebo 2025 (PMC12043756) reports it (a line from the middle of the
-    trigeminal impression through the middle of the foramen ovale to the cheek): the straight line from Meckel's cave
-    through the foramen ovale. Its tip is at the cave target, its outer end NEEDLE_OUT_MM below the foramen along the
-    line. Where the line through the foramen's centre meets bone (v3: the greater wing's lip 5-10 mm below the foramen;
-    v3's bone field shows only about 40 % of the CT's opening), the line passes through the part of the opening from
-    which the whole needle is clear of bone: the clear part's middle (Slettebo reached the cave through the medial part
-    of the foramen in 17 of 22 sides). v1 has no ganglion and no Meckel's cave (Z-Anatomy's V1-V3 leave the nerve inside
-    the pons): its tip is the point on the mandibular nerve's run (the trigeminal nerve mesh's run down to the foramen)
-    as far from the foramen's centre as v3's cave lies from v3's, and its right foramen ovale is the mirror of its left
-    landmark (v1 is mirror-symmetric).
+    and from the retrosigmoid side the pons hides it: v1's file has "mvd": null.
+ 2. The needle is Haertel's "trigeminal axis" as Slettebo 2025 (PMC12043756) reports it: a line from the middle of the
+    trigeminal impression on the petrous bone through the middle of the foramen ovale to the cheek. Its outer end is
+    NEEDLE_OUT_MM below the foramen along the line.
+    v3 (since 1 December 2026; until then the tip was the "Meckel's cave" landmark, which skullbase_v3_base.py places
+    from the foramina and the ganglion is drawn in: it lies almost straight above the foramen and about 10 mm in front
+    of the impression, and the needle stood about 36 degrees too steep seen from the side: finding F1 of the review of
+    30 November 2026): the impression's middle is found on the bone by rule (impression(), below): the bone's upper
+    surface straight below the trigeminal nerve's centre line where the nerve crosses the petrous apex, from the apex's
+    front edge to its back edge; the point below the middle of that run. The tip is TIP_LIFT_MM straight above that
+    point, which turns the needle 4.4 degrees off the line from the bone point itself: that line crosses the bone as
+    drawn at the foramen's rim and below it (7.85 mm in all; none of the CT's above 300 HU). (Slettebo notes that
+    raising the simulated tip 1-2 mm above the impression's middle, still inside Meckel's cave, moved the cheek exit
+    4-8 mm lower.) The line passes through the foramen's centre when that line is clear of bone (v3 now: it is, with
+    0.15 mm of room); otherwise through the part of the opening from which the whole needle is clear of bone: the clear
+    line with the most room round it, then the one nearest their middle.
+    v1 has no percutaneous view (the owner's decision of 1 December 2026): its file has "needle": null. Z-Anatomy has no
+    ganglion and no Meckel's cave (its V1-V3 leave the nerve inside the pons), and its nerve does not lie on its petrous
+    apex but passes 12.6 mm above it. The rule above cannot be drawn on it: the bone under the nerve where it passes over
+    Z-Anatomy's own temporal bone gives a point on the apex's tip, (13.62, -9.74, -9.71), and from 1.5 mm above it no
+    straight line through the foramen ovale's opening is clear of the bone (0 of 580; the sphenoid between the foramen
+    and the apex stands higher than the line; .claude/hartel-work/scripts/explore5.py, explore6.py, v1_options.py).
+    (Until then v1's needle ended on the nerve's run down to the foramen, as far from the foramen's centre as v3's cave
+    landmark lies from v3's: 4.4 degrees backward, not Haertel's axis.) The step still measures v1's right foramen ovale
+    and writes its landmark (the mirror of the left one; v1 is mirror-symmetric): no view of v1's shows them now.
  3. The MVD camera sits inside the posterior fossa along the tentorium-petrous corridor, aimed at the root entry zone:
     from the root entry zone along the line from the porus trigeminus to the superior petrosal sinus's lateral end (the
     petrous ridge), CAMERA_BACK_MM short of the first thing on that line (a drawn mesh with the retrosigmoid shape at 1,
@@ -47,10 +62,24 @@ What it measures:
              its surface is drawn at (v3: the field smoothed by 0.6 voxels, at skullbase_ct.SURFACE_LEVEL, as
              skullbase_v3_skull.py draws it; v1: its softened field at that level). v3 also: the CT's opening by
              half-maximum HU profiles through the section's centre along its long and short axes (area as an ellipse).
-  needle     tip, crossing (where the line passes the narrowest section), outer end; its angles in the model's frame (x
+  impression (v3) the trigeminal impression's middle, by rule. The nerve's centre line (0.1 mm steps) from its end near
+             the foramen back to the pons; under each point the bone's upper surface (the first bone straight below, to
+             0.02 mm). From the porus trigeminus (the nerve's point nearest the superior petrosal sinus, as the
+             decompression takes it) forward and backward, the surface is followed while it does not fall away: an edge
+             of the petrous apex is where the surface EDGE_RUN_MM further along the nerve lies more than EDGE_FALL_MM
+             lower (in front the drop to the carotid canal and foramen lacerum, behind the drop to the posterior fossa).
+             The impression's middle is the surface point below the middle of the nerve's run between the two edges.
+             (The drawn bones cannot delimit it: v3's division of this CT's bone into sphenoid and temporal bone is drawn
+             by rule and runs across the apex under the nerve.) Checked against the CT: the same rule on the CT's own
+             bone (above CT_CHECK_HU), and the CT along the finished needle (both in the log).
+  needle     (v3) tip, crossing (where the line passes the narrowest section), outer end; its angles in the model's frame (x
              right, y front, z up) for the needle pointing inward and up: from the vertical, toward the midline in a
-             frontal projection, backward in a lateral projection; the bone it crosses (0 by construction, checked); the
-             named structures within NEAR_MM of it and where along it (from the crossing, + outward); in a lateral
+             frontal projection, backward in a lateral projection; (v3) the same angles of the line from the
+             impression's middle on the bone itself through the foramen's centre, the angle between that line and the
+             needle (the needle's direction tested against the axis it is drawn for; the tip's lift and any offset of the
+             crossing make the difference) and the bone that line itself would cross; how far the tip lies from the porus
+             trigeminus and from the "Meckel's cave" landmark; the bone the needle crosses (0 by construction, checked);
+             the named structures within NEAR_MM of it and where along it (from the crossing, + outward); in a lateral
              projection at the articular eminence's height, how far in front of the bony external acoustic meatus the
              line passes and the eminence lies (both from the bone field); a camera on the line ALONG_MM out (the foramen
              as the needle sees it) and how much opening it sees through to the cranial cavity; an overview camera
@@ -88,6 +117,12 @@ V3_SMOOTH_VOX = 0.6          # skullbase_v3_skull.py smooths its field by this b
 ROOT_MM = 10.0               # the root's first this many mm from its entry zone
 CAMERA_BACK_MM = 3.0         # the MVD camera this far short of the first thing on its line
 NEEDLE_OUT_MM = 40.0         # the needle's outer end this far below the crossing
+TIP_LIFT_MM = 1.5            # the needle's tip this far straight above the bone at the impression's middle
+EDGE_RUN_MM = 0.5            # an edge of the petrous apex under the nerve: the bone's upper surface this far further along
+EDGE_FALL_MM = 1.0           # the nerve lies more than this lower (or no bone lies below): a fall steeper than about 63
+#                              degrees. On v3 any fall from 0.6 to 1.5 mm gives the same middle (the edges move 0.2 mm at most)
+IMPRESSION_STEP_MM = 0.1     # the nerve's centre line is walked in these steps
+CT_CHECK_HU = 300.0          # the CT counts as bone above this in the checks (below skullbase_ct.BONE_HU, 400: more bone)
 NEAR_MM = 6.0                # structures listed within this of the needle
 ALONG_MM = 90.0              # the camera along the needle, this far out from the crossing
 OVERVIEW_MM = 160.0          # the overview camera, this far from the needle's middle ...
@@ -102,17 +137,14 @@ RETRO_CONTEXT = ['Trigeminal nerve (V)', 'Trigeminal ganglion', 'Abducens nerve 
                  'Anterior inferior cerebellar artery', 'Superior cerebellar artery', 'Superior cerebellar artery (fitted course)',
                  'Posterior inferior cerebellar artery', 'Posterior inferior cerebellar artery (fitted course)', 'Basilar artery', 'Vertebral artery',
                  'Sigmoid sinus', 'Transverse sinus', 'Hypoglossal nerve (XII)', 'Superior petrosal sinus', 'Trochlear nerve (IV)']  # approaches.ts, retrosigmoid
-# (each a structure the percutaneous view draws on that model: v1's view leaves the walls of the cavernous sinus out)
-NEAR_NAMES = {'v3': ['Internal carotid artery', 'Internal carotid artery (petrous and lacerum parts)', 'Internal carotid artery (cervical part)',
-                     'Mandibular nerve (V3)', 'Maxillary nerve (V2)', 'Accessory branch of middle meningeal artery', 'Middle meningeal artery',
-                     'Cavernous sinus', 'Walls of the cavernous sinus'],
-              'zanatomy': ['Internal carotid artery', 'Mandibular nerve (V3)', 'Maxillary nerve (V2)', 'Trigeminal nerve (V)',
-                           'Accessory branch of middle meningeal artery', 'Middle meningeal artery', 'Cavernous sinus']}
+# (each a structure the percutaneous view draws)
+NEAR_NAMES = ['Internal carotid artery', 'Internal carotid artery (petrous and lacerum parts)', 'Internal carotid artery (cervical part)',
+              'Mandibular nerve (V3)', 'Maxillary nerve (V2)', 'Accessory branch of middle meningeal artery', 'Middle meningeal artery',
+              'Cavernous sinus', 'Walls of the cavernous sinus', 'Trigeminal nerve (V)', 'Trigeminal ganglion']
 CFG = {
     'v3': dict(prefix='sbv3', build='skullbase-v3', nerve='tb_trigeminal_nerve_v', v3n='tb_mandibular_nerve_v3', sps='sb_superior_petrosal_sinus',
                vii='tb_facial_nerve_vii', viii='tb_vestibulocochlear_nerve_viii', tm='tb_tympanic_membrane', sphenoid='sb_sphenoid_bone'),
-    'zanatomy': dict(prefix='sb', build='skullbase', nerve='sb_trigeminal_nerve_v', v3n='sb_trigeminal_nerve_v', tm='sb_tympanic_membrane',
-                     sphenoid='sb_sphenoid_bone'),
+    'zanatomy': dict(prefix='sb', build='skullbase', nerve='sb_trigeminal_nerve_v', v3n='sb_trigeminal_nerve_v', sphenoid='sb_sphenoid_bone'),
 }
 
 
@@ -504,7 +536,7 @@ def nerve_axis(M: Model, sid: str, near: np.ndarray):
 
 def ovale(M: Model, bone, F0: np.ndarray):
     """The narrowest section square to the canal: the axis (near the mandibular nerve's) and the section."""
-    C, t = nerve_axis(M, M.cfg['v3n'], F0)
+    _, t = nerve_axis(M, M.cfg['v3n'], F0)
     best = None
     for d in cone_dirs(t):
         nw = narrowest(sections(bone, F0, d, np.arange(-6, 6.01, 1.0)))
@@ -515,7 +547,7 @@ def ovale(M: Model, bone, F0: np.ndarray):
     axis = best[0]
     w, s = narrowest(sections(bone, F0, axis, np.arange(-8, 8.01, 0.5)))
     return {'axis': axis if axis[2] < 0 else -axis, 'centre': s['centre'], 'length': s['length'], 'width': s['width'], 'area': s['area'],
-            'long': s['long'], 'nerve_axis': t, 'nerve_line': C, 'axis_to_nerve_deg': float(np.degrees(np.arccos(min(1.0, abs(axis @ t)))))}
+            'long': s['long'], 'nerve_axis': t, 'axis_to_nerve_deg': float(np.degrees(np.arccos(min(1.0, abs(axis @ t)))))}
 
 
 def half_max_extent(ct, c, d, reach=8.0, step=0.05):
@@ -538,11 +570,9 @@ def half_max_extent(ct, c, d, reach=8.0, step=0.05):
     return float(ends[0] - ends[1]), c + 0.5 * (ends[0] + ends[1]) * d
 
 
-def ovale_ct(o: dict) -> dict:
+def ovale_ct(o: dict, ct) -> dict:
     """The CT's opening at the bone field's narrowest section: half-maximum profiles along its long and short axes,
     each re-centred on the other's midpoint twice."""
-    import skullbase_canals as SC
-    ct = SC.CTFrame()
     a = unit(o['axis'])
     lg = unit(o['long'] - (o['long'] @ a) * a)
     sh = np.cross(a, lg)
@@ -552,6 +582,52 @@ def ovale_ct(o: dict) -> dict:
         W, c = half_max_extent(ct, c, sh)
     return {'lengthMm': r2(L), 'widthMm': r2(W), 'areaMm2': r2(np.pi / 4 * L * W),
             'how': 'half-maximum HU profiles across the CT through the opening, along the section’s long and short axes; area as an ellipse'}
+
+
+# ---------------------------------------------------------------------------------------------- the trigeminal impression (v3)
+def surface_below(bone, P, reach=20.0, dz=0.02) -> np.ndarray:
+    """The height (z) of the first bone straight below each point of P; nan where none lies within `reach`."""
+    z = np.arange(0, reach + 1e-9, dz)
+    out = np.full(len(P), np.nan)
+    for i, p in enumerate(P):
+        b = bone(np.c_[np.full_like(z, p[0]), np.full_like(z, p[1]), p[2] - z])
+        if b.any():
+            out[i] = p[2] - z[int(np.argmax(b))]
+    return out
+
+
+def impression(M: Model, bone, F: np.ndarray) -> dict:
+    """The middle of the trigeminal impression, by rule: the bone's upper surface straight below the nerve's centre line
+    where the nerve crosses the petrous apex, edge to edge; the surface point below the middle of that run. Followed from
+    the porus trigeminus (the nerve's point nearest the superior petrosal sinus) towards the foramen and towards the pons
+    while the surface does not fall away (EDGE_RUN_MM, EDGE_FALL_MM). `bone` is any test of points for bone (the model's
+    bone field; the CT above a threshold for the check)."""
+    C5 = tube_centreline(M.mesh(M.cfg['nerve'], 'R'))
+    porus = C5[int(np.argmin(Surf(M.mesh(M.cfg['sps'], 'R')).closest(C5)[1]))]
+    C = resample(C5, IMPRESSION_STEP_MM)
+    if np.linalg.norm(C[0] - F) > np.linalg.norm(C[-1] - F):
+        C = C[::-1]                         # from its end near the foramen back to the pons
+    s = arclen(C)
+    h = surface_below(bone, C)
+    ip = int(np.argmin(np.linalg.norm(C - porus, axis=1)))
+    if not np.isfinite(h[ip]):
+        raise RuntimeError(f"{M.key}: no bone lies below the porus trigeminus ({v2(porus)})")
+    k = int(round(EDGE_RUN_MM / IMPRESSION_STEP_MM))
+
+    def edge(step: int) -> int:
+        i = ip
+        while 0 <= i + step * k < len(C):
+            nxt = h[i + step * k]
+            if not np.isfinite(nxt) or nxt < h[i] - EDGE_FALL_MM:
+                return i
+            i += step
+        raise RuntimeError(f"{M.key}: the bone under the nerve does not fall away before the nerve's centre line ends "
+                           f"({'towards the foramen' if step < 0 else 'towards the pons'}): no edge of the petrous apex")
+    i0, i1 = edge(-1), edge(1)
+    im = int(np.argmin(np.abs(s - 0.5 * (s[i0] + s[i1]))))
+    on = lambda i: np.array([C[i, 0], C[i, 1], h[i]])
+    return {'middle': on(im), 'tip': on(im) + np.array([0, 0, TIP_LIFT_MM]), 'front': on(i0), 'back': on(i1), 'run': float(s[i1] - s[i0]),
+            'porus': porus, 'nerveAboveMm': float(C[im, 2] - h[im])}
 
 
 # ---------------------------------------------------------------------------------------------- the needle
@@ -647,8 +723,10 @@ def eam_and_eminence(bone, tm):
     return eam, np.median(np.array(emi), 0)
 
 
-def needle(M: Model, bone, o: dict, tip: np.ndarray, tip_at: str) -> tuple[dict, dict]:
+def needle(M: Model, bone, o: dict, imp: dict) -> tuple[dict, dict]:
+    """The needle (v3): from its tip above the impression's middle (`imp`, impression()) through the foramen ovale `o`."""
     F = o['centre']
+    tip = imp['tip']
     a, e1, e2 = basis(o['axis'])
     log = {}
     out_end = lambda p: p + NEEDLE_OUT_MM * unit(p - tip)
@@ -679,6 +757,19 @@ def needle(M: Model, bone, o: dict, tip: np.ndarray, tip_at: str) -> tuple[dict,
     d_up = -u
     off = X - F
     log['crossingOffset'] = {'medialMm': r2(-off[0]), 'frontMm': r2(off[1]), 'upMm': r2(off[2])}
+    # the axis itself: from the impression's middle on the bone through the foramen's centre
+    ax = unit(imp['middle'] - F)        # inward and up
+    ta = np.arange(0, np.linalg.norm(imp['middle'] - F) + NEEDLE_OUT_MM + 1e-9, 0.05)
+    ab = bone(imp['middle'] - np.outer(ta, ax))
+    log['axisBoneRunsMm(from the bone point outward)'] = runs(ab, ta)
+    cave = M.lm("Meckel's cave", 'R')
+    impression_out = {
+        'middle': v2(imp['middle']), 'liftMm': TIP_LIFT_MM, 'front': v2(imp['front']), 'back': v2(imp['back']), 'runMm': r2(imp['run']),
+        'tipFromPorusMm': r2(np.linalg.norm(tip - imp['porus'])), 'tipFromCaveMm': r2(np.linalg.norm(tip - cave)),
+        'axis': {'angles': angles(ax), 'toNeedleDeg': r1(np.degrees(np.arccos(min(1.0, float(ax @ d_up))))), 'boneCrossedMm': r2(ab.sum() * 0.05)},
+    }
+    log['impression'] = {'porus': v2(imp['porus']), 'nerveAboveBoneMm': r2(imp['nerveAboveMm']),
+                         'middleFromCentreMm': r2(np.linalg.norm(imp['middle'] - F)), 'tipFromCentreMm': r2(np.linalg.norm(tip - F))}
     # the bone it crosses
     tt = np.arange(0, np.linalg.norm(outer - tip) + 1e-9, 0.05)
     bone_mm = float(bone(tip + np.outer(tt, u)).sum() * 0.05)
@@ -686,7 +777,7 @@ def needle(M: Model, bone, o: dict, tip: np.ndarray, tip_at: str) -> tuple[dict,
     seg_t = np.arange(-np.linalg.norm(X - tip), NEEDLE_OUT_MM + 1e-9, 0.25)     # along the line from the crossing
     S = X + np.outer(seg_t, u)
     near = []
-    for name in NEAR_NAMES[M.key]:
+    for name in NEAR_NAMES:
         for sid in M.ids_named(name):
             m = M.mesh(sid, 'R')
             if m is None:
@@ -732,7 +823,7 @@ def needle(M: Model, bone, o: dict, tip: np.ndarray, tip_at: str) -> tuple[dict,
     log['overview'] = {'dir': v2(best[4]), 'elevationDeg': best[2], 'azimuthDeg': best[3], 'offSquareDeg': best[1],
                        'needleMiddleSeenPastBonePct': round(100 * best[0] / len(pts)), 'bestSeenPct': round(100 * top / len(pts)), 'candidates': len(cands)}
     res = {
-        'side': 'R', 'outer': v2(outer), 'crossing': v2(X), 'tip': v2(tip), 'tipAt': tip_at,
+        'side': 'R', 'outer': v2(outer), 'crossing': v2(X), 'tip': v2(tip), 'tipAt': 'the trigeminal impression', 'impression': impression_out,
         'ovaleCentre': v2(F), 'crossingFromCentreMm': r2(np.linalg.norm(X - F)),
         'tipBeyondCrossingMm': r2(np.linalg.norm(X - tip)), 'outerBelowCrossingMm': int(NEEDLE_OUT_MM),
         'angles': angles(d_up), 'boneCrossedMm': r2(bone_mm), 'clearanceMm': r2(clearance(bone, tip, outer)),
@@ -916,23 +1007,7 @@ def mvd(M: Model) -> tuple[dict, dict, dict]:
 
 
 # ---------------------------------------------------------------------------------------------- per model
-def v1_tip(M: Model, C: np.ndarray, F: np.ndarray, dist: float) -> np.ndarray:
-    """The point on the nerve's run up from the foramen `dist` mm straight from its centre."""
-    if np.linalg.norm(C[0] - F) > np.linalg.norm(C[-1] - F):
-        C = C[::-1]
-    r = np.linalg.norm(C - F, axis=1)
-    i0 = int(np.argmin(r))
-    if not (r[i0:] >= dist).any() or r[i0] >= dist:
-        raise RuntimeError(f"{M.key}: the nerve's run never lies {dist:.1f} mm from the foramen's centre")
-    j = i0 + int(np.argmax(r[i0:] >= dist))
-    A, B = C[j - 1], C[j]
-    e = B - A
-    a2, b2, c2 = e @ e, 2 * e @ (A - F), (A - F) @ (A - F) - dist ** 2
-    t = (-b2 + np.sqrt(b2 * b2 - 4 * a2 * c2)) / (2 * a2)
-    return A + t * e
-
-
-def run_model(key: str, tmp: Path, v3_cave_dist: float | None = None) -> tuple[dict, dict]:
+def run_model(key: str, tmp: Path) -> tuple[dict, dict]:
     M = Model(key, tmp)
     bone = bone_field(key)
     log: dict = {}
@@ -949,24 +1024,38 @@ def run_model(key: str, tmp: Path, v3_cave_dist: float | None = None) -> tuple[d
           'ct': None}
     landmarks = []
     if key == 'v3':
-        ov['ct'] = ovale_ct(o)
-        tip = M.lm("Meckel's cave", 'R')
-        tip_at = "Meckel's cave"
+        import skullbase_canals as SC
+        ct = SC.CTFrame()
+        ov['ct'] = ovale_ct(o, ct)
+        imp = impression(M, bone, o['centre'])
         mv, lms, mlog = mvd(M)
         landmarks += lms
         log['mvd'] = mlog
     else:
-        mv = None
-        tip = v1_tip(M, o['nerve_line'], o['centre'], v3_cave_dist)
-        tip_at = 'the trigeminal nerve'   # (its run down to the foramen; Z-Anatomy's "Mandibular nerve (V3)" begins below it)
+        # (no decompression and no needle on v1: the docstring's items 1 and 2)
+        mv = nd = None
         left = next(l for l in M.landmarks if l['name'] == 'Foramen ovale' and l['side'] == 'L')
         sph = Surf(M.mesh(M.cfg['sphenoid'], 'R'))
         landmarks.append({'id': 'lm_foramen_ovale_r', 'name': 'Foramen ovale', 'bone': left['bone'], 'part': left['part'], 'ras': v2(F0),
                           'side': 'R', 'boneFrom': 'drawn by rule', 'distanceToBoneMm': r2(sph.closest(F0[None])[1][0]),
                           'placed': "Drawn by rule: the left foramen ovale's label point mirrored across the midline (Z-Anatomy labels the "
                                     "foramen on the left only; its skull is mirror-symmetric there)."})
-    nd, nlog = needle(M, bone, o, tip, tip_at)
-    log['needle'] = nlog
+    if key == 'v3':
+        nd, nlog = needle(M, bone, o, imp)
+        log['needle'] = nlog
+        # the check against the CT itself: the same rule on the CT's own bone, and the CT along the finished needle
+        on_ct = impression(M, lambda P: ct.sample(np.atleast_2d(P)) > CT_CHECK_HU, o['centre'])
+        a, b = np.array(nd['tip']), np.array(nd['outer'])
+        hu = ct.sample(a + np.outer(np.arange(0, np.linalg.norm(b - a) + 1e-9, 0.05), unit(b - a)))
+        ax_ct = unit(on_ct['middle'] - o['centre'])
+        # (the axis from the bone field's own point: the CT along it from 0.5 mm off the surface out to the needle's length)
+        ax = unit(imp['middle'] - o['centre'])
+        hu_ax = ct.sample(imp['middle'] - np.outer(np.arange(0.5, np.linalg.norm(imp['middle'] - o['centre']) + NEEDLE_OUT_MM + 1e-9, 0.05), ax))
+        nlog['ctCheck'] = {'bone': f'HU > {CT_CHECK_HU:.0f}', 'impressionMiddle': v2(on_ct['middle']), 'runMm': r2(on_ct['run']),
+                           'fromTheBoneFieldsMm': r2(np.linalg.norm(on_ct['middle'] - imp['middle'])), 'axisAngles': angles(ax_ct),
+                           'needleMaxHU': round(float(hu.max())), 'needleInBoneMm': r2((hu > CT_CHECK_HU).sum() * 0.05),
+                           'needleBeyondTheCtsDataMm': r2((hu <= -990).sum() * 0.05),
+                           'axisFromTheBonePointMaxHU': round(float(hu_ax.max())), 'axisFromTheBonePointInBoneMm': r2((hu_ax > CT_CHECK_HU).sum() * 0.05)}
     ids = [l['id'] for l in M.landmarks]
     for l in landmarks:
         if l['id'] in ids:
@@ -978,15 +1067,12 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix='sb-trigeminal-') as td:
         tmp = Path(td)
         v3, log3 = run_model('v3', tmp)
-        d3 = float(np.linalg.norm(np.array(v3['needle']['tip']) - np.array(v3['needle']['ovaleCentre'])))
-        v1, log1 = run_model('zanatomy', tmp, d3)
-    log1['tipFromCentreMm(v3 cave to v3 centre)'] = r2(d3)
+        v1, log1 = run_model('zanatomy', tmp)
     for name, data in (('sbv3-trigeminal.json', v3), ('sb-trigeminal.json', v1)):
         (GEN / name).write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps({'v3': log3, 'zanatomy': log1}, indent=1, ensure_ascii=False))
-    for d in (v3, v1):
-        if d['needle']['boneCrossedMm'] != 0:
-            print(f"WARNING {d['model']}: the needle crosses {d['needle']['boneCrossedMm']} mm of bone")
+    if v3['needle']['boneCrossedMm'] != 0:
+        print(f"WARNING v3: the needle crosses {v3['needle']['boneCrossedMm']} mm of bone")
     return 0
 
 

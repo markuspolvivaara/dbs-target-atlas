@@ -1,7 +1,7 @@
 import type { CameraPreset } from '../data/schema';
 import type { V3 } from '../state';
 import type { Look } from '../viewer/materials';
-import { APPROACHES, V1_ABSENT, V1_NAMES, V1_TEXT } from './approaches';
+import { APPROACHES, V1_NAMES, V1_TEXT } from './approaches';
 import { CAVERNOUS } from './cavernous';
 import { TUMOUR_FIT, TUMOURS, tumourGroupId, type TumourFamily } from './tumours';
 import { APPROACH_GEOM, isApproachPart, kindOf, LANDMARKS, REGIONS, SB, SB_MANIFEST, SB_MODEL } from './index';
@@ -97,8 +97,9 @@ const HOLDS_LEFT = new Set(PUSHED.filter((s) => s.copySides?.includes('L')).map(
 /** v1 (Z-Anatomy) calls some of v3's structures by other names */
 const ownName = (n: string) => (SB_MODEL === 'zanatomy' ? V1_NAMES[n] ?? n : n);
 
-/** the model's own landmarks: the points the trigeminal neuralgia views add (trigeminal.ts: v3's root entry zones, v1's
- * mirrored right foramen ovale) are labelled in those views only, so that no other view's labels change */
+/** the model's own landmarks: the points the trigeminal neuralgia step adds (trigeminal.ts: v3's root entry zones, labelled
+ * in the decompression view only; v1's mirrored right foramen ovale, which no view labels since v1 lost its percutaneous
+ * view) are kept out of every other view, so that no other view's labels change */
 const TN_LMS = new Set((TRIGEMINAL?.landmarks ?? []).map((l) => l.id));
 const OWN_LMS = LANDMARKS.filter((l) => !TN_LMS.has(l.id));
 
@@ -140,32 +141,30 @@ function surgicalGroups(): SbGroup[] {
   });
 }
 
-/** Trigeminal neuralgia's percutaneous route (v3, and v1 on Z-Anatomy's model): the skull base seen from below and the
- * side, the trigeminal nerve, its divisions and ganglion (v3), the carotid, the meningeal arteries and the cavernous
- * sinus, and the needle along Härtel's trigeminal axis drawn by rule through the right foramen ovale (pipeline/
- * skullbase_trigeminal.py). Its card is the sourced one in trigeminal-text.ts (info 'percutaneous'). */
+/** Trigeminal neuralgia's percutaneous route (v3 only: on Z-Anatomy's bone Härtel's axis cannot be drawn, trigeminal-text.ts
+ * V1_NO_PERC): the skull base seen from below and the side, the trigeminal nerve, its divisions and ganglion, the carotid,
+ * the meningeal arteries and the cavernous sinus, and the needle along Härtel's trigeminal axis drawn by rule through the
+ * right foramen ovale (pipeline/skullbase_trigeminal.py). Its card is the sourced one in trigeminal-text.ts (info
+ * 'percutaneous'). */
 function percutaneousGroup(): SbGroup | null {
-  const T = TRIGEMINAL;
-  if (!T) return null;
+  const needle = TRIGEMINAL?.needle;
+  if (!needle) return null;
   const names = ['Trigeminal nerve (V)', 'Ophthalmic nerve (V1)', 'Maxillary nerve (V2)', 'Mandibular nerve (V3)', 'Trigeminal ganglion',
     'Internal carotid artery', 'Internal carotid artery (petrous and lacerum parts)', 'Middle meningeal artery', 'Accessory branch of middle meningeal artery',
-    'Cavernous sinus', 'Walls of the cavernous sinus']
-    // (v1: its walls, drawn by rule round Z-Anatomy's sinus, left out: their grey and the sinus's purple are too close for a
-    // colour-blind reader, scripts/check-palette.ts)
-    .filter((n) => !(SB_MODEL === 'zanatomy' && (V1_ABSENT.has(n) || n === 'Walls of the cavernous sinus'))).map(ownName);
+    'Cavernous sinus', 'Walls of the cavernous sinus'];
   const byName = (...ns: string[]) => [...new Set(ns.flatMap((n) => OWN.filter((s) => s.name === n).map((s) => s.id)))];
   const lms = ['Foramen ovale', 'Meckel\'s cave', 'Foramen spinosum', 'Foramen lacerum'].flatMap((n) => LANDMARKS.filter((l) => l.name === n && l.side === 'R').map((l) => l.id));
   const bonesAll = OWN.filter((s) => s.type === 'bone' && !isApproachPart(s)).map((s) => s.id);
   return {
     id: 'trigeminal_percutaneous', kind: 'approach', name: 'Trigeminal neuralgia: percutaneous route', camera: 'aim', hemi: 'R', cutAbove: null,
     focus: null, focusIds: byName('Mandibular nerve (V3)'), radius: 40, info: 'percutaneous',
-    description: SB_MODEL === 'zanatomy' ? PERC_SUMMARY.zanatomy : PERC_SUMMARY.v3,
+    description: PERC_SUMMARY,
     structures: [...bonesAll, ...byName(...names)],
     ghost: byName('Cavernous sinus'), shell: byName('Walls of the cavernous sinus'),
     landmarks: lms,
     key: byName('Trigeminal nerve (V)', 'Mandibular nerve (V3)', 'Trigeminal ganglion', ownName('Internal carotid artery (petrous and lacerum parts)')),
-    aim: { position: T.needle.views.overview.position as V3, target: T.needle.views.overview.target as V3 },
-    needle: T.needle,
+    aim: { position: needle.views.overview.position as V3, target: needle.views.overview.target as V3 },
+    needle,
   };
 }
 
@@ -428,8 +427,9 @@ function v1EndonasalGroup(): SbGroup {
 }
 
 export const SB_GROUPS: SbGroup[] = SB_MODEL === 'v3' ? temporalGroups() : [
-  // (v1: no decompression view, Z-Anatomy's root enters the front of the pons; the percutaneous route with the surgical views)
-  ...(SB_MODEL === 'zanatomy' ? [...surgicalGroups(), ...[percutaneousGroup()].filter((x): x is SbGroup => !!x)] : []),
+  // (v1: neither trigeminal neuralgia view: Z-Anatomy's root enters the front of the pons, and Härtel's axis cannot be
+  // drawn on its bone, trigeminal-text.ts V1_NO_MVD, V1_NO_PERC)
+  ...(SB_MODEL === 'zanatomy' ? surgicalGroups() : []),
   ...(SB_MODEL === 'zanatomy' ? v1EarGroups() : []),
   ...(SB_MODEL === 'zanatomy' ? [v1CavernousGroup(), v1EndonasalGroup()] : []),
   ...(SB_MODEL === 'zanatomy' ? tumourGroups(surgicalGroups()) : []),

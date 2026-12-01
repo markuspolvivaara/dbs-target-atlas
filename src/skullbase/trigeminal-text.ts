@@ -1,5 +1,5 @@
 /**
- * The trigeminal neuralgia cards on skull base v3 (and the percutaneous one on v1): the microvascular decompression through
+ * The trigeminal neuralgia cards on skull base v3 (v1 has neither view: V1_NO_MVD, V1_NO_PERC): the microvascular decompression through
  * the right retrosigmoid craniotomy, and the percutaneous route along Härtel’s trigeminal axis through the foramen ovale into
  * Meckel’s cave. What the sources say comes from open full texts, each claim checked against them (November 2026): Cruccu
  * 2016 (PMC4940067), Haller 2016 (PMC7960264), Golubevas 2026 (PMC13223915), Herta 2021 (PMC8599248), Sindou 2026
@@ -135,11 +135,8 @@ export const MVD_SECTIONS: ApproachSection[] = [
 /** what this model cannot show in the decompression view */
 export const MVD_NOT_SHOWN = 'The skin, muscles, dura and arachnoid; the superior petrosal vein and its tributaries (neither model has them; this angiogram labels none), and the tentorium. The trigeminal nerve is drawn far thinner than in life (a tube of about 0.55 mm radius) and its course from the pons to the ganglion is drawn by rule from published measurements, not traced. This angiogram labels only the first part of the superior cerebellar artery; its course beyond is the fitted model’s, carried on from there. The camera is inside the posterior fossa, closer than any view through an opening: this model’s craniotomy, cut for the retrosigmoid view, lies lower than a decompression’s, its centre about 30 mm below the root entry zone, and little of the root shows through it. Drawing the hemisphere back is a shape, not a simulation of the tissue, and not the downward descent of the cerebellum Sindou describes. The cerebellum and brainstem are one adult’s anatomical model (Z-Anatomy) fitted into this skull, not this patient’s own.';
 
-/** the percutaneous view on each model */
-export const PERC_SUMMARY: { v3: string; zanatomy: string } = {
-  v3: 'Härtel’s “trigeminal axis” drawn as a straight needle on this CT: from its tip at Meckel’s cave, about 12 mm beyond the foramen, out through the right foramen ovale to 40 mm below it, where it would run on towards the cheek. The line passes through the foramen’s medial part; the skin, the cheek and the jaw are not drawn.',
-  zanatomy: 'Härtel’s “trigeminal axis” drawn as a straight needle on the Z-Anatomy model: from its tip on the trigeminal nerve, 12 mm beyond the right foramen ovale, out through the foramen’s centre to 40 mm below it, where it would run on towards the cheek. The skin, the cheek and the jaw are not drawn.',
-};
+/** the percutaneous view (skull base v3) */
+export const PERC_SUMMARY = 'Härtel’s “trigeminal axis” drawn as a straight needle on this CT: from its tip just above the middle of the trigeminal impression on the petrous apex, about 17 mm beyond the foramen, out through the centre of the right foramen ovale to 40 mm below it, where it would run on towards the cheek. The skin, the cheek and the jaw are not drawn.';
 
 /** what the sources say about the percutaneous route and treatments, by topic (the route first, care points last) */
 export const PERC_SECTIONS: ApproachSection[] = [
@@ -175,11 +172,12 @@ export const PERC_SECTIONS: ApproachSection[] = [
   ]),
 ];
 
-/** what each model cannot show in the percutaneous view */
-export const PERC_NOT_SHOWN: { v3: string; zanatomy: string } = {
-  v3: 'The needle is drawn by rule, a straight line along Härtel’s axis from the cave through the foramen, not a planned trajectory; the skin entry point is given in words only. No skin, cheek, mandible or chewing muscles are drawn. The CT shows the mandible, but the model does not draw it, and the CT ends about 35 mm below the foramen, short of the teeth and the cheek. The line passes through the foramen’s medial part, not its centre: the bone drawn from this CT narrows the opening (it shows only about a third of the CT’s, 7.4 of 23.7 mm²), and the exact centre line meets the greater wing’s lip 4–10 mm below the foramen. The trigeminal ganglion is drawn by rule from published measurements, and Meckel’s cave is marked by a landmark point.',
-  zanatomy: 'The needle is drawn by rule, a straight line along Härtel’s axis from the nerve through the foramen, not a planned trajectory; the skin entry point is given in words only. No skin, cheek, mandible or chewing muscles are drawn. Z-Anatomy has no trigeminal ganglion or Meckel’s cave: its three divisions leave the nerve inside the pons. The needle therefore ends on the nerve’s run down to the foramen (Z-Anatomy’s mandibular nerve begins below the foramen), 12 mm beyond the foramen’s centre, as far as skull base v3’s cave lies from its foramen, where this model’s nerve runs against the wall of the cavernous sinus. The model’s right foramen ovale is placed as the mirror of its left one, the model being mirror-symmetric.',
-};
+/** what the model cannot show in the percutaneous view */
+export const PERC_NOT_SHOWN = 'The needle is drawn by rule, a straight line along Härtel’s axis from the trigeminal impression through the foramen, not a planned trajectory; the skin entry point is given in words only. No skin, cheek, mandible or chewing muscles are drawn. The CT shows the mandible, but the model does not draw it, and the CT ends about 35 mm below the foramen, short of the teeth and the cheek. The impression is not traced as a hollow in the bone: its middle is placed by rule on the petrous apex under the nerve. The bone drawn from this CT narrows the foramen (it shows only about a third of the CT’s opening, 7.4 of 23.7 mm²), so the line through its centre has little room round it. The trigeminal ganglion is drawn by rule from published measurements, and Meckel’s cave is marked by a landmark point; as drawn, that point lies in front of the impression, about 11 mm from the needle’s tip.';
 
 /** v1’s Sources page: why this model has no decompression view */
 export const V1_NO_MVD = 'There is no microvascular decompression view on this model: Z-Anatomy’s trigeminal nerve enters the front of the pons, and from the retrosigmoid side the pons hides its root entry zone. Skull base v3 shows the view.';
+
+/** v1’s Sources page: why this model has no percutaneous route view (the owner’s decision of 1 December 2026; the measurements are
+ * pipeline/skullbase_trigeminal.py’s docstring, item 2) */
+export const V1_NO_PERC = 'There is no percutaneous route view on this model: Härtel’s axis runs from the trigeminal impression on the petrous apex through the foramen ovale, but Z-Anatomy’s trigeminal nerve runs about 12.6 mm above its petrous apex, and no straight line from the apex below it through the foramen ovale clears the bone. Skull base v3 shows the view.';

@@ -1,15 +1,19 @@
 import { describe, expect, it, vi } from 'vitest';
 import { meshSoup } from './glb';
-import { TrigeminalSchema, type Trigeminal } from '../../src/skullbase/trigeminal';
-import { PERC_SECTIONS, MVD_SECTIONS } from '../../src/skullbase/trigeminal-text';
-import { SB_GROUP } from '../../src/skullbase/groups';
+import { TRIGEMINAL as TRIGEMINAL_V1, TrigeminalSchema, type Trigeminal } from '../../src/skullbase/trigeminal';
+import { PERC_SECTIONS, MVD_SECTIONS, V1_NO_MVD, V1_NO_PERC } from '../../src/skullbase/trigeminal-text';
+import { crossCheckSb } from '../../src/skullbase';
+import { SB_GROUP, SB_GROUPS, crossCheckGroups } from '../../src/skullbase/groups';
 import { decodeSkull as decodeV1 } from '../../src/skullbase/state';
+import { lostFromLink } from '../../src/ui/linknote';
 
 /**
  * The trigeminal neuralgia views (module plan A3; the owner's decisions of 26 November 2026), checked on the files the
  * site serves: the root entry zone on the drawn nerve and pons (v3), the percutaneous needle clear of every bone mesh
- * along its whole length, through the foramen ovale and ending at its target (Meckel's cave on v3, the trigeminal nerve on
- * v1), and the views' links.
+ * along its whole length, through the foramen ovale and ending just above the trigeminal impression, along Härtel's axis
+ * (the review of 30 November 2026, F1: it ended at the Meckel's cave landmark, about 36° too steep seen from the side),
+ * v1 with neither view (the percutaneous one taken off it on 1 December 2026, the owner's decision: Härtel's axis cannot
+ * be drawn on Z-Anatomy's bone), and the views' links.
  */
 type V = [number, number, number];
 type Manifest = { structures: { id: string; name: string; type: string; file: string; approach?: string; pushedFrom?: string }[] };
@@ -115,16 +119,18 @@ const load = async (prefix: string) => ({
 const file = (m: Manifest, name: string) => m.structures.find((s) => s.name === name && !s.pushedFrom && !s.approach)!.file;
 
 describe('trigeminal neuralgia: the measured geometry', () => {
-  it('both models’ files parse, each for its own model; v1 has no decompression and v3 has', async () => {
+  it('both models’ files parse, each for its own model; v1 has neither the decompression nor the needle, and v3 has both', async () => {
     for (const { model, prefix } of MODELS) {
       const { T, landmarks } = await load(prefix);
       expect(T.model).toBe(model);
       // the points added are new
       for (const l of T.landmarks) expect(landmarks.some((x) => x.id === l.id), l.id).toBe(false);
-      expect(T.needle.boneCrossedMm, model).toBe(0);
-      expect(T.needle.outerBelowCrossingMm).toBe(40);
     }
     expect((await load('sb')).T.mvd).toBeNull();
+    expect((await load('sb')).T.needle).toBeNull();
+    const n3 = (await load('sbv3')).T.needle!;
+    expect(n3.boneCrossedMm).toBe(0);
+    expect(n3.outerBelowCrossingMm).toBe(40);
     expect((await load('sbv3')).T.mvd).not.toBeNull();
     // v1's right foramen ovale is its left one mirrored
     const v1 = await load('sb');
@@ -149,10 +155,10 @@ describe('trigeminal neuralgia: the measured geometry', () => {
     expect(T.mvd!.camera.position[2]).toBeGreaterThan(rez[2] - T.mvd!.craniotomyBelowRootMm);
   }, 120_000);
 
-  for (const { model, prefix } of MODELS) {
+  for (const { model, prefix } of MODELS.filter((m) => m.model === 'v3')) {
     it(`${model}: the needle crosses no bone, passes the foramen ovale and ends at its target`, async () => {
       const { T, manifest, landmarks } = await load(prefix);
-      const n = T.needle;
+      const n = T.needle!;
       const len = dist(n.outer, n.tip);
       expect(len).toBeCloseTo(n.tipBeyondCrossingMm + n.outerBelowCrossingMm, 0);
       // from the outer end to the tip it meets no surface of the shipped bone meshes, and every 0.25 mm along it lies
@@ -180,17 +186,9 @@ describe('trigeminal neuralgia: the measured geometry', () => {
       expect(dist(n.crossing, n.ovaleCentre)).toBeCloseTo(n.crossingFromCentreMm, 1);
       const label = [...landmarks, ...T.landmarks].find((l) => l.name === 'Foramen ovale' && l.side === 'R')!;
       expect(dist(n.ovaleCentre, label.ras)).toBeLessThan(2.5);
-      // the tip: Meckel's cave (v3), the trigeminal nerve's run down to the foramen 12 mm beyond it (v1)
-      if (model === 'v3') {
-        expect(n.tipAt).toBe('Meckel\'s cave');
-        expect(dist(n.tip, landmarks.find((l) => l.name === 'Meckel\'s cave' && l.side === 'R')!.ras)).toBeLessThan(2);
-      } else {
-        expect(n.tipAt).toBe('the trigeminal nerve');
-        // (Z-Anatomy's mandibular nerve above the foramen is the run of its trigeminal nerve's mesh that leads to it; its
-        // "Mandibular nerve (V3)" is the part below)
-        expect(toMesh(n.tip, await meshSoup(file(manifest, 'Trigeminal nerve (V)')))).toBeLessThan(2);
-        expect(dist(n.tip, n.ovaleCentre)).toBeCloseTo(12.2, 0);
-      }
+      // the tip: just above the trigeminal impression's middle (the tests below)
+      expect(n.tipAt).toBe('the trigeminal impression');
+      expect(dist(n.tip, n.impression.middle)).toBeCloseTo(n.impression.liftMm, 2);
       // the views: along the needle, aimed at the crossing from below it; the overview below the skull base, from the side
       expect(n.views.along.target).toEqual(n.crossing);
       const a = sub(n.views.along.position, n.crossing);
@@ -201,14 +199,110 @@ describe('trigeminal neuralgia: the measured geometry', () => {
   }
 });
 
+describe('trigeminal neuralgia: the needle along Härtel’s axis', () => {
+  /** a line pointing inward and up: its tilt toward the midline seen from the front, and backward seen from the side (°) */
+  const tilts = (from: readonly number[], to: readonly number[]) => {
+    const d = sub(to, from);
+    return { medial: Math.atan2(-d[0], d[2]) * 180 / Math.PI, backward: Math.atan2(-d[1], d[2]) * 180 / Math.PI };
+  };
+  const angleBetween = (a: V, b: V) => Math.acos(Math.min(1, dot(a, b) / (Math.hypot(...a) * Math.hypot(...b)))) * 180 / Math.PI;
+
+  it('v3: the tip lies just above the petrous apex under the nerve, near the porus and well behind the ganglion, not at the cave landmark', async () => {
+    const { T, manifest, landmarks } = await load('sbv3');
+    const n = T.needle!;
+    const imp = n.impression;
+    // straight above the impression's middle, by the stated lift
+    expect(imp.liftMm).toBe(1.5);
+    expect(n.tip[0]).toBeCloseTo(imp.middle[0], 2);
+    expect(n.tip[1]).toBeCloseTo(imp.middle[1], 2);
+    expect(n.tip[2] - imp.middle[2]).toBeCloseTo(imp.liftMm, 2);
+    // the middle on the drawn bone's surface (v3 divides the petrous apex between its temporal and sphenoid meshes), and
+    // so are the apex's two edges under the nerve, the front one in front of the middle and lower, the back one behind;
+    // the middle half-way between them (the nerve runs almost straight back there)
+    const bones = [await meshSoup(file(manifest, 'Temporal bone')), await meshSoup(file(manifest, 'Sphenoid bone'))];
+    for (const q of [imp.middle, imp.front, imp.back]) expect(Math.min(...bones.map((b) => toMesh(q, b)))).toBeLessThan(0.3);
+    expect(imp.front[1]).toBeGreaterThan(imp.middle[1] + 3);
+    expect(imp.back[1]).toBeLessThan(imp.middle[1] - 3);
+    expect(imp.front[2]).toBeLessThan(imp.middle[2]);
+    expect(imp.runMm).toBeGreaterThan(6);
+    expect(imp.runMm).toBeLessThan(14);
+    expect(imp.middle[1]).toBeCloseTo((imp.front[1] + imp.back[1]) / 2, 0);
+    // under the nerve, near the porus trigeminus (where the nerve crosses the petrous ridge)
+    const nerve = await meshSoup(file(manifest, 'Trigeminal nerve (V)'));
+    expect(toMesh(n.tip, nerve)).toBeLessThan(2.5);
+    expect(n.tip[2]).toBeLessThan(T.mvd!.porus[2]);
+    expect(dist(n.tip, T.mvd!.porus)).toBeCloseTo(imp.tipFromPorusMm, 1);
+    expect(imp.tipFromPorusMm).toBeLessThan(4);
+    // the old fault: the tip at the Meckel's cave landmark, almost straight above the foramen
+    const cave = landmarks.find((l) => l.name === 'Meckel\'s cave' && l.side === 'R')!.ras;
+    expect(dist(n.tip, cave)).toBeCloseTo(imp.tipFromCaveMm, 1);
+    expect(imp.tipFromCaveMm).toBeGreaterThan(8);
+    expect(n.tip[1]).toBeLessThan(cave[1] - 8);
+    // well behind the drawn ganglion's centroid (its right half's vertices)
+    const g = await meshSoup(file(manifest, 'Trigeminal ganglion'));
+    let gy = 0, gn = 0;
+    for (let i = 0; i < g.P.length; i += 3) if (g.P[i] > 0) { gy += g.P[i + 1]; gn++; }
+    expect(gn).toBeGreaterThan(20);
+    expect(n.tip[1]).toBeLessThan(gy / gn - 6);
+  }, 120_000);
+
+  it('v3: the needle’s direction is the axis’s: from the impression through the foramen’s centre, backward and up', async () => {
+    const { T } = await load('sbv3');
+    const n = T.needle!;
+    const imp = n.impression;
+    // the angles the file gives are those of its points
+    const drawn = tilts(n.crossing, n.tip);
+    expect(drawn.medial).toBeCloseTo(n.angles.medialDeg, 0);
+    expect(drawn.backward).toBeCloseTo(n.angles.backwardDeg, 0);
+    const axis = tilts(n.ovaleCentre, imp.middle);
+    expect(axis.medial).toBeCloseTo(imp.axis.angles.medialDeg, 0);
+    expect(axis.backward).toBeCloseTo(imp.axis.angles.backwardDeg, 0);
+    // the drawn line against the axis itself (the impression's middle on the bone, the foramen's centre): the tip's lift
+    // and any offset of the crossing are all that part them. (The old needle stood 16° backward, about 37° from this axis.)
+    const off = angleBetween(sub(n.tip, n.crossing), sub(imp.middle, n.ovaleCentre));
+    expect(off).toBeCloseTo(imp.axis.toNeedleDeg, 0);
+    expect(off).toBeLessThan(8);
+    expect(Math.abs(drawn.backward - axis.backward)).toBeLessThan(8);
+    expect(Math.abs(drawn.medial - axis.medial)).toBeLessThan(8);
+    // backward more than medial, and far from straight up
+    expect(n.angles.backwardDeg).toBeGreaterThan(40);
+    expect(n.angles.backwardDeg).toBeGreaterThan(n.angles.medialDeg);
+    expect(n.angles.fromVerticalDeg).toBeGreaterThan(45);
+  });
+
+  // v1 (Z-Anatomy): the same rule finds a point on its petrous apex under its nerve, but from 1.5 mm above it no straight
+  // line through its foramen ovale is clear of its bone (HANDOFF.md, "The percutaneous needle on Härtel's axis"), so the
+  // owner took the view off v1 (1 December 2026): no needle in its file; what is left is its mirrored right foramen ovale
+  // and that foramen's size, which no view of v1's shows
+  it('v1: no needle is drawn on Z-Anatomy; its file keeps only the right foramen ovale’s point and size', async () => {
+    const { T } = await load('sb');
+    expect(T.needle).toBeNull();
+    expect(T.mvd).toBeNull();
+    expect(T.landmarks.map((l) => l.id)).toEqual(['lm_foramen_ovale_r']);
+    expect(T.ovale.ct).toBeNull();
+    expect(T.ovale.areaMm2).toBeGreaterThan(5);
+  });
+});
+
 describe('trigeminal neuralgia: the views', () => {
-  it('v1 (this file’s default model) has the percutaneous route and no decompression; a decompression link opens its default view', () => {
-    expect(SB_GROUP.has('trigeminal_mvd')).toBe(false);
-    const g = SB_GROUP.get('trigeminal_percutaneous')!;
-    expect(g.needle?.tipAt).toBe('the trigeminal nerve');
-    expect(g.info).toBe('percutaneous');
-    expect(g.landmarks).toContain('lm_foramen_ovale_r');
-    expect(decodeV1('#/atlas?g=trigeminal_mvd&rs=100').grp).not.toBe('trigeminal_mvd');
+  it('v1 (this file’s default model) has neither trigeminal neuralgia view; a link to either opens its default view, and its Sources text says why', () => {
+    for (const id of ['trigeminal_mvd', 'trigeminal_percutaneous']) {
+      expect(SB_GROUP.has(id), id).toBe(false);
+      const s = decodeV1(`#/atlas?g=${id}&rs=100`);
+      expect(s.grp, id).not.toBe(id);
+      expect(s.grp, id).toBe(decodeV1('#/atlas').grp);
+      // (the page's note on a link's lost view, ui/linknote.ts, compares the link's g with this)
+      expect(lostFromLink(`#/atlas?g=${id}`, s, { g: 'grp' }), id).toEqual([`the view “${id}”`]);
+    }
+    // no view draws a needle, has the percutaneous card or labels the point the step still writes
+    expect(SB_GROUPS.filter((g) => g.needle || g.info === 'percutaneous' || g.landmarks.includes('lm_foramen_ovale_r'))).toEqual([]);
+    expect(TRIGEMINAL_V1?.needle).toBeNull();
+    expect(crossCheckSb()).toEqual([]);
+    expect(crossCheckGroups()).toEqual([]);
+    // the reasons, in the decompression's words and the percutaneous route's
+    expect(V1_NO_MVD).toMatch(/^There is no microvascular decompression view on this model: .* Skull base v3 shows the view\.$/);
+    expect(V1_NO_PERC).toMatch(/^There is no percutaneous route view on this model: .* Skull base v3 shows the view\.$/);
+    expect(V1_NO_PERC).toContain('12.6 mm above its petrous apex');
   });
   it('v3: the decompression opens with the cerebellum drawn back, and its link round-trips', async () => {
     const { groups: G, state: S, index: I, trigeminal: TN } = await v3Modules();
@@ -235,7 +329,7 @@ describe('trigeminal neuralgia: the views', () => {
     expect(ids.indexOf('trigeminal_percutaneous')).toBe(ids.indexOf('trigeminal_mvd') + 1);
     const perc = G.SB_GROUP.get('trigeminal_percutaneous')!;
     expect(perc.needle).toEqual(TN.TRIGEMINAL!.needle);
-    expect(perc.aim).toEqual(TN.TRIGEMINAL!.needle.views.overview);
+    expect(perc.aim).toEqual(TN.TRIGEMINAL!.needle!.views.overview);
     expect(perc.landmarks.map((id) => I.LM.get(id)!.name).sort()).toEqual(['Foramen lacerum', 'Foramen ovale', 'Foramen spinosum', 'Meckel\'s cave']);
     // the root entry zone is a landmark of the model's: its card, labels and "Measure positions from here"
     expect(I.LM.get('lm_root_entry_zone_of_the_trigeminal_nerve_l')?.side).toBe('L');

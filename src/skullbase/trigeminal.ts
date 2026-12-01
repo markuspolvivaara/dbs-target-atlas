@@ -6,8 +6,11 @@ import { SB_MODEL } from './model';
  * (src/data/generated/sbv3-trigeminal.json, sb-trigeminal.json; v2 has none): the points they add as landmarks, the
  * microvascular decompression's root entry zone, camera and neighbours (v3 only: on Z-Anatomy the root enters the front of
  * the pons, which hides it from the retrosigmoid side), and the percutaneous needle along Härtel's trigeminal axis, from
- * Meckel's cave (v3; on v1 the trigeminal nerve's run down to the foramen, 12 mm beyond it) out through the right foramen ovale, with the
- * foramen's measured size. Coordinates are each model's own mm (x right, y front, z up). Loaded with the page's own model
+ * just above the middle of the trigeminal impression (found by rule on the bone under the nerve) out through the right
+ * foramen ovale, with the foramen's measured size (v3 only too, the owner's decision of 1 December 2026: Z-Anatomy's nerve
+ * runs 12.6 mm above its petrous apex, and no straight line from the apex below it through its foramen ovale clears its
+ * bone; v1's file keeps its right foramen ovale's landmark and size, which no view of v1's shows).
+ * Coordinates are each model's own mm (x right, y front, z up). Loaded with the page's own model
  * chunk (data-v3.ts, data-v1.ts), so a page does not ship the other model's file.
  */
 const V3 = z.tuple([z.number(), z.number(), z.number()]);
@@ -32,13 +35,26 @@ const Mvd = z.object({
   arteries: z.array(z.object({ name: z.string(), toRootMm: z.number(), where: z.string() })).min(1),
   nerves: z.array(z.object({ name: z.string(), fromRootMm: z.number(), belowMm: z.number() })),
 });
+/** a line pointing inward and up, in the model's axes: from the vertical; toward the midline seen from the front; backward
+ * seen from the side */
+const Angles = z.object({ fromVerticalDeg: z.number(), medialDeg: z.number(), backwardDeg: z.number() });
 const Needle = z.object({
   side: z.literal('R'),
   outer: V3, crossing: V3, tip: V3,
-  tipAt: z.enum(['Meckel\'s cave', 'the trigeminal nerve']),
+  tipAt: z.literal('the trigeminal impression'),
+  /** the trigeminal impression's middle, by rule: the point of the bone's upper surface below the middle of
+   * the trigeminal nerve's run across the petrous apex, from the apex's front edge to its back edge (runMm along the nerve);
+   * the tip liftMm straight above it, and how far the tip lies from the porus trigeminus and the Meckel's cave landmark;
+   * the axis itself (from the middle on the bone through the foramen's centre): its angles, its angle to the drawn needle
+   * and the bone as drawn it would cross */
+  impression: z.object({
+    middle: V3, liftMm: z.number().positive(), front: V3, back: V3, runMm: z.number().positive(),
+    tipFromPorusMm: z.number(), tipFromCaveMm: z.number(),
+    axis: z.object({ angles: Angles, toNeedleDeg: z.number().min(0), boneCrossedMm: z.number().min(0) }),
+  }),
   ovaleCentre: V3, crossingFromCentreMm: z.number(),
   tipBeyondCrossingMm: z.number(), outerBelowCrossingMm: z.number(),
-  angles: z.object({ fromVerticalDeg: z.number(), medialDeg: z.number(), backwardDeg: z.number() }),
+  angles: Angles,
   boneCrossedMm: z.number(),
   /** the largest radius of a rod along it that no bone enters (the drawn shaft is no thicker), mm */
   clearanceMm: z.number().positive(),
@@ -53,11 +69,12 @@ export const TrigeminalSchema = z.object({
   model: z.enum(['v3', 'zanatomy']),
   landmarks: z.array(TnLandmark),
   mvd: Mvd.nullable(),
-  needle: Needle,
+  /** the percutaneous needle (v3; null on v1, which has no such view) */
+  needle: Needle.nullable(),
   ovale: Size.extend({ side: z.literal('R'), ct: Size.nullable() }),
 });
 export type Trigeminal = z.infer<typeof TrigeminalSchema>;
-export type NeedlePath = Trigeminal['needle'];
+export type NeedlePath = NonNullable<Trigeminal['needle']>;
 export type MvdGeometry = NonNullable<Trigeminal['mvd']>;
 
 const PAGE = SB_MODEL === 'v3' ? await import('./data-v3') : SB_MODEL === 'zanatomy' ? await import('./data-v1') : null;

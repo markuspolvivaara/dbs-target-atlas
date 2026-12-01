@@ -392,10 +392,12 @@ export function crossCheckSb(): string[] {
     walk('ovale', T.ovale);
     if (T.mvd) walk('mvd', T.mvd);
     for (const [path, v] of nums) if (!Number.isFinite(v)) errs.push(`trigeminal: ${path} is not a finite number`);
-    if (T.needle.boneCrossedMm !== 0) errs.push(`trigeminal: the needle crosses ${T.needle.boneCrossedMm} mm of bone`);
-    for (const x of [...T.needle.nearest, ...(T.mvd?.arteries ?? []), ...(T.mvd?.nerves ?? [])])
+    if (T.needle && T.needle.boneCrossedMm !== 0) errs.push(`trigeminal: the needle crosses ${T.needle.boneCrossedMm} mm of bone`);
+    for (const x of [...(T.needle?.nearest ?? []), ...(T.mvd?.arteries ?? []), ...(T.mvd?.nerves ?? [])])
       if (!SB_MANIFEST.structures.some((s) => s.name === x.name)) errs.push(`trigeminal: unknown structure ${x.name}`);
     if (SB_MODEL === 'zanatomy' && T.mvd) errs.push('trigeminal: v1 has no decompression view (the owner\'s decision of 26 November 2026)');
+    if (SB_MODEL === 'zanatomy' && T.needle) errs.push('trigeminal: v1 has no percutaneous view (the owner\'s decision of 1 December 2026)');
+    if (SB_MODEL === 'v3' && !T.needle) errs.push('trigeminal: v3\'s file has no needle');
   }
   // the tonsillar herniation view (v3 only): its numbers, its copies (each standing in for a part this model has, with the
   // view's morph target), its guide, and its card's references

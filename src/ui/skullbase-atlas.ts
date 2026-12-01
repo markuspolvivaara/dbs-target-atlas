@@ -3,7 +3,7 @@ import type { CameraPreset, ManifestStructure } from '../data/schema';
 import type { Hemi, LayerKey } from '../state';
 import { APPROACH_GEOM, definitionFor, geomOf, isApproachPart, kindOf, LANDMARKS, LM, NOT_YET_SHOWN, REGIONS, SB, SB_MANIFEST, SB_MODEL, V1_FIT, V3_FIT, type Landmark, type SbModel } from '../skullbase';
 import { NEEDLE_ID, NEEDLE_NAME, TRIGEMINAL } from '../skullbase/trigeminal';
-import { PERC_NOT_SHOWN, PERC_SECTIONS, V1_NO_MVD } from '../skullbase/trigeminal-text';
+import { PERC_NOT_SHOWN, PERC_SECTIONS } from '../skullbase/trigeminal-text';
 import { HERNIATION, hnMm as mm2, hnPose, type Tonsillar } from '../skullbase/herniation';
 import { TONSILLAR_NOT_SHOWN, TONSILLAR_SECTIONS } from '../skullbase/herniation-text';
 import { NEEDLE_TOKEN, needleObjects } from './skullbase-needle';
@@ -781,10 +781,14 @@ export class SkullbaseAtlasPage {
       items.push(`The camera sits inside the posterior fossa, ${fmtMm(r.cameraToRootMm)} mm from the root entry zone, looking along the petrous ridge at it; with the cerebellum drawn back it sees ${Math.round(r.rootVisiblePct)} % of the camera-facing surface of the root’s first 10 mm. This model’s craniotomy, cut for the retrosigmoid view, lies lower: its centre ${fmtMm(r.craniotomyBelowRootMm)} mm below the root entry zone.`);
     } else if (m === 'tnNeedle') {
       const n = T.needle;
+      if (!n) return null;
       const along = (at: number) => (Math.abs(at) < 0.05 ? 'at the crossing' : Math.abs(at + n.tipBeyondCrossingMm) < 0.05 ? 'at the tip'
         : at < 0 ? `${fmtMm(-at)} mm above the crossing, along the line` : `${fmtMm(at)} mm below the crossing`);
-      items.push(`The line from its tip (${n.tipAt}) to where it crosses the foramen ovale: ${fmtMm(n.tipBeyondCrossingMm)} mm; from there to its outer end: ${fmtMm(n.outerBelowCrossingMm)} mm. It crosses the foramen ${n.crossingFromCentreMm < 0.05 ? 'through its centre' : `${fmtMm(n.crossingFromCentreMm)} mm from its centre`}.`);
+      const imp = n.impression;
+      items.push(`The line from its tip (${fmtMm(imp.liftMm)} mm above the middle of ${n.tipAt}) to where it crosses the foramen ovale: ${fmtMm(n.tipBeyondCrossingMm)} mm; from there to its outer end: ${fmtMm(n.outerBelowCrossingMm)} mm. It crosses the foramen ${n.crossingFromCentreMm < 0.05 ? 'through its centre' : `${fmtMm(n.crossingFromCentreMm)} mm from its centre`}.`);
+      items.push(`The impression’s middle is placed on the bone under the trigeminal nerve, half-way along the ${fmtMm(imp.runMm)} mm over which the nerve crosses the petrous apex. The tip lies ${fmtMm(imp.tipFromPorusMm)} mm from the porus trigeminus and ${fmtMm(imp.tipFromCaveMm)} mm from the Meckel’s cave landmark.`);
       items.push(`Pointing inward and up, it lies ${fmtMm(n.angles.fromVerticalDeg)}° from the vertical, tilted ${fmtMm(n.angles.medialDeg)}° toward the midline seen from the front and ${fmtMm(n.angles.backwardDeg)}° backward seen from the side (in this model’s own axes, not the Frankfort plane).`);
+      items.push(`Its direction against the axis: the line from the impression’s middle on the bone itself through the foramen’s centre is tilted ${fmtMm(imp.axis.angles.medialDeg)}° toward the midline and ${fmtMm(imp.axis.angles.backwardDeg)}° backward, and the drawn line, its tip lifted off the bone, lies ${fmtMm(imp.axis.toNeedleDeg)}° from it. (That line itself would cross ${fmtMm(imp.axis.boneCrossedMm)} mm of the bone as drawn.)`);
       items.push(`Bone crossed from the outer end to the tip: ${fmtMm(n.boneCrossedMm)} mm.`);
       if (n.nearest.length) items.push(`Within 6 mm of the line: ${[...n.nearest].sort((x, y) => x.atMm - y.atMm).map((x) => `${x.name} ${fmtMm(x.mm)} mm away (${along(x.atMm)})`).join('; ')}.`);
       items.push(`Seen from the side, the line passes ${fmtMm(n.lateralAim.lineAheadOfMeatusMm)} mm in front of the bony ear canal at the height of the articular eminence, which lies ${fmtMm(n.lateralAim.eminenceAheadOfMeatusMm)} mm in front of it.`);
@@ -802,7 +806,6 @@ export class SkullbaseAtlasPage {
    * what this model measures, how the needle is drawn and what is not shown. */
   private percutaneousBody(): (HTMLElement | null)[] {
     const n = TRIGEMINAL?.needle;
-    const v1 = SB_MODEL === 'zanatomy';
     const cam = (pose: { position: number[]; target: number[] } | null) => this.update((s) => {
       s.cam = pose ? { preset: null, pos: pose.position as [number, number, number], tgt: pose.target as [number, number, number] } : { preset: null };
     }, { camera: true });
@@ -812,14 +815,10 @@ export class SkullbaseAtlasPage {
         h('button', { type: 'button', class: 'btn', 'data-tn': 'overview', onclick: () => cam(null) }, 'Back to the overview')) : null,
       h('dl', {},
         ...PERC_SECTIONS.map((x) => [h('dt', {}, x.title), h('dd', {}, this.claims(x.claims), this.tnMeasured(x.measured))]),
-        h('dt', {}, 'How the needle is drawn'), h('dd', {}, v1
-          ? 'By rule (pipeline/skullbase_trigeminal.py): a straight line from its tip on the trigeminal nerve’s run down to the foramen, 12 mm beyond the centre of the right foramen ovale (found in the bone this model is drawn from, near the mirrored label), out through that centre and on 40 mm below it. Drawn over the bone where the bone hides it; the ring marks where it crosses the foramen.'
-          : `By rule (pipeline/skullbase_trigeminal.py): a straight line from its tip at Meckel’s cave (the landmark) out through the right foramen ovale and on 40 mm below it. Of the lines from the cave through the opening as drawn, the one with the most room round it that clears the bone (${fmtMm(n?.clearanceMm ?? 0)} mm, so the needle is drawn that thin here); the line through the centre itself meets the bone below the foramen. Drawn over the bone where the bone hides it; the ring marks where it crosses the foramen.`),
-        h('dt', {}, 'Not shown'), h('dd', {}, v1 ? PERC_NOT_SHOWN.zanatomy : PERC_NOT_SHOWN.v3)),
-      v1 ? h('p', { class: 'aside' }, V1_NO_MVD) : null,
-      h('p', { class: 'aside schematic-note' }, v1
-        ? 'Illustrative: a needle drawn by rule on one anatomical model’s skull (Z-Anatomy) from the published descriptions; not planned for a patient.'
-        : 'Illustrative: a needle drawn by rule on one CT’s skull from the published descriptions; not planned for a patient.'),
+        h('dt', {}, 'How the needle is drawn'), h('dd', {},
+          `By rule (pipeline/skullbase_trigeminal.py): a straight line from its tip, ${fmtMm(n?.impression.liftMm ?? 0)} mm above the middle of the trigeminal impression, out through the centre of the right foramen ovale and on 40 mm below it. The impression’s middle is placed on this CT’s bone under the trigeminal nerve’s centre line, where the nerve crosses the petrous apex: between the apex’s front edge, where the bone falls away to the carotid canal, and its back edge, where it falls away to the posterior fossa, the point of the bone’s surface below the middle of that run. The tip is lifted off the bone so that the line clears it; the bone as drawn leaves ${n?.clearanceMm ?? 0} mm of room round the line at its tightest, so the needle is drawn that thin here. Drawn over the bone where the bone hides it; the ring marks where it crosses the foramen.`),
+        h('dt', {}, 'Not shown'), h('dd', {}, PERC_NOT_SHOWN)),
+      h('p', { class: 'aside schematic-note' }, 'Illustrative: a needle drawn by rule on one CT’s skull from the published descriptions; not planned for a patient.'),
     ];
   }
 
