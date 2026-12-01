@@ -289,6 +289,68 @@ starts at the lateral geniculate body, but its loop reaches only 4 to 5 mm furth
 loading per view, side effects, geometry checks and browser tests in CI, a linter, figure export, isolate and
 per-structure opacity, slices under the cortex, the citation panel, keyboard control of the 3D view.
 
+## The cards' technical parts folded (desktop, 2026-12-01)
+
+Branch `feat/collapsible-technical` (off `main` at 8e1dcfa), **nothing committed, not pushed**. The user's decision:
+in every section's panel the technical parts of a card fold away and start closed; the anatomy and the clinical content
+stay open. Scratch (the conversion script, the screenshot script, screenshots, test logs): `.claude/collapsible-work/`
+in the main checkout.
+
+- **What folds** (a heading and its body, a `<dt>` and its `<dd>` in a card's list):
+  - how the model was made: "How it is drawn here", "How the needle / the shape / the craniotomy is drawn", "How the
+    brain is fitted" (and the first model's "The brain", "The cerebellum and brainstem": the same part, nothing fitted),
+    "How it was located", "How it was placed", "How it sits on this template (measured)", "Drawn here", "As drawn",
+    "Drawn on this model", "McRae's line", "Geometry", "Source", "Licence" (the brainstem's cards of another
+    section's structures; their "From" stays open, since it holds the link to that section), "Human Connectome Project" (the DBS cards' data terms), "Checked by this project's pipeline";
+  - "Not shown";
+  - what this project measured: "Measured on this model / on this CT / in this model", "On this model", "Another
+    ear", and every heading with "(measured …)": the spine level card's canal, foramen, foramina transversaria,
+    pedicles, lateral masses and high-riding artery, the cortex card's borders, Desikan-Killiany regions, DBS areas and
+    tract ends, the tract card's ends and shell, the skull base card's "Near", "In the model's bone", "At the skull base".
+- **What stays open:** everything else. Among it, by judgement: "Position" (with "Measure positions from here"),
+  "Volume", "Centroid, MNI (mm)", "Surface area", "Lobe", "Labels", "Labelled landmarks", "In regions", "Nuclei in this
+  model", "Level (moved … mm in the model)", "Cortex highlighted", "The atlas", "This one", "The view", "Entry"; and the
+  sections that hold sourced claims and a read-out in one body (the skull base views' sections with "Measured on this
+  model" under the claims or an "On this CT" paragraph; "The anastomotic veins"; "Another way in: Frazier's point"; the
+  ventricles' "The floor of the third ventricle"; the spine's "Disc below"). Their content was not rearranged.
+- **How:** `src/ui/fold.ts`. A card marks a part where it builds it: `tech('geometry', 'Geometry', h('dd', {}, …))` in
+  place of `h('dt', {}, 'Geometry'), h('dd', {}, …)`; nothing is decided from a heading's words at run time. The heading
+  becomes `<dt class="fold"><button type="button" class="fold-btn" aria-expanded aria-controls data-fold="kind">`, the
+  body keeps its place as the `<dd>` (an id, `class="fold-body"`, `hidden` while closed): the list stays a valid `<dl>`.
+  The chevron is CSS, in the card's left margin, so folded and open headings start in one line. `FOLD_KINDS` in that
+  file lists the 32 kinds with the headings of each.
+- **Remembered by kind, not by card:** with "Geometry" opened once, every card's Geometry is open, in every section,
+  until it is closed (`localStorage`, one key for the site: `dbs-atlas-folds`, a list of the opened kinds). Headings that
+  differ by what they name are one kind ("Foramen L4-L5 (measured)" and the root card's "Its foramen (…, measured)";
+  every "How … is drawn"). Two parts of one kind shown together open and close together. Without storage the choice
+  lasts for the page; a new visitor finds all closed.
+- **Find-in-page:** a closed body is `hidden="until-found"` where the browser has it (`onbeforematch`), plain `hidden`
+  elsewhere: the browser's search finds text in a closed part and opens it. `styles.css`'s `[hidden] { display: none
+  !important }` now leaves `until-found` alone. A part opened that way, or by a jump into it, is open for the visit only
+  (not stored). `window.find()` does not do this in Chromium, so the browser test sends the `beforematch` event itself.
+- **What points into a folded part:** nothing today (the jump rows' targets are a panel's blocks, `revealCard`'s are
+  cards, "Measure positions from here" is under "Position", the `data-measured` read-outs are in the open sections).
+  `jumpRow` (`widgets.ts`) and `revealCard` (`stage.ts`) call `unfoldAround(target)` all the same, so a target placed
+  in a folded part later is opened before it is scrolled to.
+- **Print:** folded bodies are printed (`@media print` in `styles.css`). The text version of the view and the saved
+  image do not read the cards and are as they were.
+- **Tests:** `tests/unit/fold.test.ts` (8, with a stand-in for the few DOM calls: the unit tests run without a
+  browser); `tests/e2e/fold.spec.ts` (9: closed for a new visitor in every section; opens and closes by mouse, Enter
+  and Space with the focus kept; an opened kind stays open on the next card, at another level, after a reload and in
+  another section; two of a kind together; a jump into a folded part opens it; `beforematch`; without storage; print;
+  and on a phone, in the sheet, with 44 px headings); `tests/e2e/fold.ts` has `openFold(scope, heading)` for a test
+  that must see or press something in a folded body (a text expectation needs no opening). Six older tests press or
+  read something that now lies in a folded part and open it first (`smoke.spec.ts`: the cortex syndrome, surgical
+  region and label cards, the cervical level's vertebral artery link; `audit-fixes.spec.ts`: the brainstem tract's
+  fit, the tract ends). No expectation was taken out; three were added (the list hidden before it is opened, the ends
+  hidden and then shown, each end's text read as shown). With `CI=1` here: 246 browser tests pass (237 and the 9 new),
+  640 unit tests (632 and the 8 new); `tsc` and `eslint` without errors.
+- **MacBook baselines:** none change. Every picture but one is of the 3D stage, which has no card; the full-page one
+  (`mobile-et`) shows the top of an indication card, which has no folded part.
+- **To decide (the user):** the kinds are by the heading's verb ("How … is drawn" is one kind for the needle, the shape, the craniotomy and "How
+  it is drawn here"); splitting one is a new key in `FOLD_KINDS` and the call site's first argument. The sections that
+  mix claims and a read-out stay open whole: folding the read-out alone would mean a second level of heading there.
+
 ## The percutaneous needle on Härtel's axis: v3 redrawn, the view taken off v1 (desktop, 2026-12-01)
 
 Branch `fix/hartel-needle` (off `main` at e8d7d76), nothing committed. Finding F1 of the review of 30 November
