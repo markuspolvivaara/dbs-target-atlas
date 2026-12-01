@@ -289,6 +289,86 @@ starts at the lateral geniculate body, but its loop reaches only 4 to 5 mm furth
 loading per view, side effects, geometry checks and browser tests in CI, a linter, figure export, isolate and
 per-structure opacity, slices under the cortex, the citation panel, keyboard control of the 3D view.
 
+## The percutaneous needle on Härtel's axis: v3 redrawn, the view taken off v1 (desktop, 2026-12-01)
+
+Branch `fix/hartel-needle` (off `main` at e8d7d76), nothing committed. Finding F1 of the review of 30 November
+(`.claude/review-opus-2026-11-30/FINDINGS.md`): the needle of the trigeminal neuralgia view ended at the "Meckel's cave"
+landmark, almost straight above the foramen ovale, not on the trigeminal impression that Härtel's axis starts from
+(Slettebø 2025, PMC12043756: from the middle of the impression on the petrous bone through the middle of the foramen
+ovale to the cheek). Scratch (scripts, logs, screenshots): `.claude/hartel-work/` in the main checkout.
+
+- **The rule (v3)** (`pipeline/skullbase_trigeminal.py`, `impression()`; `TIP_LIFT_MM`, `EDGE_RUN_MM`, `EDGE_FALL_MM`):
+  the trigeminal nerve's centre line in 0.1 mm steps, and under each point the bone's upper surface (the first bone
+  straight below). From the porus trigeminus (the nerve's point nearest the superior petrosal sinus, as the
+  decompression takes it) the surface is followed forward and backward until it falls away: an edge is where the
+  surface 0.5 mm further along the nerve lies more than 1 mm lower. In front that is the drop to the carotid canal (the
+  petrous carotid lies in it), behind the drop to the posterior fossa. The impression's middle is the surface point
+  below the middle of that run; the tip is 1.5 mm straight above it; the line runs from the tip through the foramen's
+  centre when that is clear of bone (it is), else through the clear part of the opening as before. v3's own division
+  of the bone into sphenoid and temporal bone cannot delimit the apex: it is drawn by rule and crosses the apex under
+  the nerve at y −11.3.
+- **The numbers (v3)**, before → after: tip (17.40, −1.22, −3.56) → (18.20, −11.78, −3.25); the impression's middle on
+  the bone (18.20, −11.78, −4.75), the nerve 3.3 mm above it; the apex's edges under the nerve at y −6.79 and −16.81
+  (10.3 mm of the nerve's run); foramen's centre to tip 11.82 → 16.75 mm (to the bone point 15.94); backward seen from
+  the side 16.0° → 51.7°, medial seen from the front 35.0° → 33.2°, from the vertical 37.1° → 54.9°; the line from the
+  bone point itself through the centre: 56.3° backward, 37.8° medial, 4.4° from the needle (the lift), and it would
+  cross 7.85 mm of the bone as drawn (the foramen's rim and the lip below it; none of the CT's above 300 HU). Tip to
+  the cave landmark 0 → 10.59 mm, to the porus 11.57 → 2.10 mm. Crossing 1.28 mm medial of the centre → through the
+  centre; room round the line 0.2 → 0.15 mm (tightest 3 mm above the crossing and 5 mm below it), so the shaft's least
+  radius is now 0.15 mm (`src/ui/skullbase-needle.ts`). Bone crossed 0; 0 crossings of the bone meshes. Within 6 mm
+  now: the trigeminal nerve 1.23 mm (at the tip), the middle meningeal artery 3.07, the petrous carotid 2.31, the
+  accessory meningeal artery 0 and the ganglion 0 (the line passes through both as drawn, 5.75 mm above the crossing),
+  V3 0.64; the cavernous sinus, its walls and V2 no longer. (The nerve and the ganglion are new in the list:
+  `NEAR_NAMES`.) Lateral aim: the line 28.7 mm in front of the bony ear canal at the eminence's height (22.1 before),
+  the eminence 16.5. Overview camera from elevation −35°, azimuth −45° (both at the grid's edge), 7.3° off square,
+  61 % of the needle's middle seen past bone.
+- **Checked against the CT** (in the step's log, `ctCheck`): the same rule on the CT's own bone above 300 HU gives the
+  middle (18.20, −11.78, −5.33), 0.58 mm below the bone field's; above 200 to 350 HU within 0.75 mm of it; above 400 and
+  500 HU the apex’s thin front margin drops out and the middle moves 0.8 to 1 mm back. The needle meets no CT bone (highest
+  118 HU); its outer 5.6 mm lie beyond the CT's data. The rule is steady: any fall from 0.6 to 1.5 mm gives the same
+  middle (`.claude/hartel-work/logs/sensitivity.log`).
+- **Against the review's check numbers**: its middle (17.5, −11.6, −4.9), 16.0–16.8 mm, 52–56° backward, 36.5–41°
+  medial. Here y and the distances agree (−11.78; 15.94–16.75 mm; 51.7–56.3°); x is 0.7 mm more lateral (the review
+  took the middle of x 15–20, this the nerve's centre line), which makes the medial angle about 3° smaller
+  (33.2–37.8°).
+- **v1 has no percutaneous view any more** (the owner's decision, 1 December 2026; v3's texts accepted as drafted the
+  same day). Z-Anatomy's nerve runs straight from the foramen to the pons, 12.6 mm above its petrous apex. The same idea
+  (the bone under the nerve where it passes over Z-Anatomy's own temporal bone, the middle of that 5.6 mm run) gives a
+  point on the apex's tip, (13.62, −9.74, −9.71), but from 1.5 mm above it no straight line through the foramen ovale is
+  clear of the bone (0 of 580 lines through the opening; the sphenoid between the foramen and the apex stands higher
+  than the line; a clear line first appears with the tip 5 mm above the bone). What the other choices would have given
+  is in `.claude/hartel-work/logs/v1_options.log`. Until then v1's needle ended on the nerve 12 mm beyond the foramen,
+  4.4° backward. Done as the decompression is on v1: no view (`groups.ts`: `percutaneousGroup()` needs a needle, and
+  v1's list no longer calls it), `"needle": null` in `sb-trigeminal.json` (`Needle.nullable()` in `trigeminal.ts`;
+  `crossCheckSb` fails on a v1 needle and on a v3 file without one), the reason on v1's Sources page beside the
+  decompression's (`V1_NO_PERC` in `trigeminal-text.ts`), a link to `g=trigeminal_percutaneous` on v1 opening the
+  default view under the page's note ("This link names the view …, which this section does not have: the nearest view
+  is shown instead"; `ui/linknote.ts`, nothing new). The only link the site makes to it is the Model chip on v3's
+  view, which carries the view's id to v1 as it does for every view; home, tours and jump rows never named it. Gone
+  with it: the step's `v1_tip()`, v1's `NEAR_NAMES` and tympanic membrane entry, `PERC_SUMMARY.zanatomy`,
+  `PERC_NOT_SHOWN.zanatomy`, v1's "How the needle is drawn" and "Illustrative" notes, v1's row in
+  `scripts/check-palette.ts`. **Kept in v1's file though no view of v1's shows them now**: its right foramen ovale's
+  landmark (`lm_foramen_ovale_r`, the left one mirrored; it is in `LANDMARKS` but labelled nowhere) and the foramen's
+  size (6.2 × 5.0 mm, 22.92 mm²); the step still measures both.
+- **Read-outs and text**: the card's read-out says where the tip is (1.5 mm above the impression's middle; its
+  distance from the porus and from the cave landmark) and tests the direction (the drawn line's two projected angles
+  against those of the line from the bone point itself, and the angle between them). The ear-canal read-out stays (a
+  position at one height). `PERC_SUMMARY`, `PERC_NOT_SHOWN`, "How the needle is drawn" and the Sources page say the
+  new rule (accepted by the owner as drafted).
+- **Tests**: `tests/unit/trigeminal.test.ts` has two new tests that fail on the old needle (the tip above the bone
+  under the nerve, near the porus, behind the cave landmark and the ganglion; the direction within 8° of the axis),
+  one that v1's file has no needle, and one that v1 has neither view, that a link to either falls back and what the
+  note would say; `tests/unit/skullbase.test.ts` counts v1's views without it; `tests/e2e/audit-fixes.spec.ts` reads
+  v3's new read-outs, and on v1 finds no chip, the note on a link to either view and both reasons on the Sources page
+  (v1's own percutaneous browser test is gone).
+- **Seen**: `.claude/hartel-work/shots/` (v3: default, lateral, frontal, along: the needle runs backward and up from
+  below the foramen to the petrous apex; v1: the fallback with its note, and the Sources page's two reasons; the
+  `v1-*-before-removal.png` files show v1's old needle).
+- **Left**: The drawn ganglion and the cave landmark lie about 10 mm in front of the impression this rule
+  finds, although the ganglion's card says it lies in a depression at the petrous apex: the ganglion is placed from
+  the foramina by published mean distances (`skullbase_v3_base.py`), not on the bone; not touched here. A labelled
+  point for the impression was not added. No picture baseline of the percutaneous view exists yet (`smoke.spec.ts`: to be added on the MacBook).
+
 ## Skull base v3: the tentorium refitted with its free edge (desktop, 2026-11-29 and 30) — round 2c built and kept, not committed
 
 Branch `feat/tentorium-refit` (off `main` at cdedcf0), nothing committed. The owner approved the refit on 2026-11-29
@@ -857,7 +937,8 @@ is merged.** The owner's decisions (2026-11-26):
 - **The decompression view is on v3 only.** On v1 Z-Anatomy's trigeminal nerve enters the front of the pons (its three
   divisions leave the nerve inside it); every line through v1's retrosigmoid craniotomy meets the pons 3–7 mm before the
   root, so none of it shows. v1's Sources page says so.
-- **The needle is Härtel's "trigeminal axis"** (Slettebø 2025, reporting Härtel: from the middle of the trigeminal
+- **The needle is Härtel's "trigeminal axis"** (as built then; on v3 replaced on 2026-12-01, "The percutaneous needle
+  on Härtel's axis" above) (Slettebø 2025, reporting Härtel: from the middle of the trigeminal
   impression through the middle of the foramen ovale to the cheek): the straight line from Meckel's cave out through the
   right foramen ovale, 40 mm on below it. On v3 the line through the opening's centre meets the greater wing's lip 4–10 mm
   below the foramen (the bone drawn from this CT shows only about a third of the opening the CT itself shows), so the
