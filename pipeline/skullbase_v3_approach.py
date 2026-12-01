@@ -26,6 +26,7 @@ Writes pipeline/data/build/skullbase-v3/approach.json (the cut bones, the bone r
 """
 from __future__ import annotations
 
+import gc
 import json
 import sys
 from pathlib import Path
@@ -1696,9 +1697,19 @@ def main(only: list[str] | None = None) -> int:
         res[ap["id"]].update({"how": ap["how"], "removedMl": M.ml,
                               **{k: ap[k] for k in ("bregma", "span", "keypoint", "measured", "corners", "guide", "root") if k in ap}})
         print(ap["id"], ": bones", sorted(cutb), "remeshed with them", sorted(touched - cutb), "removed", res[ap["id"]]["removedMl"], "ml")
+        # (each approach kept as its JSON text from here: all of them held as lists ran past the desktop's 6 GB cap; the
+        # file is written as json.dumps(res) would write it)
+        res[ap["id"]] = json.dumps(res[ap["id"]])
+        del bones, removed, M, ap
+        gc.collect()
     BUILD.mkdir(parents=True, exist_ok=True)
-    (BUILD / "approach.json").write_text(json.dumps(res))
+    (BUILD / "approach.json").write_text(approach_text(res))
     return 0
+
+
+def approach_text(res: dict) -> str:
+    """json.dumps(res), with entries already turned into JSON text taken as they are."""
+    return "{" + ", ".join(f"{json.dumps(k)}: {v if isinstance(v, str) else json.dumps(v)}" for k, v in res.items()) + "}"
 
 
 if __name__ == "__main__":

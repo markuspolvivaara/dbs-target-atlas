@@ -199,12 +199,12 @@
    "location": "the right frontal pole (not eloquent)",
    "nidusMm": 22.0,
    "nidus": {
-    "junctions": 247,
-    "plexiform": 456,
+    "junctions": 248,
+    "plexiform": 462,
     "fistulous": 1,
-    "measuredMm": 22.0,
+    "measuredMm": 21.9,
     "compact": true,
-    "movedOutOfBone": 1,
+    "movedOutOfBone": 5,
     "type": "compact"
    },
    "sm": {
@@ -223,9 +223,9 @@
     }
    ],
    "centreMm": [
-    12.9,
-    41.9,
-    53.8
+    12.8,
+    41.8,
+    53.7
    ]
   },
   {
@@ -248,12 +248,12 @@
    "location": "the left sensorimotor cortex at the central sulcus (eloquent)",
    "nidusMm": 42.0,
    "nidus": {
-    "junctions": 241,
-    "plexiform": 428,
+    "junctions": 249,
+    "plexiform": 448,
     "fistulous": 1,
-    "measuredMm": 41.7,
+    "measuredMm": 41.6,
     "compact": true,
-    "movedOutOfBone": 93,
+    "movedOutOfBone": 21,
     "type": "compact"
    },
    "sm": {
@@ -277,8 +277,8 @@
     }
    ],
    "centreMm": [
-    -19.9,
-    -34.6,
+    -20.0,
+    -34.5,
     78.4
    ]
   },
@@ -304,12 +304,12 @@
    "location": "the right occipital lobe, visual cortex (eloquent), reaching deep towards the vein of Galen",
    "nidusMm": 64.0,
    "nidus": {
-    "junctions": 247,
-    "plexiform": 432,
+    "junctions": 315,
+    "plexiform": 572,
     "fistulous": 2,
-    "measuredMm": 63.6,
+    "measuredMm": 64.0,
     "compact": false,
-    "movedOutOfBone": 11,
+    "movedOutOfBone": 17,
     "type": "diffuse"
    },
    "sm": {
@@ -339,8 +339,8 @@
    ],
    "centreMm": [
     13.2,
-    -71.4,
-    12.9
+    -71.2,
+    13.5
    ]
   },
   {

@@ -26,7 +26,7 @@ The owner's decisions (26 November 2026), which this follows:
  3. The MVD camera sits inside the posterior fossa along the tentorium-petrous corridor, aimed at the root entry zone:
     from the root entry zone along the line from the porus trigeminus to the superior petrosal sinus's lateral end (the
     petrous ridge), CAMERA_BACK_MM short of the first thing on that line (a drawn mesh with the retrosigmoid shape at 1,
-    or the rebuilt tentorium).
+    or the rebuilt tentorium) once it has left the pons (the root entry zone can lie a little inside the pons's surface).
 
 What it measures:
   landmarks  v3: "Root entry zone of the trigeminal nerve", right and left: the centre of the nerve tube's end at the
@@ -831,8 +831,18 @@ def mvd(M: Model) -> tuple[dict, dict, dict]:
     Cs = tube_centreline(sps)
     lat = Cs[0] if Cs[0][0] > Cs[-1][0] else Cs[-1]
     u = unit(lat - porus)
-    hit, hit_id = first_hit(rez + 0.3 * u, u, 160.0)
-    hit += 0.3
+    # the line starts where it leaves the pons: the root entry zone is the tube's end at the pons, and can lie a little
+    # inside its surface (on the hindbrain refitted round the tentorium's free edge, 0.3 mm), where the pons's own surface
+    # is the line's way out of it, not a thing on the line
+    t0 = 0.3
+    if pons.signed((rez + t0 * u)[None])[0] < 0:
+        out = pons.ray(rez + t0 * u, u, 20.0)
+        if not len(out):
+            raise RuntimeError(f"mvd: the line along the petrous ridge from the root entry zone does not leave the pons within 20 mm ({v2(rez)})")
+        t0 += float(out[0]) + 0.05
+    hit, hit_id = first_hit(rez + t0 * u, u, 160.0)
+    hit += t0
+    log['lineStartMm'] = r2(t0)
     tent = TT.Tentorium()
     tq = np.arange(0, 160, 0.25)
     P = rez + np.outer(tq, u)

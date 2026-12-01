@@ -2202,9 +2202,11 @@ test('a teaching tour: started from its approach, played through with Next and P
 // module plan A3 (the owner's decisions of 26 November 2026): trigeminal neuralgia's two views, the microvascular
 // decompression on v3 only and the percutaneous route on v3 and v1, from pipeline/skullbase_trigeminal.py's measurements
 type TnPose = { position: number[]; target: number[] };
-type TnFile = { mvd: null | { camera: TnPose; cisternalMm: number }; needle: { outer: number[]; tip: number[]; crossing: number[]; views: { along: TnPose; overview: TnPose } } };
+type TnFile = { mvd: null | { camera: TnPose; cisternalMm: number; arteries: { name: string; toRootMm: number }[] }; needle: { outer: number[]; tip: number[]; crossing: number[]; views: { along: TnPose; overview: TnPose } } };
 const tnFile = (prefix: string) => JSON.parse(readFileSync(new URL(`../../src/data/generated/${prefix}-trigeminal.json`, import.meta.url), 'utf8')) as TnFile;
 const tnCam = (page: Page) => page.evaluate(() => (window as unknown as { __atlas: { state(): { cam: { pos?: number[]; tgt?: number[] } } } }).__atlas.state().cam);
+/** a distance as the page prints it (fmtMm in src/ui/widgets.ts rounds half up: 3.65 → 3.7, where toFixed(1) gives 3.6) */
+const tnMm = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
 const tnNear = (a: number[] | undefined, b: number[], mm: number) => !!a && Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < mm;
 /** the needle's parts the viewer draws now (ui/skullbase-needle.ts) */
 const needleParts = (page: Page) => page.evaluate(() => {
@@ -2248,9 +2250,11 @@ test('trigeminal neuralgia (v3): the decompression opens inside the posterior fo
     'How the craniotomy is drawn (the retrosigmoid approach’s)', 'Not shown']) await expect(card.locator('dt', { hasText: t }).first()).toBeVisible();
   const readout = card.locator('[data-measured="tnRoot"]');
   await expect(readout).toContainText('Measured on this model');
-  await expect(readout).toContainText(`${T.mvd!.cisternalMm.toFixed(1)} mm along the nerve`);
+  await expect(readout).toContainText(`${tnMm(T.mvd!.cisternalMm)} mm along the nerve`);
   await expect(readout).toContainText('The camera sits inside the posterior fossa');
-  await expect(readout).toContainText('Superior cerebellar artery (fitted course): 2.7 mm from the root');
+  // (the measured distance, from the report: 2.7 mm before the tentorium refit of 29 November 2026, 1.3 after it)
+  const sca = T.mvd!.arteries.find((a) => a.name === 'Superior cerebellar artery (fitted course)')!;
+  await expect(readout).toContainText(`Superior cerebellar artery (fitted course): ${tnMm(sca.toRootMm)} mm from the root`);
   // the root entry zone, labelled on the right
   await expect(page.locator('.sb-item[data-id="lm_root_entry_zone_of_the_trigeminal_nerve_r"]')).toHaveCount(1);
   expect(g.external).toEqual([]);

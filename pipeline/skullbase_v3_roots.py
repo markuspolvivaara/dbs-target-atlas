@@ -82,7 +82,9 @@ ROUND_OFF = ("artery", "vein")   # kept off these too, as drawn
 ROUND_OFF_MM = 0.25        # the tube's surface this far off the brainstem and the vessels
 ROUND_JOIN_MM = 3.0        # the new course joins the routed tube where that stays this clear of the brainstem
 ROOT_SLANT_MM = 1.5        # the root joins the path over the surface this far along it
-ROUND_BOX_MM = 8.0         # worked out in a box this far round the stretch
+ROUND_BOX_MM = 10.0        # worked out in a box this far round the stretch (8 until the hindbrain was refitted round the
+#                            tentorium's free edge, 29 November 2026: the right nerve's first open point behind the brainstem
+#                            then lay 8 mm back)
 ROUND_SIGMA_MM = 4.0       # a step costs 1 + (distance from the fitted course / this)^2 (skullbase_nerves.SIGMA_MM)
 ROUND_SMOOTH_MM = 2.0      # the path smoothed along its length (Gaussian)
 ROUND_ROUNDS = 30          # ... in this many rounds, each followed by the push back out of the brainstem and off the vessels

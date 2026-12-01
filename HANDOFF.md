@@ -289,6 +289,513 @@ starts at the lateral geniculate body, but its loop reaches only 4 to 5 mm furth
 loading per view, side effects, geometry checks and browser tests in CI, a linter, figure export, isolate and
 per-structure opacity, slices under the cortex, the citation panel, keyboard control of the 3D view.
 
+## Skull base v3: the tentorium refitted with its free edge (desktop, 2026-11-29 and 30) — round 2c built and kept, not committed
+
+Branch `feat/tentorium-refit` (off `main` at cdedcf0), nothing committed. The owner approved the refit on 2026-11-29
+after the uncal view's geometry review found v3's tentorium 7–10 mm too low in front: the thin-plate spline was
+anchored only on the transverse sinuses, the straight sinus and the petrous crests, so in front it lay at the ridge's
+height (z ≈ −3); the free edge ran beside the mid-pons, the trigeminal nerve and the superior cerebellar artery ran over
+the sheet, and the medial temporal lobe lay beside the pons.
+
+- **The rule** (`pipeline/skullbase_v3_tentorium.py`, `free_edge()`; every number a named constant with its source or
+  "a choice"): seen from above, the edge is the convex outline of the midbrain widened by `EDGE_GAP_MM` 2.0 (the uncal
+  view's rule), the apex (the hind end of TopBrain's vein of Galen, label 35, where it ends at the straight sinus) and the
+  anterior clinoid tips (found on the CT by the cavernous step's box rule), the free margin running on to them and
+  crossing the attached border (Rai 2018, PMC6168052: it adheres to the anterior clinoid processes; the tips and the run over the attached border are the rule's choices). Its height beside the midbrain is Young 2018's incisural
+  plane (PMC5866870: Galenic venous confluence, here the vein of Galen's front end (2.35, −43.59, 22.23), to the base of the
+  dorsum sellae, found on the CT bone at the sella floor's height (0, −5.99, 3.23)), level in the frame: the frame is
+  rolled about 2.5–3° (left side higher), so the plane is about 0.8 mm off level at the edge. In front of the midbrain a
+  straight run to the clinoid, behind it one to the straight sinus's front end. Anchors every 3 mm along the edge, none
+  within 5 mm of an attachment anchor (where the edge crosses above the ridge the sheet follows the ridge). The footprint:
+  the old one with Z-Anatomy's own notch filled, minus the drawn notch.
+- **The owner's decisions:** the refit itself (29 November, after the uncal view's geometry review); keeping `VA_NEAR_MM`
+  in the hindbrain fit (29 November, below); after the hold in the fit and the snaps failed, retuning the tonsillar rule on
+  the plain refit (29 November, below); a second round with the geometry review's fixes (30 November, below).
+- **The assistant's choices in round 1 (29 November, under the owner's go-ahead for the refit; not the owner's own
+  decisions, though they were listed as such until 30 November):** (1) the CT's posterior cerebral arteries and basal
+  veins (v2's meshes of TopBrain's labels) are an upper bound: the sheet passes 0.5 mm (`VESSEL_GAP_MM`) under them, the edge beside the
+  midbrain lowered in rounds where needed (not widened); (2) a porus trigeminus: the crest anchors within 3 mm
+  (`PORUS_HALF_MM`) of where V crosses the ridge (`PORUS`, frozen from the shipped V) raised to V's top plus 1 mm (the
+  superior petrosal sinus not lifted: still under V there, a known residual); (3) Young's plane anchored across the notch
+  (`PLANE_STEP_MM` 4); (4) no "tent" pull on the hindbrain in the front band (`TENT_BAND_X_MM` 28, `TENT_BAND_Y_MM` −38 in
+  `skullbase_pfossa.py`), the sheet still a wall there; (5) dorsum base and confluence as above; (6) a noise control run
+  first.
+- **Circularity:** the midbrain the edge is drawn round is a tracked constant (`MIDBRAIN_OUTLINE`; `skullbase_v3_tentorium.py
+  outline <glb>` prints it). Round 1 used the midbrain shipped at cdedcf0: it moved 1.6 mm right, 0.9 forward, 1.1 up in
+  the refit and its right peduncle crossed the edge (176 vertices). Round 2 drew the edge round the round-1 midbrain (81
+  points): the midbrain then keeps 1.31 mm (plan) off the edge, but **the medulla's lower end swung 11 mm back and 4–5 mm
+  left** into the back half of the foramen magnum, 6–12 mm off both vertebral arteries (probes: the same with another
+  sampling seed, without the front band, with a notch round both midbrains; round 1's sheet gives the forward medulla).
+  The fit has no hold on the medulla in the foramen magnum (the cavity is shut above it; its hull is the same wherever the
+  medulla lies inside it). **Fix (the owner's decision, 2026-11-29; `skullbase_pfossa.py`):** `VA_NEAR_MM` 1.5 — the CT's vertebral arteries (TopBrain
+  23, 24) held within their radius plus 1.5 mm of the hindbrain's surface where they ascend on the medulla (`VA_NEAR_Z`
+  −33 to −16; RBF stages only); the fits before left them 0.8–1 mm off it there. With it the medulla is forward again
+  (its section centre at z −44: (−1.0, −27.5), before (−3.2, −27.4)) and the midbrain still 1.31 mm off the edge.
+- **The sheet as built** (content `c0926d47…`): 33 edge anchors, 37 plane anchors; notch widest 31.5 mm at y −31 (old:
+  Z-Anatomy's notch 39.0 mm at y −24, its apex at y −39, over the tectum), length 46.5 mm from the dorsum's base. Against the
+  literature (claims review, 30 November; Adler & Milhorat 2002, PMID 12066913, abstract only; Law 2026, PMC13739295):
+  the width is near Adler's mean maximum notch width 29.6 ± 3 mm and in Law 2026's simplified "large" 30–34 mm; the
+  length is about 2 SD under Adler's mean notch length 57.7 ± 5.6 mm (theirs from the dorsum's superoposterior edge to
+  the apex, ours from its base to the vein of Galen's hind end), so the apex at the vein of Galen may make the notch
+  short (for the owner); the edge below Young's plane by up to 6.4 mm on the
+  right (y −26 to −24; 4–6 mm from y −34 to −18) and 3.3 mm on the left (y −34), for the posterior cerebral arteries; the
+  porus crest raised from −3.5 to 0.99 (R) and from −3.3 to 4.94 (L). Over the footprint the sheet rose up to 9.3 mm and
+  fell up to 6.2 mm against the old one; the plane anchors and the two bounds moved it a median 0.43 mm (p95 2.4) against
+  the edge-only sheet of phase 1.
+- **Before → after** (old sheet against the meshes shipped at cdedcf0; new sheet against the refitted build): midbrain
+  over the sheet 323 vertices up to 10.4 mm → 0, inside the notch, 1.31 mm (plan) from the edge; V over the sheet R 30
+  (3.0 mm), L 26 (5.9) → 0 (its routed crossing 0.02 and 0.58 mm from the porus drawn; the right V's top 0.16 mm under the
+  raised crest: tight); the SCA's fitted course over the sheet in front (y > −40) R 37 (3.2) → 0 (behind, on the
+  cerebellum, 308 and 316 vertices up to 5.9 mm, as before: 339 and 299); the CT's left SCA 53 (8.6) → 0; posterior
+  cerebral arteries under the sheet 245 (1.8) and 387 (3.2) → 0; basal veins 1005 and 1152 (up to 8.7) → 0; internal
+  cerebral veins 505 and 554 → 0; no cerebrum under the sheet and no hindbrain over it (before the refits the new sheet
+  had 0.09 ml of cerebrum under it and 0.15 ml of cerebellum over it). Midbrain above Young's plane 0.56 → 0.61 (the
+  refitted midbrain is 5.98 ml, was 5.40). Cerebrum: the right temporal lobe's medial part rose (p95 5.0 mm, most 9.7 at
+  (20, −42, 12)), the left less (most 4.8); fit table median 0.686 (0.703), crossed triangles R 346 (582). Hindbrain: midbrain
+  a median 2.6–3.5 mm (right and up), pons left median 4.2 (its upper lateral part 8 mm down), cerebellar hemisphere left up
+  to 9.8 mm down beside the pons (the front band freed), vermis up to 4.8 up, medulla median 2.3–2.7; table median 0.499,
+  CT cistern inside the model 1.1 % (0.4 %), fourth-ventricle fluid outside 13.8 % (15.8 %). Tumours: Koos 2 0.15 → 0.64 ml
+  (it now pushes the cerebellum, tonsil, vermis, superior cerebellar peduncle and the lateral pontine branches: five new
+  copies), Koos 3 now pushes XI; petroclival meningioma 8.09 → 7.90 ml, foramen magnum 3.49 → 3.95.
+- **Other code changes on the way:** `skullbase_v3_approach.py` keeps each approach as its JSON text (all held as lists ran
+  past the 6 GB cap after four approaches; the file is byte-identical, checked); `skullbase_v3_roots.py` `ROUND_BOX_MM`
+  8 → 10 (the right trochlear nerve's first open point behind the refitted brainstem lies 8 mm back); `skullbase_v3.py`
+  validate checks the edge (`edge_report`: the midbrain inside the notch and ≥ `EDGE_GAP_MIN_MM` 1.0 off the edge, V under
+  the sheet and crossing within the porus, the posterior cerebral arteries and basal veins over it);
+  `skullbase_brain.py` `CLEAR_ROUNDS` 6 → 12 (on the refitted sheet one vertex of the left occipital pole, by the
+  confluence, was left 0.025 mm inside the superior sagittal sinus after 6 rounds and the finalize failed 1341/1342; at 12
+  it is 0.011 mm off it; the right hemisphere clears sooner and is byte-identical; the fit itself does not depend on it,
+  so its cache was reused under the new key; the left frontal lobe, cingulate gyrus, medial wall and occipital lobe moved
+  up to 0.45 mm (the medial wall 1.5 mm at one vertex), and the tuberculum meningioma's mesh up to 0.32 mm).
+- **Runs** (each under `systemd-run … MemoryMax=6G`, one at a time; wall time, peak RSS): tentorium 16 s 3.05 GB; brain
+  301–369 s 2.93 GB; pfossa 148–190 s 1.93 GB; v3 154–168 s **6.15–6.18 GB (at the cap)**; cavernous 8 s 0.9; skull
+  279–291 s 4.6; approaches 218–230 s 5.9 (after the change; before it OOM-killed); endonasal 186–195 s 4.7–4.9; roots
+  9 s 1.6; chiasm 26 s 0.5; tumours 73–75 s 5.0; herniation 5981 s 1.33 GB (the retuned rule; 727 s and 85 minutes
+  before, failing); compress 20 s 0.4; v3 finalize 22 s 2.6; trigeminal 42 s 0.7; CT openings 31 s 2.8; CT finalize 1 s;
+  vascular 8 s 1.0, its compress 4 s, finalize 1 s; ventricles refresh and `manifest.py` under 1 s; `npm run build` 6 s
+  0.7; vitest (4 workers) 33 s 0.4. Probes: the reach grids about 80 s a setting (0.83 GB), the solvers 10–12 minutes,
+  one pass of the checks 1.5 minutes (1.3 GB).
+- **Noise control run** (main's modules, the cached fits; v3 cav skull appr v3 cav endo chiasm tumours): 232 of 238
+  build GLBs byte-identical; only the tuberculum meningioma (0.58 mm) and its four brain copies (≤ 0.09 mm); the build's
+  PICA herniation copy is deleted by `skullbase_v3.py` (known). The real run changed 188 build GLBs (all bones and
+  approach copies re-meshed after the carve round V2 and VI, the brain, the hindbrain, the routed nerves and copies).
+- **The tonsillar herniation on the refit.** With the rule as shipped, `skullbase_v3_herniation.py` failed on the
+  refitted hindbrain: its search ended at a 20 mm descent with the tonsils' lowest points on average 3.3 mm below McRae's line (they reach less the deeper they are sent: at a 10 mm descent 6.77 left and 2.70 right; the CANAL_TILT comment's "at most 6.8 and 3.1" is per side over the descents probed), the right
+  tonsil's herniated part 0.87 mm off the medulla however far it was pressed. At rest the refitted tonsils' lowest points
+  lie 1.45 (left) and 1.19 mm (right) above the line (cdedcf0: 0.91 and 0.42), and the right tonsil's lower pole lies
+  further out and back, over the foramen's posterolateral rim (x 6.7 to 14.8, y −47 to −38): a path straight down meets
+  the bone within 1.5 mm (median), one drawn in towards the midline and forward as well is clear for 16 mm. Tried in
+  turn on the owner's word, and dropped:
+  1. a hold term in the fit keeping the tonsils at cdedcf0's place: they stayed up to 1.61 mm off it, the hemispheres and
+     the pons moved up to 7.3 mm against the fit without it, and the midbrain came 1.00 / 0.62 mm off the edge (1.31
+     without);
+  2. the tonsils snapped back to cdedcf0's place after the fit, what lies near them moved with them over a fade: at
+     10 mm the correction (up to 5.35 mm) squeezed the tissue beside it to 11 % of its volume and turned triangles of the
+     biventral lobule and the pons over; at 20 mm the least was 53 %, but the rule's solvers still reached only
+     6.03 / 4.92 mm, the press past its 14 mm;
+  3. the medulla below z −28 snapped as well (held whole it folded the fourth ventricle): solvers 8.42 / 7.58 mm, press
+     4.48 / 4.48, but the full step (85 minutes) failed: after 40 hold rounds 7 points of the left hemisphere at fault
+     (where the fade had moved it 3 to 5.7 mm), and the next round's press left the left tonsil 0.46 mm off the medulla
+     (its limit 0.45).
+- **The owner's decisions on the tonsillar view (29 November):** `VA_NEAR_MM` stays in the fit (above); the snaps are dropped
+  (`snap_shipped`, `snapfile`, the `SNAP_*` constants and `pipeline/skullbase_pfossa_snap.json` removed, so that the fit
+  is round 3's with the front band and `VA_NEAR`) and the tonsillar rule is retuned on the plain refit. The build was
+  brought back to round 3 by running `skullbase_pfossa.py` again (its meshes' positions byte-identical to round 3's saved
+  build; only the retrosigmoid view's targets differ, by up to 0.11 mm, as `approach.json` came from the last chain) and
+  then v3 → tumours.
+- **The retune** (`pipeline/skullbase_v3_herniation.py`, each value with its reason in a comment; kept: `DESCENT_MM` 8 on
+  McRae's line, each tonsil within `TIP_TOL_MM` 1, every check and its limit, `FORWARD_MM` 3, `REACH_MM` 20, the press
+  and its limits, `HOLD_ROUNDS` 40, `OUTER_ROUNDS` 4): **`CANAL_TILT` 0.4 (new; 0 before)**, the way the tonsils go down,
+  fitted along the back of the medulla, turned forward 0.4 mm per mm down (22°), so that they go in under the posterior
+  rim (`medulla_back` returns it; the report's `params.down` is (0, 0.34, −0.94), was (0, 0, −1), and `params.canalTilt`
+  is new); **`SQUEEZE` 0.25 → 0.5**, drawn in towards the midline, off the posterolateral rim; **`SIDE_SLOPE` 0.8 → 1.2**,
+  so that the right tonsil's free medial part shears past its lateral part held on the rim (the closing bound
+  BEHIND/2 + √(BEHIND²/4 + SIDE²/4) goes from 0.65 to 0.83, under `CLOSING_AIM` 0.85). Probes (L / R mm below the line;
+  the first pass of the checks, before any hold, where run):
+
+  | setting | L / R | first check pass |
+  |---|---|---|
+  | as shipped, descent 10 | 6.77 / 2.70 | 644 points at fault, 8 pairs closing, 17 flips |
+  | `FORWARD_MM` 5 to 7, `SQUEEZE` 0.25 to 0.55 (moves only) | ≤ 9.8 / ≤ 6.5, the right less the deeper | — |
+  | forward per side only (the right 8 to 11 mm) | 5.7–9.2 / ≤ 6.2, the right against the medulla | — |
+  | tilt 0.3, `SIDE_SLOPE` 1.2, `FORWARD_MM` 5, `SQUEEZE` 0.4, solved | 9.76 / 6.17 | — |
+  | tilt 0.4, `SIDE_SLOPE` 1.2, `SQUEEZE` 0.8, solved | 8.66 / 7.28 | 1453, 1030 (closing up to 1.45), 169 |
+  | the same with `SIDE_SLOPE` 0.8 | 8.67 / 6.67 | 896, 212, 59 |
+  | tilt 0.4, `SIDE_SLOPE` 1.0, `SQUEEZE` 0.5 | 9.08 / 6.96 | 883, 183, 58 |
+  | **tilt 0.4, `SIDE_SLOPE` 1.2, `SQUEEZE` 0.5** | 9.09 / 7.34 (descent 11.5) | 944, 326, 74 |
+  | the same with `FORWARD_MM` 5 | 8.67 / 7.04 | 1106, 353, 81 |
+  | tilt 0.5, `SIDE_SLOPE` 1.2, `SQUEEZE` 0.4 | 8.91 / 7.06 | 1023, 199, 52 |
+
+  The full step on the chosen one (100 minutes, 1.3 GB): descent 10.85 mm, round 0's 40 holds left 7 pairs closing,
+  round 1 clean after 2 (press 0.22 / 0.44 mm); written, its six items. Against cdedcf0's report: the tips at full
+  8.67 / 7.24 mm below the line (8.14 / 7.84); the descent along the canal 10.85 (9.84); the press 0.22 / 0.44 (3.94 /
+  7.11); the medulla gap at rest / full / least 1.58 / 0.41 / 0.41 (1.68 / 0.43 / 0.43), below the line 0.41 / 0.43
+  (0.45 / 0.43); McRae's line 36.4 mm (35.96; the basion found 0.6 mm further right and forward on the re-meshed
+  bone); the copies' largest moves tonsil 11.4, hemisphere 7.13, vermis 6.93, the PICA's fitted course 9.71, TopBrain's
+  PICA 0.93 (10.91, 5.41, 5.25, 9.69, 0.81); points cut short 7143 (6539), held by the checks 9379 (8414); closing 0.84
+  (0.83), stretch 3.20 (3.01), the tubes' triangles turned over 23 (10), tissue slivers 51 (98); bone 0.33 mm (0.32);
+  still no triangle turned over, nothing entered, no path crossing, the PICA outside the moved tonsils; 140 walls (141);
+  the cameras moved 0.6 (from behind) and 4.8 mm (from the side).
+- **Finished in round 1** (after the herniation): the brain fix above and `brain v3 cav skull appr v3 cav endo chiasm tumours`
+  again (the herniation's inputs unchanged: only the left cerebrum, `brain.json`, the tuberculum meningioma and
+  `tumour_items.json` changed, all far above the tentorium from every moving point; the build's PICA copy, which
+  `skullbase_v3.py` deletes, put back from the herniation's own output); `compress.mjs skullbase-v3` for the 175 shipped
+  files whose build file differs from cdedcf0's or is new (`to_compress.py` in the scratch folder), then the five the
+  brain fix changed; shipped files put back where every vertex and target lies within 0.06 mm of main's (2:
+  `sb_posterior_inferior_cerebellar_artery.glb`, `tb_basilar_plexus.joined.glb`); `skullbase_v3.py finalize` 1342/1342
+  (166 shipped GLBs changed, 7 new: the Koos 2 tumour's five copies, Koos 3's XI, the medial pontine branches cleared;
+  the plain medial pontine branches file deleted as stale; `endonasal.bin.gz`); `skullbase_trigeminal.py`
+  (`sbv3-trigeminal.json`, and `sb-trigeminal.json`, which reads v3's tentorium: v1's needle tip moved 0.25 mm, its
+  outer end 0.33); `skullbase_ct_openings.py` and `skullbase_build.py ct finalize` 228/228 (`sbct-manifest.json`: five
+  routed nerves' distances from the fitted courses by 0.1–0.6 mm); `vascular_build.py`, its compress (136 files
+  changed, 94 within 0.06 mm put back, 42 real: the v3 courses of the SCA, AICA, PICA and pontine branches, the veins of the refitted cerebrum (Labbé, insular, the
+  middle cerebral veins, Trolard), the petrosal and cavernous sinuses, the AVMs' nidus, feeders and drainers; the
+  arterial phase 1.73 → 1.84 s) and finalize (OK); `ventricles_build.py refresh` 215/215; `manifest.py` (it also brings
+  `manifest.json`'s S1 dark colour to `palette.json`'s #AE7B63, stale on main); `npm run build`.
+- **Unit tests in round 1** (`vitest run --maxWorkers=4`): 625 of 629 at first. Updated as measured: `tests/unit/skullbase.test.ts`
+  MC-10 (the routed XII a median 5.7 mm on the left from the fitted course, was 5.8) and AP-08 (v3's anterior spinal
+  artery ran 5.5 / 8.7 mm past the refitted medulla's end, was 5.8 / 8.99); then 627 of 629. The two left, fixed after:
+  1. `tests/unit/brain-herniation.test.ts`, "each copy at rest is its original": the shipped copy of the PICA's fitted
+     course lacked one vertex of the original's right half 0.073 mm from the rest (limit 0.02), at (8.21, −72.72,
+     −38.19), on a fan of six triangles without area (in the build three have none and three under 5e-7 mm²); compress's
+     second `cleanTriangles` dropped them in the copy only, its quantisation box taking in the morph target (in the
+     original they reach no area only at the encoder's own quantisation, after it). Both files recompressed from the
+     build come out byte-identical, so it is not the rebuild. **Fix:** the test compares the points each file draws
+     (those of triangles with any area), not every vertex; compress.mjs unchanged (a change there would recompress every
+     section differently).
+  2. `tests/unit/trigeminal.test.ts`: the MVD camera stood 2.56 mm behind the root entry zone (the root 9 % visible). The
+     root entry zone (the routed nerve's end at the pons) now lies 0.3 mm inside the refitted pons's surface, and the
+     ray along the petrous ridge "met" the pons on its way out of it, at 0.39 mm. **Fix** (`skullbase_trigeminal.py`
+     `mvd()`, the rule kept): the line starts where it leaves the pons (`lineStartMm` 0.49 in the log); its first thing is
+     then the tentorium at 33.2 mm (the temporal bone at 48.9), the camera 30.25 mm from the root (cdedcf0 32.75), the
+     root 95 % visible (76 %). v1's `sb-trigeminal.json` is unchanged by it.
+- **Front end in round 1:** the report's numbers flow into the card and the slider's note (50 % narrower, 10.85 mm along the canal,
+  1.20 beside, the tips 8.7 / 7.2 mm, 7143 cut short, 9379 held). Prose the refit and the retune made untrue, rewritten:
+  the tonsillar card's "How the shape is drawn" (the way down now "turned forward by 0.4 mm for each mm down … 20°
+  forward of straight down, so that they pass in under the foramen magnum's posterior rim"; `params.down` and
+  `params.canalTilt` added to `src/skullbase/herniation.ts`'s schema); the posterior fossa's method in
+  `src/ui/skullbase-atlas.ts` (the vertebral arteries held on the medulla, from `pfossa.fit.vertebralOffMedullaMaxMm`; the
+  free edge drawn by rule; no pull up to the sheet in front beside the pons); the Sources page's tentorium paragraph in
+  `src/ui/skullbase-pages.ts`, which said the free edge was Z-Anatomy's (now the rule, from the report's
+  `brain.tentorium.freeEdge`, added to the schema in `src/skullbase/index.ts`); and `tests/unit/tentorium.test.ts`'s
+  comment, with checks on the free edge's anchors and the notch's size. Young 2018 and Rai 2018 are cited there: a new
+  list `src/skullbase/method-refs.ts` (`SB_METHOD_REFS`, details from Europe PMC), listed on the Sources page and in
+  `src/data/all-references.ts` as `skullbase-method` (13 lists). The e2e test reads its numbers from the report
+  (`36.4 mm`, `the left 8.7 mm below it`); no literal string changes.
+- **Round 2 (30 November, the owner's choice after the geometry review; renders and scripts were in the session scratchpad,
+  lost in the reboot below).** Before →
+  after, item by item (before: round 1 as above; after: round 2 as built):
+  1. **The outline** (the review's main finding: the notch sat 4 mm right of the midline, at y −30 the edge at x +19.8 and
+     −11.7, because `MIDBRAIN_OUTLINE` was the hull of the whole refitted midbrain, whose widest part, the peduncles' top
+     at z ≈ 21, lies inside the cerebrum). Now `outline()` takes the midbrain's section within `OUTLINE_BAND_MM` 2.0 of
+     Young's plane (a vertex further above or below the edge than `EDGE_GAP_MM` keeps that gap whatever its plan
+     position), mirrors it about the line from the apex to the dorsum's base and joins it to itself. Round 1 of the outline
+     (from the first refit's midbrain: section half-widths left 8.62, right 15.78 mm) held: the refitted midbrain's section
+     is left 9.45, right 15.85 mm and keeps 1.43 mm (seen from above) and 3.03 mm (3D) off the edge, none of it through
+     the sheet, so no further round (validation: `edge_report` now checks the band section in plan and every vertex in
+     3D). The notch is centred (the edge at y −30 at x +17.7 and −17.6, its middle +0.1 mm; −0.5 at y −18), 35.5 mm at its widest (y −29; before 31.5, centred +4.0), edge x at y −30
+     +17.7 / −17.6 (+19.8 / −11.7). The review's checks rerun: the whole midbrain's plan gap to the edge 0.96 mm at its least, at (15.3, −22.8, 16.7), 5 mm over the plane (round 1: 1.38 at the peduncle top), none outside the notch; the midbrain inside the cerebrum 790 vertices, up to 7.7 mm (1023, 8.6); the right medial temporal lobe in the notch below the edge 0 vertices (69, up to 7.0 mm), the left 33, up to 4.8 mm at (−15.6, −25.4, 6.4) (3: the mirrored notch is 6 mm wider on the left); the temporal lobe to the pons R 1.55 mm (0.40), L 2.03 (5.76); the right edge against the pons: the pons's top 4.2–5.9 mm under an edge at z 5.5–11.8 from y −36 to −18 (round 1: 1.9–2.4 mm over it at y −21 to −18), the least 3D gap 1.20 mm (1.61); the edge's lowering for the vessels near it up to 8.9 (R) and 9.3 mm (L), behind the midbrain for P3–P4 (6.4 and 3.3).
+  2. **The front band** (`TENT_BAND_X_MM` 28 → 19, `skullbase_pfossa.py`): the left band's gap from the hindbrain's top to the sheet a median 1.8 mm (11.4), the right 2.4 (2.9); the space the hindbrain left on the left 725 mm³ (1993), HU median 44, 5 % under 27 HU (it is still tissue on the CT, but a third as much); CT fluid in the cerebellopontine angles inside the model L 5.7 %, R 4.3 % (4.5, 3.5).
+  3. **The vein of Galen and P3–P4** (`ABOVE_MESHES` + `sb_posterior_cerebral_artery_p3_p4`, `sb_great_cerebral_vein_of_galen`;
+     the hindbrain fit's vessel set + labels 21, 22, 35 and their drawn surfaces). The vein of Galen lies in the notch's
+     apex: the notch's hull takes in its label's outline widened by `VESSEL_GAP_MM` (lowering the sheet under it would have
+     fought the straight sinus's anchors 0.8 mm away). P3–P4 lies 6–15 mm from the edge's anchors over the cerebellum, where
+     lowering the edge could not reach it (tried: the edge went 15–20 mm under Young's plane and the bound still missed by
+     1.8 mm); so beyond `EDGE_BOUND_REACH_MM` of the edge the sheet has anchors of its own under the vessels (kind 5, one
+     per cell, lowered in rounds; 24 of them). Under the sheet now: P3–P4 0 vertices (L 1172 up to 6.7 mm, R 1418 up to 7.2), the vein of Galen 0 (564 and 319, up to 6.7); inside the cerebellum: P3–P4 0 (683 of 1693 sampled, up to 3.4 mm), the vein 0 (301); P1–P2 and the basal veins still 0 under. The bound took all 60 rounds and leaves the sheet at least 0.35 mm under every vessel vertex (its aim 0.5, miss 0.15). The culmen gave way under the vein of Galen: the vermis's top behind the midbrain at y −47 is at z 10.6 (22.7), at y −44 12.6 (16.6).
+  4. **The porus**: `porus()` takes the nerve's top at its crossing section (its vertices within 1 mm of the crest), not
+     the highest vertex within 3 mm (which took in the nerve rising towards the pons). `PORUS` refrozen twice, from the
+     nerve as routed: R (17.43, −12.98, −0.01) → (17.41, −12.99, 0.39) → (18.0, −13.47, 0.07); L (−15.38, −11.34, 3.94)
+     → (−15.72, −11.81, 0.17) → (−15.93, −11.96, 3.08). The nerve's gap under the sheet at the porus R 1.39, L 1.40 mm (aim 0.5–1.5; round 1 R about 1.0, L 4.3), its crossing 0.02 and 0.67 mm from `PORUS`. The left porus's 69° slope at (−18, −14) is gone; the steepest within 15 mm of the edge is now 67.8° at (7, −47), behind the midbrain, where the sheet dips under P3–P4.
+  5. **The code review's items**: (a) the right anterior clinoid: `CLINOID_BOX` widened to ((9.5, 19), (−6, 12), (7, 15.5))
+     and read back from its front in 0.5 mm slices; on the right the clinoid runs on as a bony bridge to the posterior
+     clinoid (thinnest at y −1.5 to −2.0, about 1 mm²), so its tip is the centre of that waist, (10.75, −2.0, 8.75) (was
+     the box's corner (11.0, 0.0, 8.5)); the left one ends (−12.5, 3.0, 10.5, unchanged); the step fails if the tip lies on
+     a face; `skullbase_v3_cavernous.py`'s own landmark keeps the old box; (b) the incisural-plane anchors kept
+     `EDGE_CLEAR_MM` from the attachments' anchors: `anchorMissMm.max` 0.73 (0.81); (c) the edge's lowering tapers to 0
+     at the clinoid tips (it was held at the last anchor's value over the front runs), and the run behind the midbrain
+     fails if the straight sinus's front end is not behind it; (d) the fitted notch's fill: its seed bounds-checked, and it
+     fails if it reaches the raster's border or exceeds `NOTCH_FILL_MAX_CM2` 12 (it is 8.5 cm²); (e) `content_hash` takes
+     in `kind`; (f) `between()`'s cerebrum under the sheet with no cerebral vertex under it: the voxels lie in two blobs at
+     the right free edge ((11..18, −43..−36, 13..21) and (18..22, −35..−27, 6..12): 108 of 112), where the temporal lobe's
+     surface lies in the notch on one side and over the sheet on the other, so its solid passes under the edge's lip
+     between its vertices; the measure is right and is kept, with the part within `EDGE_NEAR_MM` 3 of the edge reported
+     apart (`cerebrumUnderSheetNearEdgeMl`, `cerebellumOverSheetNearEdgeMl`). Measured: `cerebrumUnderSheetMl` 0.06 (0.11), all of it within 3 mm of the edge, the deepest 3.8 mm (4.2).
+  6. **The SCA's fins** (`tb_superior_cerebellar_artery_fitted_course.joined.glb`): made by `skullbase_v3_clearance.py`'s
+     pose push (`lift_posed` → `push_out`), where the fitted course runs inside the hindbrain in the fissure between the
+     cerebellum and the midbrain and its points are pushed out different ways; the plain mesh and the brainstem lift have
+     none. Round 2's hindbrain leaves the right one none (was 9 triangles, 30 mm², the one in the MVD view) and the left 18
+     triangles, 32.7 mm² (was 46, 138 mm²; main 16, 29 mm²: main's own). Pushing each ring as one (its centre along the
+     gradient, the push spread along the vessel) was tried twice and tore it worse (102 triangles, 144 mm²; on round 1's
+     geometry 176), and more smoothing (`PUSH_SMOOTH` 20, 40) changed nothing: the clearance is unchanged. (Build files: no other fitted course gained fins; the PICA's fitted course has had long triangles since main, 222 and 309 there, now 208 and 292, not part of this item.)
+  7. **The notch's length both ways** (`edge_summary`): 46.5 mm seen from above along y from the dorsum's base
+     (`notchLengthMm`), 49.9 mm in 3D from the dorsum's superoposterior corner (`dorsumCorner` (−1.0, −6.49, 7.23),
+     `notchLengthAdlerMm`, Adler's way; their mean 57.7 ± 5.6).
+  - **Also needed:** the medulla's lower end swung back again with round 2's sheet (10–13 mm at z −56 to −40, the vertebral
+    arteries 6–9.5 mm off it; not the front band nor the new vessels: probes with either undone gave the same), and
+    `vessel_end.py` failed on it (the cut 5.35 mm off flat). `skullbase_pfossa.py` `VA_LOW_Z` −45, `VA_LOW_MM` 3.0: below
+    `VA_NEAR_Z` the vertebral arteries are held within their radius and 3 mm of the hindbrain (round 1 left them 1.7 to
+    2.6 mm off there); the medulla came forward again (its section centre at z −46 (−2.2, −28.2); round 1 (−0.6, −28.7), main (−3.1, −29.2), swung (0.7, −44.8) at z −56; the right artery 3.8–5.6 mm off it at z −46 to −38; `vertebralOffMedullaMaxMm` 3.36).
+- **Runs in round 2** (each under the 6 GB cap, one at a time; wall time, peak RSS): tentorium 20–21 s 3.05 GB; brain
+  376–380 s 2.93; pfossa 155–202 s 1.93–1.94 (the probes of the medulla 110–126 s); v3 155–161 s 6.15–6.18 (at the cap);
+  cavernous 8 s 0.9; skull 277–279 s 4.6; approaches 208–215 s 5.9–5.95; endonasal 186 s 4.8 (139 s when `vessel_end.py`
+  stopped it); roots 9 s 1.5; chiasm 26 s 0.5; tumours 75 s 5.3; herniation 98 minutes 1.3 (stopped); the tonsillar probes
+  about 100 s a setting 1.3; the review's checks 1–30 s, up to 1.1 GB.
+- **The tonsillar herniation on round 2: it fails, and no retune within the freedom given passes (stopped here).** With
+  round 1's retune the solvers reach the mean depth at a descent of 13.91 mm (10.85 in round 1), no press; round 0's 40
+  holds take the mean depth from 8.00 to 5.23 mm (7 points held still stay at fault from round 18 to 39: the hemisphere
+  and vermis at (−0.2, −54.7, −27.1), the right hemisphere and the PICA's fitted course at (10, −60.3, −25)), and the next
+  round's solver reports "the tonsils reach only 4.89 mm below McRae's line however far they are moved": stopped (98
+  minutes). Probes on round 2's geometry (moves only, the first pass of the checks; L / R mm below the line):
+
+  | setting (`CANAL_TILT` / `SQUEEZE` / `SIDE_SLOPE` / `FORWARD_MM`, descent) | L / R | first check pass |
+  |---|---|---|
+  | as shipped (0 / 0.25 / 0.8 / 3, 10) | 7.47 / 2.31 | 328 at fault, 2 closing, 6 flips |
+  | round 1's retune (0.4 / 0.5 / 1.2 / 3), 11 | 8.70 / 5.64 | 624, 185 (max 1.50), 50 |
+  | the same, 13.9 (the solver's) | 10.25 / 5.74 | 695, 190 (max 1.59), 46 |
+  | 0.4 / 0.25 / 1.2 / 3, 12 | 9.53 / 5.85 | 704, 60, 34 |
+  | 0.2 / 0.5 / 1.2 / 3, 12 | 9.65 / 4.82 | 540, 138, 30 |
+  | 0.4 / 0.8 / 1.2 / 3, 12 | 9.35 / 5.73 | 1132, 589, 100 |
+  | 0.6 / 0.8 / 1.2 / 3, 12 | 8.79 / 5.19 | 1176, 532, 105 |
+  | 0.5 / 0.8 / 1.2 / 5, 12 | 8.49 / 4.93 | 1173, 556, 112 |
+
+  What blocks it: the right tonsil sits 1–2 mm further right than in round 1 (x 2.9 to 20.7, was 0.5 to 20.9; the left
+  tonsil now reaches x +1.2), and its lateral lower part lies on the foramen's posterolateral rim: a vertex at (7.87,
+  −43.29, −41.13) has no clear path at all (in round 1 the one holding it had 1.38 mm), and through `SIDE_SLOPE` it holds
+  the rest of the tonsil to 5–6 mm. It is also already against the medulla (gap 0.27–0.30 mm at these descents), so more
+  forward, more squeeze or more tilt does not free it (a path in towards the midline, forward and down in equal parts is
+  clear for 16 mm, but the field cannot give the rim's points that without moving the rest of the cerebellum as far). The
+  build's tonsillar items (`herniation_items.json`, six) and their GLBs and `sbv3-herniation.json` are round 1's, made from
+  round 1's hindbrain: stale against round 2's originals.
+- **State at the end of round 2 (30 November, before the reboot):** the build folder held round 2 through the tumour step
+  (the sheet `a4ef35ab…`), its tonsillar items round 1's; `public/assets` and `dist/` held round 1's finished build.
+  Round 2's build folder and generated JSON were saved again after the reboot (`.claude/refit-work/snap/round2/`).
+- **The reboot (30 November, afternoon).** The desktop rebooted and `/tmp` was lost, with the session scratchpad: every
+  scratch script, log and backup named above (`research-a5/tentorium-refit/…`, `review-refit-geometry/`, `review-rerun/`,
+  `snap/round1-final/`, `snap/stale-cleared/`). Round 1's whole-build backup is gone; main's shipped state is in git
+  (`git show cdedcf0:<path>`, decoded with `pipeline/glb_dump.mjs`). The work folder is now in the repo, untracked:
+  `.claude/refit-work/` (`PROGRESS.md`, a line per step; `snap/round2/`; `scripts/`, the checks recovered from the
+  session's transcript with their paths moved; `checks/accept.py` and its results `accept-round2.json`,
+  `accept-final.json`; `logs/`; `out/`).
+- **Round 2b: why the tonsils failed (the cause probes, 30 November).** Each variant fitted the hindbrain again and ran the
+  tonsillar rule's first pass at a descent of 11 mm (round 1's retune); "lowest" is the right tonsil's lowest point's
+  height over McRae's line at rest, "no clear path" the right tonsil's points within 6 mm of McRae's plane whose path is
+  blocked (least clear length):
+
+  | variant | medulla centre at z −46 | R tonsil centroid x (lowest) | L tonsil x | R vertices within 1 mm of the rim | tips L / R | R no clear path |
+  |---|---|---|---|---|---|---|
+  | round 1's files | (−0.8, −28.4) | 9.66 (1.19) | −10.66 | 1 | 8.80 / 7.35 | 0 (0.99 mm) |
+  | round 2's files | (−2.4, −28.5) | 10.45 (1.07) | −8.95 | 16 | 8.70 / 5.64 | 13 |
+  | round 2 without `VA_LOW` | (1.2, −41.7) | 11.2 (4.11) | −8.49 | 9 | 2.63 / −1.29 | 19 |
+  | round 2, `TENT_BAND_X_MM` 28 | (−1.2, −28.8) | 10.08 (0.83) | −10.41 | 8 | 8.88 / 6.93 | 9 |
+  | round 2, round 1's vessel set | (−3.0, −28.2) | 11.8 (0.67) | −9.02 | 10 | 8.41 / 6.76 | 8 |
+  | round 2, round 1's sheet | (−1.9, −28.3) | 10.24 (1.12) | −8.83 | 12 | 9.37 / 5.76 | 10 |
+  | round 1 + `VA_LOW` | (−11.4, −25.6) | 8.58 (0.23) | −14.67 | 4 | 2.10 / 9.36 | 0 (0.66) |
+  | round 1 + round 2's vessels | (0.9, −42.4) | 10.91 (4.15) | −8.19 | 18 | 2.67 / −1.50 | 31 |
+  | round 1 + band 19 | (−1.2, −28.8) | 9.56 (1.16) | −10.49 | 2 | 8.79 / 6.63 | 0 (0.77) |
+  | round 1 + round 2's sheet | (1.2, −41.8) | 11.17 (4.07) | −8.49 | 10 | 2.69 / −1.40 | 18 |
+  | round 2, `VA_LOW` within 15 mm (`VA_LOW_X_MM`) | (−2.1, −28.8) | 10.67 (1.49) | −9.17 | 15 | 8.98 / 4.79 | 14 |
+  | round 2 + round 1's affine stage | (−1.2, −29.5) | 10.53 (1.46) | −9.39 | 15 | 9.22 / 3.53 | 14 |
+  | round 2 without P3–P4 | (0.1, −29.4) | 10.48 (1.76) | −9.34 | 4 | 9.18 / 3.81 | 9 (0.28) |
+  | round 2 without item 3 (P3–P4, Galen) | (0.1, −40.5) | 11.19 (4.02) | −7.62 | 14 | 0.91 / −0.83 | 25 |
+  | **round 2 + the floor fix** | (−0.8, −28.6) | 10.05 (2.12) | −10.32 | **0** | 7.55 / 4.87 | **0 (1.00)** |
+  | the floor fix without `VA_LOW` | (0.1, −42.8) | 11.1 (4.25) | −8.97 | 22 | 0.94 / −1.29 | 33 |
+
+  No single change of round 2 is the cause: the medulla's lower end is bistable (it swings 10–13 mm back unless held:
+  without `VA_LOW` and in four of the mixes), and the right tonsil sits on the foramen's posterolateral rim in most
+  variants. **The floor fix** (`skullbase_pfossa.py` `FM_RIM_MM` 2, in `Fossa.__init__`): below the plane the cavity is
+  shut with, the cavity's edge counts as inner table only within 2 mm of bone. Before it, 380 of the 8000 "wall" points
+  and 70 "table" points lay across the foramen magnum at z −45 to −44, on the plane's rounded-off opening where the
+  medulla passes, so the hull was pushed off the opening it has to pass through and drawn to lie over its back part. With
+  it no right-tonsil vertex lies within 1 mm of the rim, but the right tonsil still reaches only 4.6–5.0 mm whatever the
+  descent (d 10–14: 5.03, 4.87, 4.60, 4.69, 4.66), held by a point on the rim with about 1 mm clear.
+  `VA_LOW_X_MM` 15: below `VA_NEAR_Z` the vertebral arteries are held to the hindbrain only within 15 mm of the foramen
+  magnum's centre (x): the left one runs outside the dura round the atlas 20–28 mm out below z −40, and held there it drew
+  the lower medulla left and turned the tonsils right.
+- **The owner's decisions (30 November, evening):** (1) the tonsils each to their own depth: the left at the design depth
+  (`DESCENT_MM` 8), the right as far as the rim allows, by a stated rule; (2) keep the floor fix (`FM_RIM_MM`); (3) keep
+  `VA_LOW_X_MM` 15 (the left vertebral artery runs outside the dura round the atlas, 20–28 mm out); (4) the earlier ones
+  stand: keep `VA_LOW`, lift the left temporal lobe to the edge, keep the clinoid bridge rule (the cavernous step's own
+  landmark as it is).
+- **A: the hindbrain with the floor fix and `VA_LOW_X`.** The medulla's section centre at z −46 (−0.5, −28.4) (round 2
+  (−2.1, −28.2)), at z −56 (0.4, −34.6) ((−1.1, −31.1)); `vessel_end.py` passes in the endonasal step (the medulla's cut
+  flat to 0.14 mm rms, normal (0, 0.46, −0.89)). The fit: table median 0.481 mm (0.504), affine scale [1.187, 1.047,
+  1.019] ([1.181, 1.066, 1.021]), `vertebralOffMedullaMaxMm` 3.11 (3.36), CT cistern inside 0.9 % (1.6), fourth-ventricle
+  fluid outside 15.6 % (14.8); the clearance leaves 12 hindbrain vertices in a vessel (0; its limit 20); the carry field
+  no longer inverts anywhere (190 points before).
+- **B: the left temporal lobe off the free edge** (`skullbase_brain.py`, `CLEAR_EDGE_MM` 1.0, the owner's decision of 30
+  November). Tried first and dropped: lifting each vertex over the notch to 1 mm over the edge's local height, with
+  triangles near the edge pushed off it (upwards over the notch). In front of the petrous apex the edge runs over the
+  middle fossa to the clinoid with the lobe beside it under it, so the lift ran the edge into the lobe: the surface round
+  it was dragged up to 11.6 mm and crossed itself 199 times (round 2: 64). The trace also showed how round 2's lobe came
+  to lie in the notch: cortex under the sheet beside the edge was pushed by the cavity's own gradient round the edge into
+  the notch. **The rule as built:** for the clearance (not the fit, whose cache and table are as before) the notch's space
+  under the edge's local height is not the cerebrum's, so the cavity's push takes a vertex out of it by the nearest way
+  (up over the edge, or sideways out of the notch where it may lie there) and no longer pushes cortex round the edge into
+  it; a triangle within 1 mm of the drawn edge is moved off it (the larger of that push and the cavity's); and where the
+  edge runs through the hemisphere's closed surface (`edge_inside`: 12 edge points on the left, the uncus between y −12
+  and −7, where no triangle is near the edge, only where it goes in and out), the nearest triangle is pushed across the
+  edge to 1 mm beyond it, so that the edge lies in a groove of the surface. Report fields (`brain.json` `clear.<side>`):
+  `belowNotchEdgeBefore/After`, `freeEdgeGapMm(Before/After)`, `edgeInsideBefore/After`; `skullbase_v3.py` checks
+  all three. **Acceptance:** cortex vertices in the notch below the edge L 57 (temporal 33, medial wall 24, up to 4.83 mm)
+  → 0, R 0 → 0; the edge's least gap to the cortex L 0.03 → 1.04 mm (triangles), R 1.55 (unchanged; the right hemisphere is
+  byte-identical); the left temporal lobe to the pons 2.03 → **3.43 mm, short of the 4 mm asked** (the uncus at (−10.7,
+  −12.9, 9.8), draped over the edge, against the top of the pons at (−8.9, −15.6, 8.8)); `cerebrumUnderSheetNearEdgeMl` 0.06 → 0.00 ml
+  (`sbv3-fit.json`; the cerebellum over the sheet 0); the left surface moved up to 3.84 mm (round 2 4.8), crossed triangles 84 (64; carried 7).
+  **CT check** (`scripts/lobe_ct.py`, within 12 mm of the edge seen from above, under z 25, bone left out, HU smoothed 1
+  mm): the space the left cerebrum leaves 636 mm³, HU median 46 (p25 42, p75 54), none of it under 27 HU; the space it
+  enters 150 mm³, median 45, none under 27; the cerebrum's core there median 44. **The CT shows tissue, not fluid, where
+  the lobe hung** (the CT cannot tell the lobe from the brainstem there); the rule was not tuned to it.
+- **C: the vermis pit under the vein of Galen.** The vermis's top at (0, −48) z 8.1 as the fit leaves it and as built
+  (round 2 8; main 13; round 1 22), at (0, −49) 16.4, (±2, −48) 15.7 / 16.1, (0, −46) 10.3. No fit term acts in that column
+  (no table, wall, tentorium, cistern or dura point within it), and the vein of Galen's keep-out ends at z 20.5 (its centre
+  line z 22.4–23.5, radius 1.7–2.1, none widened by the drawn surface). The CT along (0, −48): tissue (42–46 HU) up to z
+  10, 35 HU at z 12–14 and the vein from z 17; at (2, −48) 25 HU at z 13–14: fluid. So the vermis's top on the CT is
+  at about z 10–11, the model's midline 2–3 mm under it and its columns 2 mm either side 3–5 mm over it; the earlier
+  "tissue top 19.5" was the vein's wall. No term overshoots: **not changed.**
+- **D: the per-side depth rule** (`skullbase_v3_herniation.py`; the owner's decision of 30 November): each side's
+  descent along the canal is its own (blended across the midline over `PRESS_BLEND_MM`, as the press is). A side's design
+  depth is `DESCENT_MM` unless its lowest points have no clear path to it (scanned from `SOLVE_START_MM` in 1 mm steps to
+  `SOLVE_MAX_MM` 20, with the holds set so far, its lowest point never reaches it); then the largest multiple of
+  `DEPTH_STEP_MM` 0.25 that it reaches, re-checked each outer round (lowered again if the holds take it below). Each side's
+  tip within `TIP_TOL_MM` 1 of its own depth; every check and the retuned moves kept. **Numbers:** left design 8.00
+  (`DESCENT_MM`), tip 8.00, reach 9.23 at 20 mm, descent 11.54; right 5.00 (`noClearPath`: it reaches 5.01 at most), tip
+  4.96, descent 10.00; mean 6.48; press 0 / 0; gap to the medulla below the line 0.31 / 0.31 (at full 0.31, at rest 1.65).
+  Why the right is shallower: its blocking point (8.48, −44.0, −40.18), on the foramen's posterolateral rim, has 1.12 mm of
+  its 10.51 mm path clear (cut by the right occipital bone), 0.91 mm from the bone and 11.18 mm from the medulla at rest.
+  At rest the tonsils' lowest points now lie 2.50 (L) and 2.13 mm (R) above the line (round 1 1.45 / 1.19, main 0.91 /
+  0.42). **The checker's hold changed** (the check itself unchanged): the first full run stopped with three points at
+  fault through 40 hold rounds twice: a point of the right PICA's fitted course (10.07, −34.79, −24.19), 0.2 mm off the
+  right tonsil at rest, came inside it at t 0.9 as a tonsil triangle (corners moving 0.05, 0.3, 1.0 mm) passed over it.
+  Only the artery's point was held; it moved 1.2e-6 mm, just over the 1e-6 mm at which a point counts as held still and
+  its neighbours are held. Now the tonsil's points within `FAULT_NEAR_MM` of an artery point newly inside it, and the
+  corners of its nearest triangle, are held too (as the copies' own inside rule holds the surface that came over). The
+  run then passed after 26 hold rounds in round 0 (53 minutes). Report fields, new: `sideDepths.{L,R}` (`designMm`,
+  `setBy` "DESCENT_MM" or "noClearPath", `tipMm`, `reachMm`, `descentAlongCanalMm`), `blocked.R` (`point`, `clearShare`,
+  `clearMm`, `uncutMm`, `cutBy`, `boneGapAtRestMm`, `medullaGapAtRestMm`), `tipMeanMm`, `depthStepMm`;
+  `params.descentAlongCanalMm` is now the two sides' mean; `descentMm` stays 8 (the design depth). Other report changes
+  against main: copies' largest moves tonsil 11.41, hemisphere 7.21, vermis 7.09, PICA fitted 10.43, TopBrain's PICA
+  0.89; points cut short 6697, held 6737; tube triangles turned over 55 (main 10); slivers 72.
+- **E: the chain.** brain (×4 while B was worked out; the mesh cache moved aside each time, its key not changing) →
+  pfossa → v3 → cav → skull → approaches → v3 → cav → endonasal → chiasm → tumours → herniation; then compress (all 214
+  shipped v3 files, an explicit list) and the noise restore against git HEAD (39 of 207 changed files within 0.06 mm, put
+  back; 168 real). `skullbase_v3.py finalize` then **failed 1329/1330**: the left fitted SCA 11.1 % more than 0.3 mm (up to
+  1.5) inside the cerebellum. Its end now lies 0.98 mm from the CT's left SCA (round 2: 0.73, under `JOIN_MIN_MM` 0.8, so
+  not joined), the junction step drew a segment into the CT artery's end, and that end lies 0.86 mm inside the left
+  anterior quadrangular lobule as filled (as in round 2). **Fix** (`skullbase_v3_junctions.py`): a joining segment is not
+  drawn where it would run more than `skullbase_v3_clearance.CEREBELLUM_IN_MM` into the hindbrain at rest; `gaps()`
+  accepts such a gap, saying so. The left fitted SCA stays unjoined, 0.98 mm off, as in round 2. Then endonasal, chiasm,
+  tumours again (the herniation not: its walls change only at z 0–4, where nothing it moves lies), compress and the noise
+  restore again (39 of 207), finalize **1330/1330**; `skullbase_trigeminal.py`; `skullbase_ct_openings.py` and
+  `skullbase_build.py ct finalize` 228/228; `vascular_build.py`, its compress (136 changed, 95 within 0.06 mm put back, 41
+  real) and finalize (OK); `ventricles_build.py refresh` 215/215; `manifest.py`; `npm run build`; vitest (4 workers)
+  628/629. Updated as measured in `tests/unit/skullbase.test.ts`: MC-10 (the routed XII a median 3.2 mm on the right and
+  6.8 on the left from the fitted course; was 3.1 / 5.7) and AP-08 (v3's anterior spinal artery ran 5.85 / 9.03 mm past
+  the medulla's end; was 5.5 / 8.7). **Failing:** `tests/unit/brain-herniation.test.ts` (the coordinator's file): the
+  tonsils at rest 2.50 / 2.13 mm above the line (the test asks under 2), and the full-depth line asks each tip within 1 of
+  `descentMm` (the right is 4.96 against 8). The stale `pf_midbrain.cleared.glb` (main's; the manifest ships the plain
+  file) deleted from `public/assets`. Shipped files new (untracked): `pf_midbrain.glb`, `tb_accessory_nerve_xi__koos_3.glb`,
+  `tb_medial_pontine_branches_of_basilar_artery__koos_4.glb`, `tb_superior_cerebellar_artery_fitted_course__koos_4.glb`,
+  `tb_trigeminal_nerve_v__koos_4.glb`; deleted: `pf_midbrain.cleared.glb`, `tb_accessory_nerve_xi__koos_4.glb`,
+  `tb_glossopharyngeal_nerve_ix__koos_4.glb`, `tb_posterior_inferior_cerebellar_artery_fitted_course__koos_4.glb`.
+  Runs: brain 98–384 s 2.93 GB; pfossa 192 s 1.94; v3 146–148 s 6.14–6.16 (at the cap); skull 274 s 4.6; approaches 187 s
+  6.0; endonasal 176–179 s 4.7; chiasm 26 s 0.5; tumours 72–73 s 5.3; herniation 3170 s 1.34 (the stopped run 5136 s);
+  finalize 22–23 s 2.5; trigeminal 40 s 0.7; CT openings 30 s 2.8.
+- **F: the acceptance checks** (`.claude/refit-work/checks/accept.py <tag> [build folder]`; round 2 → final):
+  notch widest 35.5 → 35.5 mm at y −29, centre +0.07 → +0.07, length 46.5 / 49.9 (Adler's way); P3–P4 and the vein of
+  Galen under the sheet 0 → 0 and in the cerebellum 0 → 0; the porus gap V under the sheet L 1.40 → 0.78, R 1.39 → 0.85
+  (aim 0.5–1.5; the routed nerve moved with the hindbrain: the right root (17.1, −30.2, 2.4) → (16.6, −30.5, 3.9)); the
+  midbrain's band section inside the notch (0 → 0 outside), its plan gap to the edge 1.43 → 3.23 mm, 3D 3.03 → 4.35, none
+  through the sheet; the cortex below the edge in the notch L 57 → 0, R 0 → 0; the edge to the temporal lobe L 0.01 →
+  1.08 mm (vertices), R 1.55 → 1.55; the temporal lobe to the pons L 2.03 → 3.43 (asked ≥ 4: **not met**), R 1.50 → 2.17;
+  the CT's fluid in the cerebellopontine angles inside the model L 5.6 → 5.4 %, R 4.0 → 3.4 %; the gap from the hindbrain's
+  top to the sheet in the front band (|x| 8–19, y −38 to −15, per 1 mm column) L median 1.44 → 1.29 mm (p10 1.05 → 0.84),
+  R 1.52 → 1.41.
+- **Not settled (for the owner):** (1) the left temporal lobe 3.43 mm from the pons, not 4; (2) the midbrain now narrower
+  than the outline the edge was drawn round (`MIDBRAIN_OUTLINE`, from round 1's midbrain: section half-widths L 8.62, R
+  15.78; this build's L 9.94, R 14.09): the notch keeps 3.2 mm off it seen from above, where the rule aims for 2; drawn
+  round this midbrain the notch would be about 3 mm narrower; (3) the vermis's midline 2–3 mm under the CT's; (4) the
+  tonsils at rest 2.1–2.5 mm above McRae's line (the floor fix lifted them: main 0.4–0.9), which the unit test asks under
+  2; (5) the left fitted SCA left unjoined 0.98 mm from the CT's SCA, whose end lies in the cerebellum.
+- **State at the end of round 2b (30 November, night):** nothing committed. The build folder, `src/data/generated`,
+  `public/assets` and `dist/` hold round 2b's finished build (compressed, noise put back, finalized, built). Front-end text
+  is the coordinator's; the card's "a depth chosen to show the shape (8 mm)" and "the depth the rule aims for being 8 mm"
+  (`src/ui/skullbase-atlas.ts`) no longer say what the rule does for the right tonsil.
+- **The owner's decisions on round 2b (30 November, late):** the left temporal lobe 3.43 mm from the pons accepted (do
+  not chase 4 mm); the tonsils at rest 2.1–2.5 mm above McRae's line accepted; the per-side tonsil depths accepted (the
+  front end's text and its test are the coordinator's); the vermis pit and the unjoined left SCA left as built; the three
+  code changes made unasked in 2b (the brain's `edge_inside` rule, the herniation's hold of the surface that came over, the
+  junctions' hindbrain rule) kept; and the notch to be redrawn round the rebuilt midbrain, since the tentorium is shared by
+  every v3 view (round 2c).
+- **Round 2c (30 November late to 1 December): the notch redrawn round the rebuilt midbrain.** 2b's build saved in
+  `.claude/refit-work/snap/round2b/` first. `MIDBRAIN_OUTLINE` refrozen (`skullbase_v3_tentorium.py outline`, which now
+  reads `pf_midbrain.glb`): from 2b's midbrain (section half-widths L 9.94, R 14.09; the notch 32.2 mm) the rebuilt
+  midbrain came out L 9.54, R 15.79, 0.05 mm from the edge on the right with 2 vertices outside the notch; refrozen once
+  more from that (the owner's limit: one more at most), the notch 35.6 mm, the midbrain L 9.53, R 16.00: the right 1.74 mm
+  from the edge seen from above (aim `EDGE_GAP_MM` 2 ± 0.5), the left 4.83 (the notch is mirrored and centred, the
+  midbrain about 6.5 mm wider on the right of the apex–dorsum line), 3D 3.0 mm, none outside. The fit is sensitive: nearly
+  the same outline (R 15.78 in 2b, 15.79 now) gave a right half-width of 14.09 and 16.00. **The owner's decision (30
+  November, late): "right sets the notch; left 4.8 mm from the mirror"**: settled, no further refreeze.
+- **Fixes on the way in round 2c:**
+  1. `vessel_end.py` `end_plane()` (the coordinator's change, **the owner's decision of 1 December: "fix the cut check
+     (`PLANE_BAND_MM`)"**): only faces within `PLANE_BAND_MM` 2 of the plane being fitted count (round the median of the
+     facing faces, refitted over 4 rounds). One face on the seam where the medulla's two halves meet, 7.97 mm off the cut's
+     plane, had lifted its rms to 0.501 (limit 0.5); now 0.15 (2b 0.14; v1's medulla unchanged, rms 0.01).
+  2. `skullbase_v3_herniation.py` (the checker's hold; the checks unchanged): where a copy's point comes newly inside another
+     copy, the corners of the other copy's triangles whose crossing of that point's +x ray differs from rest (those that came
+     over it) are held too (`ray_hits`, `came_over`). Without it 42 points stayed at fault through 40 hold rounds: a
+     hemisphere point 0.01 mm off the left PICA's fitted course came inside the tube at t 0.8 as one of its long triangles,
+     whose moving corner lay over 1 mm off, passed over it. (Holding the nearest triangle's corners, tried first, held the
+     wrong triangle.)
+  3. `skullbase_pfossa.py` `far_lateral()`: 8 passes of its bone and vessel push (3 before; **the owner's decision of 1
+     December**, 4 tried and not enough). A right-hemisphere vertex (inferior semilunar lobule, at rest (49.12, −36.30,
+     −14.85)) between two faces of the CT bone about 1 mm apart bounced between them: after 3 passes 0.119 mm in the bone,
+     4 0.093, 5 0.075, 6 0.034 clear, 7 0.235, 8 0.565. With 8: none in bone or within 0.3 mm of it (the least 0.43 mm); three
+     vertices of that lobule (0, 1, 2) were still pushed after pass 3 and end 0.90, 0.57, 0.43 mm off the bone; the shape's
+     numbers as 2b (largest move 9.58 mm, 2b 9.49; the right tonsil's lowest point −40.7 → −32.7, 2b −40.6 → −32.6; the
+     vertebral artery 8.1 → 12.1 mm off, 2b 8.2 → 12.1). The rest position had moved 2.76 mm outwards in the 2c fit.
+- **The tonsils in round 2c (not retuned):** left design depth 8.00 (`DESCENT_MM`), tip 8.00, reach 8.19, descent 12.2;
+  right **4.25** (`noClearPath`: it reaches 4.46 at most; 2b 5.00), tip 4.11, descent 10.0; press 0 / 0.44 mm; gap to the
+  medulla below the line 0.39 / 0.44 mm; blocked at (7.93, −44.93, −40.36), 0.58 of 10.48 mm clear, cut by the right
+  occipital bone, 0.63 mm off it and 11.59 off the medulla at rest. The herniation ran 5031 s (four outer rounds: the
+  right tip stays 0.14 mm short of its depth, inside `TIP_TOL_MM`, outside the loop's 0.1).
+- **Round 2c's chain:** tentorium → brain → pfossa (×3 for the refreezes) → … → herniation, then from the hindbrain step
+  again after the far lateral fix; compress (212 shipped files, explicit list), the noise restore against HEAD (39 of 202
+  changed files put back; 163 real), `skullbase_v3.py finalize` 1321/1321 (it deleted the stale shipped files), the
+  trigeminal step, `skullbase_ct_openings.py` and `skullbase_build.py ct finalize` 228/228, `vascular_build.py`, its compress
+  (136 changed, 96 within 0.06 mm put back, 40 real) and finalize (OK), `ventricles_build.py refresh` 215/215, `manifest.py`,
+  `npm run build`, vitest: AP-08 updated as measured (v3's anterior spinal artery ran 5.76 / 8.86 mm past the
+  medulla's end; 2b 5.85 / 9.03); `TONSILLAR_NOT_SHOWN` (src/skullbase/herniation-text.ts) now says "here the right,
+  4.25 mm" (was 5 mm), as its test asks. Also changed against 2b: the inferior and superior anastomotic veins
+  (Labbé, Trolard) no longer joined (their gaps now at or under `JOIN_MIN_MM`), the medial pontine branches shipped cleared.
+- **Acceptance, 2b → 2c** (`.claude/refit-work/checks/accept.py`; `accept-final.json`, `accept-final2c.json`): notch widest
+  35.5 → 35.6 mm at y −29, centre +0.07 → +0.07; P3–P4 and the vein of Galen under the sheet and in the cerebellum 0 → 0;
+  the porus gap L 0.78 → 1.45, R 0.85 → 1.34 mm (aim 0.5–1.5); the midbrain outside the notch 0 → 0, its plan gap 3.23 →
+  1.74 mm (3D 4.35 → 3.0); the cortex below the edge in the notch 0 / 0 → 0 / 0; the edge to the temporal lobe L 1.08 →
+  1.06, R 1.55 → 1.30 mm; **the temporal lobe to the pons L 3.43 → 2.53, R 2.17 → 1.45 mm (worse; the owner had accepted
+  3.43)**; the CT's fluid in the cerebellopontine angles inside the model L 5.4 → 5.3 %, R 3.4 → 4.2 %; the gap from the
+  hindbrain's top to the sheet in the front band L median 1.29 → 1.21 (p10 0.84 → 0.98), **R 1.41 → 1.23 (p10 0.81 → 0.02)**.
+- **The owner kept round 2c (1 December), these numbers accepted as they are:** the temporal lobe to the pons L 2.53, R
+  1.45 mm; the right front band's p10 0.02 mm (the hindbrain close to the sheet, not across it).
+- **State left (round 2c, 1 December):** nothing committed. The build folder, `src/data/generated`, `public/assets` and
+  `dist/` hold round 2c's finished build. 2b is in `.claude/refit-work/snap/round2b/` (with `MIDBRAIN_OUTLINE` it would need
+  2b's values back). Shipped files new against main (untracked): `pf_midbrain.glb`, `sb_vein_of_labbe.glb`,
+  `sb_vein_of_trolard.glb`, `tb_accessory_nerve_xi__koos_3.glb`, `tb_medial_pontine_branches_of_basilar_artery.cleared.glb`,
+  `tb_superior_cerebellar_artery_fitted_course__koos_4.glb`, `tb_trigeminal_nerve_v__koos_4.glb`; deleted:
+  `pf_midbrain.cleared.glb`, `sb_vein_of_labbe.joined.glb`, `sb_vein_of_trolard.joined.glb`,
+  `tb_accessory_nerve_xi__koos_4.glb`, `tb_glossopharyngeal_nerve_ix__koos_4.glb`,
+  `tb_medial_pontine_branches_of_basilar_artery.glb`, `tb_posterior_inferior_cerebellar_artery_fitted_course__koos_4.glb`,
+  `tb_vagus_nerve_x__koos_4.glb`.
+- **Known residuals:** the superior petrosal sinus still runs under V at the porus; the right V's top is 0.16 mm under the
+  raised crest (the porus is frozen from the shipped V); the SCA's fitted course still crosses the sheet on the cerebellum
+  behind the ridge, as before; the midbrain grew 0.6 ml in the refit; the v3 and approach steps run within 0.1 GB of the
+  cap; the tonsils as in D above.
+  **MacBook baselines to retake** once finished: the skullv3 views showing the cerebrum or hindbrain (temporal,
+  transsylvian, transsylvian-open, transsylvian-lifted, interhemispheric, interhemispheric-retracted, lso, telovelar,
+  veins, nerves, arteries, floor), the trigeminal views (MVD, percutaneous on v3 and v1), the
+  tonsillar herniation view (both cameras), and the vascular section's views of the posterior circulation, the veins and
+  the AVMs.
+
 ## Tonsillar herniation on skull base v3 (module plans, Part A, addition 5, PR 1 of 3) (desktop, 2026-11-27)
 
 Branch `feat/herniation`, from `main` after PR 59. Addition 5 of `.claude/module-plans-2026-11-24.md`, the herniation

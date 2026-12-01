@@ -116,7 +116,7 @@
      "lateral": 4.6
     },
     "encasedShare": 0.0,
-    "ml": 1.18
+    "ml": 1.19
    },
    "3B": {
     "grade": "3B",
@@ -126,7 +126,7 @@
      "lateral": 4.1
     },
     "encasedShare": 0.69,
-    "ml": 1.33
+    "ml": 1.34
    },
    "4": {
     "grade": "4",
@@ -136,7 +136,7 @@
      "lateral": 4.6
     },
     "encasedShare": 1.0,
-    "ml": 1.4
+    "ml": 1.41
    }
   },
   "carotidRadiusMm": 1.74
@@ -145,19 +145,19 @@
   "1": {
    "ml": 0.05,
    "canalMm": 15.9,
-   "porusToBrainstemMm": 5.2
+   "porusToBrainstemMm": 5.0
   },
   "2": {
    "centre": [
     18.5,
-    -21.5,
-    -10.5
+    -22.5,
+    -11.5
    ],
    "diameterMm": 8.0,
-   "extrameatalMaxMm": 7.1,
+   "extrameatalMaxMm": 8.5,
    "toBrainstemMm": 1.0,
-   "fromBoneMm": 2.2,
-   "ml": 0.15,
+   "fromBoneMm": 2.3,
+   "ml": 0.16,
    "push": {
     "pointsInside": 0,
     "leftInside": 0,
@@ -166,7 +166,7 @@
    },
    "nerves": {
     "Facial nerve (VII)": {
-     "pointsInside": 8,
+     "pointsInside": 12,
      "leftInside": 0,
      "maxMovedMm": 1.8
     }
@@ -181,121 +181,116 @@
    ],
    "diameterMm": 25.0,
    "extrameatalMaxMm": 24.2,
-   "toBrainstemMm": -6.0,
+   "toBrainstemMm": -6.8,
    "fromBoneMm": 3.8,
-   "ml": 4.78,
+   "ml": 3.98,
    "push": {
-    "pointsInside": 2789,
+    "pointsInside": 2758,
     "leftInside": 0,
-    "rounds": 45,
-    "maxMovedMm": 23.36
+    "rounds": 46,
+    "maxMovedMm": 24.63
    },
    "nerves": {
     "Facial nerve (VII)": {
-     "pointsInside": 26,
+     "pointsInside": 24,
      "leftInside": 0,
-     "maxMovedMm": 11.0
+     "maxMovedMm": 10.0
     },
     "Glossopharyngeal nerve (IX)": {
-     "pointsInside": 14,
+     "pointsInside": 15,
      "leftInside": 0,
-     "maxMovedMm": 3.0
+     "maxMovedMm": 3.5
     },
     "Vagus nerve (X)": {
-     "pointsInside": 11,
+     "pointsInside": 13,
      "leftInside": 0,
-     "maxMovedMm": 3.4
+     "maxMovedMm": 3.6
+    },
+    "Accessory nerve (XI)": {
+     "pointsInside": 5,
+     "leftInside": 0,
+     "maxMovedMm": 0.6
     }
    },
    "vessels": {
     "Anterior inferior cerebellar artery": {
      "insideShare": {
       "L": 0.0,
-      "R": 0.509
+      "R": 0.556
      },
-     "maxMovedMm": 4.9,
+     "maxMovedMm": 5.5,
      "leftInside": 0
     },
     "Lateral pontine branches of basilar artery": {
      "insideShare": {
       "L": 0.0,
-      "R": 0.239
+      "R": 0.269
      },
-     "maxMovedMm": 7.0,
+     "maxMovedMm": 4.6,
      "leftInside": 0
     },
     "Posterior inferior cerebellar artery (fitted course)": {
      "insideShare": {
       "L": 0.0,
-      "R": 0.012
+      "R": 0.02
      },
-     "maxMovedMm": 2.3,
+     "maxMovedMm": 2.7,
      "leftInside": 0
     }
    }
   },
   "4": {
    "centre": [
-    19.5,
-    -33.5,
-    -14.5
+    14.5,
+    -35.5,
+    -3.5
    ],
    "diameterMm": 34.0,
-   "extrameatalMaxMm": 33.4,
-   "toBrainstemMm": -12.3,
-   "fromBoneMm": 7.2,
-   "ml": 15.75,
+   "extrameatalMaxMm": 34.0,
+   "toBrainstemMm": -12.5,
+   "fromBoneMm": 12.2,
+   "ml": 19.12,
    "push": {
-    "pointsInside": 14522,
+    "pointsInside": 15244,
     "leftInside": 0,
-    "rounds": 7,
-    "maxMovedMm": 37.97
+    "rounds": 6,
+    "maxMovedMm": 32.51
    },
    "nerves": {
     "Facial nerve (VII)": {
-     "pointsInside": 26,
+     "pointsInside": 25,
      "leftInside": 0,
-     "maxMovedMm": 11.5
+     "maxMovedMm": 7.1
     },
-    "Glossopharyngeal nerve (IX)": {
-     "pointsInside": 20,
-     "leftInside": 3,
-     "maxMovedMm": 6.5
-    },
-    "Vagus nerve (X)": {
-     "pointsInside": 11,
+    "Trigeminal nerve (V)": {
+     "pointsInside": 3,
      "leftInside": 0,
-     "maxMovedMm": 6.2
-    },
-    "Accessory nerve (XI)": {
-     "pointsInside": 14,
-     "leftInside": 3,
-     "maxMovedMm": 5.4
+     "maxMovedMm": 1.7
     }
    },
    "vessels": {
     "Anterior inferior cerebellar artery": {
      "insideShare": {
       "L": 0.0,
-      "R": 0.849
+      "R": 0.612
      },
-     "maxMovedMm": 13.4,
+     "maxMovedMm": 8.9,
      "leftInside": 0
     },
     "Lateral pontine branches of basilar artery": {
      "insideShare": {
       "L": 0.0,
-      "R": 0.399
+      "R": 0.477
      },
-     "maxMovedMm": 11.8,
+     "maxMovedMm": 7.9,
      "leftInside": 0
     },
-    "Posterior inferior cerebellar artery (fitted course)": {
+    "Superior cerebellar artery (fitted course)": {
      "insideShare": {
       "L": 0.0,
-      "R": 0.058
+      "R": 0.303
      },
-     "maxMovedMm": 7.7,
+     "maxMovedMm": 8.2,
      "leftInside": 0
     }
    }
@@ -321,7 +316,7 @@
     0.96
    ],
    "push": {
-    "pointsInside": 797,
+    "pointsInside": 795,
     "leftInside": 0,
     "rounds": 4,
     "maxMovedMm": 22.41
@@ -340,98 +335,98 @@
     13.54
    ],
    "diameterRuleMm": 20.0,
-   "ml": 2.49,
+   "ml": 2.5,
    "normal": [
     0.0,
     -0.94,
     0.34
    ],
    "push": {
-    "pointsInside": 136,
+    "pointsInside": 140,
     "leftInside": 0,
-    "rounds": 5,
-    "maxMovedMm": 16.52
+    "rounds": 6,
+    "maxMovedMm": 16.74
    },
    "vessels": {}
   },
   "petroclival": {
    "site": [
-    13.86,
-    -15.7,
-    -12.95
+    13.93,
+    -15.68,
+    -13.09
    ],
    "centre": [
-    8.43,
-    -20.77,
-    -10.93
+    8.5,
+    -20.75,
+    -11.07
    ],
    "diameterRuleMm": 28.0,
-   "ml": 8.09,
+   "ml": 8.28,
    "normal": [
     -0.71,
     -0.66,
     0.26
    ],
    "push": {
-    "pointsInside": 7195,
+    "pointsInside": 7653,
     "leftInside": 0,
     "rounds": 5,
-    "maxMovedMm": 17.04
+    "maxMovedMm": 17.23
    },
    "vessels": {
     "Anterior inferior cerebellar artery": {
      "insideShare": {
-      "L": 0.075,
-      "R": 0.3
+      "L": 0.027,
+      "R": 0.378
      },
-     "maxMovedMm": 10.4,
+     "maxMovedMm": 10.1,
      "leftInside": 0,
      "sides": "both"
     },
     "Lateral pontine branches of basilar artery": {
      "insideShare": {
-      "L": 0.157,
-      "R": 0.792
+      "L": 0.182,
+      "R": 0.752
      },
-     "maxMovedMm": 9.5,
+     "maxMovedMm": 10.3,
      "leftInside": 0,
      "sides": "both"
     },
     "Medial pontine branches of basilar artery": {
      "insideShare": {
-      "L": 0.004,
-      "R": 0.678
+      "L": 0.018,
+      "R": 0.636
      },
-     "maxMovedMm": 6.4,
+     "maxMovedMm": 7.7,
      "leftInside": 0,
      "sides": "both"
     },
     "Posterior inferior cerebellar artery (fitted course)": {
      "insideShare": {
       "L": 0.0,
-      "R": 0.01
+      "R": 0.012
      },
-     "maxMovedMm": 1.3,
+     "maxMovedMm": 1.7,
      "leftInside": 0
     }
    }
   },
   "foramen_magnum": {
    "site": [
-    6.88,
-    -9.64,
-    -41.8
+    6.66,
+    -9.68,
+    -41.79
    ],
    "centre": [
-    -0.68,
-    -6.35,
-    -41.8
+    -0.93,
+    -6.43,
+    -41.79
    ],
    "diameterRuleMm": 30.0,
-   "ml": 3.49,
+   "ml": 3.66,
    "normal": [
     -0.92,
-    0.4,
+    0.39,
     0.0
    ],
    "push": {
@@ -443,10 +438,10 @@
    "vessels": {
     "Anterior spinal artery": {
      "insideShare": {
-      "L": 0.41,
-      "R": 0.425
+      "L": 0.46,
+      "R": 0.448
      },
-     "maxMovedMm": 4.1,
+     "maxMovedMm": 4.6,
      "leftInside": 0,
      "sides": "both"
     }

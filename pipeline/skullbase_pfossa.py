@@ -12,9 +12,14 @@ Gaussian radial basis functions; phi: frame -> the carried model), found by mini
   the posterior fossa: the contents' hull TABLE_GAP_MM inside the CT's cavity behind the petrous bones (the suboccipital
   surface, where the cerebellum lies against the bone; a modelling choice for the meninges), at least TABLE_MIN_MM inside
   it everywhere and as far under the tentorium, and never within BONE_GAP_MM of bone; after the affine stage the hull
-  is also drawn up to TABLE_GAP_MM under the tentorium (the cerebellum's tentorial surface lies against it);
+  is also drawn up to TABLE_GAP_MM under the tentorium (the cerebellum's tentorial surface lies against it), except in
+  front, beside the pons and within TENT_BAND_X_MM of the midline (TENT_BAND_*), where the cisterns with the trigeminal
+  nerve and the superior cerebellar artery lie under the free edge;
   this patient's arteries (TopBrain's labels as centre lines with their radius: basilar, vertebral, posterior cerebral
-  P1-P2, superior and posterior inferior cerebellar) outside the brainstem and cerebellum;
+  P1-P2 and P3-P4, superior and posterior inferior cerebellar) and great cerebral vein (of Galen) outside the brainstem
+  and cerebellum, and the vertebral arteries
+  within VA_NEAR_MM of the medulla where they ascend on it (VA_NEAR_Z), and VA_LOW_MM lower down (to VA_LOW_Z): the
+  medulla's only hold in the foramen magnum;
   this CT's cisterns (the fluid it shows within CISTERN_WALL_MM of the posterior fossa's bone, darker than CISTERN_HU)
   outside them too;
   this CT's fourth ventricle (the fluid it shows deep in the fossa, further than CISTERN_WALL_MM from bone, within
@@ -22,7 +27,8 @@ Gaussian radial basis functions; phi: frame -> the carried model), found by mini
   fourth ventricle: without it the fit had the pons where the CT shows that fluid (the site audit's MB-07: the fitted
   ventricle held a quarter of it), and the ventricles section drew a fourth ventricle of its own;
   the tentorium over the cerebellum: this CT's own (the surface through its transverse sinuses, straight sinus and
-  petrous ridges, skullbase_v3_tentorium.py), its points with the wall's;
+  petrous ridges, and its free edge drawn by rule round the midbrain: skullbase_v3_tentorium.py), its points with the
+  wall's;
   a penalty wherever the local volume would shrink below JAC_MIN of the overall scale, so that it never folds.
 The model's meshes are carried through it (GridPhi inversion).
 
@@ -103,21 +109,33 @@ GRID_LO, GRID_HI = np.array([-75.0, -120.0, -80.0]), np.array([75.0, 20.0, 45.0]
 TABLE_GAP_MM = 1.5         # the hull's distance inside the cavity behind the petrous bones (meninges, CSF): a modelling choice
 TABLE_MIN_MM = 1.0         # ... and its least distance inside it anywhere
 TENTORIAL_WALL_MM = 1.0    # the tentorium's points taken with the wall's: this far apart (as dense as the inner table's)
+TENT_BAND_X_MM = 19.0      # ... but the hull is not drawn up to the sheet ("tent", STAGES) in front of the midbrain's back and
+TENT_BAND_Y_MM = -38.0     # within this of the midline (|x| under this, y over that; frame mm, a choice): the cisterns there hold
+#                            the trigeminal nerve (at |x| 15-17 where it crosses the ridge) and the superior cerebellar artery under
+#                            the tentorium's free edge, not the cerebellum. The sheet stays a wall there ("wall", "dura" and the
+#                            roof). (28, out to beyond the internal acoustic meatuses at |x| 19-20, until 30 November 2026: freed
+#                            from the sheet, the left hemisphere's anterosuperior part fell up to 9.8 mm, and the space it left,
+#                            11 mm deep under the sheet, is tissue on the CT: median 46-51 HU)
 BONE_GAP_MM = 1.0          # never within this of bone
 SUBOCCIPITAL_BEHIND_MM = 20.0   # "behind the petrous bones": this far behind the internal acoustic meatuses
 CAVITY_SEAL_MM = 5         # the bone dilated this much to close the foramina when the cavity is found
 FM_SHUT_MM = 6.0           # ... and shut below this far above the foramen magnum's centre
+FM_RIM_MM = 2              # (below that plane the cavity's edge counts as inner table only within this of bone: the rim;
+#                            Fossa.__init__ says why. The floor fix: kept, the owner's decision of 30 November 2026, evening)
 VESSEL_MARGIN_MM = 0.3
 VESSEL_CODES = {1: "Basilar artery", 2: "P1-P2 R", 3: "P1-P2 L", 23: "Vertebral artery R", 24: "Vertebral artery L",
                 25: "Superior cerebellar artery R", 26: "Superior cerebellar artery L",
-                29: "Posterior inferior cerebellar artery R", 30: "Posterior inferior cerebellar artery L"}
+                29: "Posterior inferior cerebellar artery R", 30: "Posterior inferior cerebellar artery L",
+                21: "P3-P4 R", 22: "P3-P4 L", 35: "Great cerebral vein (of Galen)"}
+#                            (P3-P4 and the vein of Galen from 30 November 2026: they run in the ambient and quadrigeminal
+#                            cisterns over the cerebellum and the tectum, and the refitted hemisphere held 40 % of P3-P4)
 CLEAR_SIGMA_MM = 2.5       # the clearance: each push spread over the parts around it with a Gaussian this wide ...
 VESSEL_SIGMA_MM = 1.0      # ... an artery's push this wide
 VESSEL_SLACK_MM = 0.6      # an artery cleared by this much more than its margin: half the vertices' spacing
 CONTAIN_MAX_MM = 3.0       # a part's surface pushed in past a centre line inside it by at most this
 CLEAR_ROUNDS = 12          # ... in this many rounds
 DRAWN_VESSELS = ["Basilar artery", "Vertebral artery", "Superior cerebellar artery", "Posterior inferior cerebellar artery",
-                 "Posterior cerebral artery (P1–P2)"]
+                 "Posterior cerebral artery (P1–P2)", "Posterior cerebral artery (P3–P4)", "Great cerebral vein (of Galen)"]
 DENT_MARGIN_MM = 0.6       # then a groove in the back of the medulla where an artery's drawn surface (v2's meshes of the
 DENT_SIGMA_MM = 1.5        # labels) still lies in it: its surface moved forward by the artery's depth plus this, falling off
 DENT_ROUNDS = 40           # as a Gaussian this wide, in up to this many rounds (the best kept) ...
@@ -132,6 +150,25 @@ CISTERN_MARGIN_MM = 0.3    # the model keeps this far out of a point of fluid
 V4_NEAR_MM = 8.0           # this CT's fourth ventricle: its fluid within this of the carried model's fourth ventricle ...
 V4_MIN_MM3 = 100           # ... in patches of at least this size (the ventricle's own body; smaller ones are noise)
 V4_MARGIN_MM = 0.3         # the model's fourth ventricle holds each point of that fluid by this much
+VA_NEAR_MM = 1.5          # this CT's vertebral arteries (TopBrain's labels) on the medulla: where they ascend on its front and
+VA_NEAR_Z = (-33.0, -16.0)  # sides from the foramen magnum to the basilar artery (frame z), each centre-line point held within
+#                            its radius and this of the hindbrain's surface ("near", STAGES; not in the affine stage; a choice:
+#                            the cistern between them is thin, and the fits before November 29 left them 0.8 to 1 mm off the
+#                            medulla here). The fit has no other hold on the medulla's place in the foramen magnum (the cavity is
+#                            shut above it, and its hull is the same with the medulla anywhere inside it): refitted round the
+#                            tentorium's free edge, its lower end swung 11 mm back, off both arteries, behind the foramen's middle
+#                            (this hold: the owner's decision of 29 November 2026)
+VA_LOW_Z = -45.0           # ... and below VA_NEAR_Z, down to this (the foramen magnum, where they pierce the dura and turn up
+VA_LOW_MM = 3.0            # beside it), within their radius and this (30 November 2026, a choice: with the tentorium's second
+#                            round the medulla's lower end swung back again, 10 to 13 mm at z -56 to -40, the arteries 6 to 9.5 mm
+#                            off it from z -48 to -39; the round before left them 1.7 to 2.6 mm off there, main 1 to 6 mm)
+VA_LOW_X_MM = 15.0         # ... and there only where they run inside the foramen magnum: within this of its centre from side to
+#                            side (x; the "Foramen magnum" landmark's). The right artery runs up beside the medulla 10 to 12 mm
+#                            out; the left one reaches it only at z -40 (12 mm out) and below that runs outside the dura round
+#                            the atlas, 20 to 28 mm out. Held to the hindbrain there too (30 November 2026, the first version of
+#                            this hold), its 13 to 16 mm drew the lower medulla 1.6 mm to the left (10 mm with nothing else
+#                            changed) and turned the tonsils to the right, onto the foramen's posterolateral rim. (Kept at
+#                            this: the owner's decision of 30 November 2026, evening.)
 JAC_MIN = 0.45
 JAC_WEIGHT = 20.0
 HULL_CLOSE_MM = 3
@@ -143,11 +180,11 @@ STAGES = [  # (control grid spacing = Gaussian width in mm, or 'affine'; ridge; 
     # ("v4": this CT's fourth-ventricle fluid inside the model's fourth ventricle. Not in the affine stage: there it moved
     # the whole model to seat one small cavity (the midbrain 6 mm, the culmen 7 mm; the nerves' courses carried with it
     # folded); the stages after it open the ventricle where it lies)
-    ("affine", 0, dict(table=1.0, wall=1.0, bone=0.5, out=1.0, dura=0.2, tent=0.0, csf=0.5, v4=0.0)),
-    (14.0, 1e-4, dict(table=1.0, wall=1.0, bone=1.0, out=2.0, dura=0.5, tent=1.0, csf=1.0, v4=1.0)),
-    (9.0, 1e-4, dict(table=1.0, wall=2.0, bone=2.0, out=4.0, dura=0.5, tent=1.0, csf=2.0, v4=2.0)),
-    (6.0, 3e-4, dict(table=1.0, wall=2.0, bone=2.0, out=4.0, dura=0.5, tent=1.0, csf=2.0, v4=2.0)),
-    (4.0, 1e-3, dict(table=1.0, wall=2.0, bone=2.0, out=8.0, dura=0.5, tent=1.0, csf=2.0, v4=2.0)),
+    ("affine", 0, dict(table=1.0, wall=1.0, bone=0.5, out=1.0, dura=0.2, tent=0.0, csf=0.5, v4=0.0, near=0.0)),
+    (14.0, 1e-4, dict(table=1.0, wall=1.0, bone=1.0, out=2.0, dura=0.5, tent=1.0, csf=1.0, v4=1.0, near=1.0)),
+    (9.0, 1e-4, dict(table=1.0, wall=2.0, bone=2.0, out=4.0, dura=0.5, tent=1.0, csf=2.0, v4=2.0, near=2.0)),
+    (6.0, 3e-4, dict(table=1.0, wall=2.0, bone=2.0, out=4.0, dura=0.5, tent=1.0, csf=2.0, v4=2.0, near=2.0)),
+    (4.0, 1e-3, dict(table=1.0, wall=2.0, bone=2.0, out=8.0, dura=0.5, tent=1.0, csf=2.0, v4=2.0, near=2.0)),
 ]
 TV_MM = 6.0                # illustrative: how far each tonsil is drawn aside
 TV_UP = 0.4                # ... laterally, and up by this share of it
@@ -236,6 +273,15 @@ class Fossa:
         self.cavity = BD.Field(-sdf(cav, st), GRID_LO, st, -30.0)       # positive inside
         self.bone = BD.Field(sdf(B, st), GRID_LO, st, 30.0)              # positive outside bone
         edge = cav & ~ndimage.binary_erosion(cav)
+        # (not the plane the cavity is shut with: below it the cavity's edge is that plane's opening rounded off by the
+        # seal's radius, across the foramen magnum, where the medulla passes; only its voxels next to bone are inner table.
+        # Until 30 November 2026 they were taken with the rest: 380 of the 8000 "wall" points and 70 of the "table" points
+        # lay across the foramen at z -45 to -44, so the hull was pushed off the opening it has to pass through and drawn to
+        # lie 1.5 mm over its back part: the medulla's place there was the balance of the two, and it swung 10 to 13 mm
+        # back, the tonsils with it, whenever something changed elsewhere in the fossa)
+        made = np.zeros_like(edge)
+        made[:, :, : int(round((self.fm[2] + FM_SHUT_MM - GRID_LO[2]) / st)) + 1] = True
+        edge &= ~(made & ~ndimage.binary_dilation(B, ball(FM_RIM_MM)))
         shell = ndimage.binary_dilation(cav, ball(2)) & ~cav & B
         # the tentorium: this CT's own (skullbase_v3_tentorium.py: through the traced transverse sinuses, the straight
         # sinus and the petrous ridges). To the cerebellum it is a wall as the bone is: everything over its sheet, and
@@ -258,7 +304,8 @@ class Fossa:
         over = over[self.cavity(over, grad=False) > 0]
         wall = np.vstack([T, over])
         self.wall = wall[rng.choice(len(wall), min(8000, len(wall)), replace=False)]
-        self.under = over[rng.choice(len(over), min(4000, len(over)), replace=False)]    # (the "tent" term's points)
+        pull = over[~((np.abs(over[:, 0]) < TENT_BAND_X_MM) & (over[:, 1] > TENT_BAND_Y_MM))]
+        self.under = pull[rng.choice(len(pull), min(4000, len(pull)), replace=False)]    # (the "tent" term's points)
         self.shell = S[rng.choice(len(S), min(8000, len(S)), replace=False)]
         sheet = self.tent.sheet_points(2.0)
         self.dura = sheet[rng.choice(len(sheet), min(2000, len(sheet)), replace=False)]
@@ -370,8 +417,16 @@ def fit(md: Model, fs: Fossa, cache: Path) -> tuple:
         return z["A"], z["b"], rbfs, [z[f"W{i}"] for i in range(len(rbfs))], json.loads(str(z["report"]))
     OUT = np.vstack(list(fs.lines.values()))
     r_out = np.maximum(OUT[:, 3], fs.vessel_tree.query(OUT[:, :3])[0])     # the drawn surface's radius there
+    if not all(c in fs.lines for c in (23, 24)):
+        raise RuntimeError("the vertebral arteries' labels (TopBrain 23, 24) are missing: VA_NEAR has nothing to hold")
+    VA = np.vstack([fs.lines[c] for c in (23, 24)])      # (VESSEL_CODES: the vertebral arteries)
+    VA = VA[(VA[:, 2] >= VA_LOW_Z) & (VA[:, 2] <= VA_NEAR_Z[1])]
+    VA = VA[(VA[:, 2] >= VA_NEAR_Z[0]) | (np.abs(VA[:, 0] - fs.fm[0]) <= VA_LOW_X_MM)]     # (lower down, only inside the foramen)
+    if not len(VA) or not (VA[:, 2] >= VA_NEAR_Z[0]).any():
+        raise RuntimeError(f"no vertebral artery centre-line point within VA_NEAR_Z {VA_NEAR_Z}")
+    va_tol = np.where(VA[:, 2] >= VA_NEAR_Z[0], VA_NEAR_MM, VA_LOW_MM)     # (lower down, in the foramen magnum, VA_LOW_MM)
     groups = {"table": fs.table, "wall": fs.wall, "shell": fs.shell, "out": OUT[:, :3], "dura": fs.dura, "tent": fs.under, "csf": fs.cistern,
-              "v4": fs.v4}
+              "v4": fs.v4, "near": VA[:, :3]}
     wts = dict(STAGES[-1][2])
 
     def energy(Q):
@@ -415,6 +470,10 @@ def fit(md: Model, fs: Fossa, cache: Path) -> tuple:
         add("v4", wts["v4"] * (v ** 2).mean(), wts["v4"] * (2 * v / len(s))[:, None] * gs)
         rep["ventricleFluidOutsideShare"] = float((s > 0).mean())
         rep["ventricleFluidOutsideMaxMm"] = float(max(s.max(), 0.0))
+        s, gs = md.solid(Q["near"])
+        v = np.maximum(0, s - VA[:, 3] - va_tol)
+        add("near", wts["near"] * (v ** 2).mean(), wts["near"] * (2 * v / len(s))[:, None] * gs)
+        rep["vertebralOffMedullaMaxMm"] = float(max((s - VA[:, 3]).max(), 0.0))
         return E, G, rep
 
     _, _, rep0 = energy(groups)
@@ -769,7 +828,10 @@ def far_lateral(parts: dict, fs) -> dict:
                 w = np.clip(1 - tree.query(v[m])[0] / FL_REACH_MM, 0, 1)
                 D[m] = FL_MM * w[:, None] * dirn
             moved = np.abs(D).sum(1) > 0
-            for _ in range(3 if moved.any() else 0):      # (a second pass where the first left a point in bone)
+            # (further passes where one left a point in bone: 8 from 1 December 2026, round 2c, the owner's choice (3 before):
+            # a right-hemisphere vertex between two bone faces about 1 mm apart bounced between them, still in bone after 3
+            # to 5 passes and 0.57 mm clear after 8)
+            for _ in range(8 if moved.any() else 0):
                 sb, gb = fs.roof(v[moved] + D[moved])     # (the bone and the tentorium)
                 near = sb < BONE_GAP_MM
                 gbn = gb / np.maximum(np.linalg.norm(gb, axis=1, keepdims=True), 1e-9)

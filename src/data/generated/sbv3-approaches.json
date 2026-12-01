@@ -26,8 +26,8 @@
    ],
    [
     36.0,
-    53.8,
-    51.5
+    53.7,
+    51.6
    ],
    [
     61.5,
@@ -36,14 +36,14 @@
    ],
    [
     66.4,
-    -10.1,
+    -10.2,
     40.2
    ]
   ],
   "measured": {
    "keyholeFromLandmarkMm": 10.8,
    "frontalHoleFromNotchMm": 29.1,
-   "faceOnMm2": 2822,
+   "faceOnMm2": 2829,
    "removedToClinoidMm": 17.0
   },
   "clinoid": "sb_appr_pterional__clinoid",
@@ -54,7 +54,7 @@
  "lso": {
   "name": "Lateral supraorbital craniotomy",
   "side": "R",
-  "how": "A frontolateral flap over the orbital roof, with one burr hole posteriorly just below the temporal line (Cha 2012, Choque-Velasquez 2018), cut down to the anterior fossa floor (the basal part drilled off, Cha 2012); the sphenoid ridge is not drilled. Its outline is placed by hand on this skull (1481 mm² seen face on as drawn), its basal edge at the level of the orbital roof; the cut keeps to the frontal bone and stops at the floor, and the bone removed covers about 1182 mm² seen face on, 7 % smaller than the mean LSO craniotomy of 1275 mm² (Cha 2012) (illustrative). The outline is a smooth curve through those points and the cut's edge is smoothed over 1 mm (illustrative). Burr hole: (61, 8, 37) mm.",
+  "how": "A frontolateral flap over the orbital roof, with one burr hole posteriorly just below the temporal line (Cha 2012, Choque-Velasquez 2018), cut down to the anterior fossa floor (the basal part drilled off, Cha 2012); the sphenoid ridge is not drilled. Its outline is placed by hand on this skull (1482 mm² seen face on as drawn), its basal edge at the level of the orbital roof; the cut keeps to the frontal bone and stops at the floor, and the bone removed covers about 1185 mm² seen face on, 7 % smaller than the mean LSO craniotomy of 1275 mm² (Cha 2012) (illustrative). The outline is a smooth curve through those points and the cut's edge is smoothed over 1 mm (illustrative). Burr hole: (61, 8, 37) mm.",
   "removedMl": 6.7,
   "bones": [
    "sb_appr_lso__frontal_bone",
@@ -69,12 +69,12 @@
    [
     61.1,
     8.4,
-    36.6
+    36.7
    ]
   ],
   "measured": {
-   "outlineMm2": 1481,
-   "faceOnMm2": 1182
+   "outlineMm2": 1482,
+   "faceOnMm2": 1185
   }
  },
  "interhemispheric": {
@@ -105,7 +105,7 @@
  "suboccipital": {
   "name": "Midline suboccipital craniotomy",
   "side": "M",
-  "how": "A midline suboccipital flap from 10 mm below the internal occipital protuberance (the confluence of the sinuses) down to the foramen magnum, its posterior rim taken 12 mm to each side of the midline; above, it reaches 30 mm to the left and 30 mm to the right of the midline at its widest. The bone removed covers about 1864 mm² seen face on (the flap faces 74° below the horizontal here) (illustrative: the sources describe a median suboccipital craniotomy or craniectomy without one size; a keyhole of about 2 cm in Wang 2023). The posterior arch of C1 is left (Cho 2024).",
+  "how": "A midline suboccipital flap from 10 mm below the internal occipital protuberance (the confluence of the sinuses) down to the foramen magnum, its posterior rim taken 12 mm to each side of the midline; above, it reaches 30 mm to the left and 30 mm to the right of the midline at its widest. The bone removed covers about 1867 mm² seen face on (the flap faces 74° below the horizontal here) (illustrative: the sources describe a median suboccipital craniotomy or craniectomy without one size; a keyhole of about 2 cm in Wang 2023). The posterior arch of C1 is left (Cho 2024).",
   "removedMl": 11.1,
   "bones": [
    "sb_appr_suboccipital__occipital_bone"
@@ -116,7 +116,7 @@
   "removed": "sb_appr_suboccipital__removed",
   "burrHoles": [],
   "measured": {
-   "faceOnMm2": 1864,
+   "faceOnMm2": 1867,
    "leftMm": 30.0,
    "rightMm": 29.8,
    "facesBelowHorizontalDeg": 74
@@ -125,7 +125,7 @@
  "retrosigmoid": {
   "name": "Retrosigmoid craniotomy",
   "side": "R",
-  "how": "A right retrosigmoid craniotomy: its upper edge along the transverse sinus' lower margin for 28 mm and its front edge along the sigmoid sinus' posterior margin for 35 mm (Jian 2021: the window's upper and front margins against the two sinuses), closed behind and below by straight edges, its corners rounded; larger than Jian 2021's keyhole (18-20 x 20-25 mm), about the size of the craniotomies in Tang 2025 (a mean 3.8 cm across), the shape drawn by hand (illustrative). The sinuses are this CT's own (traced through its lumen), the edges drawn on their margins on the inner table and carried out through the bone; as cut, the bone removed comes within 2.0 mm of the transverse sinus and 1.6 mm of the sigmoid. The keypoint is where the two margins meet (Jian 2021, 2022, 2024); the burr hole 3.5 mm behind and below it (Jian 2021). The bone removed covers about 728 mm² seen face on; its edge smoothed over 1 mm (illustrative). Keypoint: (55, -56, -25) mm; burr hole: (53, -59, -26) mm.",
+  "how": "A right retrosigmoid craniotomy: its upper edge along the transverse sinus' lower margin for 28 mm and its front edge along the sigmoid sinus' posterior margin for 35 mm (Jian 2021: the window's upper and front margins against the two sinuses), closed behind and below by straight edges, its corners rounded; larger than Jian 2021's keyhole (18-20 x 20-25 mm), about the size of the craniotomies in Tang 2025 (a mean 3.8 cm across), the shape drawn by hand (illustrative). The sinuses are this CT's own (traced through its lumen), the edges drawn on their margins on the inner table and carried out through the bone; as cut, the bone removed comes within 2.0 mm of the transverse sinus and 1.5 mm of the sigmoid. The keypoint is where the two margins meet (Jian 2021, 2022, 2024); the burr hole 3.5 mm behind and below it (Jian 2021). The bone removed covers about 728 mm² seen face on; its edge smoothed over 1 mm (illustrative). Keypoint: (55, -57, -25) mm; burr hole: (53, -59, -26) mm.",
   "removedMl": 4.1,
   "bones": [
    "sb_appr_retrosigmoid__occipital_bone",
@@ -146,7 +146,7 @@
   "measured": {
    "faceOnMm2": 728,
    "toTransverseSinusMm": 2.0,
-   "toSigmoidSinusMm": 1.6
+   "toSigmoidSinusMm": 1.5
   }
  },
  "orbitozygomatic": {
@@ -179,8 +179,8 @@
    ],
    [
     36.0,
-    53.8,
-    51.5
+    53.7,
+    51.6
    ],
    [
     61.5,
@@ -189,7 +189,7 @@
    ],
    [
     66.4,
-    -10.1,
+    -10.2,
     40.2
    ]
   ],
@@ -281,7 +281,7 @@
  "subtemporal": {
   "name": "Subtemporal craniotomy",
   "side": "R",
-  "how": "A right temporal flap drawn 50 × 50 mm (2500 mm² seen from the side as drawn; Nakov 2017: 5 × 5 cm, below the superior temporal line and centred above the root of the zygoma; the bone removed covers about 2153 mm² seen from the side), centred front to back over the zygomatic arch's root as found on this skull (where, going back, the arch last stands free of the squama: 2.0 mm in front of the frame's origin; its upper surface there lies 2.6 mm above the level of the middle fossa floor, taken at the tegmen as located on this CT; Nakov 2017: the floor is level with the root's upper surface), its base at that level, cut down flush with the floor. Only the wall of the cranial cavity is taken, of the temporal, sphenoid and parietal bones: the zygoma, its arch and the orbit's lateral wall stay. The petrous apex is not drilled.",
+  "how": "A right temporal flap drawn 50 × 50 mm (2500 mm² seen from the side as drawn; Nakov 2017: 5 × 5 cm, below the superior temporal line and centred above the root of the zygoma; the bone removed covers about 2161 mm² seen from the side), centred front to back over the zygomatic arch's root as found on this skull (where, going back, the arch last stands free of the squama: 2.0 mm in front of the frame's origin; its upper surface there lies 2.6 mm above the level of the middle fossa floor, taken at the tegmen as located on this CT; Nakov 2017: the floor is level with the root's upper surface), its base at that level, cut down flush with the floor. Only the wall of the cranial cavity is taken, of the temporal, sphenoid and parietal bones: the zygoma, its arch and the orbit's lateral wall stay. The petrous apex is not drilled.",
   "removedMl": 9.9,
   "bones": [
    "sb_appr_subtemporal__frontal_bone",
@@ -301,8 +301,8 @@
    "archTopZ": -6.6,
    "floorZ": -9.2,
    "flapMm2": 2500,
-   "faceOnMm2": 2425,
-   "sideMm2": 2153,
+   "faceOnMm2": 2433,
+   "sideMm2": 2161,
    "liftMm": 15.0,
    "liftSpanMm": 16.0,
    "liftFallMm": 18.0,

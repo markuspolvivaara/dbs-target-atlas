@@ -21,9 +21,9 @@
  "needle": {
   "side": "R",
   "outer": [
-   42.87,
-   0.05,
-   -48.72
+   42.85,
+   -0.47,
+   -48.77
   ],
   "crossing": [
    23.62,
@@ -31,9 +31,9 @@
    -13.8
   ],
   "tip": [
-   17.76,
-   -4.11,
-   -3.16
+   17.94,
+   -3.93,
+   -3.46
   ],
   "tipAt": "the trigeminal nerve",
   "ovaleCentre": [
@@ -42,62 +42,62 @@
    -13.8
   ],
   "crossingFromCentreMm": 0.0,
-  "tipBeyondCrossingMm": 12.18,
+  "tipBeyondCrossingMm": 11.82,
   "outerBelowCrossingMm": 40,
   "angles": {
-   "fromVerticalDeg": 29.2,
-   "medialDeg": 28.9,
-   "backwardDeg": 5.2
+   "fromVerticalDeg": 29.0,
+   "medialDeg": 28.8,
+   "backwardDeg": 4.4
   },
   "boneCrossedMm": 0.0,
-  "clearanceMm": 0.7,
+  "clearanceMm": 0.65,
   "nearest": [
    {
     "name": "Cavernous sinus",
-    "mm": 0.68,
-    "atMm": -12.18
+    "mm": 1.02,
+    "atMm": -11.82
    },
    {
     "name": "Trigeminal nerve (V)",
     "mm": 0.0,
-    "atMm": -12.18
+    "atMm": -11.82
    },
    {
     "name": "Internal carotid artery",
-    "mm": 4.71,
-    "atMm": -2.18
+    "mm": 4.72,
+    "atMm": -2.07
    },
    {
     "name": "Maxillary nerve (V2)",
-    "mm": 0.24,
-    "atMm": 12.82
+    "mm": 0.2,
+    "atMm": 13.18
    },
    {
     "name": "Accessory branch of middle meningeal artery",
-    "mm": 0.69,
-    "atMm": 14.07
+    "mm": 0.52,
+    "atMm": 13.93
    },
    {
     "name": "Mandibular nerve (V3)",
-    "mm": 2.45,
-    "atMm": 15.07
+    "mm": 2.62,
+    "atMm": 15.18
    },
    {
     "name": "Middle meningeal artery",
-    "mm": 3.8,
-    "atMm": 15.32
+    "mm": 3.63,
+    "atMm": 15.43
    }
   ],
   "lateralAim": {
-   "lineAheadOfMeatusMm": 16.89,
+   "lineAheadOfMeatusMm": 16.84,
    "eminenceAheadOfMeatusMm": 18.5
   },
   "views": {
    "along": {
     "position": [
-     66.92,
-     4.02,
-     -92.37
+     66.9,
+     2.87,
+     -92.48
     ],
     "target": [
      23.62,
@@ -107,18 +107,18 @@
    },
    "overview": {
     "position": [
-     151.02,
-     99.25,
-     -53.72
+     151.1,
+     99.09,
+     -53.9
     ],
     "target": [
-     30.31,
-     -2.03,
-     -25.94
+     30.4,
+     -2.2,
+     -26.12
     ]
    }
   },
-  "openingSeenAlongMm2": 8.06
+  "openingSeenAlongMm2": 7.88
  },
  "ovale": {
   "side": "R",

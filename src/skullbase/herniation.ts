@@ -14,9 +14,22 @@ const V3 = z.tuple([z.number(), z.number(), z.number()]);
 const Pose = z.object({ position: V3, target: V3 });
 const Tip = z.object({ point: V3, belowLineMm: z.number() });
 const Tips = z.object({ L: Tip, R: Tip });
+const SideDepth = z.object({ designMm: z.number(), setBy: z.string(), tipMm: z.number(), reachMm: z.number(), descentAlongCanalMm: z.number() });
 export const TonsillarSchema = z.object({
-  /** the design depth of the tonsils' lowest points below McRae's line at full (their mean), mm */
+  /** the design depth of the tonsils' lowest points below McRae's line at full, mm: each side's aim (since the tentorium
+   * refit's round 2b, 30 November 2026, each side has its own depth, sideDepths; before, the mean of the two) */
   descentMm: z.number().positive(),
+  /** each side's own depth: descentMm, or, where the side's way down meets the bone as drawn before it gets there
+   * (setBy 'noClearPath'), the deepest multiple of depthStepMm it reaches; its tip at full, the deepest it could reach,
+   * and its descent along the canal */
+  sideDepths: z.object({ L: SideDepth, R: SideDepth }).optional(),
+  /** per side whose depth the bone set: the lowest point at rest that could not go further, the share and length of its
+   * way down that is clear, the whole way, what cuts it, and its gaps at rest to the bone and to the medulla */
+  blocked: z.record(z.string(), z.object({ point: V3, clearShare: z.number(), clearMm: z.number(), uncutMm: z.number(),
+    cutBy: z.string(), boneGapAtRestMm: z.number(), medullaGapAtRestMm: z.number() })).optional(),
+  /** the mean of the two tips at full, mm */
+  tipMeanMm: z.number().optional(),
+  depthStepMm: z.number().optional(),
   basion: V3, opisthion: V3, mcraeLengthMm: z.number().positive(),
   tonsilTips: z.object({ rest: Tips, full: Tips }),
   /** the tonsils' nearest approach to the medulla, mm: at rest, at full, and the least at any slider value checked */
@@ -48,6 +61,9 @@ export const TonsillarSchema = z.object({
   /** the rule's own numbers (the step's report) */
   params: z.object({
     descentAlongCanalMm: z.number(), reachMm: z.number(), squeeze: z.number(), forwardMm: z.number(),
+    /** the way the tonsils go down (unit): the line fitted along the back of the medulla, turned forward by canalTilt mm
+     * per mm down (the tentorium refit of 29 November 2026: straight down, the refitted tonsils met the foramen's rim) */
+    down: V3, canalTilt: z.number(),
     boneGapMm: z.number(), stemGapMm: z.number(), vertebralGapMm: z.number(),
     behindSlope: z.number(), aheadSlope: z.number(), sideSlope: z.number(), closingLimit: z.number(),
     checkedAt: z.array(z.number()), inBoneAtRest: z.number().int(), stretchMax: z.number(),
