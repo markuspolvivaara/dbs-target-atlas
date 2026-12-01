@@ -13,6 +13,7 @@ import { announce, h, pointAt } from './h';
 import { legendBox } from './legendbox';
 import { citationPanel } from './citations';
 import { figureControl } from './figure';
+import { tech } from './fold';
 import { structureBar } from './structurebar';
 import { refLinksFrom } from './reflinks';
 import { bindSheetDrag, buildSlicesPane, drawGizmo, layoutLabels, syncSlicesPane, type LabelItem, stageStatus, revealCard, viewButtons, scrollHint, watchOverlays, keepFocus, rovingToolbar, viewFailed } from './stage';
@@ -272,7 +273,7 @@ export class BrainstemAtlasPage {
     const k = kindOf(id);
     const head = (eyebrow: string) => [close, h('p', { class: 'eyebrow' }, eyebrow),
       h('h2', {}, h('span', { class: 'swatch', style: `--c: var(--c-${st.colour.token})` }), nameOf(id))];
-    const geometry = [h('dt', {}, 'Geometry'), h('dd', {}, `${st.source}. ${st.derivation} `, h('a', { href: '#/credits' }, 'Licence and attribution'))];
+    const geometry = tech('geometry', 'Geometry', h('dd', {}, `${st.source}. ${st.derivation} `, h('a', { href: '#/credits' }, 'Licence and attribution')));
     const def = DEFINITIONS[st.name];
     const defBlock = def
       ? [h('dt', {}, 'Definition'), h('dd', {}, h('p', {}, def.text), h('p', { class: 'aside' }, 'From Wikipedia (CC BY-SA 3.0), as shipped with Z-Anatomy; not checked against the literature. ',
@@ -288,7 +289,7 @@ export class BrainstemAtlasPage {
         h('p', {}, t.summary),
         h('dl', {}, ...(section('Where it lies', t.borders) ?? []), ...(section('Approach', t.approach) ?? []),
           ...(section('Risks and outcomes', t.risks) ?? []), ...(section('Published measurements', t.measures) ?? []),
-          h('dt', {}, 'How it is drawn here'), h('dd', {}, geo.construction),
+          ...tech('how-drawn', 'How it is drawn here', h('dd', {}, geo.construction)),
           ...this.measuredRows(id),
           ...geometry));
     }
@@ -343,9 +344,9 @@ export class BrainstemAtlasPage {
         h('p', { class: 'aside schematic-note' }, 'Streamlines of a tractography atlas, drawn where that atlas has them: a guide to where the tract runs, not its outline, and their number is not its size. They stop near z = −50 mm because the atlas does; the tract itself runs on.'),
         h('p', {}, t.summary),
         h('dl', {}, ...(section('What the sources say', t.claims) ?? []), ...(section('Published measurements', t.measures) ?? []),
-          h('dt', {}, 'How it sits on this template (measured)'),
+          ...tech('how-sits', 'How it sits on this template (measured)',
           h('dd', { class: 'tract-fit' }, h('ul', { class: 'plain' }, ...rows.map((r) => h('li', {}, r))),
-            h('p', { class: 'aside' }, 'The atlas is in ICBM-152 space as FSL’s fractional anisotropy template has it; this section is drawn on the ICBM 2009b template. The streamlines are drawn without a shift, so these figures say how well the two agree here.')),
+            h('p', { class: 'aside' }, 'The atlas is in ICBM-152 space as FSL’s fractional anisotropy template has it; this section is drawn on the ICBM 2009b template. The streamlines are drawn without a shift, so these figures say how well the two agree here.'))),
           h('dt', {}, 'The atlas'), h('dd', {}, claimList(HCP_ATLAS)),
           ...geometry));
     }
@@ -354,7 +355,7 @@ export class BrainstemAtlasPage {
       return h('article', { class: 'card sel', style }, ...head(KIND_LABEL[k]),
         h('dl', {}, h('dt', {}, 'From'), h('dd', {}, wm ? 'The white-matter section (HCP-1065 tractography atlas, Yeh 2022). ' : 'The DBS section’s atlases. ',
           h('a', { href: `${SITE_ROOT}${wm ? 'tracts' : 'dbs'}/` }, wm ? 'Open the white-matter section' : 'Open the DBS section'), ' for its card with sources.'),
-          h('dt', {}, 'Licence'), h('dd', {}, st.licence)));
+          ...tech('licence', 'Licence', h('dd', {}, st.licence))));
     }
     return h('article', { class: 'card sel', style }, ...head(KIND_LABEL[k]),
       st.fitted ? h('p', { class: 'aside schematic-note' }, 'From the Z-Anatomy model fitted to the template: approximate.') : '',
@@ -381,7 +382,7 @@ export class BrainstemAtlasPage {
         break;
       case 'sez_anterolateral_sulcus': case 'bs_cn_hypoglossal_nerve': side('hypoglossalRootlets', 'Hypoglossal rootlets found leaving the medulla'); break;
     }
-    return rows.length ? [h('dt', {}, 'Measured in this model'), h('dd', {}, h('ul', { class: 'plain' }, ...rows.map(([a, b]) => h('li', {}, `${a}: ${b}`))))] : [];
+    return rows.length ? tech('measured', 'Measured in this model', h('dd', {}, h('ul', { class: 'plain' }, ...rows.map(([a, b]) => h('li', {}, `${a}: ${b}`))))) : [];
   }
 
   // ---------------------------------------------------------------- legend, labels, readout

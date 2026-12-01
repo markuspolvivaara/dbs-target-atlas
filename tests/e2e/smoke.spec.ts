@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { INDICATIONS } from '../../src/data/indications';
 import { GROUPS } from '../../src/tracts/content';
 import { readFileSync } from 'node:fs';
+import { openFold } from './fold';
 
 /** Fail on any request that leaves the local server (no external runtime requests allowed). */
 function guard(page: Page) {
@@ -1084,6 +1085,9 @@ test('cortex: a syndrome draws its areas on its side, with a sourced card, kept 
   await expect(page.locator('.legend3d')).toContainText('Hemispatial neglect: its areas in colour');
   // the areas drawn are listed, and one opens its label card with the syndrome kept
   await expect(page.locator('.sb-list .sb-item')).toHaveCount(6);
+  // (the list of what is drawn is a folded part of the card: closed at first)
+  await expect(card.getByRole('button', { name: 'Angular gyrus' })).toBeHidden();
+  await openFold(card, 'Drawn here');
   await card.getByRole('button', { name: 'Angular gyrus' }).click();
   await expect.poll(() => new URL(page.url()).hash).toContain('sel=ctx_g_pariet_inf_angular');
   expect(new URL(page.url()).hash).toContain('syn=neglect');
@@ -1144,6 +1148,7 @@ test('cortex: a surgical region draws its areas see-through with its tracts, a s
   await expect(page.locator('[data-inflate="1"]')).toBeDisabled();
   await expect(page.locator('.region-card h2')).toHaveText('Parietal lobe');
   // a tract opens its card, which links to the white-matter section's; held over a reload
+  await openFold(page.locator('.region-card'), 'Drawn here');
   await page.locator('.region-card').getByRole('button', { name: 'Arcuate fasciculus' }).click();
   await expect.poll(() => new URL(page.url()).hash).toContain('sel=wm_af');
   await expect(page.locator('.tract-card h2')).toContainText('Arcuate fasciculus');
@@ -1185,6 +1190,7 @@ test('cortex: label cards, lobes, surface switch and the URL', async ({ page }) 
   await expect(card.locator('dt', { hasText: 'Borders (measured)' })).toBeVisible();
   await expect(card.locator('dt', { hasText: 'DBS section’s cortical areas (measured)' })).toBeVisible();
   // a border link opens the neighbour's card
+  await openFold(card, 'Borders (measured)');
   await card.getByRole('button', { name: 'Central sulcus', exact: true }).click();
   await expect(page.locator('.card.sel h2')).toHaveText('Central sulcus');
   // lobe filter narrows the list
@@ -1326,6 +1332,7 @@ test('spine: cervical region — the C8 rule, the foramina transversaria, the ve
   await expect(card.getByRole('button', { name: 'C8 nerve root', exact: true })).toBeVisible();
   await expect(card).toContainText('Moreno 2021');
   await expect(card).toContainText('Foramina transversaria (measured)');
+  await openFold(card, 'Foramina transversaria (measured)');
   await card.getByRole('button', { name: 'Vertebral artery', exact: true }).click();
   await expect(page.locator('.card.sel h2')).toHaveText('Vertebral artery');
   await expect(page.locator('.card.sel .schematic-note')).toBeVisible();

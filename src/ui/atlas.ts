@@ -15,6 +15,7 @@ import { Viewer, type PickInfo } from '../viewer/Viewer';
 import { chips, clear, fmtMm, h, refLinks } from './dom';
 import { citationPanel } from './citations';
 import { figureControl } from './figure';
+import { tech } from './fold';
 import { structureBar } from './structurebar';
 import { MeasureTool } from './measure';
 import { eyeIcon } from './widgets';
@@ -385,12 +386,12 @@ export class AtlasPage {
         effects,
         roles.length ? [h('dt', {}, 'In this atlas'), h('dd', {}, h('ul', { class: 'roles' }, ...roles))] : null,
         img ? [h('dt', {}, 'Imaging'), h('dd', {}, h('a', { href: `#/imaging?t=${img.id}` }, `Sequences and tractography for ${img.label}`))] : null,
-        h('dt', {}, 'Geometry'),
-        h('dd', {}, m.source, '. ', m.derivation, ' ', stream, ' ', h('a', { href: '#/credits' }, 'Licence and citation')),
-        m.hcp ? [h('dt', {}, 'Human Connectome Project'), h('dd', {}, m.hcp === 'confirmed'
+        ...tech('geometry', 'Geometry',
+        h('dd', {}, m.source, '. ', m.derivation, ' ', stream, ' ', h('a', { href: '#/credits' }, 'Licence and citation'))),
+        m.hcp ? tech('data-terms', 'Human Connectome Project', h('dd', {}, m.hcp === 'confirmed'
           ? 'Generated from HCP diffusion data; also subject to the HCP Open Access Data Use Terms. '
           : 'Probably generated from HCP data (the atlas family is built on HCP templates); treated as subject to the HCP Open Access Data Use Terms. ',
-          h('a', { href: '#/credits' }, 'Acknowledgement'))] : null,
+          h('a', { href: '#/credits' }, 'Acknowledgement'))) : null,
         m.centroid ? [h('dt', {}, 'Centroid, MNI (mm)'), h('dd', {}, `L ${m.centroid.L.map(fmtMm).join(', ')} · R ${m.centroid.R.map(fmtMm).join(', ')}`)] : null,
       ),
     );

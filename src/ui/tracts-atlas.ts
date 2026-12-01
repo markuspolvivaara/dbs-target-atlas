@@ -13,6 +13,7 @@ import { announce, h } from './h';
 import { legendBox } from './legendbox';
 import { citationPanel } from './citations';
 import { figureControl } from './figure';
+import { tech } from './fold';
 import { structureBar } from './structurebar';
 import { refLinksFrom } from './reflinks';
 import { bindSheetDrag, buildSlicesPane, drawGizmo, layoutLabels, syncSlicesPane, type LabelItem, stageStatus, revealCard, viewButtons, scrollHint, watchOverlays, keepFocus, rovingToolbar, viewFailed } from './stage';
@@ -252,13 +253,12 @@ export class TractsAtlasPage {
         section('Damage and stimulation', t.deficits),
         section('Surgical relevance', t.surgery),
         section('This atlas’s tract', t.atlas),
-        t.measured.length ? [h('dt', {}, 'Checked by this project’s pipeline'), h('dd', {}, ...t.measured.map((m) => h('p', {}, m)))] : null,
+        t.measured.length ? tech('checked', 'Checked by this project’s pipeline', h('dd', {}, ...t.measured.map((m) => h('p', {}, m)))) : null,
         t.parcels.length ? [h('dt', {}, 'Cortex highlighted'), h('dd', {}, t.parcels.map(nameOf).join(', '), ' (HMAT, Mayka 2006; ', h('a', { href: '#/credits' }, 'credits'), ').')] : null,
-        h('dt', {}, 'Geometry'),
-        m.shell
+        ...tech('geometry', 'Geometry', m.shell
           ? h('dd', {}, `${m.source}. ${m.derivation} `, h('a', { href: '#/credits' }, 'Licence (CC BY 4.0) and source'))
           : h('dd', {}, `${m.source}. ${m.derivation} Shown: ${m.streamlines!.L} of ${m.sourceStreamlines!.L} streamlines (left), ${m.streamlines!.R} of ${m.sourceStreamlines!.R} (right). `,
-            h('a', { href: '#/credits' }, 'Licence (CC BY-SA 4.0) and HCP acknowledgement')),
+            h('a', { href: '#/credits' }, 'Licence (CC BY-SA 4.0) and HCP acknowledgement'))),
         groups.length ? [h('dt', {}, 'In groups'), h('dd', {}, ...groups.flatMap((g, i) => [i ? ', ' : '',
           h('button', { type: 'button', class: 'linklike', onclick: () => this.update((s) => { s.grp = g.id; s.hemi = g.hemi; s.cam = { preset: null }; }, { camera: true }) }, g.name)]))] : null,
       ),
@@ -271,7 +271,7 @@ export class TractsAtlasPage {
     const sh = WM_MAN.get(id)!.shell!;
     const both = (v: { L: number; R: number }, unit: string, digits = 1) => `${v.L.toFixed(digits)} ${unit} (left) and ${v.R.toFixed(digits)} ${unit} (right)`;
     const n = (v: number) => v.toLocaleString('en-GB');
-    return [h('dt', {}, 'What the shell shows (measured)'),
+    return tech('shell-measured', 'What the shell shows (measured)',
       h('dd', { class: 'tract-ends' },
         h('p', {}, `A see-through solid, not streamlines: the surface round the places where the tract ran in at least ${percent(sh.level)} of the people in whom the atlas’s method found it (${n(sh.subjects.L)} left, ${n(sh.subjects.R)} right). It is the part of the tract’s course that most people share. The atlas holds no fibres to draw.`),
         h('ul', { class: 'plain' },
@@ -279,7 +279,7 @@ export class TractsAtlasPage {
           h('li', {}, 'Lateral end: under ', h('a', { href: `${SITE_ROOT}cortex/#/atlas?sel=ctx_g_temp_sup_g_t_transv&h=L`, class: 'area' }, 'Heschl’s gyrus'), `, ${both(sh.heschlNearestMm, 'mm')} from its surface at the nearest.`),
           h('li', {}, `Medial end: ${both(sh.medialEndMm, 'mm')} from the midline, above and in front of the brainstem section’s medial geniculate body, ${both(sh.mgbNearestMm, 'mm')} from it.`),
           h('li', {}, `The HCP-1065 atlas’s streamlines of this tract, shown here until 15 November 2026, ended ${both(sh.hcp1065EndsMm, 'mm')} from the gyrus.`)),
-        h('p', { class: 'aside' }, 'Not drawn until its eye in the legend is clicked or this card is opened: it is the section’s one tract drawn as a solid.'))];
+        h('p', { class: 'aside' }, 'Not drawn until its eye in the legend is clicked or this card is opened: it is the section’s one tract drawn as a solid.')));
   }
 
   /** Where the bundle's streamlines end on the cortex (pipeline/wm_ends.py; the site audit's B-007, replacing the
@@ -302,14 +302,14 @@ export class TractsAtlasPage {
     const patchText = p
       ? `Drawn in 3D with the tract: the patch of cortex where its ends are densest, holding ${percent(r.patchShare)} of a hemisphere’s ends at the cortex (${(['L', 'R'] as const).filter((sd) => p[sd]).map((sd) => `${sd === 'L' ? 'left' : 'right'} ${p[sd]!.areaCm2.toFixed(1)} cm²`).join(', ')}).`
       : 'No patch is drawn in 3D: too few of its ends reach the cerebral cortex.';
-    return [h('dt', {}, 'Where its streamlines end (measured)'),
+    return tech('ends-measured', 'Where its streamlines end (measured)',
       h('dd', { class: 'tract-ends' },
         ...t.ends.map((name, i) => h('div', { class: 'tract-end' },
           h('p', {}, h('strong', {}, `${cap(name)} end`)),
           h('ul', { class: 'plain' }, ...bundles.map(([k, b]) => h('li', {}, bundles.length > 1 ? h('strong', {}, `${SIDE_WORD[k]}: `) : '', ...where(b.ends[i], bundles.length > 1 ? (w) => w : cap)))))),
         h('p', { class: 'aside' }, patchText),
         h('p', { class: 'aside' }, `Measured by this project’s pipeline on all streamlines of the atlas’s bundle, turned the same way round: an end counts as at the cortex when it lies within ${r.reachMm} mm of the cortex section’s surface, not more than ${r.outsideMm} mm outside it, and not on the medial wall; an area is listed with at least ${percent(r.minShare)} of an end’s ends at the cortex. The names open the area in the cortex section.`),
-        h('details', { class: 'more' }, h('summary', {}, 'Where streamlines end is not where a tract connects'), claimList(WM.endsCaveats)))];
+        h('details', { class: 'more' }, h('summary', {}, 'Where streamlines end is not where a tract connects'), claimList(WM.endsCaveats))));
   }
 
   // ---------------------------------------------------------------- legend, labels, readout
