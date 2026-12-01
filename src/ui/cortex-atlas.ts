@@ -14,6 +14,7 @@ import { announce, h } from './h';
 import { legendBox } from './legendbox';
 import { citationPanel } from './citations';
 import { figureControl } from './figure';
+import { tech } from './fold';
 import { structureBar } from './structurebar';
 import { refLinksFrom } from './reflinks';
 import { bindSheetDrag, buildSlicesPane, syncSlicesPane, drawGizmo, layoutLabels, type LabelItem, stageStatus, revealCard, viewButtons, scrollHint, watchOverlays, keepFocus, rovingToolbar, viewFailed } from './stage';
@@ -301,16 +302,16 @@ export class CortexAtlasPage {
         h('dt', {}, 'Lobe'), h('dd', {},
           l.lobeBy === 'name' ? `Shown with the ${lobeName(l.lobe).toLowerCase()}, as its Destrieux name places it. ` : '',
           `Measured: ${lobes} of its surface, by the Desikan-Killiany regions it overlaps, grouped into lobes as in Klein & Tourville 2012.`),
-        borders.length ? [h('dt', {}, 'Borders (measured)'), h('dd', {}, h('ul', { class: 'plain' },
-          ...borders.map((b) => h('li', {}, link(b.id, shortName(b.id)), ` · ${pct(b.share)} of its outline`))))] : null,
-        l.dk.length ? [h('dt', {}, 'Desikan-Killiany regions (measured)'), h('dd', {}, h('ul', { class: 'plain' },
-          ...l.dk.map((r) => h('li', {}, `${DK_NAMES[r.region]}: ${pct(r.labelInRegion)} of this label (${pct(r.regionInLabel)} of that region)`))))] : null,
-        l.parcels.length ? [h('dt', {}, 'DBS section’s cortical areas (measured)'), h('dd', {}, h('ul', { class: 'plain' },
+        borders.length ? tech('borders-measured', 'Borders (measured)', h('dd', {}, h('ul', { class: 'plain' },
+          ...borders.map((b) => h('li', {}, link(b.id, shortName(b.id)), ` · ${pct(b.share)} of its outline`))))) : null,
+        l.dk.length ? tech('dk-regions-measured', 'Desikan-Killiany regions (measured)', h('dd', {}, h('ul', { class: 'plain' },
+          ...l.dk.map((r) => h('li', {}, `${DK_NAMES[r.region]}: ${pct(r.labelInRegion)} of this label (${pct(r.regionInLabel)} of that region)`))))) : null,
+        l.parcels.length ? tech('dbs-areas-measured', 'DBS section’s cortical areas (measured)', h('dd', {}, h('ul', { class: 'plain' },
           ...l.parcels.map((p) => h('li', {}, `${DBS_PARCEL.get(p.id)!.name}: ${pct(p.labelInParcel)} of this label lies in it; ${pct(p.parcelInLabel)} of that area lies here`))),
-          h('p', { class: 'aside' }, 'Overlap only: the DBS section’s motor areas come from HMAT (Mayka 2006), the cingulate and orbitofrontal ones from Desikan-Killiany; neither is the same thing as a Destrieux gyrus or sulcus.'))] : null,
+          h('p', { class: 'aside' }, 'Overlap only: the DBS section’s motor areas come from HMAT (Mayka 2006), the cingulate and orbitofrontal ones from Desikan-Killiany; neither is the same thing as a Destrieux gyrus or sulcus.'))) : null,
         ...this.tractEnds(id),
         h('dt', {}, 'Surface area'), h('dd', {}, `Left ${fmtMm(l.areaCm2.L)} cm², right ${fmtMm(l.areaCm2.R)} cm² on this template; mean left ${fmtMm(l.paperAreaCm2.L)}, right ${fmtMm(l.paperAreaCm2.R)} cm² in the 12 manually labelled brains of Destrieux et al. 2010 (Table 1). The two are not directly comparable: this template’s surface is simplified, and on it the gyri come out larger and the sulci smaller than the paper’s means.`),
-        h('dt', {}, 'Source'), h('dd', {}, 'Destrieux et al. 2010 parcellation (FreeSurfer aparc.a2009s) on the Lead-DBS template surface. ', h('a', { href: '#/credits' }, 'Licence and attribution'))));
+        ...tech('source', 'Source', h('dd', {}, 'Destrieux et al. 2010 parcellation (FreeSurfer aparc.a2009s) on the Lead-DBS template surface. ', h('a', { href: '#/credits' }, 'Licence and attribution')))));
   }
 
   /** The white-matter tracts whose streamlines end on this label (pipeline/wm_ends.py, the site audit's B-007): per
@@ -323,12 +324,12 @@ export class CortexAtlasPage {
     }
     if (!by.size) return [];
     const side = (es: EndHere[], sd: 'L' | 'R') => es.find((e) => e.side === sd);
-    return [h('dt', {}, 'Tracts whose streamlines end here (measured)'),
+    return tech('tract-ends-here-measured', 'Tracts whose streamlines end here (measured)',
       h('dd', {}, h('ul', { class: 'plain tract-ends-here' }, ...[...by.values()].map((es) => h('li', {},
         h('a', { href: `${SITE_ROOT}tracts/#/atlas?sel=${es[0].tract}` }, es[0].name), es[0].end ? `, ${es[0].end} end` : '', ': ',
         (['L', 'R'] as const).filter((sd) => side(es, sd)).map((sd) => `${sd === 'L' ? 'left' : 'right'} ${pct(side(es, sd)!.share)}`).join(', ')))),
       h('p', { class: 'aside' }, 'Of a tract end’s streamline ends at the cortex, the share on this label: measured by this project’s pipeline on the bundles of the ',
-        h('a', { href: `${SITE_ROOT}tracts/` }, 'white-matter section'), ' (HCP-1065 atlas). Where the streamlines of an averaged bundle end, not where a tract connects: a tract’s card says why.'))];
+        h('a', { href: `${SITE_ROOT}tracts/` }, 'white-matter section'), ' (HCP-1065 atlas). Where the streamlines of an averaged bundle end, not where a tract connects: a tract’s card says why.')));
   }
 
   private medialWallCard(): HTMLElement {
@@ -366,14 +367,14 @@ export class CortexAtlasPage {
         h('dt', {}, 'Where'), h('dd', {}, h('p', {}, ...claims(sy.areas))),
         sy.firmness.length ? [h('dt', {}, 'How firm the tie is'), h('dd', {}, h('p', {}, ...claims(sy.firmness)))] : null,
         sy.tracts.length ? [h('dt', {}, 'Tracts named'), h('dd', {}, h('p', {}, ...sy.tracts.map((t, i) => [i ? ', ' : '', h('a', { href: `${SITE_ROOT}tracts/#/atlas?sel=${t.id}` }, t.name)]).flat(), ' (white-matter section).'))] : null,
-        h('dt', {}, 'Drawn here'), h('dd', {}, h('ul', { class: 'plain syn-labels' },
+        ...tech('drawn-here', 'Drawn here', h('dd', {}, h('ul', { class: 'plain syn-labels' },
           ...sy.labels.map((l) => h('li', {}, pick(l.id), ` · ${l.why}`)),
           // the HMAT areas: drawn in their own colours, as in the Function selector (no card of their own)
           ...fns.map(({ f, why }) => h('li', {}, h('span', { class: 'swatch', style: `--c: var(--c-${f.token})` }), h('strong', {}, f.name), ` · ${why}`))),
           h('p', { class: 'aside' }, `On ${side}. `, sy.labels.length ? 'The Destrieux labels nearest to the areas the sources name: an approximation, not the extent of a lesion. ' : '',
             fns.length ? ['The ', fns.map(({ f }) => f.name.replace(/ \(.*\)$/, '').replace(/^./, (c) => c.toLowerCase())).join(' and the '),
               ` ${fns.length > 1 ? 'are' : 'is'} drawn as the Human Motor Area Template maps ${fns.length > 1 ? 'them' : 'it'}, a group-level map from functional imaging `, refLinksFrom(CTX_REFS, ['mayka2006']), '. '] : '',
-            'Lesions that cause a syndrome differ in size and place from patient to patient, and one template brain is not anyone’s map.'))));
+            'Lesions that cause a syndrome differ in size and place from patient to patient, and one template brain is not anyone’s map.')))));
   }
 
   /** A surgical region (again: none): its areas and tracts on its side, from its view and camera, on the pial surface;
@@ -399,7 +400,7 @@ export class CortexAtlasPage {
         // (a paragraph a finding: these parts are long)
         ...([['Mapped there', rg.mapped], ['After resection', rg.deficits], ['Transient or lasting', rg.course], ['How firm the evidence is', rg.limits]] as const)
           .map(([dt, cs]) => [h('dt', {}, dt), h('dd', {}, ...cs.map((c) => h('p', {}, c.text, ' ', refLinksFrom(CTX_REFS, c.refIds))))]).flat(),
-        h('dt', {}, 'Drawn here'), h('dd', {}, h('ul', { class: 'plain syn-labels' },
+        ...tech('drawn-here', 'Drawn here', h('dd', {}, h('ul', { class: 'plain syn-labels' },
           ...rg.labels.map((l) => h('li', {}, pick(l.id, shortName(l.id)), ...why(l))),
           ...rg.fns.map((x) => { const f = FUNCTIONS.find((g) => g.id === x.id)!; return h('li', {}, h('span', { class: 'swatch', style: `--c: var(--c-${f.token})` }), h('strong', {}, f.name), ...why(x)); }),
           ...rg.tracts.map((t) => h('li', {}, h('span', { class: t.dashed ? 'sw line alt' : 'sw line', style: `--c: var(--c-${REGION_TRACT.get(t.id)!.colour.token})` }), pick(t.id, t.name), ...why(t)))),
@@ -409,7 +410,7 @@ export class CortexAtlasPage {
             rg.fns.some((x) => x.id === 'ctx_fn_broca') ? 'Broca’s area is drawn as the Function selector draws it: the opercular and triangular parts of the inferior frontal gyrus. ' : '',
             'The tracts are the ', h('a', { href: `${SITE_ROOT}tracts/` }, 'white-matter section'), '’s: streamlines of the HCP-1065 group atlas, not a patient’s tracts. ',
             rg.tracts.some((t) => t.id === 'wm_or') ? 'The optic radiation’s front loop (Meyer’s loop) is not in the drawn bundle. ' : '',
-            'A tumour displaces and infiltrates all of this, and in surgery function is found by mapping, not by anatomy: a teaching view, not a plan.'))));
+            'A tumour displaces and infiltrates all of this, and in surgery function is found by mapping, not by anatomy: a teaching view, not a plan.')))));
   }
 
   /** A surgical region's tract, picked in the view or the card: why the region draws it, and its own card in the

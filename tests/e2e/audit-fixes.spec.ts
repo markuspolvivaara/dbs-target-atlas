@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { openFold } from './fold';
 
 /**
  * Regression tests for the fixes that followed the audit of November 2026 (audit/README.md on the audit branch). Each
@@ -1304,6 +1305,8 @@ test('brainstem: the HCP-YA tracts, the nuclei shared between nerves and the tri
   await expect(card).toContainText('0.50 mm (left) and 0.48 mm (right) from the median sulcus');
   await expect(card.locator('a.src', { hasText: 'Li 2021' }).first()).toHaveAttribute('href', 'https://doi.org/10.1002/hbm.25670');
   await expect(card.locator('a.src', { hasText: 'Yeh 2018' }).first()).toHaveAttribute('href', 'https://doi.org/10.1016/j.neuroimage.2018.05.027');
+  // (the read-out is a folded part of the card: its text as shown, so opened first)
+  await openFold(card, 'How it sits on this template (measured)');
   const fit = await card.locator('.tract-fit').innerText();
   expect(fit).toMatch(/Streamlines drawn: \d+ \(left\) and \d+ \(right\)/);
   expect(fit).toMatch(/They run from z = −50\.\d mm \(left\) and −50\.\d mm \(right\), the atlas’s lower edge/);
@@ -1430,6 +1433,10 @@ test('tracts: where the streamlines end, on the card, in 3D and on the cortex ca
   const card = page.locator('.card.sel');
   const ends = card.locator('.tract-ends');
   await expect(card.locator('dt', { hasText: 'Where its streamlines end (measured)' })).toBeVisible();
+  // (a folded part of the card: opened, for the note inside it that is pressed and the texts read as shown below)
+  await expect(ends).toBeHidden();
+  await openFold(card, 'Where its streamlines end (measured)');
+  await expect(ends).toBeVisible();
   await expect(card.locator('dt', { hasText: 'Brodmann areas' })).toHaveCount(0);
   await expect(ends).toContainText('Front end');
   await expect(ends).toContainText('Back end');
@@ -1444,7 +1451,8 @@ test('tracts: where the streamlines end, on the card, in 3D and on the cortex ca
   // the IFOF passes the insula (the published table listed it): it does not end there
   await open(page, './tracts/#/atlas?g=language&sel=wm_ifof');
   await expect(card.locator('.tract-end')).toHaveCount(2);
-  for (const t of await card.locator('.tract-end').allInnerTexts()) expect(t).not.toMatch(/insula/i);
+  await openFold(card, 'Where its streamlines end (measured)');
+  for (const t of await card.locator('.tract-end').allInnerTexts()) { expect(t).toMatch(/end/); expect(t).not.toMatch(/insula/i); }
   // a tract that does not reach the cerebral cortex says so, and has no patch
   await open(page, './tracts/#/atlas?g=fossa_peduncles&sel=wm_mcp');
   await expect(card.locator('.tract-ends')).toContainText('Not at the cerebral cortex');

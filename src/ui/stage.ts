@@ -1,5 +1,6 @@
 import type { Axis } from '../state';
 import type { ViewState } from '../viewer/scene';
+import { unfoldAround } from './fold';
 import { h } from './h';
 import { requestHelp } from './help';
 import { fmtMm } from './widgets';
@@ -155,7 +156,8 @@ const revealing = new WeakMap<HTMLElement, () => void>();
  * landed inside the smooth scroll there, and the card's heading stayed up to 426 px above the pane's top with nothing
  * to put it right (measured with the browser held to one core; the browser test of this failed that way in CI).
  * The reader's own wheel, touch, press or key in the pane stops the steps, as does a newer selection. `which`: the card
- * to bring up, when it is not the selected structure's (the cortex section's syndrome card).
+ * to bring up, when it is not the selected structure's (the cortex section's syndrome card). Should what is brought up
+ * lie in a folded part of a card (fold.ts), that is opened first: a hidden element has no place to scroll to.
  */
 export function revealCard(panel: HTMLElement, which = '.card.sel'): void {
   revealing.get(panel)?.();
@@ -176,6 +178,7 @@ export function revealCard(panel: HTMLElement, which = '.card.sel'): void {
   };
   revealing.set(panel, end);
   frame = requestAnimationFrame((began) => {
+    unfoldAround(panel.querySelector(which));
     const first = aim();
     if (!first) { end(); return; }
     const pane = first.pane, from = pane.scrollTop;

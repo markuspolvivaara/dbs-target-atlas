@@ -13,6 +13,7 @@ import { announce, h, pointAt } from './h';
 import { legendBox } from './legendbox';
 import { citationPanel } from './citations';
 import { figureControl } from './figure';
+import { tech } from './fold';
 import { structureBar } from './structurebar';
 import { refLinksFrom } from './reflinks';
 import { bindSheetDrag, drawGizmo, layoutLabels, type LabelItem, stageStatus, revealCard, viewButtons, scrollHint, watchOverlays, keepFocus, rovingToolbar, viewFailed } from './stage';
@@ -551,19 +552,19 @@ export class VentriclesAtlasPage {
         h('dt', {}, 'In practice'), h('dd', {}, claimList(PRACTICE)),
         h('dt', {}, 'Another way in: Frazier’s point'), h('dd', {}, claimList(FRAZIER),
           h('p', { class: 'aside' }, `Marked at the back of this skull, with the inion (turn the view): ${LM.get('lm_frazier_r')!.how} The inion: ${LM.get('lm_inion')!.how} No catheter is drawn from it. Keen’s point, above and behind the ear, is not marked: this CT’s field ends at the scalp above the ear, and the point is defined from the pinna.`)),
-        h('dt', {}, 'How it is drawn here'), h('dd', {},
-          `On this CT: the coronal suture is placed where its frontal and parietal bones meet; Kocher’s point ${fmtMm(TRAJ.params.kocherAnteriorMm)} mm in front of it along the outer table. The external acoustic meatus is where each ear canal leaves the bone. The CT stops at the forehead, so the medial canthi are put ${fmtMm(TRAJ.canthusMm)} mm from the midline (half Chen’s mean intercanthal distance) and, as in Chen, projected onto the line between the two meatus: the catheter aims at that point. Depths are measured from the outer table along the catheter.`)) : null,
+        ...tech('how-drawn', 'How it is drawn here', h('dd', {},
+          `On this CT: the coronal suture is placed where its frontal and parietal bones meet; Kocher’s point ${fmtMm(TRAJ.params.kocherAnteriorMm)} mm in front of it along the outer table. The external acoustic meatus is where each ear canal leaves the bone. The CT stops at the forehead, so the medial canthi are put ${fmtMm(TRAJ.canthusMm)} mm from the midline (half Chen’s mean intercanthal distance) and, as in Chen, projected onto the line between the two meatus: the catheter aims at that point. Depths are measured from the outer table along the catheter.`))) : null,
       g.kind === 'endoscopic' ? h('dl', {},
         h('dt', {}, 'What the endoscope passes and spares'), h('dd', {}, claimList(ETV_ANATOMY)),
         h('dt', {}, 'The line to the floor'), h('dd', {}, claimList(ETV_TRAJECTORY)),
         h('dt', {}, 'Hydrocephalus'), h('dd', {}, claimList(HYDRO)),
         h('dt', {}, 'Who is likely to benefit'), h('dd', {}, etvScore()),
-        h('dt', {}, 'How it is drawn here'), h('dd', {}, this.etvMethod())) : null,
+        ...tech('how-drawn', 'How it is drawn here', h('dd', {}, this.etvMethod()))) : null,
       g.kind === 'anatomy' && g.id !== 'ventricles' ? h('dl', {},
         h('dt', {}, 'Around the foramen of Monro'), h('dd', {}, claimList(ETV_ANATOMY.slice(0, 1))),
         h('dt', {}, 'The floor of the third ventricle'), h('dd', {}, claimList(THIRD_FLOOR)),
         h('dt', {}, 'Its roof and other walls'), h('dd', {}, claimList(THIRD_WALLS)),
-        h('dt', {}, 'How it is drawn here'), h('dd', {}, this.etvMethod())) : null,
+        ...tech('how-drawn', 'How it is drawn here', h('dd', {}, this.etvMethod()))) : null,
       g.id === 'ventricles' ? h('dl', {},
         h('dt', {}, 'The lateral ventricle’s walls'), h('dd', {}, claimList([...LATERAL_WALLS, ...TEMPORAL_HORN])),
         h('dt', {}, 'The foramina of Monro'), h('dd', {}, claimList(MONRO)),
@@ -679,15 +680,15 @@ export class VentriclesAtlasPage {
       h('h2', {}, h('span', { class: 'swatch', style: `--c: var(--c-${st.colour.token})` }), st.name),
       k === 'brain' ? h('p', { class: 'aside schematic-note' }, 'A template brain fitted into this skull and its arteries, not this patient’s own.') : null,
       h('dl', {},
-        id === 've_lateral_ventricle' ? [h('dt', {}, 'Measured on this CT'), h('dd', {}, h('ul', { class: 'plain' },
+        id === 've_lateral_ventricle' ? [...tech('measured', 'Measured on this CT', h('dd', {}, h('ul', { class: 'plain' },
           h('li', {}, `Volume: ${fmtMm(TRAJ.ventricles.volumeMl.R)} ml right, ${fmtMm(TRAJ.ventricles.volumeMl.L)} ml left as far as the CT shows them; ${fmtMm(TRAJ.ventricles.drawnMl.R)} and ${fmtMm(TRAJ.ventricles.drawnMl.L)} ml as drawn`),
-          h('li', {}, `Frontal horns: ${fmtMm(fh.widthMm)} mm across both at their widest, against an inner skull width of ${fmtMm(fh.innerSkullMm)} mm on that slice (Evans’ index ${fh.evansIndex.toFixed(2)})`))),
+          h('li', {}, `Frontal horns: ${fmtMm(fh.widthMm)} mm across both at their widest, against an inner skull width of ${fmtMm(fh.innerSkullMm)} mm on that slice (Evans’ index ${fh.evansIndex.toFixed(2)})`)))),
         h('dt', {}, 'Walls'), h('dd', {}, claimList([...LATERAL_WALLS, ...TEMPORAL_HORN]))] : null,
         id === 've_third_ventricle' ? [h('dt', {}, 'Its floor'), h('dd', {}, claimList(THIRD_FLOOR)), h('dt', {}, 'Its roof and other walls'), h('dd', {}, claimList(THIRD_WALLS))] : null,
         id === 've_interventricular_foramen' ? [h('dt', {}, 'The foramen'), h('dd', {}, claimList(MONRO))] : null,
         id === 've_cerebral_aqueduct' ? [h('dt', {}, 'The aqueduct'), h('dd', {}, claimList(AQUEDUCT))] : null,
         id === 've_fourth_ventricle' ? [h('dt', {}, 'The fourth ventricle'), h('dd', {}, claimList(FOURTH))] : null,
-        h('dt', {}, 'Geometry'), h('dd', {}, `${st.source}. ${st.derivation} `, h('a', { href: '#/credits' }, 'Licence and attribution'))));
+        ...tech('geometry', 'Geometry', h('dd', {}, `${st.source}. ${st.derivation} `, h('a', { href: '#/credits' }, 'Licence and attribution')))));
   }
 
   // ---------------------------------------------------------------- legend, labels, readout

@@ -22,6 +22,7 @@ import { announce, h, pointAt } from './h';
 import { legendBox } from './legendbox';
 import { citationPanel } from './citations';
 import { figureControl } from './figure';
+import { tech } from './fold';
 import { structureBar } from './structurebar';
 import { bindSheetDrag, drawGizmo, layoutLabels, type LabelItem, stageStatus, revealCard, viewButtons, scrollHint, watchOverlays, keepFocus, rovingToolbar, viewFailed } from './stage';
 import { MeasureTool } from './measure';
@@ -469,27 +470,27 @@ export class SpineAtlasPage {
             type: 'button', class: 'chip disc-cut', 'aria-pressed': String(this.s.cut === 'disc'),
             onclick: () => this.update((s) => { s.cut = s.cut === 'disc' ? 'none' : 'disc'; if (s.cut === 'disc') s.cam = { preset: 'axial' }; }, { camera: this.s.cut !== 'disc' }),
           }, 'Cross-section at this disc, from above')) : null)] : null,
-        g?.canal ? [h('dt', {}, 'Vertebral canal (measured)'), h('dd', {}, g.canal.betweenPedicles
+        g?.canal ? tech('canal-measured', 'Vertebral canal (measured)', h('dd', {}, g.canal.betweenPedicles
           ? `${mm(g.canal.width)} between the pedicles, ${mm(g.canal.depth)} front to back through its middle, ${Math.round(g.canal.area)} mm²: in the plane normal to the spine where the canal is narrowest between the pedicles`
-          : `${mm(g.canal.width)} wide, ${mm(g.canal.depth)} deep, ${Math.round(g.canal.area)} mm², in planes through the body centre normal to the spine`)] : null,
+          : `${mm(g.canal.width)} wide, ${mm(g.canal.depth)} deep, ${Math.round(g.canal.area)} mm², in planes through the body centre normal to the spine`)) : null,
         g && g.foramenMeasured === false && cervical ? [h('dt', {}, `Foramen ${g.pair}`), h('dd', {}, this.stmt(STATEMENTS.cervicalForamen))]
           : g && g.foramenMeasured === false ? [h('dt', {}, `Foramen ${g.pair}`), h('dd', {}, this.stmt(STATEMENTS.thoracicForamen),
           h('p', { class: 'aside' }, 'Its size is not given here: the measurement works on the vertebrae and discs alone, without the rib heads.'))]
-          : g ? [h('dt', {}, `Foramen ${g.pair} (measured)`), h('dd', {}, h('ul', { class: 'plain' }, h('li', {}, fo('L')), h('li', {}, fo('R'))))] : null,
+          : g ? tech('foramen-measured', `Foramen ${g.pair} (measured)`, h('dd', {}, h('ul', { class: 'plain' }, h('li', {}, fo('L')), h('li', {}, fo('R'))))) : null,
         root || traversing ? [h('dt', {}, `${traversing ? 'Roots' : 'Root'} at ${g?.pair ?? level}`), h('dd', {},
           root ? [h('p', {}, 'Exiting: ', this.link(root.id))] : null,
           traversing ? [h('p', {}, 'Traversing: ', this.link(traversing.id))] : null,
           this.stmt(thoracic ? STATEMENTS.thoracicNerve : cervical ? STATEMENTS.cervicalRootRule : STATEMENTS.rootRule))] : null,
-        cervical ? [h('dt', {}, 'Foramina transversaria (measured)'), h('dd', {}, this.transverseForamina(level))] : null,
+        cervical ? tech('transverse-foramina-measured', 'Foramina transversaria (measured)', h('dd', {}, this.transverseForamina(level))) : null,
         g?.lesions ? [h('dt', {}, `Disc herniation at ${g.pair}`), h('dd', {}, this.lesionTool(g))] : null,
         // thoracic: no tool, a statement (what a herniation here compresses) with the structures it names
         thoracic && g ? [h('dt', {}, `Disc herniation at ${g.pair}`), h('dd', {},
           h('p', {}, 'A central or centrolateral one lies in front of the spinal cord, in the ', this.link('sp_dural_sac'),
             `; one further out can reach the root that leaves at this disc, ${exitingRoot(level)} (linked above).`),
           this.stmt(HERNIA_STATEMENTS.thoracic))] : null,
-        SCREW_LEVELS[level]?.pedicle ? [h('dt', {}, 'Pedicles (measured) and published values'), h('dd', {}, this.morphometry(level))] : null,
-        SCREW_LEVELS[level]?.lateralMass ? [h('dt', {}, 'Lateral masses (measured)'), h('dd', {}, this.lateralMasses(level))] : null,
-        SCREW_LEVELS[level]?.isthmus ? [h('dt', {}, 'High-riding vertebral artery? (measured)'), h('dd', {}, this.highRiding(level))] : null,
+        SCREW_LEVELS[level]?.pedicle ? tech('pedicles-measured', 'Pedicles (measured) and published values', h('dd', {}, this.morphometry(level))) : null,
+        SCREW_LEVELS[level]?.lateralMass ? tech('lateral-masses-measured', 'Lateral masses (measured)', h('dd', {}, this.lateralMasses(level))) : null,
+        SCREW_LEVELS[level]?.isthmus ? tech('high-riding-measured', 'High-riding vertebral artery? (measured)', h('dd', {}, this.highRiding(level))) : null,
         level === 'C1' || level === 'C2' ? [h('dt', {}, 'Craniocervical junction'), h('dd', {},
           h('p', {}, 'The junction’s measurements (ADI, BDI, McRae’s line…) are in the ',
             h('button', { type: 'button', class: 'linklike', onclick: () => this.update((st) => {
@@ -790,8 +791,8 @@ export class SpineAtlasPage {
       st.schematic ? h('p', { class: 'aside schematic-note' }, 'Schematic: drawn by rule from the anatomy and published descriptions, not segmented.') : null,
       h('dl', {},
         ...this.extra(st.id, st.category ?? '', st.level),
-        h('dt', {}, 'Geometry'), h('dd', {}, st.derivation),
-        h('dt', {}, 'Source'), h('dd', {}, `${st.source}. `, h('a', { href: '#/credits' }, 'Licence and attribution'))));
+        ...tech('geometry', 'Geometry', h('dd', {}, st.derivation)),
+        ...tech('source', 'Source', h('dd', {}, `${st.source}. `, h('a', { href: '#/credits' }, 'Licence and attribution')))));
   }
 
   /** Sourced statements and measurements for a structure's card. */
@@ -829,10 +830,10 @@ export class SpineAtlasPage {
       add('Ganglion and take-off', this.stmt(STATEMENTS.ganglia));
       fn();
       const g = level ? GEOM_BY_LEVEL.get(level) : undefined;
-      if (g && (g.foramen.L || g.foramen.R)) add(`Its foramen (${g.pair}, measured)`, ['L', 'R'].map((sd) => {
+      if (g && (g.foramen.L || g.foramen.R)) out.push(...tech('foramen-measured', `Its foramen (${g.pair}, measured)`, h('dd', {}, ['L', 'R'].map((sd) => {
         const f = g.foramen[sd as 'L' | 'R'];
         return f ? `${sd === 'L' ? 'left' : 'right'} ${fmtMm(f.height)} mm high` : `${sd === 'L' ? 'left' : 'right'} not captured`;
-      }).join(', ') + '.');
+      }).join(', ') + '.')));
     }
     if (id === 'sp_dural_sac') add('What this is', this.stmt(STATEMENTS.sac));
     if (id.startsWith('sp_prevertebral')) add('What this is', this.stmt(STATEMENTS.prevertebral));

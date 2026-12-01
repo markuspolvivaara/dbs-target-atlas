@@ -12,6 +12,7 @@ import { announce, h, pointAt } from './h';
 import { legendBox } from './legendbox';
 import { citationPanel } from './citations';
 import { figureControl } from './figure';
+import { tech } from './fold';
 import { structureBar } from './structurebar';
 import { refLinksFrom } from './reflinks';
 import { bindSheetDrag, drawGizmo, layoutLabels, type LabelItem, stageStatus, revealCard, viewButtons, scrollHint, watchOverlays, keepFocus, rovingToolbar, viewFailed } from './stage';
@@ -373,10 +374,10 @@ export class VascularAtlasPage {
       h('h2', {}, h('span', { class: 'swatch', style: `--c: var(--c-${st.colour.token})` }), st.name),
       st.schematic ? h('p', { class: 'aside schematic-note' }, 'Drawn by rule, not segmented from the CT.') : null,
       h('dl', {},
-        facts.length ? [h('dt', {}, 'As drawn'), h('dd', {}, facts.join(' '))] : null,
+        facts.length ? tech('as-drawn', 'As drawn', h('dd', {}, facts.join(' '))) : null,
         lesion?.type === 'fusiform' ? [h('dt', {}, 'Fusiform aneurysms'), h('dd', {}, claimList(FUSIFORM))] : null,
         lesion?.type === 'blister' ? [h('dt', {}, 'Blister aneurysms'), h('dd', {}, claimList(BLISTER))] : null,
-        h('dt', {}, 'Geometry'), h('dd', {}, `${st.source}. ${st.derivation} `, h('a', { href: '#/credits' }, 'Licence and attribution'))));
+        ...tech('geometry', 'Geometry', h('dd', {}, `${st.source}. ${st.derivation} `, h('a', { href: '#/credits' }, 'Licence and attribution')))));
   }
 
   // ---------------------------------------------------------------- legend, labels, readout

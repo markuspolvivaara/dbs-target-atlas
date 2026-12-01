@@ -21,6 +21,7 @@ import { announce, h, pointAt, touch } from './h';
 import { legendBox } from './legendbox';
 import { citationPanel } from './citations';
 import { figureControl } from './figure';
+import { tech } from './fold';
 import { structureBar } from './structurebar';
 import { bindSheetDrag, drawGizmo, layoutLabels, type LabelItem, stageStatus, revealCard, viewButtons, scrollHint, watchOverlays, keepFocus, rovingToolbar, viewFailed } from './stage';
 import { MeasureTool } from './measure';
@@ -663,7 +664,7 @@ export class SkullbaseAtlasPage {
         h('p', { class: 'eyebrow' }, KIND_LABEL[k]),
         h('h2', {}, h('span', { class: 'swatch', style: `--c: var(--c-${st.colour.token})` }), st.name),
         h('p', { class: 'aside schematic-note' }, 'Drawn by rule, not a patient’s.'),
-        h('dl', {}, h('dt', {}, 'Geometry'), h('dd', {}, `${st.source}. ${st.derivation} `, h('a', { href: '#/credits' }, 'Licence and attribution'))));
+        h('dl', {}, ...tech('geometry', 'Geometry', h('dd', {}, `${st.source}. ${st.derivation} `, h('a', { href: '#/credits' }, 'Licence and attribution')))));
     }
     if (st.approach || k === 'brain' || k === 'hindbrain' || k === 'ventricle') {
       const ap = st.approach ? APPROACH.get(st.approach) : undefined;
@@ -678,7 +679,7 @@ export class SkullbaseAtlasPage {
           k === 'brain' && st.name === 'Insula' ? [h('dt', {}, 'Notes'), h('dd', {}, this.claims(INSULA))] : null,
           (k === 'hindbrain' || k === 'ventricle') && definitionFor(st.name) ? [h('dt', {}, 'Definition'), h('dd', {}, h('p', {}, definitionFor(st.name)!.text),
             h('p', { class: 'aside' }, 'From Wikipedia (CC BY-SA 3.0), as shipped with Z-Anatomy; not checked against the literature.'))] : null,
-          h('dt', {}, 'Geometry'), h('dd', {}, `${st.source}. ${st.derivation} `, h('a', { href: '#/credits' }, 'Licence and attribution'))));
+          ...tech('geometry', 'Geometry', h('dd', {}, `${st.source}. ${st.derivation} `, h('a', { href: '#/credits' }, 'Licence and attribution')))));
     }
     return h('article', { class: 'card sel', style: `--accent: var(--c-${st.colour.token})` }, close,
       h('p', { class: 'eyebrow' }, KIND_LABEL[k]),
@@ -691,12 +692,12 @@ export class SkullbaseAtlasPage {
         k === 'triangle' && triangleClaims(id).length ? [h('dt', {}, 'Contents'), h('dd', {}, this.claims(triangleClaims(id)))] : null,
         notesList(st.name) ? [h('dt', {}, 'Notes'), h('dd', {}, notesList(st.name))] : null,
         SB_MODEL === 'v3' ? this.measured(st.name) : null,
-        regions.length ? [h('dt', {}, 'Near (measured in the model)'), h('dd', {}, regions.join('; '))] : null,
-        st.inBone ? [h('dt', {}, 'In the model’s bone (measured)'), h('dd', {}, inBoneNote(st.inBone))] : null,
-        st.atOpening ? [h('dt', {}, 'At the skull base (measured on this CT)'), h('dd', {}, atOpeningNote(st.atOpening), ' ',
-          h('a', { href: `../skullbase/#/atlas?g=floor&sel=${st.atOpening.routedId}` }, 'See the routed nerve in the default model'))] : null,
+        regions.length ? tech('near-measured', 'Near (measured in the model)', h('dd', {}, regions.join('; '))) : null,
+        st.inBone ? tech('in-bone-measured', 'In the model’s bone (measured)', h('dd', {}, inBoneNote(st.inBone))) : null,
+        st.atOpening ? tech('at-skull-base-measured', 'At the skull base (measured on this CT)', h('dd', {}, atOpeningNote(st.atOpening), ' ',
+          h('a', { href: `../skullbase/#/atlas?g=floor&sel=${st.atOpening.routedId}` }, 'See the routed nerve in the default model'))) : null,
         st.type === 'bone' ? [h('dt', {}, 'Labelled landmarks'), h('dd', {}, `${LANDMARKS.filter((l) => l.bone === st.name).length}; open the bone’s group to see them.`)] : null,
-        h('dt', {}, 'Geometry'), h('dd', {}, `${st.source}. ${st.derivation} `, h('a', { href: '#/credits' }, 'Licence and attribution'))));
+        ...tech('geometry', 'Geometry', h('dd', {}, `${st.source}. ${st.derivation} `, h('a', { href: '#/credits' }, 'Licence and attribution')))));
   }
 
   private claims(cl: ApproachClaim[]): HTMLElement {
@@ -752,10 +753,10 @@ export class SkullbaseAtlasPage {
     return [
       h('dl', {},
         ...info.sections.map((x) => [h('dt', {}, x.title), h('dd', {}, this.claims(x.claims))]),
-        which === 'cavernous' ? [h('dt', {}, 'Measured on this model'), h('dd', {}, h('ul', { class: 'plain' },
+        which === 'cavernous' ? tech('measured', 'Measured on this model', h('dd', {}, h('ul', { class: 'plain' },
           h('li', {}, `The sinus as ${SB_MODEL === 'zanatomy' ? 'Z-Anatomy models it' : 'modelled'}: ${Math.round(c.R.sinus.mm3)} mm³ on the right, ${Math.round(c.L.sinus.mm3)} mm³ on the left (the carotid in it included).`),
-          h('li', {}, `The cavernous carotid, from the foramen lacerum to its anterior bend: ${fmtMm(c.R.carotid.lengthMm)} mm on the right, ${fmtMm(c.L.carotid.lengthMm)} mm on the left (along its centre line).`)))] : null,
-        h('dt', {}, 'Not shown'), h('dd', {}, SB_MODEL === 'zanatomy' ? (which === 'cavernous' ? V1_CAVERNOUS_NOT_SHOWN : V1_ENDONASAL_NOT_SHOWN) : info.notShown)),
+          h('li', {}, `The cavernous carotid, from the foramen lacerum to its anterior bend: ${fmtMm(c.R.carotid.lengthMm)} mm on the right, ${fmtMm(c.L.carotid.lengthMm)} mm on the left (along its centre line).`)))) : null,
+        ...tech('not-shown', 'Not shown', h('dd', {}, SB_MODEL === 'zanatomy' ? (which === 'cavernous' ? V1_CAVERNOUS_NOT_SHOWN : V1_ENDONASAL_NOT_SHOWN) : info.notShown))),
       h('p', { class: 'aside schematic-note' }, which === 'endonasal'
         ? (SB_MODEL === 'zanatomy'
           ? 'Illustrative: the Z-Anatomy model’s nasal cavity and sphenoid sinus, a scope and a burr drawn by rule from the published descriptions; not planned for a patient.'
@@ -815,9 +816,9 @@ export class SkullbaseAtlasPage {
         h('button', { type: 'button', class: 'btn', 'data-tn': 'overview', onclick: () => cam(null) }, 'Back to the overview')) : null,
       h('dl', {},
         ...PERC_SECTIONS.map((x) => [h('dt', {}, x.title), h('dd', {}, this.claims(x.claims), this.tnMeasured(x.measured))]),
-        h('dt', {}, 'How the needle is drawn'), h('dd', {},
-          `By rule (pipeline/skullbase_trigeminal.py): a straight line from its tip, ${fmtMm(n?.impression.liftMm ?? 0)} mm above the middle of the trigeminal impression, out through the centre of the right foramen ovale and on 40 mm below it. The impression’s middle is placed on this CT’s bone under the trigeminal nerve’s centre line, where the nerve crosses the petrous apex: between the apex’s front edge, where the bone falls away to the carotid canal, and its back edge, where it falls away to the posterior fossa, the point of the bone’s surface below the middle of that run. The tip is lifted off the bone so that the line clears it; the bone as drawn leaves ${n?.clearanceMm ?? 0} mm of room round the line at its tightest, so the needle is drawn that thin here. Drawn over the bone where the bone hides it; the ring marks where it crosses the foramen.`),
-        h('dt', {}, 'Not shown'), h('dd', {}, PERC_NOT_SHOWN)),
+        ...tech('how-drawn', 'How the needle is drawn', h('dd', {},
+          `By rule (pipeline/skullbase_trigeminal.py): a straight line from its tip, ${fmtMm(n?.impression.liftMm ?? 0)} mm above the middle of the trigeminal impression, out through the centre of the right foramen ovale and on 40 mm below it. The impression’s middle is placed on this CT’s bone under the trigeminal nerve’s centre line, where the nerve crosses the petrous apex: between the apex’s front edge, where the bone falls away to the carotid canal, and its back edge, where it falls away to the posterior fossa, the point of the bone’s surface below the middle of that run. The tip is lifted off the bone so that the line clears it; the bone as drawn leaves ${n?.clearanceMm ?? 0} mm of room round the line at its tightest, so the needle is drawn that thin here. Drawn over the bone where the bone hides it; the ring marks where it crosses the foramen.`)),
+        ...tech('not-shown', 'Not shown', h('dd', {}, PERC_NOT_SHOWN))),
       h('p', { class: 'aside schematic-note' }, 'Illustrative: a needle drawn by rule on one CT’s skull from the published descriptions; not planned for a patient.'),
     ];
   }
@@ -877,12 +878,12 @@ export class SkullbaseAtlasPage {
         h('button', { type: 'button', class: 'btn', 'data-hn': 'sagittal', onclick: () => cam(null) }, 'Back to the view from the side')),
       h('dl', {},
         ...TONSILLAR_SECTIONS.map((x) => [h('dt', {}, x.title), h('dd', {}, this.claims(x.claims), this.hnMeasured(x.measured))]),
-        h('dt', {}, 'How the shape is drawn'), h('dd', {},
+        ...tech('how-drawn', 'How the shape is drawn', h('dd', {},
           h('p', {}, `By rule (pipeline/skullbase_v3_herniation.py), on copies of the parts it moves, drawn in this view only; the parts themselves, as every other view draws them, do not change. One displacement field moves every copy: the tonsils go down along the back of the medulla (the line fitted through its hindmost points), turned forward by ${fmtMm(p.canalTilt)} mm for each mm down (a choice: their way down runs ${Math.round(Math.atan2(p.down[1], -p.down[2]) * 180 / Math.PI)}° forward of straight down, so that they pass in under the foramen magnum’s posterior rim), ${fmtMm(p.forwardMm)} mm towards the basion, and ${Math.round(p.squeeze * 100)} % narrower towards the canal’s midline, the depth along the canal solved for each side so that its lowest point lies ${fmtMm(t.descentMm)} mm below McRae’s line at full, or, where the bone as drawn cuts that side’s way down first, as deep as it reaches, to the nearest ${(t.depthStepMm ?? 0.25) === 0.25 ? 'quarter of a millimetre' : `${t.depthStepMm} mm`} (${t.sideDepths ? (['L', 'R'] as const).map((x) => `${SIDE_NAME[x]} ${fmtMm(t.sideDepths![x].designMm)} mm below the line, ${fmtMm(t.sideDepths![x].descentAlongCanalMm)} mm along the canal`).join('; ') + '; the two blended across the midline' : `${fmtMm(p.descentAlongCanalMm)} mm along the canal`}); the part of each tonsil that ends below the line is pressed further towards the basion, by as much as brings it against the back of the medulla. The hemispheres and the vermis follow less the further they lie from the tonsils (none ${fmtMm(p.reachMm)} mm away). The posterior inferior cerebellar arteries move with the cerebellum they lie on, held where they leave the vertebral arteries. At most: ${moved}.`),
           h('p', {}, `Every structure of the model near the copies (${p.wallsChecked} meshes: the bones, the brainstem and the fourth ventricle, the cerebellar peduncles, the arteries, veins and nerves) stays where it is and is a wall: each moved point’s straight path is traced against it and cut short ${mm2(p.boneGapMm)} mm from the bone as drawn, ${mm2(p.vertebralGapMm)} mm from the vertebral arteries and ${mm2(p.stemGapMm)} mm from everything else, the medulla, the pons and the fourth ventricle among them (${p.pointsCutShort.toLocaleString('en')} points cut short; a point that starts nearer than its gap hardly comes nearer). Its neighbours are held back with it, no point moving more than a point held plus ${mm2(p.behindSlope)} mm for each mm it lies behind it on the way the tonsils move, ${mm2(p.aheadSlope)} for each mm ahead of it and ${mm2(p.sideSlope)} beside it, and the checks below hold back ${p.pointsHeldByChecks.toLocaleString('en')} more.${touched ? ` Where a copy already crosses a neighbour at rest, as the fitted parts do (${touched}), it crosses it no more at any slider value checked${copiesOk ? `, and where two copies already overlap at rest no point of one comes inside the other that was not inside it at rest${halvesCross ? ' (the vermis’s two halves, one part, apart: they cross each other a little more as it moves)' : ''}` : ''}.` : ''}`),
-          h('p', {}, `The slider blends the two shapes in a straight line, so each is checked at ${p.checkedAt.length} values, ${p.checkedAt.map((x) => `${Math.round(x * 100)} %`).join(', ')}: ${t.trianglesTurnedOver === 0 ? 'no triangle of the moved tonsils, hemispheres or vermis turns over' : `${t.trianglesTurnedOver} triangles of the moved tonsils, hemispheres or vermis turn over`}, ${p.trianglesNearlyTurnedOver === 0 ? 'none but slivers' : `${p.trianglesNearlyTurnedOver} triangles other than slivers`} thinner than ${String(p.sliverMm)} mm ${p.trianglesNearlyTurnedOver === 1 ? 'comes' : 'come'} within ${String(p.flipMarginMm)} mm of turning over, and no two neighbouring points of a copy (within 2 mm of each other) close by more than ${mm2(t.slopeMax)} mm for each mm between them at rest (at ${mm2(p.closingLimit)} they would meet at full): the moved tissue does not fold or turn inside out. It is stretched and sheared (up to ${fmtMm(p.stretchMax)} mm per mm: the tonsils are drawn out into pegs), and on the arteries’ tubes ${p.tubeTrianglesTurnedOver} small triangles turn over, their rings intact. These are measured on the moves as computed; the site’s files round each point by up to about 0.01 mm, which can turn over a few of the thinnest tissue slivers and about as many again of the tubes’ small triangles.`)),
-        h('dt', {}, 'McRae’s line'), h('dd', {}, SB_MANIFEST.structures.find((s) => s.id === 'hn_mcrae_line')?.derivation ?? ''),
-        h('dt', {}, 'Not shown'), h('dd', {}, TONSILLAR_NOT_SHOWN)),
+          h('p', {}, `The slider blends the two shapes in a straight line, so each is checked at ${p.checkedAt.length} values, ${p.checkedAt.map((x) => `${Math.round(x * 100)} %`).join(', ')}: ${t.trianglesTurnedOver === 0 ? 'no triangle of the moved tonsils, hemispheres or vermis turns over' : `${t.trianglesTurnedOver} triangles of the moved tonsils, hemispheres or vermis turn over`}, ${p.trianglesNearlyTurnedOver === 0 ? 'none but slivers' : `${p.trianglesNearlyTurnedOver} triangles other than slivers`} thinner than ${String(p.sliverMm)} mm ${p.trianglesNearlyTurnedOver === 1 ? 'comes' : 'come'} within ${String(p.flipMarginMm)} mm of turning over, and no two neighbouring points of a copy (within 2 mm of each other) close by more than ${mm2(t.slopeMax)} mm for each mm between them at rest (at ${mm2(p.closingLimit)} they would meet at full): the moved tissue does not fold or turn inside out. It is stretched and sheared (up to ${fmtMm(p.stretchMax)} mm per mm: the tonsils are drawn out into pegs), and on the arteries’ tubes ${p.tubeTrianglesTurnedOver} small triangles turn over, their rings intact. These are measured on the moves as computed; the site’s files round each point by up to about 0.01 mm, which can turn over a few of the thinnest tissue slivers and about as many again of the tubes’ small triangles.`))),
+        ...tech('mcrae-line', 'McRae’s line', h('dd', {}, SB_MANIFEST.structures.find((s) => s.id === 'hn_mcrae_line')?.derivation ?? '')),
+        ...tech('not-shown', 'Not shown', h('dd', {}, TONSILLAR_NOT_SHOWN))),
       h('p', { class: 'aside schematic-note' }, 'Illustrative: a shape drawn by rule on one CT with an anatomical model fitted into it; not a simulation of pressure or tissue, and not a patient’s.'),
     ];
   }
@@ -919,17 +920,17 @@ export class SkullbaseAtlasPage {
       ...(tour && this.s.tour !== tour.id ? [h('p', {}, h('button', { type: 'button', class: 'btn tour-start', onclick: () => this.goStep(tour, 1) }, `Take the tour: ${tour.title}`))] : []),
       h('dl', {},
         ...ap.sections.map((x) => [h('dt', {}, x.title), h('dd', {}, this.claims(x.claims), measured(x.measured))]),
-        h('dt', {}, ap.geom && ap.geom !== ap.id ? `How the craniotomy is drawn (the ${APPROACH.get(ap.geom)?.name.toLowerCase() ?? ap.geom}’s)` : 'How the craniotomy is drawn'), h('dd', {}, geom.how, ` Bone removed: ${geom.removedMl} ml (right side), drawn see-through.`),
-        v1 ? [h('dt', {}, ap.brain === 'hindbrain' ? 'The cerebellum and brainstem' : 'The brain'), h('dd', {}, ap.brain === 'hindbrain'
+        ...tech('how-drawn', ap.geom && ap.geom !== ap.id ? `How the craniotomy is drawn (the ${APPROACH.get(ap.geom)?.name.toLowerCase() ?? ap.geom}’s)` : 'How the craniotomy is drawn', h('dd', {}, geom.how, ` Bone removed: ${geom.removedMl} ml (right side), drawn see-through.`)),
+        v1 ? tech('how-fitted', ap.brain === 'hindbrain' ? 'The cerebellum and brainstem' : 'The brain', h('dd', {}, ap.brain === 'hindbrain'
           ? `Z-Anatomy’s own (BodyParts3D), nothing fitted: where they reached into or through this model’s bone (out of its cranial cavity) or into the arteries it draws (${V1_FIT.pfossa.clear.inBoneBefore} and ${V1_FIT.pfossa.clear.inVesselBefore} of their points), pushed clear (${V1_FIT.pfossa.clear.inBoneAfter} and ${V1_FIT.pfossa.clear.inVesselAfter} left, at most ${fmtMm(V1_FIT.pfossa.clear.maxMovedMm)} mm moved). Its folia and lobules are the model’s.`
-          : `Z-Anatomy’s own cortex (BodyParts3D), nothing fitted: its gyrus and sulcus patches (which overlap and cut through one another) remade as closed surfaces, the temporal lobe apart from the rest, each part keeping its lobe; the opercula are found along its middle cerebral artery’s course in the fissure, and with no insular cortex in the model, the opened fissure’s floor is its white matter; where it reached into this model’s bone (${V1_FIT.brain.clear.R.inBoneWayBefore} points on the right), pushed 1 mm inside the cranial cavity by a smooth field in small steps (${V1_FIT.brain.clear.R.inBoneWayAfter} left, at most ${fmtMm(V1_FIT.brain.clear.R.maxMovedMm)} mm moved). The cavity is this model’s skull, rasterised (${Math.round(V1_FIT.brain.cavityMl)} ml).`)] : null,
-        !v1 && ap.brain === 'hindbrain' && V3_FIT.pfossa ? [h('dt', {}, 'How the cerebellum and brainstem are fitted'), h('dd', {}, (() => {
+          : `Z-Anatomy’s own cortex (BodyParts3D), nothing fitted: its gyrus and sulcus patches (which overlap and cut through one another) remade as closed surfaces, the temporal lobe apart from the rest, each part keeping its lobe; the opercula are found along its middle cerebral artery’s course in the fissure, and with no insular cortex in the model, the opened fissure’s floor is its white matter; where it reached into this model’s bone (${V1_FIT.brain.clear.R.inBoneWayBefore} points on the right), pushed 1 mm inside the cranial cavity by a smooth field in small steps (${V1_FIT.brain.clear.R.inBoneWayAfter} left, at most ${fmtMm(V1_FIT.brain.clear.R.maxMovedMm)} mm moved). The cavity is this model’s skull, rasterised (${Math.round(V1_FIT.brain.cavityMl)} ml).`)) : null,
+        !v1 && ap.brain === 'hindbrain' && V3_FIT.pfossa ? tech('how-fitted', 'How the cerebellum and brainstem are fitted', h('dd', {}, (() => {
           const p = V3_FIT.pfossa!;
           return `Z-Anatomy’s model (one adult) carried onto this CT by the fit of that model to its bones, then deformed smoothly to fit its posterior fossa: the hull ${fmtMm(p.params.tableGapMm)} mm inside the cavity behind the petrous bones (median error ${fmtMm(p.fit.tableMedianMm)} mm), this patient’s basilar, vertebral, posterior cerebral, superior and posterior inferior cerebellar arteries and great cerebral vein (of Galen) outside it (${pctOf(p.fit.before.vesselInsideShare)} of their centre-line points inside before, ${pctOf(p.fit.vesselInsideShare)} after), and the cisterns this CT shows along the bone outside it too. ${p.fit.vertebralOffMedullaMaxMm != null ? `This patient’s vertebral arteries are held on the medulla where they ascend on it, and more loosely below that, where they come up through the foramen magnum (none more than ${fmtMm(p.fit.vertebralOffMedullaMaxMm)} mm off the brainstem’s surface as fitted), the fit’s only hold on the medulla’s place in the foramen magnum. ` : ''}The tentorium over it is a surface through this CT’s own transverse sinuses, straight sinus and petrous ridges, its free edge drawn by rule round the midbrain (see Sources): the cerebellum’s upper surface is fitted up to it, except in front beside the pons, where the cisterns under the free edge hold the trigeminal nerve and the superior cerebellar artery, and it is a wall to the cerebellum as the bone is. The vertices still in an artery’s or the bone’s way were then pushed clear (${p.clear.inVesselAfter} left within an artery’s reach). Its folia and lobules are the model’s.`;
-        })())] : null,
-        b && ap.brain !== 'hindbrain' ? [h('dt', {}, 'How the brain is fitted'), h('dd', {},
-          `A template (the Lead-DBS MNI 2009b pial surface), deformed smoothly to fit this skull: its hull ${fmtMm(b.params.tableGapMm)} mm inside the cranial cavity (median error ${fmtMm(b.fit.tableMedianMm)} mm), every artery this CT labels outside the cortex (${pctOf(b.fit.vesselInCortexShare)} of their centre-line points still inside it before the final clearance, none after), the M2 segments on the insula (median ${fmtMm(b.fit.m2InsulaMedianMmR)} mm on the right) and the M3 segments in the Sylvian fissure (median ${fmtMm(b.fit.m3FissureMedianMmR)} mm). So the template’s fissure lies where this patient’s middle cerebral artery runs, but its gyri are the template’s.`)] : null,
-        h('dt', {}, 'Not shown'), h('dd', {}, v1 ? V1_TEXT[aid]?.notShown ?? ap.notShown : ap.notShown)),
+        })())) : null,
+        b && ap.brain !== 'hindbrain' ? tech('how-fitted', 'How the brain is fitted', h('dd', {},
+          `A template (the Lead-DBS MNI 2009b pial surface), deformed smoothly to fit this skull: its hull ${fmtMm(b.params.tableGapMm)} mm inside the cranial cavity (median error ${fmtMm(b.fit.tableMedianMm)} mm), every artery this CT labels outside the cortex (${pctOf(b.fit.vesselInCortexShare)} of their centre-line points still inside it before the final clearance, none after), the M2 segments on the insula (median ${fmtMm(b.fit.m2InsulaMedianMmR)} mm on the right) and the M3 segments in the Sylvian fissure (median ${fmtMm(b.fit.m3FissureMedianMmR)} mm). So the template’s fissure lies where this patient’s middle cerebral artery runs, but its gyri are the template’s.`)) : null,
+        ...tech('not-shown', 'Not shown', h('dd', {}, v1 ? V1_TEXT[aid]?.notShown ?? ap.notShown : ap.notShown))),
       v1 ? h('p', { class: 'aside schematic-note' }, 'Illustrative: drawn by rule on one anatomical model’s skull (Z-Anatomy) from the published descriptions, with its own brain; not planned for a patient.') : h('p', { class: 'aside schematic-note' }, 'Illustrative: drawn by rule on one CT’s skull from the published descriptions, with a template brain; not planned for a patient.'),
     ];
   }
@@ -945,10 +946,10 @@ export class SkullbaseAtlasPage {
         h('dt', {}, t.family === 'meningioma' ? 'The site' : 'This grade'), h('dd', {}, this.claims([gr.definition])),
         gr.notes?.length ? [h('dt', {}, 'Its approach'), h('dd', {}, this.claims(gr.notes))] : null,
         ...fam.sections.map((x) => [h('dt', {}, x.title), h('dd', {}, this.claims(x.claims))]),
-        h('dt', {}, 'Drawn on this model'), h('dd', {}, h('ul', { class: 'plain' }, ...measuredOn(t.family, t.grade).map((x) => h('li', {}, x)))),
+        ...tech('drawn-on-model', 'Drawn on this model', h('dd', {}, h('ul', { class: 'plain' }, ...measuredOn(t.family, t.grade).map((x) => h('li', {}, x))))),
         host ? [h('dt', {}, 'The view'), h('dd', {}, `Drawn in the ${host.name.toLowerCase()} view of this model: `, h('a', { href: `#/atlas?g=${host.view}` }, 'open it without the tumour'), '.')] : null,
         h('dt', {}, 'Every grade'), h('dd', {}, h('a', { href: `#/grading` }, 'The Grading page'), ' has the table.'),
-        h('dt', {}, 'Not shown'), h('dd', {}, fam.notShown)),
+        ...tech('not-shown', 'Not shown', h('dd', {}, fam.notShown))),
       h('p', { class: 'aside schematic-note' }, `Illustrative: a tumour drawn by rule on ${SB_MODEL === 'v3' ? 'one CT' : 'one model'}, not a patient’s; the brain pushed aside by it is a shape, not a simulation of the tissue.`),
     ];
   }
@@ -980,19 +981,19 @@ export class SkullbaseAtlasPage {
         h('dt', {}, 'Position'), h('dd', {}, this.fromButton(lm), ' ', `${lm.ras.map(fmtMm).join(', ')} mm (right, anterior, superior of the hypophysial fossa)${SB_MODEL === 'v3' ? '' : `; ${fmtMm(lm.distanceToBoneMm)} mm from the bone surface`}.`),
         lm.how && SB_MODEL !== 'v3' ? [
           h('dt', {}, 'What passes through'), h('dd', {}, h('ul', { class: 'evidence' }, ...(FORAMEN_CONTENTS[lm.name] ?? []).map((c) => h('li', {}, c.text, ' ', refLinksFrom(FORAMEN_REF, c.refIds))))),
-          h('dt', {}, 'How it was located'), h('dd', {}, lm.how, ' Nerves, vessels and bone are all the Z-Anatomy model’s.'),
+          ...tech('how-located', 'How it was located', h('dd', {}, lm.how, ' Nerves, vessels and bone are all the Z-Anatomy model’s.')),
         ] : null,
-        lm.how && SB_MODEL === 'v3' ? [h('dt', {}, 'How it was located'), h('dd', {}, lm.how, ' The bone is this CT’s.')] : null,
-        lm.placed ? [h('dt', {}, 'How it was placed'), h('dd', {}, lm.placed)] : null,
+        lm.how && SB_MODEL === 'v3' ? tech('how-located', 'How it was located', h('dd', {}, lm.how, ' The bone is this CT’s.')) : null,
+        lm.placed ? tech('how-placed', 'How it was placed', h('dd', {}, lm.placed)) : null,
         PASSAGES[lm.name] ? [h('dt', {}, 'Passing through'), h('dd', {}, this.passages(lm.name))] : null,
         notesList(lm.name) ? [h('dt', {}, 'Notes'), h('dd', {}, notesList(lm.name))] : null,
         SB_MODEL === 'v3' ? this.measured(lm.name, lm.side === 'L' ? 'L' : 'R') : null,
         SB_MODEL === 'v3' ? this.crossCheck(lm) : null,
-        lm.how || lm.placed ? null : h('dt', {}, 'Source'), lm.how || lm.placed ? null : h('dd', {}, SB_MODEL === 'v3'
+        lm.how || lm.placed ? null : tech('source', 'Source', h('dd', {}, SB_MODEL === 'v3'
           ? `${lm.boneFrom[0].toUpperCase()}${lm.boneFrom.slice(1)} (registered onto this CT; how is on the Sources page).`
           : SB_MODEL === 'ct'
           ? 'Z-Anatomy label point, fitted onto this CT’s skull with the model (approximate) and moved onto its bone where it lay on it.'
-          : 'Z-Anatomy label point, anchored to the bone in the model.')));
+          : 'Z-Anatomy label point, anchored to the bone in the model.'))));
   }
 
   /** The read-out measured from this landmark, or from the fossa again. */
@@ -1012,8 +1013,8 @@ export class SkullbaseAtlasPage {
     else if (name === 'Geniculate ganglion') rows = sides.map((sd) => `${SIDE_NAME[sd]}: ${fmtMm(rel[sd].geniculateToCochlea)} mm from the cochlea, ${fmtMm(rel[sd].geniculateToSuperiorCanal)} mm from the top of the superior semicircular canal`);
     else if (name === 'Greater petrosal nerve') rows = sides.map((sd) => `${SIDE_NAME[sd]}: drawn ${fmtMm(rel[sd].gspnLength)} mm long; its centre line comes within ${fmtMm(rel[sd].gspnToCarotid)} mm of the carried-over petrous carotid`);
     if (!rows.length) return null;
-    return [h('dt', {}, 'On this model'), h('dd', {}, h('ul', { class: 'evidence' }, ...rows.map((r) => h('li', {}, r))),
-      h('p', { class: 'aside' }, 'Measured on the registered specimen (centre lines and nearest surfaces), so they are this ear’s values, not averages.'))];
+    return tech('measured', 'On this model', h('dd', {}, h('ul', { class: 'evidence' }, ...rows.map((r) => h('li', {}, r))),
+      h('p', { class: 'aside' }, 'Measured on the registered specimen (centre lines and nearest surfaces), so they are this ear’s values, not averages.')));
   }
 
   /** v3: where two other OpenEar ears, registered the same way, put this landmark. */
@@ -1023,8 +1024,8 @@ export class SkullbaseAtlasPage {
       ? `${spec}: its registration failed on this side (correlation ${r.correlation}), so it is not compared`
       : r.distanceMm[lm.name] !== undefined ? `${spec}: ${fmtMm(r.distanceMm[lm.name])} mm away` : null).filter((r): r is string => !!r);
     if (!rows.some((r) => r.includes('mm away'))) return null;
-    return [h('dt', {}, 'Another ear'), h('dd', {}, h('ul', { class: 'evidence' }, ...rows.map((r) => h('li', {}, r))),
-      h('p', { class: 'aside' }, 'Two other OpenEar specimens registered onto this CT the same way: how far from this point their own landmark falls.'))];
+    return tech('another-ear', 'Another ear', h('dd', {}, h('ul', { class: 'evidence' }, ...rows.map((r) => h('li', {}, r))),
+      h('p', { class: 'aside' }, 'Two other OpenEar specimens registered onto this CT the same way: how far from this point their own landmark falls.')));
   }
 
   /** v3 overview: how well the specimen fits each ear. */

@@ -31,7 +31,9 @@ body {
 }
 a { color: var(--link); text-underline-offset: 2px; }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
-[hidden] { display: none !important; }
+/* (a folded part of a card is hidden "until found": the browser's find-in-page looks into it and opens it, which it
+   does not for display: none; src/ui/fold.ts sets that value only where the browser knows it) */
+[hidden]:not([hidden="until-found"]) { display: none !important; }
 h1 { font-size: 1.7rem; line-height: 1.15; margin: 18px 0 6px; letter-spacing: -0.01em; }
 h2 { font-size: 1.3rem; line-height: 1.2; margin: 0 0 4px; }
 h3 { font-size: 1.05rem; margin: 18px 0 8px; }
@@ -337,6 +339,23 @@ body[data-page="atlas"] .page { display: none; }
 .ccj-value { margin: 4px 0; }
 .card dt { font-weight: 700; font-size: 0.9rem; color: var(--muted); margin-top: 12px; }
 .card dd { margin: 3px 0 0; }
+/* a card's technical parts, folded until asked for (src/ui/fold.ts): the heading is a button that looks like the other
+   headings, with a chevron before it in the card's left margin, so that folded and open headings start in one line */
+.card dt.fold { margin-top: 8px; }
+.fold-btn {
+  position: relative; display: block; width: calc(100% + 16px); min-height: 31px; margin: 0 0 0 -16px; padding: 4px 0 4px 16px;
+  font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 6px; cursor: pointer;
+}
+.fold-btn::before {
+  content: ""; position: absolute; left: 4px; top: 50%; width: 6px; height: 6px; margin-top: -4px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.12s;
+}
+.fold-btn[aria-expanded="true"]::before { margin-top: -5px; transform: rotate(45deg); }
+.fold-btn:hover { color: var(--ink); }
+.fold-btn:focus-visible { outline-offset: -2px; }
+.card dd.fold-body { margin-top: 0; }
+/* (closed: its content is not drawn, and it keeps no space of its own) */
+.card dd.fold-body[hidden] { margin: 0; padding: 0; border: 0; }
 .card .close { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; font-size: 22px; line-height: 1; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 8px; }
 .card .close:hover { background: var(--soft); }
 .eyebrow { margin: 0; font-size: 0.82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
@@ -483,8 +502,13 @@ legend { font-weight: 700; padding: 0 4px; }
 .textview-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14.5px; line-height: 1.4; }
 kbd { font: inherit; font-size: 0.9em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; background: var(--bg); }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-@media print { .toolbar, .panel .ptabs, .sheet-handle { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .fold-btn::before { transition: none; } }
+@media print {
+  .toolbar, .panel .ptabs, .sheet-handle { display: none; }
+  /* on paper nothing can be opened: the folded parts of a card are printed, their headings without the chevron */
+  .card dd.fold-body[hidden] { display: block !important; content-visibility: visible !important; margin-top: 0; }
+  .fold-btn::before { display: none; }
+}
 
 /* ---------------------------------------------------------------- home */
 .home h1 { margin-top: 28px; font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -0.01em; }
@@ -637,6 +661,8 @@ body[data-webgl="off"] .stage .toolbar, body[data-webgl="off"] .stage .sbar { di
   .eye { width: 44px; height: 36px; }
   .legend-box summary { padding: 12px 6px; }
   .card .close { width: 44px; height: 44px; }
+  .card dt.fold { margin-top: 0; }
+  .fold-btn { min-height: 44px; }
   .sheet-handle { height: 34px; }
 }
 
