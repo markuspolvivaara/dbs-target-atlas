@@ -237,9 +237,9 @@
   "bone": "Sphenoid bone",
   "part": null,
   "ras": [
-   20.8,
-   14.76,
-   -2.19
+   20.76,
+   14.68,
+   -2.2
   ],
   "side": "R",
   "boneFrom": "located on this CT",
@@ -255,9 +255,9 @@
   "bone": "Sphenoid bone",
   "part": null,
   "ras": [
-   -18.82,
-   15.22,
-   -0.24
+   -18.83,
+   15.26,
+   -0.23
   ],
   "side": "L",
   "boneFrom": "located on this CT",
@@ -273,9 +273,9 @@
   "bone": "Sphenoid bone",
   "part": null,
   "ras": [
-   23.53,
-   -0.4,
-   -13.48
+   23.52,
+   -0.41,
+   -13.46
   ],
   "side": "R",
   "boneFrom": "located on this CT",
@@ -291,9 +291,9 @@
   "bone": "Sphenoid bone",
   "part": null,
   "ras": [
-   -23.79,
-   0.18,
-   -12.47
+   -23.13,
+   -0.28,
+   -11.44
   ],
   "side": "L",
   "boneFrom": "located on this CT",
@@ -345,14 +345,14 @@
   "bone": "Occipital bone",
   "part": null,
   "ras": [
-   17.05,
-   -23.75,
-   -34.42
+   16.55,
+   -23.83,
+   -34.4
   ],
   "side": "R",
   "boneFrom": "located on this CT",
   "distanceToBoneMm": 0.0,
-  "how": "Where the hypoglossal nerve (XII), routed through this CT, first passes between bone on most sides (58 % bone within 2 mm of it).",
+  "how": "Where the hypoglossal nerve (XII), routed through this CT, is most closely surrounded by bone (46 % bone within 2 mm of it).",
   "from": [
    "Hypoglossal nerve (XII)"
   ]
@@ -363,14 +363,14 @@
   "bone": "Occipital bone",
   "part": null,
   "ras": [
-   -17.21,
-   -23.39,
-   -32.6
+   -17.41,
+   -22.57,
+   -31.68
   ],
   "side": "L",
   "boneFrom": "located on this CT",
   "distanceToBoneMm": 0.0,
-  "how": "Where the hypoglossal nerve (XII), routed through this CT, is most closely surrounded by bone (32 % bone within 2 mm of it).",
+  "how": "Where the hypoglossal nerve (XII), routed through this CT, is most closely surrounded by bone (49 % bone within 2 mm of it).",
   "from": [
    "Hypoglossal nerve (XII)"
   ]
@@ -381,14 +381,14 @@
   "bone": "Sphenoid bone",
   "part": null,
   "ras": [
-   19.07,
-   14.73,
-   6.13
+   19.33,
+   15.69,
+   6.45
   ],
   "side": "R",
   "boneFrom": "located on this CT",
   "distanceToBoneMm": 0.0,
-  "how": "Where the oculomotor, trochlear, ophthalmic and abducens nerves, routed through this CT, run closest together (within 2.6 mm of each other on average).",
+  "how": "Where the oculomotor, trochlear, ophthalmic and abducens nerves, routed through this CT, run closest together (within 2.5 mm of each other on average).",
   "from": [
    "Oculomotor nerve (III)",
    "Trochlear nerve (IV)",
@@ -402,14 +402,14 @@
   "bone": "Sphenoid bone",
   "part": null,
   "ras": [
-   -17.9,
-   16.53,
-   6.63
+   -17.85,
+   16.51,
+   6.67
   ],
   "side": "L",
   "boneFrom": "located on this CT",
   "distanceToBoneMm": 0.0,
-  "how": "Where the oculomotor, trochlear, ophthalmic and abducens nerves, routed through this CT, run closest together (within 1.9 mm of each other on average).",
+  "how": "Where the oculomotor, trochlear, ophthalmic and abducens nerves, routed through this CT, run closest together (within 2.0 mm of each other on average).",
   "from": [
    "Oculomotor nerve (III)",
    "Trochlear nerve (IV)",
@@ -423,9 +423,9 @@
   "bone": "Sphenoid bone",
   "part": null,
   "ras": [
-   17.24,
-   -1.28,
-   -3.26
+   17.4,
+   -1.22,
+   -3.56
   ],
   "side": "R",
   "boneFrom": "located on this CT",
@@ -439,9 +439,9 @@
   "bone": "Sphenoid bone",
   "part": null,
   "ras": [
-   -16.86,
-   -1.03,
-   -2.53
+   -16.72,
+   -1.15,
+   -2.61
   ],
   "side": "L",
   "boneFrom": "located on this CT",
@@ -455,9 +455,9 @@
   "bone": "Occipital bone",
   "part": null,
   "ras": [
-   28.68,
-   -21.64,
-   -32.35
+   28.87,
+   -21.58,
+   -32.76
   ],
   "side": "R",
   "boneFrom": "located on this CT",
@@ -511,8 +511,8 @@
   "bone": "Occipital bone",
   "part": null,
   "ras": [
-   -27.39,
-   -23.54,
+   -27.4,
+   -23.52,
    -26.92
   ],
   "side": "L",
@@ -690,9 +690,9 @@
   "bone": "Temporal bone",
   "part": null,
   "ras": [
-   -10.1,
-   -7.57,
-   -1.72
+   -9.65,
+   -6.94,
+   -2.1
   ],
   "side": "L",
   "boneFrom": "located on this CT",
@@ -960,9 +960,9 @@
   "bone": "Pons",
   "part": "Floor of fourth ventricle",
   "ras": [
-   0.74,
-   -35.85,
-   -11.47
+   0.55,
+   -35.23,
+   -11.58
   ],
   "side": "R",
   "boneFrom": "fitted model, carried onto this CT",
@@ -975,9 +975,9 @@
   "bone": "Pons",
   "part": "Floor of fourth ventricle",
   "ras": [
-   -2.04,
-   -35.84,
-   -10.92
+   -2.19,
+   -35.32,
+   -11.08
   ],
   "side": "L",
   "boneFrom": "fitted model, carried onto this CT",
@@ -990,9 +990,9 @@
   "bone": "Medulla oblongata",
   "part": "Floor of fourth ventricle",
   "ras": [
-   -0.25,
-   -30.57,
-   -20.06
+   -1.04,
+   -30.47,
+   -19.78
   ],
   "side": "R",
   "boneFrom": "fitted model, carried onto this CT",
@@ -1005,9 +1005,9 @@
   "bone": "Medulla oblongata",
   "part": "Floor of fourth ventricle",
   "ras": [
-   -1.45,
-   -30.42,
-   -20.02
+   -2.25,
+   -30.45,
+   -19.73
   ],
   "side": "L",
   "boneFrom": "fitted model, carried onto this CT",
@@ -1020,9 +1020,9 @@
   "bone": "Medulla oblongata",
   "part": "Floor of fourth ventricle",
   "ras": [
-   0.62,
-   -32.41,
-   -21.51
+   0.11,
+   -32.36,
+   -21.08
   ],
   "side": "R",
   "boneFrom": "fitted model, carried onto this CT",
@@ -1035,9 +1035,9 @@
   "bone": "Medulla oblongata",
   "part": "Floor of fourth ventricle",
   "ras": [
-   -2.73,
-   -32.13,
-   -21.46
+   -3.22,
+   -32.39,
+   -21.02
   ],
   "side": "L",
   "boneFrom": "fitted model, carried onto this CT",
@@ -1050,9 +1050,9 @@
   "bone": "Pons",
   "part": "Floor of fourth ventricle",
   "ras": [
-   3.15,
-   -37.76,
-   -4.06
+   3.2,
+   -37.5,
+   -3.29
   ],
   "side": "R",
   "boneFrom": "fitted model, carried onto this CT",
@@ -1065,9 +1065,9 @@
   "bone": "Pons",
   "part": "Floor of fourth ventricle",
   "ras": [
-   -3.99,
-   -37.26,
-   -1.53
+   -4.0,
+   -37.21,
+   -1.11
   ],
   "side": "L",
   "boneFrom": "fitted model, carried onto this CT",
@@ -1080,9 +1080,9 @@
   "bone": "Medulla oblongata",
   "part": "Floor of fourth ventricle",
   "ras": [
-   -1.48,
-   -29.71,
-   -24.8
+   -1.91,
+   -30.02,
+   -23.69
   ],
   "side": "M",
   "boneFrom": "fitted model, carried onto this CT",
@@ -1095,9 +1095,9 @@
   "bone": "Pons",
   "part": "Floor of fourth ventricle",
   "ras": [
-   -1.51,
-   -34.86,
-   -10.78
+   -1.75,
+   -34.26,
+   -10.96
   ],
   "side": "M",
   "boneFrom": "fitted model, carried onto this CT",

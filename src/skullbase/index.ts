@@ -212,11 +212,27 @@ export const V3_FIT = z.object({
     vesselsMovedMaxMm: z.record(z.string(), z.record(z.string(), z.object({ open: z.number(), lift: z.number(), lsoLift: z.number() }))),
     m1LengthMm: z.record(z.string(), z.number()),
     /** the tentorium the cerebrum's fit and the hindbrain's share: a surface through this CT's own transverse sinuses,
-     * straight sinus and petrous ridges (pipeline/skullbase_v3_tentorium.py), and how far the fitted Z-Anatomy
-     * tentorium, which the fits used before, lies from those */
+     * straight sinus and petrous ridges, its free edge drawn by rule round the midbrain (pipeline/skullbase_v3_tentorium.py),
+     * and how far the fitted Z-Anatomy tentorium, which the fits used before, lies from those */
     tentorium: z.object({
-      anchors: z.object({ transverseSinus: z.number(), straightSinus: z.number(), petrousRidge: z.number() }),
+      anchors: z.object({ transverseSinus: z.number(), straightSinus: z.number(), petrousRidge: z.number(),
+        freeEdge: z.number().optional(), incisuralPlane: z.number().optional(),
+        /** the sheet's own anchors under the posterior cerebral arteries (P3-P4), further from the free edge than its lowering reaches */
+        underVessels: z.number().optional() }),
       anchorMissMm: z.object({ median: z.number(), max: z.number() }),
+      /** the free edge as drawn: gapMm outside the midbrain's section at the edge's height (seen from above; the section
+       * with its mirror image about the line from the apex to the dorsum's base), on Young 2018's incisural plane (from the
+       * Galenic venous confluence to the dorsum sellae's base) beside it, lowered by up to belowPlaneMaxMm for the posterior
+       * cerebral arteries, basal veins and vein of Galen; the notch it leaves (its length seen from above from the dorsum's
+       * base, and in a straight line from the dorsum's upper back corner to the apex: notchLengthAdlerMm); the crest raised
+       * at each porus trigeminus */
+      freeEdge: z.object({
+        gapMm: z.number(), apex: V3, confluence: V3, dorsumBase: V3, anteriorClinoids: z.object({ R: V3, L: V3 }),
+        notchWidestMm: z.number(), notchWidestAtY: z.number(), notchLengthMm: z.number(),
+        notchLengthAdlerMm: z.number().optional(), dorsumCorner: V3.optional(),
+        belowPlaneMaxMm: z.object({ R: z.number(), L: z.number() }),
+        porus: z.record(z.string(), z.object({ toMm: z.number(), nerveTopMm: z.number() }).passthrough()),
+      }).passthrough().optional(),
       fittedAboveTransverseSinusRMm: z.number(), fittedAboveTransverseSinusLMm: z.number(),
       fittedBelowStraightSinusMm: z.object({ median: z.number(), max: z.number() }),
     }).optional(),
@@ -243,6 +259,9 @@ export const V3_FIT = z.object({
       cisternInsideShare: z.number().optional(),
       /** this CT's fourth-ventricle fluid outside the fitted fourth ventricle (share of its points; the furthest, mm) */
       ventricleFluidOutsideShare: z.number().optional(), ventricleFluidOutsideMaxMm: z.number().optional(),
+      /** this CT's vertebral arteries held on the medulla where they ascend on it (pfossa VA_NEAR): the most any of their
+       * centre-line points there lies off the hindbrain's surface beyond its radius, mm */
+      vertebralOffMedullaMaxMm: z.number().optional(),
       minRelativeVolume: z.number(), affineScale: z.array(z.number()),
       before: z.object({ tableMedianMm: z.number(), vesselInsideShare: z.number(), cisternInsideShare: z.number().optional(), ventricleFluidOutsideShare: z.number().optional() }),
     }),

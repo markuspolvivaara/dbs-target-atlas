@@ -6,7 +6,8 @@ import { meshSoup, pointsInside } from './glb';
 /**
  * The default skull base's cerebrum (a template fitted into this CT) and its cerebellum (Z-Anatomy's, fitted into the
  * posterior fossa) either side of one tentorium: a surface through this CT's own transverse sinuses, straight sinus and
- * petrous ridges (pipeline/skullbase_v3_tentorium.py). Before November 2026 each was fitted on its own against
+ * petrous ridges, its free edge drawn by rule round the midbrain on Young 2018's incisural plane, forward to the anterior
+ * clinoid processes (pipeline/skullbase_v3_tentorium.py; since 29 November 2026, its second round 30 November). Before November 2026 each was fitted on its own against
  * Z-Anatomy's fitted tentorium as a soft term, and they shared 32 ml along it, with the transverse sinuses inside both
  * (the audit's finding MB-03).
  */
@@ -32,6 +33,22 @@ describe('skull base (default model): the cerebrum and the cerebellum either sid
     expect(t.anchorMissMm.max).toBeLessThan(1);
     // (what it replaced: the fitted model's tentorium, well off those structures)
     expect(Math.min(t.fittedAboveTransverseSinusRMm, t.fittedAboveTransverseSinusLMm)).toBeGreaterThan(5);
+    // the free edge: drawn round the midbrain's section at the edge's height (2 mm out, seen from above, the section with
+    // its mirror image); the notch it leaves as built on 30 November 2026 (35.5 mm wide, 46.5 mm long seen from above, 49.9 mm
+    // in a straight line from the dorsum's upper back corner; Z-Anatomy's own, fitted, was 39 mm wide with its apex over
+    // the tectum)
+    const e = t.freeEdge!;
+    expect(t.anchors.freeEdge).toBeGreaterThan(20);
+    expect(t.anchors.incisuralPlane).toBeGreaterThan(20);
+    expect(e.gapMm).toBe(2);
+    expect(e.notchWidestMm).toBeGreaterThan(25);
+    expect(e.notchWidestMm).toBeLessThan(36);
+    expect(e.notchLengthMm).toBeGreaterThan(40);
+    expect(e.notchLengthMm).toBeLessThan(60);
+    expect(e.notchLengthAdlerMm).toBeGreaterThan(40);
+    expect(e.notchLengthAdlerMm).toBeLessThan(60);
+    // the sheet has anchors of its own under the posterior cerebral arteries' P3-P4, beyond the edge's reach
+    expect(t.anchors.underVessels).toBeGreaterThan(0);
     // the raw report keeps the rest (footprint, radii) for the record
     expect((fitJson as unknown as { brain: { tentorium: { footprintCm2: number } } }).brain.tentorium.footprintCm2).toBeGreaterThan(40);
   });

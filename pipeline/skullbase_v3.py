@@ -1675,6 +1675,29 @@ def validate() -> int:
     check("tentorium" in fit, "the report on the cerebrum and cerebellum at the tentorium is missing")
     for ok, msg in (TENT.check(fit["tentorium"]) if "tentorium" in fit else []):
         check(ok, msg)
+    # its free edge, drawn by rule, against the model as fitted and routed (skullbase_v3_tentorium.edge_report): the
+    # midbrain inside the notch, the trigeminal nerve under the sheet into its porus, the posterior cerebral arteries and
+    # basal veins over it
+    # (the files the manifest ships for them, as the build holds them: a .cleared.glb only while the clearance writes one)
+    own = {it["id"]: BUILD / Path(it["file"]).name for it in m["structures"] if it["id"] in ("pf_midbrain", "tb_trigeminal_nerve_v")}
+    check(len(own) == 2 and all(p_.exists() for p_ in own.values()), f"the free edge's check: the midbrain's or the trigeminal nerve's file is missing ({own})")
+    if len(own) == 2 and all(p_.exists() for p_ in own.values()):
+        from glb import read_glb_full
+        ct_build = ROOT / "data" / "build" / "skullbase-ct"
+        meshes = {sid: {s_: np.asarray(nd["positions"], float) for s_, nd in read_glb_full(path).items()}
+                  for sid, path in (*own.items(), *[(m_, ct_build / f"{m_}.glb") for m_ in TENT.ABOVE_MESHES])}
+        er = TENT.edge_report(TENT.Tentorium(), meshes)
+        # (the midbrain at the edge's height, within OUTLINE_BAND_MM of Young's plane: inside the notch and clear of the edge
+        # seen from above; all of it clear of the edge, and none of it through the sheet)
+        check(er["midbrain"]["outsideNotch"] == 0 and er["midbrain"]["throughSheet"] == 0, f"the midbrain outside the notch or through the tentorium ({er['midbrain']})")
+        check(er["midbrain"]["edgeGapMinMm"] >= TENT.EDGE_GAP_MIN_MM and er["midbrain"]["edge3dMinMm"] >= TENT.EDGE_GAP_MIN_MM,
+              f"the midbrain {er['midbrain']['edgeGapMinMm']} mm (seen from above) and {er['midbrain']['edge3dMinMm']} mm from the free edge")
+        for s_, r_ in er["trigeminal"].items():
+            check(r_["aboveSheet"] == 0, f"{s_}: the trigeminal nerve above the tentorium ({r_})")
+            check(r_["crossingFromPorusMm"] is not None and r_["crossingFromPorusMm"] <= TENT.PORUS_HALF_MM,
+                  f"{s_}: the trigeminal nerve crosses the petrous ridge {r_['crossingFromPorusMm']} mm from the porus drawn for it")
+        for k_, r_ in er["above"].items():
+            check(r_["underSheet"] == 0, f"{k_} under the tentorium ({r_})")
     b = fit.get("brain")
     check(b is not None, "the brain's report is missing")
     if b:
@@ -1686,6 +1709,12 @@ def validate() -> int:
         for s in ("R", "L"):
             check(b["clear"][s]["inBoneWayAfter"] == 0 and b["clear"][s]["inVesselAfter"] == 0, f"{s}: brain still in bone's way or in a vessel")
             check(b["clear"][s]["acrossFalxAfter"] == 0, f"{s}: {b['clear'][s]['acrossFalxAfter']} vertices across the falx")
+            # (the tentorium's free edge: no cortex over the notch below the edge's local height, none within
+            # skullbase_brain.CLEAR_EDGE_MM, 1 mm, of the drawn edge, and no edge point inside the cortex)
+            check(b["clear"][s].get("belowNotchEdgeAfter") == 0 and b["clear"][s].get("freeEdgeGapMmAfter", 0.0) >= 0.95
+                  and b["clear"][s].get("edgeInsideAfter") == 0,
+                  f"{s}: the cortex against the tentorium's free edge: {b['clear'][s].get('belowNotchEdgeAfter')} vertices in the notch below it, "
+                  f"{b['clear'][s].get('freeEdgeGapMmAfter')} mm from it")
         o = b["open"]
         check(min(b["params"]["openFrontalMm"], b["params"]["openTemporalMm"]) - 0.5 <= o["maxMovedMm"] <= max(b["params"]["openFrontalMm"], b["params"]["openTemporalMm"]) + 2,
               f"opening moves the brain up to {o['maxMovedMm']} mm")

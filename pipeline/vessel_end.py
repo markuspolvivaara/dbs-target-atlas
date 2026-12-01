@@ -28,6 +28,10 @@ FACING = 0.5           # a face of the cut looks away from the brainstem (cosine
 IN_PLANE = 0.95        # ... and, once the cut's direction is known, along it (cosine)
 MIN_AREA_MM2 = 50.0    # a cut end smaller than this is not one
 MAX_RMS_MM = 0.5       # ... nor one whose faces lie further than this from a plane
+PLANE_BAND_MM = 2.0    # a face of the cut lies within this of the plane being fitted: a face elsewhere on the medulla
+                       # that only happens to face the same way is not part of it (1 December 2026: in the tentorium
+                       # refit's round 2c, one face 8 mm above the cut, on the seam where the medulla's two halves meet,
+                       # faced along it and raised the rms from 0.14 to 0.501; the same seam lies there in round 2b)
 ON_PLANE_MM = 1e-3      # (a point stored on the plane reads back a few millionths of a millimetre off it)
 
 
@@ -60,11 +64,17 @@ def end_plane(nodes: dict) -> tuple[np.ndarray, np.ndarray, dict]:
         raise SystemExit("vessel_end: the medulla has no faces at its lower end that face away from it")
     n = (fn[sel] * area[sel, None]).sum(0)
     n /= np.linalg.norm(n)
-    for _ in range(3):
-        sel = low & (fn @ n > IN_PLANE)
+    facing = low & (fn @ n > IN_PLANE)
+    c0 = (cen[facing] * area[facing, None]).sum(0) / area[facing].sum()
+    sel = facing
+    for _ in range(4):
+        facing = low & (fn @ n > IN_PLANE)
+        # (the plane's own point taken where most of the facing area lies, so a stray face cannot pull it off)
+        d = (cen - c0) @ n
+        sel = facing & (np.abs(d - np.median(d[facing])) <= PLANE_BAND_MM)
         n = (fn[sel] * area[sel, None]).sum(0)
         n /= np.linalg.norm(n)
-    c0 = (cen[sel] * area[sel, None]).sum(0) / area[sel].sum()
+        c0 = (cen[sel] * area[sel, None]).sum(0) / area[sel].sum()
     rms = float(np.sqrt((((cen[sel] - c0) @ n) ** 2 * area[sel]).sum() / area[sel].sum()))
     rep = {"point": c0.round(2).tolist(), "normal": n.round(4).tolist(), "areaMm2": round(float(area[sel].sum()), 1), "rmsMm": round(rms, 2)}
     if rep["areaMm2"] < MIN_AREA_MM2 or rms > MAX_RMS_MM:

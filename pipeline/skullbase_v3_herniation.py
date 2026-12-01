@@ -29,10 +29,11 @@ The shape (all amounts illustrative):
     'hn_mcrae_line', in two halves split where it crosses the CT's own midline (the mean of the basion's and the
     opisthion's x, about -1.4): the half on the basion's side is the node "L", the other "R", so that the setting that
     shows the right half only keeps half of the line.
-  * One field over space gives every copied point its uncut move: w * rise * (descent * a + SQUEEZE * (x0 - x) * e_x +
+  * One field over space gives every copied point its uncut move: w * rise * (descent_side * a + SQUEEZE * (x0 - x) * e_x +
     FORWARD_MM * f) + w * low * press. a is the way the back of the medulla runs past the foramen (a line fitted through
-    its hindmost points from BACK_FIT_MM[0] above McRae's plane to BACK_FIT_MM[1] below; on this model straight down),
-    so the tonsils go down along the medulla's back, not into it; f is McRae's line's direction towards the basion
+    its hindmost points from BACK_FIT_MM[0] above McRae's plane to BACK_FIT_MM[1] below; on this model straight down)
+    turned forward by CANAL_TILT, so the tonsils go down along the medulla's back, not into it, and in under the
+    foramen's posterior rim; f is McRae's line's direction towards the basion
     (towards the space behind the medulla), x0 its x (the canal's midline: the tonsils narrowed towards it); w is 1 on
     the tonsils and falls linearly to 0 at REACH_MM from them (the cerebellar hemispheres and the inferior vermis
     follow); rise falls linearly from 1 at McRae's plane to 0 at RISE_MM above it (the tonsil is drawn out, its top held
@@ -60,9 +61,13 @@ The shape (all amounts illustrative):
     point that enters a moved tonsil, a triangle that turns over, a pair of neighbouring points that close faster than
     CLOSING_MAX: each such point is held to the share at which it was still right (HOLD_KEEP of it) and the field
     recomputed round it.
-  * The descent is the depth along a at which the tonsils' lowest points lie DESCENT_MM below McRae's line at full
-    (their mean), found in SOLVE_STEP_MM steps and refined by bisection (SOLVE_ROUNDS); each side must lie within
-    TIP_TOL_MM of it.
+  * Each tonsil goes to its own depth (the owner's decision of 30 November 2026): each side's descent along a (blended
+    across the canal's midline as the press is, PRESS_BLEND_MM) is the depth at which that side's lowest point lies at
+    its design depth below McRae's line at full, found in SOLVE_STEP_MM steps and refined by bisection (SOLVE_ROUNDS),
+    both sides at once, each on its own. A side's design depth is DESCENT_MM unless its lowest points have no clear path
+    to it (however far they are moved, up to SOLVE_MAX_MM, with the holds the checks have set, that side's lowest point
+    stays above it); then it is the largest depth, in DEPTH_STEP_MM steps, that the side reaches and at which every
+    check passes. Each side's lowest point must lie within TIP_TOL_MM of its own design depth.
   * The medulla, the pons, the fourth ventricle, the brainstem, the peduncles and every vessel and nerve not copied stay
     where they are. The posterior inferior cerebellar arteries (the fitted course, and TopBrain's own labelled parts at
     their origins) move with the cerebellum they lie on (the same field at their points), held at the vertebral arteries
@@ -135,14 +140,20 @@ TISSUE = ("pf_tonsil", "pf_cerebellar_hemisphere", "pf_vermis")      # moved (co
 VESSELS = ("tb_posterior_inferior_cerebellar_artery_fitted_course", "sb_posterior_inferior_cerebellar_artery")   # follow
 VA = "sb_vertebral_artery"                                           # stays; the arteries' copies held at it
 TONSIL = "pf_tonsil"
+SIDES = ("L", "R")
 MEDULLA = "pf_medulla"
 NOT_WALLS = ("guide", "removed", "triangle", "tumour")               # not anatomy (guides, drilled bone, the tumour views' own)
 
 DESCENT_MM = 8.0          # the tonsils' lowest points this far below McRae's line at full (illustrative)
-TIP_TOL_MM = 1.0          # ... each side within this of it
+TIP_TOL_MM = 1.0          # ... each side within this of its own design depth
+DEPTH_STEP_MM = 0.25      # a side whose lowest points have no clear path to DESCENT_MM: its depth the largest multiple of
+                          # this that it reaches with every check passing (the owner's decision of 30 November 2026)
 REACH_MM = 20.0           # the hemispheres and the vermis follow with a weight falling linearly to 0 this far from the tonsils
-SQUEEZE = 0.25            # ... and each point's distance from the canal's midline (x) shrinks by this share (the tonsils
-#                           narrowed into the foramen; illustrative)
+SQUEEZE = 0.5             # ... and each point's distance from the canal's midline (x) shrinks by this share (the tonsils
+#                           narrowed into the foramen; illustrative). 0.25 until the tentorium refit of 29 November 2026:
+#                           the refitted right tonsil's lower pole lies over the foramen's posterolateral rim (6.7-14.8 mm
+#                           right of the midline), where a path straight down meets the bone within 1.5 mm and one drawn
+#                           in towards the midline and forward as well is clear for 16 mm (with CANAL_TILT and SIDE_SLOPE)
 FORWARD_MM = 3.0          # ... and this far towards the basion, along McRae's line (towards the space behind the medulla)
 PRESS_FULL_MM = 3.0       # the lower tonsil pressed further towards the basion: wholly up to this height above McRae's
 PRESS_TOP_MM = 10.0       # plane at rest, easing to none at this height (the part that ends below the line) ...
@@ -163,13 +174,22 @@ BEHIND_SLOPE = 0.4        # no point moves more than a point held plus this many
 #                           tonsils move (it would close on it: below 1, it never catches up with it) ...
 AHEAD_SLOPE = 3.0         # ... plus this many per mm it lies ahead of it (it draws away from it: the tissue stretched; at 1,
 #                           the tissue draped over the foramen's rim, held by the bone, kept the tips 6 mm short) ...
-SIDE_SLOPE = 0.8          # ... plus this many per mm beside it (sheared). One cost, convex and in proportion to the
+SIDE_SLOPE = 1.2          # ... plus this many per mm beside it (sheared). One cost, convex and in proportion to the
 #                           distance, so the limits chain (a point limited by one held point limits the rest no less), and
-#                           points may close at most BEHIND/2 + sqrt(BEHIND^2/4 + SIDE^2/4) mm per mm (0.65)
+#                           points may close at most BEHIND/2 + sqrt(BEHIND^2/4 + SIDE^2/4) mm per mm (0.83, under
+#                           CLOSING_AIM). 0.8 until the tentorium refit of 29 November 2026: the refitted right tonsil's
+#                           lateral lower part is held on the foramen's rim (its paths cut within 1-2 mm) and at 0.8 it held
+#                           the free part beside it, the right tonsil's lowest point, to 6.7 mm below the line
 SMOOTH_MM = 0.7           # each point's share of its move no more than the mean of its neighbours' (a Gaussian of this
 SMOOTH_ROUNDS = 10        # width), this many times over
 VA_SLOPE = 1.0            # no point moves more than this times its distance from the vertebral arteries (less their gap)
 BACK_FIT_MM = (12.0, 16.0)   # the back of the medulla fitted from this far above McRae's plane to this far below
+CANAL_TILT = 0.4          # ... and the way the tonsils go down turned forward from it by this many mm per mm down (22°).
+#                           0 until the tentorium refit of 29 November 2026: on the refitted hindbrain the tonsils' lower
+#                           poles lie over the foramen's posterior rim, and straight down the bone cut their paths short:
+#                           the tonsils reached at most 6.8 and 3.1 mm below the line (left, right; less the deeper they
+#                           were sent) and the step failed; turned forward they go in under the rim (with SQUEEZE and
+#                           SIDE_SLOPE as now: 8.67 and 7.24 at full)
 MOVED_MIN_MM = 0.2        # an artery is copied only where it moves more than this
 GUIDE_R_MM = 0.3          # McRae's line drawn as a tube of this radius
 GUIDE_TOKEN = "sbMembrane"     # its colour (palette.json; see guide_item)
@@ -338,6 +358,42 @@ def flat(lists) -> tuple[np.ndarray, np.ndarray]:
     if not n.sum():
         return np.zeros(0, np.int64), np.zeros(0, np.int64)
     return np.repeat(np.arange(len(lists)), n), np.fromiter((j for l in lists for j in l), np.int64, int(n.sum()))
+
+
+def ray_hits(T: np.ndarray, q: np.ndarray) -> np.ndarray:
+    """The triangles (n, 3, 3) the ray from q along +x crosses (Inside's ray, with its nudge)."""
+    q = q + np.array([0.0, 1.2345e-5, 0.6789e-5])
+    lo, hi = T.min(1), T.max(1)
+    c = np.nonzero((lo[:, 1] <= q[1]) & (hi[:, 1] >= q[1]) & (lo[:, 2] <= q[2]) & (hi[:, 2] >= q[2]) & (hi[:, 0] > q[0]))[0]
+    if not len(c):
+        return c
+    A = T[c]
+    ay, az = A[:, 0, 1], A[:, 0, 2]
+    by, bz, cy, cz = A[:, 1, 1] - ay, A[:, 1, 2] - az, A[:, 2, 1] - ay, A[:, 2, 2] - az
+    py, pz = q[1] - ay, q[2] - az
+    den = by * cz - cy * bz
+    ok = np.abs(den) > 1e-14
+    den = np.where(ok, den, 1.0)
+    u, v = (py * cz - cy * pz) / den, (by * pz - py * bz) / den
+    x = A[:, 0, 0] + u * (A[:, 1, 0] - A[:, 0, 0]) + v * (A[:, 2, 0] - A[:, 0, 0])
+    return c[ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (x > q[0])]
+
+
+def came_over(P: np.ndarray, D: np.ndarray, t: float, tris: np.ndarray, rows: np.ndarray) -> np.ndarray:
+    """For points (rows) newly inside a copy (its triangles, rows of P) at t: the corners of the triangles whose crossing
+    of the point's +x ray (Inside's) differs between rest and t: those that came over it (their moving corners may lie
+    far off, as on the long triangles of the PICA's fitted course)."""
+    if not len(rows) or not len(tris):
+        return np.zeros(0, np.int64)
+    T0, Tt = P[tris], P[tris] + t * D[tris]
+    out = []
+    for r in rows:
+        h0 = set(ray_hits(T0, P[r]).tolist())
+        ht = set(ray_hits(Tt, P[r] + t * D[r]).tolist())
+        diff = sorted(h0 ^ ht)
+        if diff:
+            out.append(tris[diff].ravel())
+    return np.concatenate(out) if out else np.zeros(0, np.int64)
 
 
 def ball_pairs(tree: cKDTree, X: np.ndarray, r):
@@ -700,8 +756,9 @@ def binding(C: np.ndarray, vals: np.ndarray, e: np.ndarray, reach: float) -> tup
 
 
 def medulla_back(medulla: dict, mc: dict) -> np.ndarray:
-    """The way the back of the medulla runs past the foramen magnum (unit, downward): a line fitted (y on z) through its
-    hindmost point near the midline in each 2 mm slab from BACK_FIT_MM[0] above McRae's plane to BACK_FIT_MM[1] below."""
+    """The way the tonsils go down (unit): the way the back of the medulla runs past the foramen magnum, a line fitted
+    (y on z) through its hindmost point near the midline in each 2 mm slab from BACK_FIT_MM[0] above McRae's plane to
+    BACK_FIT_MM[1] below, turned forward by CANAL_TILT mm (y) per mm down."""
     V = np.vstack([np.asarray(nd["positions"], float) for nd in medulla.values()])
     b = below(V, mc)
     pts = []
@@ -712,7 +769,7 @@ def medulla_back(medulla: dict, mc: dict) -> np.ndarray:
             pts.append(S[np.lexsort((S[:, 0], S[:, 2], S[:, 1]))[0]])
     pts = np.array(pts)
     k = np.polyfit(pts[:, 2], pts[:, 1], 1)[0]           # dy/dz
-    return unit([0.0, -k, -1.0])
+    return unit([0.0, -k + CANAL_TILT, -1.0])
 
 
 class Shape:
@@ -748,26 +805,28 @@ class Shape:
         self._own = {}
 
     # -- the field
-    def uncut(self, Q: np.ndarray, descent: float, press: tuple) -> tuple[np.ndarray, np.ndarray]:
-        """The uncut move at full at points Q, and the room from the vertebral arteries (VA_SLOPE times the distance, less
-        the gap: the arteries' copies stay joined to the vertebral arteries they arise from, and the cerebellum with
+    def uncut(self, Q: np.ndarray, descent: tuple, press: tuple) -> tuple[np.ndarray, np.ndarray]:
+        """The uncut move at full at points Q (descent and press each (left, right), blended across the canal's midline
+        over PRESS_BLEND_MM either side of it), and the room from the vertebral arteries (VA_SLOPE times the distance,
+        less the gap: the arteries' copies stay joined to the vertebral arteries they arise from, and the cerebellum with
         them)."""
         w = np.clip(1.0 - self.tons_tree.query(Q)[0] / REACH_MM, 0.0, 1.0)
         h = -below(Q, self.mc)
         rise = np.clip(1.0 - np.maximum(h, 0.0) / RISE_MM, 0.0, 1.0)
-        dx = (self.mc["x0"] - Q[:, 0])[:, None] * np.array([1.0, 0.0, 0.0])
-        M = (w * rise)[:, None] * (descent * self.a + SQUEEZE * dx + FORWARD_MM * self.fwd)
-        low = 1.0 - smoothstep((h - PRESS_FULL_MM) / (PRESS_TOP_MM - PRESS_FULL_MM))
         right = smoothstep((Q[:, 0] - self.mc["x0"] + PRESS_BLEND_MM) / (2.0 * PRESS_BLEND_MM))
+        dsc = (1.0 - right) * descent[0] + right * descent[1]
+        dx = (self.mc["x0"] - Q[:, 0])[:, None] * np.array([1.0, 0.0, 0.0])
+        M = (w * rise)[:, None] * (dsc[:, None] * self.a + SQUEEZE * dx + FORWARD_MM * self.fwd)
+        low = 1.0 - smoothstep((h - PRESS_FULL_MM) / (PRESS_TOP_MM - PRESS_FULL_MM))
         p = (1.0 - right) * press[0] + right * press[1]
         M = M + (w * low * p)[:, None] * self.fwd
         room = VA_SLOPE * np.maximum(self.f.sample(self.f.va, Q) - VA_GAP_MM, 0.0)
         return M, room
 
-    def own(self, descent: float, press: tuple) -> dict:
+    def own(self, descent: tuple, press: tuple) -> dict:
         """Each point's uncut move and the share of it whose path is clear (the walls, the CT bone field, the vertebral
         arteries' room); cached per descent and press."""
-        key = (round(descent, 6), round(press[0], 6), round(press[1], 6))
+        key = (round(descent[0], 6), round(descent[1], 6), round(press[0], 6), round(press[1], 6))
         if key not in self._own:
             M, room = self.uncut(self.P, descent, press)
             L = np.linalg.norm(M, axis=1)
@@ -781,7 +840,7 @@ class Shape:
             self._own = {key: {"M": M, "L": L, "idx": idx, "share": share}}      # (one kept: they are large)
         return self._own[key]
 
-    def moves(self, descent: float, press: tuple) -> dict:
+    def moves(self, descent: tuple, press: tuple) -> dict:
         """Every copied point's move at full: its clear share of the uncut move and its hold (caps), its neighbours held
         with the points held (bound(); each keeping its own limit), then each moving point's share no more than the
         mean of its neighbours' within 2 SMOOTH_MM (a Gaussian of SMOOTH_MM), SMOOTH_ROUNDS times over (shares only
@@ -801,7 +860,7 @@ class Shape:
             share = np.minimum(share, self._graph[1] @ share)
         D = np.zeros_like(self.P)
         D[idx] = share[:, None] * M[idx]
-        return {"D": D, "descent": descent, "press": tuple(press), "cutShort": int((o["share"][idx] < 1.0).sum()),
+        return {"D": D, "descent": tuple(descent), "press": tuple(press), "cutShort": int((o["share"][idx] < 1.0).sum()),
                 "held": int((self.caps[idx] < np.inf).sum())}
 
     def way(self, M: np.ndarray) -> np.ndarray:
@@ -848,33 +907,62 @@ class Shape:
             out[s] = float(g[sel].min()) if sel.any() else float("inf")
         return out
 
-    def solve_descent(self, press: tuple) -> dict:
-        """The descent at which the tonsils' lowest points lie DESCENT_MM below McRae's line at full (their mean): from
-        SOLVE_START_MM in SOLVE_STEP_MM steps to the first that reaches it, then bisection between it and the step
-        before; the deepest reached if none does."""
-        lo, hi, best, lo_mv = 0.0, None, None, None
+    def scan_descent(self, press: tuple, target: dict) -> list:
+        """The tips at full at descents from SOLVE_START_MM in SOLVE_STEP_MM steps (both sides alike), until each side's
+        lowest point reaches its target or SOLVE_MAX_MM: [(descent, {side: mm below the line})]; and down from the start
+        while a side already reaches its target there (so that each side's first step to reach it has one before it that
+        does not, or 0)."""
+        seen = []
         for d in np.arange(SOLVE_START_MM, SOLVE_MAX_MM + 1e-9, SOLVE_STEP_MM):
-            mv = self.moves(float(d), press)
-            dm = self.depth(mv["D"])
-            if dm >= DESCENT_MM:
-                hi, best = float(d), mv
+            t = self.tips(self.moves((float(d), float(d)), press)["D"])
+            seen.append((float(d), {s: t[s]["belowLineMm"] for s in SIDES}))
+            if all(max(tp[s] for _, tp in seen) >= target[s] for s in SIDES):
                 break
-            lo, lo_mv = float(d), mv
-        if hi is None:
-            print(f"  the tonsils reach only {dm:.2f} mm below McRae's line however far they are moved")
-            return lo_mv
-        if lo == 0.0:
-            lo = hi - SOLVE_STEP_MM
-        for _ in range(SOLVE_ROUNDS):
-            mid = (lo + hi) / 2
-            mv = self.moves(mid, press)
-            if self.depth(mv["D"]) < DESCENT_MM:
-                lo = mid
-            else:
-                hi, best = mid, mv
-        return best
+        d = SOLVE_START_MM - SOLVE_STEP_MM
+        while d > 0 and any(seen[0][1][s] >= target[s] for s in SIDES):
+            t = self.tips(self.moves((float(d), float(d)), press)["D"])
+            seen.insert(0, (float(d), {s: t[s]["belowLineMm"] for s in SIDES}))
+            d -= SOLVE_STEP_MM
+        return seen
 
-    def solve_press(self, descent: float, press: tuple, med: dict) -> tuple:
+    def solve_descent(self, press: tuple, target: dict, seen: list) -> dict:
+        """Each side's descent at which its lowest point lies at its target below McRae's line at full: between its first
+        step in seen to reach it and the step before (or 0), by bisection (SOLVE_ROUNDS), both sides at once, each on
+        its own. (Every side's target is one it reaches in seen.)"""
+        lo, hi = {}, {}
+        for s in SIDES:
+            i = next(k for k, (_, tp) in enumerate(seen) if tp[s] >= target[s])
+            lo[s], hi[s] = (seen[i - 1][0] if i else 0.0), seen[i][0]
+        for _ in range(SOLVE_ROUNDS):
+            mid = {s: (lo[s] + hi[s]) / 2 for s in SIDES}
+            t = self.tips(self.moves(tuple(mid[s] for s in SIDES), press)["D"])
+            for s in SIDES:
+                if t[s]["belowLineMm"] < target[s]:
+                    lo[s] = mid[s]
+                else:
+                    hi[s] = mid[s]
+        return self.moves(tuple(hi[s] for s in SIDES), press)
+
+    def blocking(self, descent: tuple, press: tuple, side: str, med: "Medulla") -> dict:
+        """Why a side's lowest points have no clear path: of its tonsil's points within 6 mm of McRae's plane, the one with
+        the least clear share of its uncut move at the descent given; its clear and uncut length, the structure nearest
+        where its path stops (the least slack over its gap), and its gaps at rest to the drawn bone (the foramen's rim)
+        and to the medulla."""
+        o = self.own(descent, press)
+        r = self.rows[(TONSIL, side)]
+        r = r[(below(self.P[r], self.mc) > -6.0) & (o["L"][r] > 1e-9)]
+        i = int(r[np.argmin(o["share"][r])])
+        stop = self.P[i] + o["share"][i] * o["M"][i]
+        cut, slack = None, np.inf
+        for key, S in self.walls.surf.items():
+            d, j = S.near(stop[None], cap=5.0)
+            if j[0] >= 0 and d[0] - self.walls.gap[key] < slack:
+                slack, cut = float(d[0] - self.walls.gap[key]), S.names[int(S.owner[j[0]])]
+        return {"point": v2(self.P[i]), "clearShare": r2(o["share"][i]), "clearMm": r2(o["share"][i] * o["L"][i]),
+                "uncutMm": r2(o["L"][i]), "cutBy": cut, "boneGapAtRestMm": r2(self.walls.surf["bone"].dist(self.P[i][None], cap=20.0)[0]),
+                "medullaGapAtRestMm": r2(med.gap(self.P[i][None])[0])}
+
+    def solve_press(self, descent: tuple, press: tuple, med: dict) -> tuple:
         """For each side, the least press at which the part of its tonsil below McRae's line comes within PRESS_GAP_MM[1]
         of the medulla at full (bisection; both sides at once, each on its own)."""
         g = self.medulla_gaps(self.moves(descent, (0.0, 0.0))["D"], med)
@@ -1088,7 +1176,13 @@ class Checker:
                         na, nb = ra[ina & ~ins0[0]], rb[inb & ~ins0[1]]
                         near_b = flat(cKDTree(X[rb]).query_ball_point(X[na], FAULT_NEAR_MM))[1] if len(na) else []
                         near_a = flat(cKDTree(X[ra]).query_ball_point(X[nb], FAULT_NEAR_MM))[1] if len(nb) else []
-                        fault(np.r_[na, nb, rb[near_b], ra[near_a]].astype(np.int64), t)
+                        # (and the corners of the other copy's triangles that came over them: those whose crossing of
+                        # the point's ray differs from rest, whose moving corner may lie further off than FAULT_NEAR_MM,
+                        # as on the long triangles of the PICA's fitted course; round 2c, 1 December 2026: a hemisphere
+                        # point 0.01 mm from that tube came inside it at t 0.8 as such a triangle passed over it, and 40
+                        # hold rounds held only the points near it)
+                        fault(np.r_[na, nb, rb[near_b], ra[near_a], came_over(P, D, t, sh.tris[kb], na),
+                                    came_over(P, D, t, sh.tris[ka], nb)].astype(np.int64), t)
             elif rule == "crossings":
                 A, B = sh.tris[ka], sh.tris[kb]
                 a0, b0 = crossing_tris(ka, kb, 0.0)
@@ -1114,16 +1208,33 @@ class Checker:
         vrows = np.nonzero(sh.is_vessel)[0]
         pica_in = {}
         for t in (0.0,) + CHECK_T:
-            hit = []
+            hit, over = [], []
             for s in ("L", "R"):
                 r = self.tons_rows[s]
                 Tv = P[r] + t * D[r]
                 inside = Inside(Tv[np.asarray(sh.tissue[TONSIL][s]["indices"]).reshape(-1, 3)])(P[vrows] + t * D[vrows])
                 hit.append(vrows[inside])
+                # (and the tonsil's points near them: the surface that came over them, as for the copies above. Until
+                # 30 November 2026 only the artery's point was held: where it barely moves (an artery lying on the
+                # tonsil above the line) holding it did nothing, the tonsil's surface 0.2 mm from it kept moving over it,
+                # and it was never held still enough (1e-6 mm) for its neighbours to be held: the per-side depths' first
+                # run ended with three points at fault through 40 hold rounds, twice)
+                if t > 0 and inside.any():
+                    Q = P[vrows[inside]] + t * D[vrows[inside]]
+                    over.append(r[flat(cKDTree(Tv).query_ball_point(Q, FAULT_NEAR_MM))[1]])
+                    # (with the vertices of the tonsil's triangle nearest each: the one that came over it, whose
+                    # moving corner may lie further off than FAULT_NEAR_MM)
+                    Ft = np.asarray(sh.tissue[TONSIL][s]["indices"]).reshape(-1, 3)
+                    cen = Tv[Ft].mean(1)
+                    _, jk = cKDTree(cen).query(Q, k=min(12, len(Ft)))
+                    for q, js in zip(Q, np.atleast_2d(jk)):
+                        Tq = Tv[Ft[js]]
+                        dq = np.linalg.norm(closest_on_tri(np.repeat(q[None], len(js), 0), Tq[:, 0], Tq[:, 1], Tq[:, 2]) - q, axis=1)
+                        over.append(r[Ft[js[int(np.argmin(dq))]]])
             h = np.unique(np.concatenate(hit))
             pica_in[t] = len(h)
             if t > 0:
-                fault(h, t)
+                fault(np.concatenate([h] + over).astype(np.int64), t)
         out["picaIn"] = pica_in
         # -- the CT bone field
         bone_any = np.zeros(len(P), bool)
@@ -1363,9 +1474,25 @@ def main() -> int:
     press = (0.0, 0.0)
     mv = None
     repeats: dict = {}
+    # each side's design depth: DESCENT_MM, or (its lowest points with no clear path to it) the largest multiple of
+    # DEPTH_STEP_MM it reaches, with the holds the checks have set so far
+    target = {s: DESCENT_MM for s in SIDES}
+    set_by = {s: "DESCENT_MM" for s in SIDES}
+    reach, reach_set = {}, {}
     for outer in range(OUTER_ROUNDS):
-        mv = sh.solve_descent(press)
-        print(f"[{outer}] descent {mv['descent']:.3f} mm: depth {sh.depth(mv['D']):.2f}", flush=True)
+        seen = sh.scan_descent(press, target)
+        reach = {s: max(tp[s] for _, tp in seen) for s in SIDES}
+        for s in SIDES:
+            if reach[s] < target[s]:
+                target[s] = float(np.floor(reach[s] / DEPTH_STEP_MM + 1e-9) * DEPTH_STEP_MM)
+                set_by[s] = "noClearPath"
+                reach_set[s] = reach[s]
+                print(f"[{outer}] the {s} tonsil reaches {reach[s]:.2f} mm below McRae's line at most (descents up to "
+                      f"{seen[-1][0]:.0f} mm): its depth {target[s]:.2f} mm", flush=True)
+        mv = sh.solve_descent(press, target, seen)
+        t = sh.tips(mv["D"])
+        print(f"[{outer}] descent {mv['descent'][0]:.3f}/{mv['descent'][1]:.3f} mm: tips {t['L']['belowLineMm']:.2f}/{t['R']['belowLineMm']:.2f} "
+              f"(targets {target['L']:.2f}/{target['R']:.2f})", flush=True)
         press = sh.solve_press(mv["descent"], press, med)
         mv = sh.moves(mv["descent"], press)
         g = sh.medulla_gaps(mv["D"], med)
@@ -1396,10 +1523,10 @@ def main() -> int:
             for r, cap in res["closing"]:
                 sh.caps[r] = min(sh.caps[r], cap)
             mv = sh.moves(mv["descent"], press)
-        dep = sh.depth(mv["D"])
+        t = sh.tips(mv["D"])
         g = sh.medulla_gaps(mv["D"], med)
-        print(f"[{outer}] after the holds: depth {dep:.2f}, gaps below the line L {g['L']:.2f} R {g['R']:.2f}, clean {clean}", flush=True)
-        if clean and abs(dep - DESCENT_MM) <= 0.1 and all(PRESS_GAP_MM[0] <= g[s] <= PRESS_GAP_MM[1] for s in ("L", "R")):
+        print(f"[{outer}] after the holds: tips {t['L']['belowLineMm']:.2f}/{t['R']['belowLineMm']:.2f}, gaps below the line L {g['L']:.2f} R {g['R']:.2f}, clean {clean}", flush=True)
+        if clean and all(abs(t[s]["belowLineMm"] - target[s]) <= 0.1 for s in SIDES) and all(PRESS_GAP_MM[0] <= g[s] <= PRESS_GAP_MM[1] for s in SIDES):
             break
     D = mv["D"]
 
@@ -1407,9 +1534,13 @@ def main() -> int:
     res = chk.run(D, report=True)
     fails = []
     tips_rest, tips_full = sh.tips(np.zeros_like(D)), sh.tips(D)
-    for s in ("L", "R"):
-        if abs(tips_full[s]["belowLineMm"] - DESCENT_MM) > TIP_TOL_MM:
-            fails.append(f"the {s} tonsil's lowest point {tips_full[s]['belowLineMm']} mm below McRae's line, not {DESCENT_MM} +- {TIP_TOL_MM}")
+    for s in SIDES:
+        if abs(tips_full[s]["belowLineMm"] - target[s]) > TIP_TOL_MM:
+            fails.append(f"the {s} tonsil's lowest point {tips_full[s]['belowLineMm']} mm below McRae's line, not its depth {target[s]} +- {TIP_TOL_MM}")
+    side_depths = {s: {"designMm": target[s], "setBy": set_by[s], "tipMm": tips_full[s]["belowLineMm"], "reachMm": r2(reach_set.get(s, reach[s])),
+                       "descentAlongCanalMm": r2(mv["descent"][k])} for k, s in enumerate(SIDES)}
+    blocked = {s: sh.blocking(mv["descent"], press, s, med) for s in SIDES if set_by[s] == "noClearPath"}
+    print("side depths:", json.dumps(side_depths), "blocked:", json.dumps(blocked), flush=True)
     ent = entered(res)
     if res["bad"]:
         fails.append(f"{len(res['bad'])} copy points at fault (walls, bone, arteries in the tonsils, folds): entered {ent}")
@@ -1471,7 +1602,9 @@ def main() -> int:
     wc = wall_counts(res)
     touched = {k: v for k, v in wc.items() if v["rest"] or v["maxAnyT"]}
     report = {"tonsillar": {
-        "descentMm": DESCENT_MM, "basion": v2(mc["basion"]), "opisthion": v2(mc["opisthion"]), "mcraeLengthMm": r2(mc["lengthMm"]),
+        "descentMm": DESCENT_MM, "depthStepMm": DEPTH_STEP_MM, "sideDepths": side_depths, "blocked": blocked,
+        "tipMeanMm": r2((tips_full["L"]["belowLineMm"] + tips_full["R"]["belowLineMm"]) / 2),
+        "basion": v2(mc["basion"]), "opisthion": v2(mc["opisthion"]), "mcraeLengthMm": r2(mc["lengthMm"]),
         "tonsilTips": {"rest": tips_rest, "full": tips_full},
         "medullaGapMm": {"rest": r2(gaps[0.0]), "full": r2(gaps[1.0]), "minAnyT": r2(min(gaps[t] for t in CHECK_T))},
         "medullaGapBelowLineMm": {"L": r2(gfull["L"]), "R": r2(gfull["R"])},
@@ -1481,10 +1614,10 @@ def main() -> int:
         "copies": copies, "picaOutsideTonsilsAnyT": bool(pica_ok),
         "structuresEntered": ent, "pathsCrossingAnything": int(res["pathCrossings"]),
         "cameras": {k: {"position": v["position"], "target": v["target"]} for k, v in cams.items()},
-        "params": {"descentAlongCanalMm": r2(mv["descent"]), "reachMm": REACH_MM, "squeeze": SQUEEZE, "forwardMm": FORWARD_MM,
+        "params": {"descentAlongCanalMm": r2(sum(mv["descent"]) / 2), "reachMm": REACH_MM, "squeeze": SQUEEZE, "forwardMm": FORWARD_MM,
                    "pressMm": {"L": r2(press[0]), "R": r2(press[1])}, "pressFullMm": PRESS_FULL_MM, "pressTopMm": PRESS_TOP_MM,
                    "boneGapMm": BONE_GAP_MM, "stemGapMm": STEM_GAP_MM, "vertebralGapMm": VA_GAP_MM, "riseMm": RISE_MM,
-                   "behindSlope": BEHIND_SLOPE, "aheadSlope": AHEAD_SLOPE, "sideSlope": SIDE_SLOPE, "vertebralSlope": VA_SLOPE, "closingLimit": CLOSING_MAX,
+                   "behindSlope": BEHIND_SLOPE, "aheadSlope": AHEAD_SLOPE, "sideSlope": SIDE_SLOPE, "canalTilt": CANAL_TILT, "vertebralSlope": VA_SLOPE, "closingLimit": CLOSING_MAX,
                    "checkedAt": list(CHECK_T), "inBoneAtRest": int(chk.in_bone0.sum()),
                    "stretchMax": r2(res["stretchMax"]), "flippedTriangles": int(sum(res["flips"].values())),
                    "trianglesNearlyTurnedOver": int(sum(res["nearFlips"].values())), "sliverMm": SLIVER_MM,
@@ -1530,8 +1663,12 @@ def check(structures: list) -> list[tuple[bool, str]]:
                 and all(MEDULLA_GAP_FULL_MM[0] <= r["medullaGapBelowLineMm"][s] <= MEDULLA_GAP_FULL_MM[1] for s in ("L", "R")),
                 f"tonsillar herniation: medulla gap {r['medullaGapMm']} {r['medullaGapBelowLineMm']}"))
     for s in ("L", "R"):
-        out.append((abs(r["tonsilTips"]["full"][s]["belowLineMm"] - r["descentMm"]) <= TIP_TOL_MM,
-                    f"tonsillar herniation: the {s} tip {r['tonsilTips']['full'][s]['belowLineMm']} mm below McRae's line"))
+        sd = r["sideDepths"][s]
+        own_rule = sd["designMm"] == r["descentMm"] if sd["setBy"] == "DESCENT_MM" else (
+            sd["setBy"] == "noClearPath" and sd["designMm"] < r["descentMm"] and sd["reachMm"] < r["descentMm"]
+            and abs(sd["designMm"] / DEPTH_STEP_MM - round(sd["designMm"] / DEPTH_STEP_MM)) < 1e-9)
+        out.append((own_rule and abs(r["tonsilTips"]["full"][s]["belowLineMm"] - sd["designMm"]) <= TIP_TOL_MM,
+                    f"tonsillar herniation: the {s} tip {r['tonsilTips']['full'][s]['belowLineMm']} mm below McRae's line, its depth {sd}"))
     cam = r["cameras"]["posterior"]
     out.append((cam["position"][1] < cam["target"][1] and cam["position"][2] < cam["target"][2],
                 "tonsillar herniation: the posterior camera not behind and below its target"))

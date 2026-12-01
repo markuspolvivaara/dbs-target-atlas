@@ -7,7 +7,12 @@ millimetres short of one another at some junctions, so that a sinus or artery se
 
   The other junctions (JOINS): where a vessel's end stops short of the vessel it joins (by more than JOIN_MIN_MM, less
   than JOIN_MAX_MM), a short straight segment is drawn from that end, as wide as it, into the other vessel's wall. It is
-  added to the first vessel's mesh, and its card says so.
+  added to the first vessel's mesh, and its card says so. It is not drawn where it would run more than
+  skullbase_v3_clearance.CEREBELLUM_IN_MM into the hindbrain (the brainstem and cerebellum at rest, as that step's check
+  measures them): there the other vessel's end lies in the tissue as fitted, and the segment would carry the first one
+  through it (30 November 2026: the tentorium refit's left fitted SCA came to end 0.98 mm from the CT's left SCA, 0.73 in
+  the round before, under JOIN_MIN_MM; the CT's artery ends 0.86 mm inside the left anterior quadrangular lobule as
+  filled, and the segment ran 1.4 mm into the cerebellum, 11 % of the fitted course).
 
   A vessel's own pieces (OWN_PIECES): TopBrain's label of a thin vessel is broken in places (the ophthalmic artery:
   four pieces a side, 0.4 to 3.1 mm apart), so that the vessel is drawn as fragments. Each piece is joined to the
@@ -138,8 +143,18 @@ def main_run(nodes: dict) -> np.ndarray:
 
 
 # ---------------------------------------------------------------- the joins
-def connectors(items: dict) -> tuple[dict, dict]:
-    """The joining segments: {vessel name: {side: [(positions, triangles)]}} and {vessel name: [notes]}."""
+def into_hindbrain(items_list: list):
+    """How deep points lie inside the hindbrain at rest (skullbase_v3_clearance's solid of the files shown): a function."""
+    import skullbase_v3_clearance as CL
+    by = CL.by_name(items_list)
+    parts = [read_glb_full(CL.shown(by[n])) for n in CL.STEM + CL.CEREBELLUM if n in by]
+    solid = CL.Solid([(nd["positions"], nd["indices"]) for p in parts for nd in p.values()], CL.HINDBRAIN_GRID_MM)
+    return solid.depth, CL.CEREBELLUM_IN_MM
+
+
+def connectors(items: dict, depth=None) -> tuple[dict, dict]:
+    """The joining segments: {vessel name: {side: [(positions, triangles)]}} and {vessel name: [notes]}; with depth
+    (into_hindbrain), the segments it would carry into the hindbrain left out (noted as (other vessel, -gap, side))."""
     add, notes = {}, {}
     for a, bs, paired in JOINS:
         if a not in items or not all(b in items for b in bs):
@@ -175,7 +190,11 @@ def connectors(items: dict) -> tuple[dict, dict]:
                     nb = normals(P, T)[k[0]]
                     break
             end = pb - (nb if nb is not None else (pb - ca) / (np.linalg.norm(pb - ca) + 1e-9)) * min(INTO_MM + ra, 4.0)
-            add.setdefault(a, {}).setdefault(sa, []).append(tube(ca, end, ra))
+            seg = tube(ca, end, ra)
+            if depth is not None and float(depth[0](seg[0]).max()) > depth[1]:
+                notes.setdefault(a, []).append((b, -gap, sa))
+                continue
+            add.setdefault(a, {}).setdefault(sa, []).append(seg)
             notes.setdefault(a, []).append((b, gap))
     for a in OWN_PIECES:
         if a not in items:
@@ -271,8 +290,10 @@ def join(items_list: list) -> dict:
     sys.path.insert(0, str(ROOT))
     # (not a view's own copy of a vessel, which bears the vessel's name: a tumour view's moved artery)
     items = {it["name"]: it for it in items_list if it.get("category") in ("artery", "vein") and not it.get("pushedFrom")}
-    add, notes = connectors(items)
-    report = {}
+    add, notes = connectors(items, into_hindbrain(items_list))
+    report = {name: [(b, round(-n[1], 1), f"{n[2]}: not drawn, it would run into the hindbrain") for n in ns if n[1] < 0 for b in [n[0]]]
+              for name, ns in notes.items() if any(n[1] < 0 for n in ns)}
+    notes = {name: [(n[0], n[1]) for n in ns if n[1] >= 0] for name, ns in notes.items()}
     for name, per_side in add.items():
         it = items[name]
         src = source_path(it)
@@ -299,7 +320,7 @@ def join(items_list: list) -> dict:
         base = it["derivation"].split(" Joined ")[0]
         joined = "; ".join(f"to {b if b.startswith('its') else 'the ' + b.lower()} by a drawn segment across a {g:.1f} mm gap" for b, g in notes[name])
         it["derivation"] = base + f" Joined {joined}, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py)."
-        report[name] = [(b, round(g, 1)) for b, g in notes[name]]
+        report[name] = report.get(name, []) + [(b, round(g, 1)) for b, g in notes[name]]
     # the confluence of the sinuses
     v, f, centre, facts = confluence(items)
     halves = split_midline(v, f)
@@ -332,6 +353,8 @@ def gaps(items_list: list) -> list[tuple[bool, str]]:
     # (not a view's own copy of a vessel, which bears the vessel's name: a tumour view's moved artery)
     items = {it["name"]: it for it in items_list if it.get("category") in ("artery", "vein") and not it.get("pushedFrom")}
     out = []
+    _, skipped = connectors(items, into_hindbrain(items_list))
+    skipped = {(a, n[2], n[0]) for a, ns in skipped.items() for n in ns if n[1] < 0}
 
     def gap(pa: dict, pb: dict, s) -> float:
         A = np.vstack([P for sa, (P, _) in pa.items() if s is None or sa == s or sa not in "LR"])
@@ -345,7 +368,9 @@ def gaps(items_list: list) -> list[tuple[bool, str]]:
         for s in (("L", "R") if paired else (None,)):
             g0 = min(gap(was, nodes_of(items[b]), s) for b in bs if b in items)
             g1 = min(gap(now, read_glb(DATA / items[b]["file"].replace("assets/", "")), s) for b in bs if b in items)
-            out.append((g1 <= JOIN_MIN_MM or g0 >= JOIN_MAX_MM, f"{a} {s or ''} still {g1:.1f} mm from the {' or '.join(bs).lower()}"))
+            left = any((a, sd, b) in skipped for b in bs for sd in ([s] if s else ["L", "R", None]))
+            out.append((g1 <= JOIN_MIN_MM or g0 >= JOIN_MAX_MM or left,
+                        f"{a} {s or ''} still {g1:.1f} mm from the {' or '.join(bs).lower()}" + (" (not joined: into the hindbrain)" if left else "")))
     if "Confluence of sinuses" in items:
         conf = read_glb(DATA / items["Confluence of sinuses"]["file"].replace("assets/", ""))
         for b in ("Superior sagittal sinus", "Straight sinus", "Transverse sinus"):

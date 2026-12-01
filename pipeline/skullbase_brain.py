@@ -127,8 +127,26 @@ CLEAR_VESSEL_MM = 0.3
 CLEAR_FALX_MM = 0.5         # ... and this far on its own side of the falx
 FALX_GRID_MM = 0.5          # (the falx as a height field over the sagittal plane, on this grid)
 FALX_NEAR_MM = 8.0          # (a vertex further than this from the falx is not near it)
-CLEAR_ROUNDS = 6
+CLEAR_ROUNDS = 12          # (6 until the tentorium refit of 29 November 2026: on the refitted sheet one vertex of the left
+#                            occipital pole, by the confluence, was left 0.025 mm inside the superior sagittal sinus after 6,
+#                            the bone's way close behind it; it comes out at 12, 0.011 mm off it. The right side is clear
+#                            sooner and is unchanged.)
 CLEAR_REACH_MM = 12.0      # around the vertices pushed clear, the surface follows within this; beyond it stays
+CLEAR_EDGE_MM = 1.0        # ... and off the tentorium's free edge as off its sheet (as CLEAR_CAVITY_MM): no part of the cortex
+#                            (its triangles, not only its vertices) within this of the drawn edge, and no vertex over the
+#                            notch, seen from above, under the edge's local height (the height of the edge point nearest
+#                            it seen from above): the medial temporal lobe is lifted to the edge, not left hanging into the
+#                            notch beside the brainstem (the owner's decision of 30 November 2026, after the notch was
+#                            centred and the left lobe's medial edge lay in it, up to 4.8 mm under the edge). For the
+#                            clearance (not the fit) the notch's space under the edge's local height is not the
+#                            cerebrum's: the cavity's own push then takes such a vertex out by the nearest
+#                            way, up over the edge or sideways out of the notch where it may lie there (in front of the
+#                            petrous apex the edge runs over the middle fossa: no sheet beside it), and no longer pushes the
+#                            lobe from under the sheet round the edge into the notch, as it did before (how round 2's left
+#                            lobe came to lie there). (A lift of the vertices in the notch, tried first, ran the edge into
+#                            the lobe beside it: the surface round it was dragged up to 11.6 mm and crossed itself 199
+#                            times.)
+EDGE_SEARCH_MM = 4.0       # (a triangle is tested against the edge points within this of its centre)
 PAIR_REACH_MM = 2.5        # facing sulcal banks closer than this are held together while the surface moves
 PAIR_WEIGHT = 0.5
 OPEN_FRONTAL_MM = 6.0      # illustrative: how far the frontal and parietal lips are lifted at full opening
@@ -319,9 +337,22 @@ class Patient:
         # sinus and the petrous ridges). To the cerebrum it is a wall as the inner table is: its cavity ends on the
         # sheet, and the inside of the sinuses in it is not its space either
         self.tent = TENT.Tentorium(ex2)
+        # its free edge as drawn (skullbase_v3_tentorium.free_edge) and the notch it bounds, for the clearance off it
+        self.edge = np.asarray(self.tent.free["edge"], float) if "edge" in self.tent.free else np.zeros((0, 3))
+        self.notch = np.asarray(self.tent.free["notch"], float) if "notch" in self.tent.free else np.zeros((0, 2))
+        self.edge_plan = cKDTree(self.edge[:, :2]) if len(self.edge) else None
         whole = cav
         cav = cav & ~self.tent.walls(lo, cav.shape, st, "above")
-        self.cavity = BD.Field(-sdf(cav, st), lo, st, -30.0)          # positive inside the cerebrum's cavity
+        # (for the clearance: the notch's space under the free edge's local height; see
+        # CLEAR_EDGE_MM. The fit's table below comes from the cavity without it, as before.)
+        notch_space = np.zeros_like(cav)
+        if len(self.edge):
+            XY = np.stack(np.meshgrid(ax[0], ax[1], indexing="ij"), -1).reshape(-1, 2)
+            ins = TENT.inside_polygon(self.notch, XY)
+            h = np.full(len(XY), -np.inf)
+            h[ins] = self.edge[self.edge_plan.query(XY[ins])[1], 2]
+            notch_space = ax[2][None, None, :] < h.reshape(len(ax[0]), len(ax[1]))[:, :, None]
+        self.cavity = BD.Field(-sdf(cav & ~notch_space, st), lo, st, -30.0)          # positive inside the cerebrum's cavity
         edge = cav & ~ndimage.binary_erosion(cav)
         shell = ndimage.binary_dilation(whole, ball(2)) & ~whole & B
         rng = np.random.default_rng(0)
@@ -539,9 +570,74 @@ def pairs_for(V, F, exclude=None):
     return BD.facing_pairs(V, F, nrm, PAIR_REACH_MM, exclude)
 
 
+def edge_gap(X: np.ndarray, F: np.ndarray, pt: Patient) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The surface against the tentorium's drawn free edge: for each pair of an edge point and a triangle near it
+    (EDGE_SEARCH_MM), the triangle's row, the distance from the edge point to the triangle, and the unit way from the edge
+    point to the triangle's nearest point."""
+    from skullbase_v3_herniation import closest_on_tri
+    E = pt.edge[::2]                                          # (the edge as drawn, every 0.5 mm)
+    cen = X[F].mean(1)
+    near = np.nonzero(cKDTree(E).query(cen, distance_upper_bound=EDGE_SEARCH_MM)[0] < np.inf)[0]
+    if not len(near):
+        return np.zeros(0, int), np.zeros(0), np.zeros((0, 3))
+    hits = cKDTree(cen[near]).query_ball_point(E, EDGE_SEARCH_MM)
+    ei = np.repeat(np.arange(len(E)), [len(h) for h in hits])
+    ti = near[np.concatenate([np.asarray(h, int) for h in hits])] if len(ei) else np.zeros(0, int)
+    T = X[F[ti]]
+    q = closest_on_tri(E[ei], T[:, 0], T[:, 1], T[:, 2])
+    w = q - E[ei]
+    d = np.linalg.norm(w, axis=1)
+    return ti, d, w / np.maximum(d, 1e-9)[:, None]
+
+
+def edge_inside(X: np.ndarray, F: np.ndarray, pt: Patient) -> tuple[np.ndarray, np.ndarray]:
+    """The drawn free edge's points inside the hemisphere's closed surface (the edge run through the lobe: no triangle
+    is near it there, only where it goes in and out): for each, the surface's nearest triangle (row) and the move that
+    takes that triangle's nearest point across the edge to CLEAR_EDGE_MM (and 0.2) beyond it (the thin side of the lobe
+    over the edge pushed past it: the edge then lies in a groove of the surface, outside the lobe)."""
+    from skullbase_v3_herniation import Inside, closest_on_tri
+    E = pt.edge[::2]
+    T = X[F]
+    lo, hi = T.reshape(-1, 3).min(0) - 1.0, T.reshape(-1, 3).max(0) + 1.0
+    box = np.all((E >= lo) & (E <= hi), 1)
+    if not box.any():
+        return np.zeros(0, int), np.zeros((0, 3))
+    cen = T.mean(1)
+    near_t = np.nonzero(cKDTree(E[box]).query(cen, distance_upper_bound=30.0)[0] < np.inf)[0]
+    ins = np.zeros(len(E), bool)
+    ins[np.nonzero(box)[0]] = Inside(T)(E[box])
+    if not ins.any():
+        return np.zeros(0, int), np.zeros((0, 3))
+    Ei = E[ins]
+    _, j = cKDTree(cen[near_t]).query(Ei, k=min(16, len(near_t)))
+    j = near_t[np.atleast_2d(j)]
+    best, bq, bt = np.full(len(Ei), np.inf), np.zeros_like(Ei), np.zeros(len(Ei), int)
+    for k in range(j.shape[1]):
+        Tq = T[j[:, k]]
+        q = closest_on_tri(Ei, Tq[:, 0], Tq[:, 1], Tq[:, 2])
+        d = np.linalg.norm(q - Ei, axis=1)
+        b = d < best
+        best[b], bq[b], bt[b] = d[b], q[b], j[b, k]
+    u = (Ei - bq) / np.maximum(best, 1e-9)[:, None]
+    return bt, (best + CLEAR_EDGE_MM + 0.2)[:, None] * u
+
+
+def notch_floor(X: np.ndarray, pt: Patient) -> np.ndarray:
+    """Each vertex's height over the notch's floor: over the drawn notch (seen from above), its height over the free
+    edge's local height (that of the edge point nearest it seen from above); inf elsewhere."""
+    out = np.full(len(X), np.inf)
+    if pt.edge_plan is None:
+        return out
+    ins = TENT.inside_polygon(pt.notch, X)
+    out[ins] = X[ins, 2] - pt.edge[pt.edge_plan.query(X[ins, :2])[1], 2]
+    return out
+
+
 def clear(V: np.ndarray, F: np.ndarray, pt: Patient, side: str) -> tuple[np.ndarray, dict]:
-    """Push the vertices still in bone's way, in a vessel or across the falx clear, the surface around them following
-    (ARAP)."""
+    """Push the vertices still in bone's way, in a vessel or across the falx clear, and the surface off the tentorium's
+    free edge (CLEAR_EDGE_MM: the notch's space under the edge is outside the cavity, so the cavity's push takes the
+    cortex out of it; a triangle nearer the drawn edge than that is moved off it, away from the edge point), the surface
+    around them following (ARAP)."""
     pairs = pairs_for(V, F)
     X = V.copy()
     first = None
@@ -550,16 +646,44 @@ def clear(V: np.ndarray, F: np.ndarray, pt: Patient, side: str) -> tuple[np.ndar
         sv, nv = pt.vessel_sdf(X)
         sf, nf = pt.falx_sdf(X, side)
         bad_c, bad_v, bad_f = sc < CLEAR_CAVITY_MM, sv < CLEAR_VESSEL_MM, sf < CLEAR_FALX_MM
+        # the free edge: the triangles too near it (each vertex its largest push; where the cavity's push takes it too, the
+        # larger of the two: round the edge's corner of the notch's space a triangle between two vertices clear of that
+        # space can still pass nearer the edge than its vertices do)
+        sn = notch_floor(X, pt)
+        need = np.zeros(len(X))
+        move_n = np.zeros_like(X)
+        ti, de, we = edge_gap(X, F, pt) if len(pt.edge) else (np.zeros(0, int), np.zeros(0), np.zeros((0, 3)))
+        near = de < CLEAR_EDGE_MM
+        for t_, d_, w_ in zip(ti[near], de[near], we[near]):
+            for v_ in F[t_]:
+                if CLEAR_EDGE_MM + 0.2 - d_ > need[v_]:
+                    need[v_] = CLEAR_EDGE_MM + 0.2 - d_
+                    move_n[v_] = need[v_] * w_ / max(np.linalg.norm(w_), 1e-9)
+        ii, mi = edge_inside(X, F, pt) if len(pt.edge) else (np.zeros(0, int), np.zeros((0, 3)))
+        for t_, m_ in zip(ii, mi):
+            for v_ in F[t_]:
+                if np.linalg.norm(m_) > need[v_]:
+                    need[v_] = float(np.linalg.norm(m_))
+                    move_n[v_] = m_
+        bad_n = need > 0
         if first is None:
-            first = {"inBoneWay": int(bad_c.sum()), "inVessel": int(bad_v.sum()), "acrossFalx": int((sf < 0).sum())}
-        bad = bad_c | bad_v | bad_f
+            first = {"inBoneWay": int(bad_c.sum()), "inVessel": int(bad_v.sum()), "acrossFalx": int((sf < 0).sum()),
+                     "belowNotchEdge": int((sn < 0).sum()), "freeEdgeGapMm": round(float(de.min(initial=EDGE_SEARCH_MM)), 2),
+                     "edgeInside": int(len(ii))}
+        bad = bad_c | bad_v | bad_f | bad_n
         if not bad.any():
             break
         target = X.copy()
         gn = gc / np.maximum(np.linalg.norm(gc, axis=1, keepdims=True), 1e-9)
-        target[bad_c] += ((CLEAR_CAVITY_MM + 0.2 - sc[bad_c]))[:, None] * gn[bad_c]
+        move_c = np.zeros_like(X)
+        move_c[bad_c] = ((CLEAR_CAVITY_MM + 0.2 - sc[bad_c]))[:, None] * gn[bad_c]
+        both = bad_c & bad_n
+        move_c[both] = np.where((need[both] > np.linalg.norm(move_c[both], axis=1))[:, None], 0.0, move_c[both])
+        move_n[both] = np.where((np.linalg.norm(move_c[both], axis=1) > 0)[:, None], 0.0, move_n[both])
+        target += move_c
         target[bad_v] += ((CLEAR_VESSEL_MM + 0.2 - sv[bad_v]))[:, None] * nv[bad_v]
         target[bad_f] += ((CLEAR_FALX_MM + 0.2 - sf[bad_f]))[:, None] * nf[bad_f]
+        target[bad_n] += move_n[bad_n]
         reach = cKDTree(X[bad]).query(X, distance_upper_bound=CLEAR_REACH_MM)[0] < np.inf
         fixed = bad | ~reach
         solver = BD.ARAP(X, F, fixed, pairs, PAIR_WEIGHT * np.median(BD.cot_weights(X, F).data))
@@ -567,8 +691,12 @@ def clear(V: np.ndarray, F: np.ndarray, pt: Patient, side: str) -> tuple[np.ndar
     sc, _ = pt.cavity(X)
     sv, _ = pt.vessel_sdf(X)
     sf, _ = pt.falx_sdf(X, side)
-    return X, {**{f"{k}Before": v for k, v in first.items()}, "inBoneWayAfter": int((sc < CLEAR_CAVITY_MM - 0.3).sum()),
+    sn = notch_floor(X, pt)
+    de = edge_gap(X, F, pt)[1] if len(pt.edge) else np.zeros(0)
+    ni = len(edge_inside(X, F, pt)[0]) if len(pt.edge) else 0
+    return X, {"edgeInsideAfter": ni, **{f"{k}Before": v for k, v in first.items()}, "inBoneWayAfter": int((sc < CLEAR_CAVITY_MM - 0.3).sum()),
                "inVesselAfter": int((sv < 0).sum()), "acrossFalxAfter": int((sf < 0).sum()),
+               "belowNotchEdgeAfter": int((sn < 0).sum()), "freeEdgeGapMmAfter": round(float(de.min(initial=EDGE_SEARCH_MM)), 2),
                "maxMovedMm": round(float(np.linalg.norm(X - V, axis=1).max()), 2)}
 
 

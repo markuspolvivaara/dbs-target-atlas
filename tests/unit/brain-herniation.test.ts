@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { meshSoup, morphSoup, nodeMeans, nodeMorphs } from './glb';
 import { HerniationSchema, type Tonsillar } from '../../src/skullbase/herniation';
-import { HN_REFS, TONSILLAR_SECTIONS } from '../../src/skullbase/herniation-text';
+import { HN_REFS, TONSILLAR_NOT_SHOWN, TONSILLAR_SECTIONS } from '../../src/skullbase/herniation-text';
 import { APPROACH_REF } from '../../src/skullbase/approaches';
 import { SB_GROUPS } from '../../src/skullbase/groups';
 import { decodeSkull as decodeV1, MORPH_PARAMS } from '../../src/skullbase/state';
@@ -101,6 +101,23 @@ function crossingsAt(o: readonly number[], e: readonly number[], P: Float64Array
   return out;
 }
 
+/** The points a mesh draws: those of its triangles with any area. A point only on triangles without area draws nothing;
+ * compression can drop such a fan from a copy and not from its original (the copy's quantization box takes in its
+ * morph target, so the same near-flat triangles round to no area in one file and not in the other). */
+function drawn(m: { P: Float64Array; T: Uint32Array }): Float64Array {
+  const use = new Set<number>();
+  const P = m.P, T = m.T;
+  for (let t = 0; t < T.length; t += 3) {
+    const [a, b, c] = [T[t] * 3, T[t + 1] * 3, T[t + 2] * 3];
+    const u = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], w = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]];
+    if (Math.hypot(...cross(u, w)) > 0) { use.add(T[t]); use.add(T[t + 1]); use.add(T[t + 2]); }
+  }
+  const out = new Float64Array(use.size * 3);
+  let k = 0;
+  for (const i of use) { out[k++] = P[i * 3]; out[k++] = P[i * 3 + 1]; out[k++] = P[i * 3 + 2]; }
+  return out;
+}
+
 /** The farthest any point of A lies from its nearest point of B (mm; B's points hashed on a 0.5 mm grid). */
 function farthest(A: Float64Array, B: Float64Array): number {
   const cell = 0.5, key = (x: number, y: number, z: number) => `${Math.floor(x / cell)},${Math.floor(y / cell)},${Math.floor(z / cell)}`;
@@ -121,10 +138,25 @@ describe('tonsillar herniation: the measured report', () => {
   it('parses, and its checks hold: the depth reached, nothing in bone, no fold, the medulla met and not entered', () => {
     expect(T.descentMm).toBe(8);
     expect(T.mcraeLengthMm).toBeCloseTo(Math.hypot(...sub(T.opisthion, T.basion)), 1);
+    const D = T.sideDepths!;
     for (const s of ['L', 'R'] as const) {
-      // at rest the tonsils lie at the line (this CT's tonsils sit on the foramen magnum); at full the design depth below it
-      expect(Math.abs(T.tonsilTips.rest[s].belowLineMm), s).toBeLessThan(2);
-      expect(Math.abs(T.tonsilTips.full[s].belowLineMm - T.descentMm), s).toBeLessThanOrEqual(1);
+      // at rest the tonsils lie near the line, a little above it (since the tentorium refit's round 2b, 30 November 2026,
+      // the hindbrain's fit no longer counts the plane that shut its cavity across the foramen magnum as bone: 2.1 and
+      // 2.5 mm above; before, 0.4 and 0.9); at full each at its own depth below it
+      expect(T.tonsilTips.rest[s].belowLineMm, s).toBeLessThan(0.5);
+      expect(T.tonsilTips.rest[s].belowLineMm, s).toBeGreaterThan(-3.5);
+      // each side's depth: the design depth, or, where the bone as drawn cuts its way down first, as deep as it reaches
+      expect(D[s].designMm, s).toBeLessThanOrEqual(T.descentMm);
+      if (D[s].setBy === 'noClearPath') {
+        expect(D[s].designMm, s).toBeLessThan(T.descentMm);
+        expect(D[s].reachMm, s).toBeLessThan(D[s].designMm + T.depthStepMm!);
+        expect(T.blocked![s].clearShare, s).toBeLessThan(1);
+        expect(T.blocked![s].cutBy, s).toMatch(/bone/);
+      } else expect(D[s].designMm, s).toBe(T.descentMm);
+      expect(D[s].tipMm, s).toBeCloseTo(T.tonsilTips.full[s].belowLineMm, 2);
+      expect(Math.abs(T.tonsilTips.full[s].belowLineMm - D[s].designMm), s).toBeLessThanOrEqual(1);
+      // and never less than half the design depth: a side the bone stops almost at once would need the owner's look
+      expect(D[s].designMm, s).toBeGreaterThanOrEqual(T.descentMm / 2);
       for (const k of ['rest', 'full'] as const) expect(below(T.tonsilTips[k][s].point), `${k} ${s}`).toBeCloseTo(T.tonsilTips[k][s].belowLineMm, 1);
     }
     expect(T.boneVerticesAnyT).toBe(0);
@@ -186,12 +218,12 @@ describe('tonsillar herniation: the shipped meshes', () => {
       const [a, b] = await Promise.all([nodeMeans(s.file), nodeMeans(s.pushedFrom!)]);
       expect(Object.keys(a).sort(), c.id).toEqual(Object.keys(b).sort());
       for (const side of Object.keys(b)) for (let k = 0; k < 3; k++) expect(Math.abs(a[side][k] - b[side][k]), `${c.id} ${side}`).toBeLessThan(0.05);
-      // every point of either lies on a point of the other (the files' quantization apart: compression may drop a
+      // every point either draws lies on a point the other draws (the files' quantization apart: compression may drop a
       // repeated vertex or triangle from one of them, so the counts can differ by a few)
-      const [sa, sb] = await Promise.all([meshSoup(s.file), meshSoup(s.pushedFrom!)]);
-      expect(Math.abs(sa.P.length - sb.P.length) / sb.P.length, c.id).toBeLessThan(0.002);
-      expect(farthest(sa.P, sb.P), `${c.id}: from the copy at rest to the original`).toBeLessThan(0.02);
-      expect(farthest(sb.P, sa.P), `${c.id}: from the original to the copy at rest`).toBeLessThan(0.02);
+      const [sa, sb] = await Promise.all([meshSoup(s.file), meshSoup(s.pushedFrom!)]).then((m) => m.map(drawn));
+      expect(Math.abs(sa.length - sb.length) / sb.length, c.id).toBeLessThan(0.002);
+      expect(farthest(sa, sb), `${c.id}: from the copy at rest to the original`).toBeLessThan(0.02);
+      expect(farthest(sb, sa), `${c.id}: from the original to the copy at rest`).toBeLessThan(0.02);
       const m = await nodeMorphs(s.file);
       for (const side of ['L', 'R']) expect(Object.keys(m[side] ?? {}), `${c.id} ${side}`).toEqual(['tonsillar']);
       expect(Math.max(...Object.values(m).map((x) => x.tonsillar.max)), c.id).toBeCloseTo(c.maxMoveMm, 1);
@@ -420,5 +452,11 @@ describe('tonsillar herniation: the view', () => {
     expect(TONSILLAR_SECTIONS.map((x) => x.measured).filter(Boolean)).toEqual(['hnTonsillar']);
     const used = new Set(TONSILLAR_SECTIONS.flatMap((x) => x.claims).flatMap((c) => c.refIds));
     expect(HN_REFS.map((r) => r.id).filter((r) => !used.has(r))).toEqual([]);
+  });
+  it('the "not shown" text, written out, gives the design depth and the side the bone stops as the report has them', () => {
+    expect(TONSILLAR_NOT_SHOWN).toContain(`up to ${T.descentMm} mm below McRae`);
+    const short = (['L', 'R'] as const).filter((s) => T.sideDepths![s].setBy === 'noClearPath');
+    expect(short).toEqual(['R']);
+    expect(TONSILLAR_NOT_SHOWN).toContain(`here the right, ${T.sideDepths!.R.designMm} mm`);
   });
 });

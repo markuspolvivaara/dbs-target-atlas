@@ -24,7 +24,7 @@ const dupes = <T>(xs: T[]) => [...new Set(xs.filter((x, i) => xs.indexOf(x) !== 
 
 describe('reference details in every list', () => {
   it('gathers every section’s list', () => {
-    expect(Object.keys(REFERENCE_LISTS).length).toBe(12);
+    expect(Object.keys(REFERENCE_LISTS).length).toBe(13);
     for (const [list, refs] of Object.entries(REFERENCE_LISTS)) expect(refs.length, list).toBeGreaterThan(0);
   });
   it('each id, DOI and PMID once in its list', () => {
