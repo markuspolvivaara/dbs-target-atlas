@@ -12,6 +12,7 @@ const REF_LABELS: Record<string, string> = {
   isncsci2019: 'ISNCSCI 2019', moncadahabib2025: 'Moncada-Habib 2025', wangr2021: 'Wang 2021', lehmankuklo2003: 'Lehman & Kuklo 2003',
   alicandri2020: 'Alicandri-Ciufelli 2020', valenzuela2026: 'Valenzuela-Fuenzalida 2026',
   aosurgeryref: 'AO Surgery Reference', gonzalezvargas2026: 'González-Vargas 2026', figa2025: 'Figà 2025',
+  lic2025: 'Li 2025',   // (Li C et al., the C2 ganglion; li2025 is Li G et al., atlantoaxial dislocation)
 };
 export const SP_REFS = new Map(Object.entries(SP_MANIFEST.references).map(([k, r]) => {
   const m = /^([a-z]+)(\d{4})$/.exec(k);

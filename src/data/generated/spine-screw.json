@@ -86,12 +86,12 @@
        "mm": 5.18
       },
       {
-       "id": "sp_dural_sac",
-       "mm": 8.6
+       "id": "sp_root_c1",
+       "mm": 7.75
       },
       {
-       "id": "sp_ica_left",
-       "mm": 10.57
+       "id": "sp_dural_sac",
+       "mm": 8.6
       }
      ]
     },
@@ -113,8 +113,8 @@
        "mm": 6.74
       },
       {
-       "id": "sp_ica_right",
-       "mm": 12.95
+       "id": "sp_root_c1",
+       "mm": 10.99
       }
      ]
     }
@@ -128,27 +128,32 @@
     {
      "id": "sp_vertebral_artery",
      "offset": 371532,
-     "count": 4641
+     "count": 4715
     },
     {
      "id": "sp_ica_left",
-     "offset": 399378,
-     "count": 2967
+     "offset": 399822,
+     "count": 2976
     },
     {
      "id": "sp_ica_right",
-     "offset": 417180,
-     "count": 2302
+     "offset": 417678,
+     "count": 2306
     },
     {
      "id": "sp_root_c3",
-     "offset": 430992,
-     "count": 2604
+     "offset": 431514,
+     "count": 2578
     },
     {
      "id": "sp_root_c4",
-     "offset": 446616,
-     "count": 1998
+     "offset": 446982,
+     "count": 1970
+    },
+    {
+     "id": "sp_root_c1",
+     "offset": 458802,
+     "count": 551
     }
    ],
    "sdf": {
@@ -168,7 +173,7 @@
     "offset": 0
    },
    "file": "assets/spine/screw_c1.bin.gz",
-   "bytes": 151542
+   "bytes": 153741
   },
   "C2": {
    "frame": {
@@ -478,7 +483,7 @@
       },
       {
        "id": "sp_root_c3",
-       "mm": 4.42
+       "mm": 4.46
       }
      ]
     },
@@ -574,37 +579,42 @@
     {
      "id": "sp_vertebral_artery",
      "offset": 481062,
-     "count": 5740
+     "count": 5762
     },
     {
      "id": "sp_ica_left",
-     "offset": 515502,
-     "count": 2945
+     "offset": 515634,
+     "count": 2939
     },
     {
      "id": "sp_ica_right",
-     "offset": 533172,
-     "count": 2302
+     "offset": 533268,
+     "count": 2287
     },
     {
      "id": "sp_root_c3",
-     "offset": 546984,
-     "count": 2559
+     "offset": 546990,
+     "count": 2574
     },
     {
      "id": "sp_root_c4",
-     "offset": 562338,
-     "count": 2464
+     "offset": 562434,
+     "count": 2471
     },
     {
      "id": "sp_root_c5",
-     "offset": 577122,
-     "count": 2328
+     "offset": 577260,
+     "count": 2331
     },
     {
      "id": "sp_root_c6",
-     "offset": 591090,
-     "count": 1172
+     "offset": 591246,
+     "count": 1201
+    },
+    {
+     "id": "sp_root_c1",
+     "offset": 598452,
+     "count": 538
     }
    ],
    "sdf": {
@@ -624,7 +634,7 @@
     "offset": 0
    },
    "file": "assets/spine/screw_c2.bin.gz",
-   "bytes": 190173
+   "bytes": 192459
   },
   "C1-C2": {
    "frame": {
@@ -701,7 +711,7 @@
       },
       {
        "id": "sp_root_c3",
-       "mm": 5.07
+       "mm": 5.08
       },
       {
        "id": "sp_dural_sac",
@@ -740,37 +750,42 @@
     {
      "id": "sp_vertebral_artery",
      "offset": 670746,
-     "count": 5740
+     "count": 5762
     },
     {
      "id": "sp_ica_left",
-     "offset": 705186,
-     "count": 2945
+     "offset": 705318,
+     "count": 2939
     },
     {
      "id": "sp_ica_right",
-     "offset": 722856,
-     "count": 2302
+     "offset": 722952,
+     "count": 2287
     },
     {
      "id": "sp_root_c3",
-     "offset": 736668,
-     "count": 2559
+     "offset": 736674,
+     "count": 2574
     },
     {
      "id": "sp_root_c4",
-     "offset": 752022,
-     "count": 2464
+     "offset": 752118,
+     "count": 2471
     },
     {
      "id": "sp_root_c5",
-     "offset": 766806,
-     "count": 2328
+     "offset": 766944,
+     "count": 2331
     },
     {
      "id": "sp_root_c6",
-     "offset": 780774,
-     "count": 1172
+     "offset": 780930,
+     "count": 1201
+    },
+    {
+     "id": "sp_root_c1",
+     "offset": 788136,
+     "count": 538
     }
    ],
    "sdf": {
@@ -790,7 +805,7 @@
     "offset": 0
    },
    "file": "assets/spine/screw_c1-c2.bin.gz",
-   "bytes": 239151
+   "bytes": 241437
   },
   "C3": {
    "frame": {
@@ -1042,7 +1057,7 @@
      "nearest": [
       {
        "id": "sp_vertebral_artery",
-       "mm": 2.1
+       "mm": 2.05
       },
       {
        "id": "sp_root_c3",
@@ -1107,47 +1122,52 @@
     {
      "id": "sp_vertebral_artery",
      "offset": 386828,
-     "count": 6444
+     "count": 6366
     },
     {
      "id": "sp_ica_left",
-     "offset": 425492,
-     "count": 2948
+     "offset": 425024,
+     "count": 2959
     },
     {
      "id": "sp_ica_right",
-     "offset": 443180,
-     "count": 2279
+     "offset": 442778,
+     "count": 2275
     },
     {
      "id": "sp_root_c3",
-     "offset": 456854,
-     "count": 2587
+     "offset": 456428,
+     "count": 2592
     },
     {
      "id": "sp_root_c4",
-     "offset": 472376,
-     "count": 2482
+     "offset": 471980,
+     "count": 2464
     },
     {
      "id": "sp_root_c5",
-     "offset": 487268,
-     "count": 2531
+     "offset": 486764,
+     "count": 2537
     },
     {
      "id": "sp_root_c6",
-     "offset": 502454,
-     "count": 2500
+     "offset": 501986,
+     "count": 2511
     },
     {
      "id": "sp_root_c7",
-     "offset": 517454,
-     "count": 1801
+     "offset": 517052,
+     "count": 1815
     },
     {
      "id": "sp_root_c8",
-     "offset": 528260,
+     "offset": 527942,
      "count": 17
+    },
+    {
+     "id": "sp_root_c1",
+     "offset": 528044,
+     "count": 549
     }
    ],
    "sdf": {
@@ -1167,7 +1187,7 @@
     "offset": 0
    },
    "file": "assets/spine/screw_c3.bin.gz",
-   "bytes": 191205
+   "bytes": 193113
   },
   "C4": {
    "frame": {
@@ -1358,7 +1378,7 @@
       },
       {
        "id": "sp_vertebral_artery",
-       "mm": 5.5
+       "mm": 5.53
       },
       {
        "id": "sp_root_c4",
@@ -1483,52 +1503,57 @@
     {
      "id": "sp_vertebral_artery",
      "offset": 385172,
-     "count": 5202
+     "count": 5182
     },
     {
      "id": "sp_ica_left",
-     "offset": 416384,
+     "offset": 416264,
      "count": 2375
     },
     {
      "id": "sp_ica_right",
-     "offset": 430634,
+     "offset": 430514,
      "count": 1696
     },
     {
      "id": "sp_root_c3",
-     "offset": 440810,
+     "offset": 440690,
      "count": 2585
     },
     {
      "id": "sp_root_c4",
-     "offset": 456320,
+     "offset": 456200,
      "count": 2460
     },
     {
      "id": "sp_root_c5",
-     "offset": 471080,
+     "offset": 470960,
      "count": 2543
     },
     {
      "id": "sp_root_c6",
-     "offset": 486338,
+     "offset": 486218,
      "count": 2526
     },
     {
      "id": "sp_root_c7",
-     "offset": 501494,
+     "offset": 501374,
      "count": 2488
     },
     {
      "id": "sp_root_c8",
-     "offset": 516422,
+     "offset": 516302,
      "count": 1888
     },
     {
      "id": "sp_root_t1",
-     "offset": 527750,
+     "offset": 527630,
      "count": 196
+    },
+    {
+     "id": "sp_root_c1",
+     "offset": 528806,
+     "count": 21
     }
    ],
    "sdf": {
@@ -1548,7 +1573,7 @@
     "offset": 0
    },
    "file": "assets/spine/screw_c4.bin.gz",
-   "bytes": 192716
+   "bytes": 192742
   },
   "C5": {
    "frame": {

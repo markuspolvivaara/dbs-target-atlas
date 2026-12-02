@@ -44,6 +44,33 @@ export type LevelGeom = z.infer<typeof LevelGeomSchema>;
  * smoothing, which narrows a thin-walled foramen (null where no enclosed region is found there): the cards lead with it */
 const ForamenDims = z.object({ area: z.number(), width: z.number(), depth: z.number() });
 const TransverseForamen = ForamenDims.extend({ ct: ForamenDims.nullable() }).nullable();
+/** the C1 root as drawn, one side (mm; points in the model's frame). It lies in the artery's groove on the atlas's
+ * posterior arch, straight below the artery: where it leaves the sac, the groove's medial and lateral ends (and how far
+ * each is from the midline; the groove point of the artery's own rule beside them), its length in the groove and in
+ * all; the take-off's distance from the groove's medial end, below the end of the sac's segmentation and from the
+ * artery; the least gap between the artery's surface and the bone along the groove, and what the root needs; its
+ * surface's least distance to the artery and to the bone, and its greatest to the arch; how far its centre line lies
+ * to the side of the artery's and how far the artery's is above it; how far any of it lies behind the arch's
+ * posterior edge (negative: none); its end's distance from the groove's lateral end */
+const UpperC1 = z.object({
+  leavesSac: V3, medialEnd: V3, lateralEnd: V3, medialEndFromMidlineMm: z.number(), lateralEndFromMidlineMm: z.number(),
+  groovePointFromMidlineMm: z.number(), inGrooveMm: z.number(), lengthMm: z.number(), sacToGrooveMm: z.number(),
+  belowSacEndMm: z.number(), sacWallToArteryMm: z.number(), roomUnderArteryMm: z.number(), roomNeededMm: z.number(),
+  rootToArteryMm: z.number(), rootToBoneMm: z.number(), offArchMm: z.number(), besideArteryMm: z.number(),
+  arteryAboveMm: z.number(), behindArchMm: z.number(), endToGrooveEndMm: z.number(),
+});
+/** the C2 root as drawn, one side: where it leaves the sac, its ganglion's centre and the joint's posterior margin it
+ * sits behind; the ganglion's length and width as drawn and its scale (1: Li 2025's measured size); its inner end from
+ * the sac (the nearest voxel of its segmentation) and its outer end from the schematic artery, the two distances Li
+ * 2025 measured; its centre sideways from the sac's wall and behind the joint's margin; its surface's and the root's
+ * least distance to the artery; the greater occipital nerve's turn (the dorsal ramus's end) and how far that lay off
+ * the bone; the dorsal ramus's length and the whole root's */
+const UpperC2 = z.object({
+  leavesSac: V3, ganglionCentre: V3, jointMargin: V3, ganglionSizeMm: z.tuple([z.number(), z.number()]), ganglionScale: z.number(),
+  innerEndToSacMm: z.number(), outerEndToArteryMm: z.number(), ganglionLateralOfSacMm: z.number(), ganglionBehindJointMm: z.number(),
+  ganglionToArteryMm: z.number(), rootToArteryMm: z.number(), rootToBoneMm: z.number(), gonTurn: V3, gonTurnOffBoneMm: z.number(),
+  dorsalRamusMm: z.number(), lengthMm: z.number(),
+});
 const LEVELS = z.object({
   lumbar: z.array(LevelGeomSchema), thoracic: z.array(LevelGeomSchema), cervical: z.array(LevelGeomSchema),
   /** the vertebral artery's entry level per side (inferred from the foramina's size) and the foramina transversaria
@@ -56,13 +83,22 @@ const LEVELS = z.object({
     drawnDiameter: z.object({ L: z.record(z.string(), z.number()), R: z.record(z.string(), z.number()) }),
   }),
   /** the structures placed by rule against the bone as drawn: how deep (mm) each root's tube and ganglion (keys like
-   * "T7L") and the vertebral artery still reach into it, and the scale each ganglion is drawn at */
+   * "T7L") and the vertebral artery still reach into it, and the scale each ganglion is drawn at (the C1 root has no
+   * ganglion: none is drawn) */
   placed: z.object({
-    rootInBoneMm: z.record(z.string(), z.object({ root: z.number(), ganglion: z.number() })),
+    rootInBoneMm: z.record(z.string(), z.object({ root: z.number(), ganglion: z.number().optional() })),
     ganglionScale: z.record(z.string(), z.number()),
+    /** the C1 and C2 roots, drawn by their own rules (pipeline/spine_build.py upper_cervical_roots), per side: where
+     * each leaves the sac and what was measured of it as drawn (mm; points in the model's frame) */
+    upperCervicalRoots: z.object({
+      C1: z.object({ L: UpperC1, R: UpperC1 }),
+      C2: z.object({ L: UpperC2, R: UpperC2 }),
+    }),
+    /** (liftMm: how much higher the artery is drawn over its groove on the atlas so that the C1 root lies beneath it;
+     * overGrooveMm: its surface above the groove's floor there, as drawn) */
     vertebralArtery: z.object({
-      L: z.object({ inBoneMm: z.number(), ledRoundMm: z.number(), diameterAt: z.record(z.string(), z.number()) }),
-      R: z.object({ inBoneMm: z.number(), ledRoundMm: z.number(), diameterAt: z.record(z.string(), z.number()) }),
+      L: z.object({ inBoneMm: z.number(), ledRoundMm: z.number(), liftMm: z.number(), overGrooveMm: z.number(), diameterAt: z.record(z.string(), z.number()) }),
+      R: z.object({ inBoneMm: z.number(), ledRoundMm: z.number(), liftMm: z.number(), overGrooveMm: z.number(), diameterAt: z.record(z.string(), z.number()) }),
     }),
   }),
   /** the level each laryngeal landmark projects to on this CT */
@@ -190,16 +226,38 @@ export const STATEMENTS = {
     text: 'Thoracic spinal nerves leave through the upper part of the foramen. In a CT study the rib head and neck reached into the space between the transverse processes at every segment from T2–T3 to T11–T12, most in the mid-thoracic segments, so a path to the foramen runs between the rib neck and the lamina.',
     refIds: ['wangr2021'],
   },
+  // (Moreno 2021 writes "From C1 to C7"; the passage is on the middle and lower neck and does not fit C1 and C2, which
+  // have their own statements below: narrowed to C3-C7 on purpose, the owner's decision of 1 December 2026)
   cervicalRootRule: {
-    text: 'There are eight cervical roots and seven cervical vertebrae: each root from C1 to C7 runs out on the groove of the transverse process of the vertebra of its number (leaving above that vertebra), and C8 emerges between C7 and T1. The roots pass forwards and outwards through the lower part of the foramen; the vertebral artery lies in front of the root.',
+    text: 'There are eight cervical roots and seven cervical vertebrae. Each root from C3 to C7 runs out on the groove of the transverse process of the vertebra of its number (leaving above that vertebra), and C8 emerges between C7 and T1. These roots pass forwards and outwards through the lower part of the foramen, with the vertebral artery in front of the root. C1 and C2 leave differently: see their cards.',
     refIds: ['moreno2021'],
+  },
+  c1Root: {
+    text: 'The C1 nerve leaves the canal between the occipital bone and the atlas, under the vertebral artery. Its dorsal ramus, the suboccipital nerve, runs between the posterior arch of the atlas below and the artery above; it is usually a small branch that mainly supplies the short suboccipital muscles. The C1 ventral root is larger than the dorsal root, and a dorsal root ganglion has been reported in less than a tenth of dissections.',
+    refIds: ['janjua2017', 'lake2018'],
+  },
+  c1Drawn: {
+    text: 'Here the C1 root is drawn leaving the sac’s wall at the medial end of the artery’s groove and running sideways in the groove, on the top of the atlas’s posterior arch and straight below the schematic artery, to the groove’s lateral end beside the lateral mass. So that it fits, the artery is drawn 2.5 mm higher over the groove than it otherwise would be, and the root 2 mm thick, thinner than the other roots (drawing choices; the nerve is described as small). No ganglion is drawn, and none of the nerve’s branches beyond the groove. This CT ends just above the atlas, without the occipital bone, so the root’s exit between the occiput and the atlas is not shown here.',
+    refIds: [],
+  },
+  c2Root: {
+    text: 'The C2 root leaves the dura between the posterior arch of the atlas and the lamina of the axis. Unlike the other ganglia, its ganglion does not lie in an intervertebral foramen: it lies behind the lateral atlantoaxial joint, medial to the vertebral artery. Beyond the ganglion the nerve divides into a larger dorsal and a smaller ventral ramus: the ventral ramus passes behind the vertical part of the vertebral artery, and the dorsal ramus’s medial branch is the greater occipital nerve.',
+    refIds: ['janjua2017', 'goel2015'],
+  },
+  c2Ganglion: {
+    text: 'In 15 cadavers (30 ganglia, exposed with an endoscope) the C2 ganglion was 5.5 mm long and 4.5 mm wide on average; its inner end lay 3.7 mm from the dural sac (1.9–5.8 mm) and its outer end 8.4 mm from the vertebral artery (6.1–12.2 mm), the artery in front of and lateral to it. In ten other cadavers the ganglion’s outer edge lay 5 to 14.5 mm from the artery.',
+    refIds: ['lic2025', 'singla2023'],
+  },
+  c2Drawn: {
+    text: 'Here the C2 root is drawn from the sac’s wall between the atlas’s arch and the axis’s lamina to its ganglion behind the joint. The ganglion is drawn at its measured size, 5.5 mm long and 4.5 mm wide (round in cross-section, a drawing choice), with its inner end 3.65 mm from the sac, the measured mean, at the nearest place behind the joint’s posterior margin with room for it. Its dorsal ramus is drawn back and down over the axis to the point where the greater occipital nerve turns round the lower border of the inferior oblique muscle: in ten cadavers 11.5 mm from the spinal canal and 21.3 mm from the upper edge of the atlas’s posterior arch, taken here as sideways from the canal’s edge and down from the arch’s top at the artery’s groove. The place where the dorsal ramus turns back (5 mm beyond the ganglion’s centre) is a drawing choice; the ventral ramus and the muscle are not drawn.',
+    refIds: ['lic2025', 'lian2024'],
   },
   cervicalRootDisc: {
     text: 'In cadavers the C5 roots left over the middle of their disc, the C6 and C7 roots crossed its proximal part, and the C8 root hardly overlapped the C7–T1 disc. The foramen is funnel-shaped and narrowest at its entrance, where the roots were compressed: in front by discs and uncovertebral osteophytes, behind by the superior articular process and the ligamentum flavum.',
     refIds: ['tanaka2000'],
   },
   cervicalRootlets: {
-    text: 'In three cadavers the ventral rootlets of C5 to C8 ran inside the dural sac from their origin on the cord to their foramen over 13–18 mm, the more steeply the lower the level: at 33.7° to the cord’s axis at C5, 24.5° at C6, 20.4° at C7 and 14.8° at C8, their origins higher above their foramina. Here each cervical root is drawn from the sac’s wall level with the entrance of its foramen; the rootlets inside the sac are not drawn.',
+    text: 'In three cadavers the ventral rootlets of C5 to C8 ran inside the dural sac from their origin on the cord to their foramen over 13–18 mm, the more steeply the lower the level: at 33.7° to the cord’s axis at C5, 24.5° at C6, 20.4° at C7 and 14.8° at C8, their origins higher above their foramina. Here each cervical root from C3 to C8 is drawn from the sac’s wall level with the entrance of its foramen; the rootlets inside the sac are not drawn.',
     refIds: ['kong2022'],
   },
   lumbarTakeoff: {
@@ -219,8 +277,8 @@ export const STATEMENTS = {
     refIds: ['hong2008', 'bruneau2006'],
   },
   vaGroove: {
-    text: 'Behind the superior articular process of the atlas, the lateral surface of its posterior arch carries the groove of the vertebral artery (V3), with the C1 dorsal ramus in front of the artery. Ossification over the groove (ponticulus posticus, turning it into an arcuate foramen) was found in 16% in a meta-analysis.',
-    refIds: ['vigo2020', 'valenzuela2026'],
+    text: 'Behind the superior articular process of the atlas, the lateral surface of its posterior arch carries the groove of the vertebral artery (V3). The C1 nerve shares the groove, its dorsal ramus between the artery above and the arch below (Vigo 2020 describes the ramus in front of the artery). Ossification over the groove (ponticulus posticus, turning it into an arcuate foramen) was found in 16% in a meta-analysis.',
+    refIds: ['vigo2020', 'jhawar2016', 'lake2018', 'valenzuela2026'],
   },
   vaHighRiding: {
     text: 'A high-riding vertebral artery narrows the C2 isthmus and endangers C2 screws; under the usual definition (C2 isthmus height ≤ 5 mm and/or internal height ≤ 2 mm) a meta-analysis found at least one in 28.5% of people in general populations and 20.3% of sides.',
@@ -467,7 +525,7 @@ export const TECHNIQUES: Record<Technique['id'], Technique> = {
       refIds: ['joaquim2020'],
     },
     size: { text: 'Start size 3.5 mm, bicortical: to the far cortex of the lateral mass on this CT, rounded down to the millimetre. A longer screw can reach the internal carotid artery.', refIds: ['joaquim2020', 'singh2022'] },
-    note: { text: 'C1 lateral mass screws are demanding, with risks to the vertebral artery, of venous bleeding and of C2 neuropathy (the C2 root crosses the entry; it is not drawn here).', refIds: ['joaquim2020'] },
+    note: { text: 'C1 lateral mass screws are demanding, with risks to the vertebral artery, of venous bleeding and of C2 neuropathy: the C2 root is met on the way to the entry and is moved down, or its ganglion sacrificed, to expose it. Here the C2 root and its ganglion are drawn where they lie (schematic), and the screw tool does not measure the distance to them.', refIds: ['joaquim2020', 'kendirlioglu2026'] },
   },
   c2p: {
     id: 'c2p', name: 'C2 pedicle', levels: ['C2'],

@@ -1316,6 +1316,59 @@ test('spine: virtual screw — start position, breach grade, cut, and a link tha
   expect(g.errors).toEqual([]);
 });
 
+// C1 and C2 have no intervertebral foramen: each is drawn by its own rule and has its own card text; the rule of the
+// roots below (Moreno 2021) is not shown for them
+test('spine: the C1 and C2 roots — the C1 level card lists both, each root’s card says how it is drawn, and the C1 lateral mass note says the C2 root is not measured to', async ({ page }) => {
+  const g = guard(page);
+  await page.goto('./spine/#/atlas?r=cervical&lv=C1');
+  await settle(page);
+  const card = page.locator('.card.sel');
+  await expect(card.locator('h2')).toHaveText('C1');
+  await expect(card).toContainText('Roots at C1');
+  await expect(card.getByRole('button', { name: 'C1 nerve root', exact: true })).toBeVisible();
+  await expect(card.getByRole('button', { name: 'C2 nerve root', exact: true })).toBeVisible();
+  await expect(card).toContainText('between the occipital bone and the atlas');
+  await expect(card).not.toContainText('Moreno 2021');
+  // the C2 root's card: its course and ganglion open, how it is drawn and what was measured folded
+  await card.getByRole('button', { name: 'C2 nerve root', exact: true }).click();
+  await expect(card.locator('h2')).toHaveText('C2 nerve root');
+  await expect(card.locator('.schematic-note')).toBeVisible();
+  await expect(card).toContainText('behind the lateral atlantoaxial joint');
+  await expect(card).toContainText('Janjua 2017');
+  await expect(card).toContainText('Li 2025');
+  await expect(card).toContainText('the screw tool does not measure the distance to them');
+  await expect(card).not.toContainText('Moreno 2021');
+  await openFold(card, 'How it is drawn here');
+  await expect(card.locator('[data-fold-body="how-drawn"]')).toBeVisible();
+  await expect(card.locator('[data-fold-body="how-drawn"]')).toContainText('Lian 2024');
+  await expect(card.locator('[data-fold-body="how-drawn"]')).toContainText('the ventral ramus and the muscle are not drawn');
+  await openFold(card, 'Measured on this CT');
+  await expect(card.locator('[data-fold-body="measured"]')).toContainText('from the schematic artery');
+  await expect.poll(() => new URL(page.url()).hash).toContain('sel=sp_root_c2');
+  // the C1 root's card, by its link
+  await page.goto('./spine/#/atlas?r=cervical&lv=C1&sel=sp_root_c1');
+  await settle(page);
+  await expect(card.locator('h2')).toHaveText('C1 nerve root');
+  await expect(card).toContainText('suboccipital nerve');
+  await expect(card).toContainText('Lake 2018');
+  await openFold(card, 'How it is drawn here');
+  await expect(card.locator('[data-fold-body="how-drawn"]')).toContainText('running sideways in the groove');
+  await expect(card.locator('[data-fold-body="how-drawn"]')).toContainText('the artery is drawn 2.5 mm higher over the groove');
+  // the C2 level card names the C2 root above the axis and keeps C3 as the root that leaves below it
+  await page.goto('./spine/#/atlas?r=cervical&lv=C2');
+  await settle(page);
+  await expect(card.locator('h2')).toHaveText('C2');
+  await expect(card.getByRole('button', { name: 'C2 nerve root', exact: true })).toBeVisible();
+  await expect(card).toContainText('Exiting: C3 nerve root');
+  await expect(card).toContainText('Each root from C3 to C7');
+  // the vertebral artery's card: the C1 nerve between the artery above and the arch below
+  await page.goto('./spine/#/atlas?r=cervical&sel=sp_vertebral_artery');
+  await settle(page);
+  await expect(card).toContainText('between the artery above and the arch below');
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
 test('spine: cervical region — the C8 rule, the foramina transversaria, the vertebral artery and the neck layers', async ({ page }) => {
   const g = guard(page);
   await page.goto('./spine/#/atlas?r=lumbar');

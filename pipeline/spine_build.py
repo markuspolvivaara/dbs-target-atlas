@@ -600,8 +600,8 @@ SEGMENTS = {
                  "course": "intercostal", "close": 3.0, "floor_clefts": True, "report_foramen": False, "foramen_within": 2},
     # cervical: eight roots for seven vertebrae; each leaves above the vertebra of its number, C8 between C7 and T1
     # (root_of "lower": the root at a motion segment is named for its lower vertebra), in the lower part of the
-    # foramen (Moreno 2021). C1 and C2 have no disc and no foramen of this kind: the craniocervical junction follows
-    # with the C1-C2 fixation. The cervical foramina open obliquely forwards, so they are sought in planes across an
+    # foramen (Moreno 2021). C1 and C2 have no disc and no foramen of this kind: they are drawn by their own rules,
+    # after the vertebral artery (upper_cervical_roots). The cervical foramina open obliquely forwards, so they are sought in planes across an
     # axis turned foramen_angle degrees forwards from lateral, and on labels taken from the CT's bone (the VerSe masks
     # step too coarsely for these small openings); their position places the roots, their size is not reported
     "cervical": {"chain": CERVICAL, "roots": ["C3", "C4", "C5", "C6", "C7", "C8"], "root_of": "lower", "below": 40,
@@ -643,9 +643,37 @@ def merge(meshes: list[tuple]) -> tuple:
     return np.vstack(ps), np.vstack(ns), np.vstack(ts)
 
 
+def place_ganglion(bone: DrawnBone, o: np.ndarray, curve_ras: np.ndarray, at: np.ndarray, up_axis: np.ndarray,
+                   radii: tuple = None) -> tuple[tuple, float]:
+    """A root's ganglion (mesh in model coordinates, and the scale it is drawn at): on the root as pushed, nearest
+    `at`, its long axis along the root there; moved up to DRG_SEEK_MM to where the opening is widest, and scaled
+    down until its surface is out of the drawn bone (DRG_IN_MAX_MM), DRG_MIN_SCALE at the least. `radii`: its
+    half-axes (across, across, along the root) where they are not the common schematic ones (DRG_RADII)."""
+    radii = DRG_RADII if radii is None else radii
+    k = int(np.argmin(np.linalg.norm(curve_ras - at, axis=1)))
+    ez = curve_ras[min(k + 3, len(curve_ras) - 1)] - curve_ras[max(k - 3, 0)]
+    ez /= np.linalg.norm(ez)
+    ex = np.cross(ez, up_axis); ex /= np.linalg.norm(ex)
+    axes = np.stack([ex, np.cross(ez, ex), ez])
+    want = radii[0] + ROOT_CLEAR_MM
+    g = np.arange(-DRG_SEEK_MM, DRG_SEEK_MM + 0.01, 0.5)
+    off = np.array([[a, b, c] for a in g for b in g for c in g])
+    off = off[np.linalg.norm(off, axis=1) <= DRG_SEEK_MM + 1e-6]
+    off = off[np.argsort(np.linalg.norm(off, axis=1), kind="stable")]
+    room = np.minimum(bone.dist(curve_ras[k] + off), want)
+    gc = curve_ras[k] + off[int(np.argmax(room))]     # (the nearest of the roomiest: argmax takes the first)
+    scale = 1.0
+    while True:
+        mesh = G.ellipsoid(gc - o, axes, tuple(scale * r for r in radii))
+        if bone.deepest(mesh[0] + o) <= DRG_IN_MAX_MM or scale <= DRG_MIN_SCALE + 1e-9:
+            return mesh, round(scale, 2)
+        scale -= 0.05
+
+
 def segment_geometry(report: dict, region: str) -> tuple[list[dict], list[dict]]:
     """Measured canal, foramina and disc height per level of a region, and its schematic roots, each with its ganglion (lumbar:
-    L1-S1, with herniation positions per disc; thoracic: T1-T12; cervical: C3-C8, with herniation positions per disc)."""
+    L1-S1, with herniation positions per disc; thoracic: T1-T12; cervical: C3-C8, with herniation positions per disc;
+    C1 and C2: upper_cervical_roots)."""
     cfg = SEGMENTS[region]
     chain = cfg["chain"]
     bottom = [x for x in chain if x != "S1"][-1]
@@ -724,27 +752,7 @@ def segment_geometry(report: dict, region: str) -> tuple[list[dict], list[dict]]
         return f", drawn smaller {where} to fit the opening as drawn (to {round(100 * min(sc.values()))} % at the least)"
 
     def ganglion(curve_ras: np.ndarray, at: np.ndarray, up_axis: np.ndarray) -> tuple[tuple, float]:
-        """A root's ganglion (mesh in model coordinates, and the scale it is drawn at): on the root as pushed, nearest
-        `at`, its long axis along the root there; moved up to DRG_SEEK_MM to where the opening is widest, and scaled
-        down until its surface is out of the drawn bone (DRG_IN_MAX_MM), DRG_MIN_SCALE at the least."""
-        k = int(np.argmin(np.linalg.norm(curve_ras - at, axis=1)))
-        ez = curve_ras[min(k + 3, len(curve_ras) - 1)] - curve_ras[max(k - 3, 0)]
-        ez /= np.linalg.norm(ez)
-        ex = np.cross(ez, up_axis); ex /= np.linalg.norm(ex)
-        axes = np.stack([ex, np.cross(ez, ex), ez])
-        want = DRG_RADII[0] + ROOT_CLEAR_MM
-        g = np.arange(-DRG_SEEK_MM, DRG_SEEK_MM + 0.01, 0.5)
-        off = np.array([[a, b, c] for a in g for b in g for c in g])
-        off = off[np.linalg.norm(off, axis=1) <= DRG_SEEK_MM + 1e-6]
-        off = off[np.argsort(np.linalg.norm(off, axis=1), kind="stable")]
-        room = np.minimum(bone_dist(curve_ras[k] + off), want)
-        gc = curve_ras[k] + off[int(np.argmax(room))]     # (the nearest of the roomiest: argmax takes the first)
-        scale = 1.0
-        while True:
-            mesh = G.ellipsoid(gc - o, axes, tuple(scale * r for r in DRG_RADII))
-            if bone.deepest(mesh[0] + o) <= DRG_IN_MAX_MM or scale <= DRG_MIN_SCALE + 1e-9:
-                return mesh, round(scale, 2)
-            scale -= 0.05
+        return place_ganglion(bone, o, curve_ras, at, up_axis)
 
     def deepest(mesh: tuple) -> float:
         """How far the deepest vertex of a mesh (model coordinates) lies inside the drawn bone (mm; 0: none inside)."""
@@ -1037,6 +1045,16 @@ VA_MIN_RADIUS = 0.75  # pushed out of it, and where a foramen as drawn is narrow
                       # thinner there, this at the least (the audit's finding MC-08: a spline through the foramina's
                       # centres cut 3.6 mm deep through C2, whose foramen turns outwards, and was wider than C3's)
 VA_THIN_MM = 1.0      # the places where it is drawn thinner than this below 2 * VA_RADIUS are named in its source line
+# Over the atlas's posterior arch the artery is drawn lifted off its groove's floor, so that the C1 root can be drawn
+# beneath it, between the arch below and the artery above (Janjua 2017, Lake 2018, Jhawar 2016; upper_cervical_roots):
+C1_ROOT_RADIUS = 1.0  # the C1 root is drawn 2 mm thick (a drawing choice: the sources call the nerve small; the other
+                      # roots are drawn 3 mm thick)
+VA_KEEP_OFF_MM = 0.4  # a root's surface kept this far off the schematic artery (as ROOT_CLEAR_MM off the bone)
+VA_ON_GROOVE_MM = 0.5 # the artery's surface this far above the groove's floor before a root was drawn beneath it
+                      # (its centre 1.25 * VA_RADIUS above the bone): what its lift is counted from
+VA_LIFT_SLACK_MM = 0.2  # ... and this much more than the root and its clearances need (the pinned point over the
+                        # groove gives up to 0.15 mm when the path is smoothed): the lift comes to 2.5 mm
+VA_JOIN_MM = 6.0        # the lifted course joins the unlifted one over this length above the C1 foramen's centre
 # the neck's vessels where their segmentation breaks (this CT has no contrast): gaps up to this long bridged by a tube
 # from one piece's end to the next's start (schematic), and each common carotid on to its internal carotid
 BRIDGE_MAX_MM = 40.0
@@ -1165,12 +1183,14 @@ def narrow_note(drawn: dict) -> str:
             + (f"{', except ' if rest < 2 * VA_RADIUS - 0.05 else ''}{named}" if thin else "") + ")")
 
 
-def vertebral_artery(report: dict) -> tuple[list[dict], dict]:
+def vertebral_artery(report: dict) -> tuple[list[dict], dict, dict]:
     """The vertebral artery, schematic, by side: V1 from the subclavian artery (TotalSegmentator) to the foramen
     transversarium where it enters, V2 through the foramina measured on this CT up to C1, V3 behind the lateral mass of
-    the atlas and over the groove on its posterior arch (measured surface), and the start of V4 towards the foramen
-    magnum. Where it enters is inferred from the foramina's size (those that carry the artery are larger: Hong 2008,
-    Bruneau 2006): the lowest whose enclosed area is at least VA_FILLED of the median at C3-C6."""
+    the atlas and over the groove on its posterior arch (measured surface; lifted off the groove's floor so that the C1
+    root can be drawn beneath it: VA_ON_GROOVE_MM, VA_LIFT_SLACK_MM), and the start of V4 towards the foramen magnum. Where it enters is inferred from the foramina's size (those that carry the artery are larger: Hong 2008,
+    Bruneau 2006): the lowest whose enclosed area is at least VA_FILLED of the median at C3-C6. Also handed back: each
+    side's centre line and radius as drawn and the groove point on the atlas (RAS mm of the CT), which the C1 and C2
+    roots are led past (upper_cervical_roots)."""
     img = nib.load(MASK)
     aff = img.affine
     vox = np.abs(np.diag(aff)[:3])
@@ -1230,7 +1250,7 @@ def vertebral_artery(report: dict) -> tuple[list[dict], dict]:
         if lv == "C1":
             bone_pts[lv] = nib.affines.apply_affine(a3, np.argwhere(inside))
     del vm, ct
-    entry, parts, areas, drawn = {}, {}, {}, {}
+    entry, parts, areas, drawn, course = {}, {}, {}, {}, {}
     for sd, sg in (("L", -1), ("R", 1)):
         area = {lv: (tf[lv][sd]["area"] if tf[lv][sd] else 0.0) for lv in levels}
         areas[sd] = area
@@ -1261,29 +1281,55 @@ def vertebral_artery(report: dict) -> tuple[list[dict], dict]:
                     best = top
         if best is None:
             raise SystemExit(f"vertebral artery {sd}: the groove on the posterior arch of C1 was not found")
-        g = c1 + best @ F1 + VA_RADIUS * 1.25 * F1[2]
         t1 = (v2[-1] - c1) @ F1.T
         q1 = c1 + t1[0] * F1[0] + (t1[1] - 2) * F1[1] + (t1[2] + 7) * F1[2]
-        q2 = c1 + 0.5 * (t1[0] + best[0]) * F1[0] + 0.5 * (t1[1] - 2 + best[1]) * F1[1] + (best[2] + 4) * F1[2]
-        dura = c1 + sg * 10 * F1[0] + (best[1] + 4) * F1[1] + (best[2] + 8) * F1[2]
-        v4 = c1 + sg * 7 * F1[0] + (best[1] + 12) * F1[1] + (best[2] + 18) * F1[2]
-        path = [origin_pt, below] + v2 + [q1, q2, g, dura, v4]
-        # led round the drawn bone where the spline through these points runs inside it (C2 above all: its foramen
-        # turns outwards under the superior articular facet), pushed clear of it, and drawn no thicker than the room
-        # (it must still pass each foramen's centre and the groove on the atlas: the cheapest way round a narrow
-        # foramen is otherwise past it, outside the transverse process)
-        spline = G.resample(G.catmull(path, 8), PATH_STEP_MM)
-        pins = tuple(int(np.argmin(np.linalg.norm(spline - q, axis=1))) for q in v2 + [g])
-        curve, led = bone.thread(spline, VA_RADIUS + VA_CLEAR_MM, pins, near=VA_THREAD_NEAR)
-        curve, _ = bone.clear(curve, VA_RADIUS + VA_CLEAR_MM, fixed=1)
-        curve = G.resample(curve, PATH_STEP_MM)
+
+        def led_round(up: float) -> tuple[np.ndarray, float]:
+            """The artery's centre line with its surface `up` mm above the groove's floor, its course from behind the
+            lateral mass to the dura raised with it (its point above the C1 foramen, q1, stays): the spline through
+            its points led round the drawn bone where it runs inside it (C2 above all: its foramen turns outwards
+            under the superior articular facet) and pushed clear of it. It must still pass each foramen's centre and
+            the groove on the atlas: the cheapest way round a narrow foramen is otherwise past it, outside the
+            transverse process."""
+            rise = up - VA_ON_GROOVE_MM
+            g = c1 + best @ F1 + (VA_RADIUS + up) * F1[2]
+            q2 = c1 + 0.5 * (t1[0] + best[0]) * F1[0] + 0.5 * (t1[1] - 2 + best[1]) * F1[1] + (best[2] + 4 + rise) * F1[2]
+            dura = c1 + sg * 10 * F1[0] + (best[1] + 4) * F1[1] + (best[2] + 8 + rise) * F1[2]
+            v4 = c1 + sg * 7 * F1[0] + (best[1] + 12) * F1[1] + (best[2] + 18 + rise) * F1[2]
+            spline = G.resample(G.catmull([origin_pt, below] + v2 + [q1, q2, g, dura, v4], 8), PATH_STEP_MM)
+            pins = tuple(int(np.argmin(np.linalg.norm(spline - q, axis=1))) for q in v2 + [g])
+            cv, led = bone.thread(spline, VA_RADIUS + VA_CLEAR_MM, pins, near=VA_THREAD_NEAR)
+            cv, _ = bone.clear(cv, VA_RADIUS + VA_CLEAR_MM, fixed=1)
+            return G.resample(cv, PATH_STEP_MM), led
+        # As it was drawn before the C1 root lay beneath it, resting on its groove, and lifted off the groove's floor
+        # by a C1 root, its two clearances and VA_LIFT_SLACK_MM. The artery drawn is the first up to the centre of the
+        # C1 foramen and the second from there on (the small step between the two there is spread over the next
+        # VA_JOIN_MM): below the atlas it is point for point what it was, and so are its thicknesses in the foramina
+        # (a spline resampled along its whole length would shift every point a little)
+        over = 2 * C1_ROOT_RADIUS + ROOT_CLEAR_MM + VA_KEEP_OFF_MM + VA_LIFT_SLACK_MM
+        low, led = led_round(VA_ON_GROOVE_MM)
+        high, led_high = led_round(over)
+        k_low, k_high = (int(np.argmin(np.linalg.norm(x - v2[-1], axis=1))) for x in (low, high))
+        tail = high[k_high + 1:].copy()
+        step = low[k_low] - high[k_high]
+        m = min(int(round(VA_JOIN_MM / PATH_STEP_MM)), len(tail))
+        tail[:m] += np.linspace(1, 0, m, endpoint=False)[:, None] * step
+        curve = np.vstack([low[:k_low + 1], tail])
         room = np.clip(bone.dist(curve) - VA_CLEAR_MM, VA_MIN_RADIUS, VA_RADIUS)
         radius = room.copy()
         for _ in range(4):   # tapering into and out of a narrow place, never wider than the room
             radius[1:-1] = np.minimum(room[1:-1], 0.5 * radius[1:-1] + 0.25 * (radius[:-2] + radius[2:]))
+        g = c1 + best @ F1 + (VA_RADIUS + over) * F1[2]
+        lift = over - VA_ON_GROOVE_MM
+        print(f"vertebral artery {sd}: lifted {lift:g} mm over the groove; joined at the C1 foramen across {np.linalg.norm(step):.2f} mm; "
+              f"led round {led} mm before the lift, {led_high} mm with it")
         parts[sd] = G.tube(curve - o, radius)
+        course[sd] = {"curve": curve, "radius": radius, "groove": c1 + best @ F1, "pin": g, "liftMm": lift}
         at = {lv: int(np.argmin(np.linalg.norm(curve - np.array(tf[lv][sd]["centre"]), axis=1))) for lv in levels[:levels.index(e) + 1]}
-        drawn[sd] = {"ledRoundMm": led, "inBoneMm": bone.deepest(parts[sd][0] + o),
+        k_g = int(np.argmin(np.linalg.norm(curve - g, axis=1)))
+        drawn[sd] = {"ledRoundMm": led, "inBoneMm": bone.deepest(parts[sd][0] + o), "liftMm": round(lift, 2),
+                     # its surface above the bone over the groove point, as drawn (before the lift: VA_ON_GROOVE_MM)
+                     "overGrooveMm": round(float(bone.dist(curve[k_g:k_g + 1])[0] - radius[k_g]), 2),
                      "diameterAt": {lv: round(2 * float(radius[max(k - 2, 0):k + 3].min()), 1) for lv, k in at.items()}}
     write_glb(BUILD / "sp_vertebral_artery.glb", mesh_nodes(parts), {"id": "sp_vertebral_artery"})
     c4 = [np.array(tf[lv]["L"]["centre"]) for lv in ("C3", "C4") if tf[lv]["L"]] or [C[LABEL_OF["C4"]]]
@@ -1292,7 +1338,8 @@ def vertebral_artery(report: dict) -> tuple[list[dict], dict]:
           "source": f"Schematic: from the subclavian artery (TotalSegmentator) into the foramen transversarium of {entry['L']} (left) "
                     f"and {entry['R']} (right), inferred from the foramina's size on this CT; up through the foramina measured "
                     f"on this CT to C1; behind the lateral mass of the atlas and over the groove on its posterior arch (measured "
-                    f"surface); then a short way towards the foramen magnum; led round the bone as it is drawn. Drawn "
+                    f"surface), drawn {drawn['L']['liftMm']:g} mm higher there so that the C1 root lies beneath it; then a short way "
+                    f"towards the foramen magnum; led round the bone as it is drawn. Drawn "
                     f"{2 * VA_RADIUS:g} mm thick{narrow_note(drawn)} (not to scale)"}
     report["vertebralArtery"] = {"entry": entry, "areas": areas, "drawn": drawn}
     print(f"vertebral artery: as drawn {drawn}")
@@ -1313,7 +1360,318 @@ def vertebral_artery(report: dict) -> tuple[list[dict], dict]:
             uR = (np.array(R_["centre"]) - c) @ frames[lv][0]
             data["foramina"][lv]["medialGap"] = round(float((uR - R_["width"] / 2) - (uL + L_["width"] / 2)), 1)
     print(f"vertebral artery: enters {entry}; foramen areas {areas}")
-    return [va], data
+    return [va], data, course
+
+
+# ---------------------------------------------------------------- cervical: the C1 and C2 roots
+# Neither has an intervertebral foramen, so segment_geometry()'s rule cannot draw them. Each is drawn by its own rule
+# from features measured on this CT (upper_cervical_roots), after the vertebral artery: the C2 root is kept off it,
+# and the C1 root lies beneath it in its groove (the artery is drawn lifted over it: vertebral_artery, VA_LIFT_*).
+# Published figures used (each with its source):
+C2_DRG_GAP_MM = 3.65          # the C2 ganglion: its inner end this far from the dural sac, its length and its width,
+C2_DRG_LENGTH_MM = 5.47       # means of 30 ganglia in 15 cadavers (Li 2025). It is drawn at that size, round in
+C2_DRG_WIDTH_MM = 4.54        # cross-section (its third dimension, which Li 2025 does not give, taken as its width: a
+                              # drawing choice), not at the other ganglia's schematic size (DRG_RADII)
+C2_DRG_RADII = (C2_DRG_WIDTH_MM / 2, C2_DRG_WIDTH_MM / 2, C2_DRG_LENGTH_MM / 2)
+C2_GON_FROM_CANAL_MM = 11.5   # where the greater occipital nerve turns round the inferior oblique's lower border: its
+C2_GON_BELOW_ARCH_MM = 21.3   # distance from the canal, and from the upper edge of the atlas's posterior arch (Lian
+                              # 2024, ten cadavers; taken here as sideways from the canal's edge and down from the arch)
+# Drawing choices (no source gives them as measurements):
+JOINT_NEAR_MM = 2.5           # the lateral atlantoaxial joint: the atlas's bone this near the axis's bone,
+JOINT_MEDIAL_MM = 8.0         # more than this far from the midline (the dens's joint left out)
+C2_SEAT_BEHIND_MM = 10.0      # the C2 ganglion's seat is sought up to this far behind the joint's posterior margin,
+C2_SEAT_DOWN_MM, C2_SEAT_UP_MM = 5.0, 6.0   # and this far below and above it
+C2_RAMI_PART_MM = 5.0         # the C2 nerve runs on outwards this far beyond its ganglion's centre before its dorsal
+                              # ramus turns back (the rami part "distal to the ganglion": Janjua 2017, no distance
+                              # given; the ventral ramus is not drawn)
+ARCH_BEHIND = -12.0           # the atlas's posterior arch: its bone further back than this in its frame (mm from its
+                              # centre; as vertebral_artery() reads the arch for the groove)
+SAC_BAND_MM = 1.5             # the sac's wall is read within this of a plane (its segmentation ends 10 mm below the
+                              # CT's upper end: a thinner band than the other roots' 3 mm keeps to whole slices)
+# what validate() holds the C1 root to: in the groove (its surface no further than this from the arch),
+C1_ON_ARCH_MAX_MM = 1.5
+C1_UNDER_MAX_MM = VA_RADIUS   # under the artery (its centre line no further sideways from the artery's than this),
+C1_BEHIND_MAX_MM = 0.5        # no part further than this behind the arch's posterior edge,
+C1_END_MAX_MM = 1.5           # and its end this near the groove's lateral end as the rule finds it
+
+
+def upper_cervical_roots(report: dict, course: dict) -> list[dict]:
+    """The C1 and C2 roots, schematic, each by its own rule (they have no intervertebral foramen), kept out of the
+    drawn bone and off the schematic vertebral artery (`course`: its centre line and radius, the groove point and the
+    point over it that the artery passes, per side, from vertebral_artery()).
+
+    C2: from the sac's lateral wall between the atlas's posterior arch and the axis's lamina (Janjua 2017, Vigo 2020)
+    to its ganglion behind the lateral atlantoaxial joint (Li 2025, Goel 2015), the ganglion at its measured size
+    with its inner end C2_DRG_GAP_MM from the sac (Li 2025), at the nearest place behind the joint's posterior margin
+    where it has room; outwards C2_RAMI_PART_MM beyond the ganglion's centre, then its dorsal ramus back and down
+    over the axis to where the greater occipital nerve turns round the inferior oblique (Lian 2024). The ventral
+    ramus is not drawn.
+    C1: sideways along the top of the atlas's posterior arch in the artery's groove, between the arch below and the
+    artery above (Janjua 2017, Lake 2018, Jhawar 2016): straight below the artery's centre line (in the atlas's
+    frame), on the arch, from the groove's medial end (the last place medially where the arch lies below the artery,
+    which rises from there to the dura) to its lateral end (the last place laterally where the artery stands free
+    over the arch, before it turns forwards round the lateral mass); it leaves the sac at the wall nearest the
+    groove's medial end. No ganglion (present in about a tenth: Lake 2018), no rami, C1_ROOT_RADIUS thick.
+    Left and right are measured separately: the atlas is turned a little on the axis in this CT."""
+    from scipy.spatial import cKDTree
+    img = nib.load(MASK)
+    aff = img.affine
+    o = origin()
+    C = centroids()
+    c1, c2, c3 = C[LABEL_OF["C1"]], C[LABEL_OF["C2"]], C[LABEL_OF["C3"]]
+    inv = np.linalg.inv(aff)
+    corners = np.array([[x, y, z] for x in (-50, 50) for y in (-60, 45) for z in (-50, 60)], float)
+    span = nib.affines.apply_affine(inv, c1 + corners)
+    lo = np.maximum(np.floor(span.min(0)).astype(int), 0)
+    hi = np.minimum(np.ceil(span.max(0)).astype(int) + 1, img.shape)
+    cr = tuple(slice(int(a), int(b)) for a, b in zip(lo, hi))
+    vm, a2 = load_mask(cr)
+    ct = read_block(CT, cr, np.float32)
+    vox = np.abs(np.diag(a2)[:3])
+    # the bone labelled from the CT, as the cervical foramina are measured on (segment_geometry, ct_labels)
+    bright = ndimage.gaussian_filter(ct, SIGMA_VOX) > BONE_HU
+    dist, ind = ndimage.distance_transform_edt(vm == 0, sampling=vox, return_indices=True)
+    lab = np.where(bright & (dist <= MASK_REACH_MM), vm[tuple(ind)], 0).astype(vm.dtype)
+    del bright, dist, ind
+    solid = drawn_solid(ct, vm, float(vox.mean()), aff=a2)
+    del ct, vm
+    bone = DrawnBone(solid, a2)
+    # the schematic artery's tubes on the same grid: the roots are led round and pushed off the bone and the artery
+    # together (one solid, so a push away from the one cannot end in the other)
+    P = nib.affines.apply_affine(a2, np.indices(solid.shape).reshape(3, -1).T)
+    tube = np.zeros(len(P), bool)
+    fine = {}
+    for sd, cs in course.items():
+        seg = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(cs["curve"], axis=0), axis=1))])
+        t = np.arange(0, seg[-1], 0.25)
+        cf = np.stack([np.interp(t, seg, cs["curve"][:, k]) for k in range(3)], 1)
+        rf = np.interp(t, seg, cs["radius"])
+        fine[sd] = (cKDTree(cf), rf, cf)
+        d, i = fine[sd][0].query(P, distance_upper_bound=VA_RADIUS + 1.0)
+        ok = np.isfinite(d)
+        tube[ok] |= d[ok] < rf[i[ok]]
+    both = DrawnBone(solid | tube.reshape(solid.shape), a2)
+    del P, tube, solid
+
+    def off_artery(pts: np.ndarray, sd: str) -> float:
+        """The least distance (mm) from these points (RAS) to the schematic artery's surface on that side."""
+        d, i = fine[sd][0].query(pts)
+        return round(float((d - fine[sd][1][i]).min()), 2)
+    sac, _ = ts_mask("total", "spinal_cord", cr)
+    sac_pts = nib.affines.apply_affine(a2, np.argwhere(sac))
+    sac_tree = cKDTree(sac_pts)
+    del sac
+    # the sac's segmentation ends on an axial slice: the last one that still holds half of what the slices below hold
+    per = np.unique(np.round(sac_pts[:, 2], 3), return_counts=True)
+    sac_top = float(per[0][per[1] >= 0.5 * np.median(per[1])].max())
+    P1 = nib.affines.apply_affine(a2, np.argwhere(lab == LABEL_OF["C1"]))
+    P2 = nib.affines.apply_affine(a2, np.argwhere(lab == LABEL_OF["C2"]))
+    # frames as vertebral_artery() takes them: the atlas's along the line from the axis's centre to its own, the axis's
+    # along the line from C3's centre to the atlas's
+    F1, F2 = G.frame(c1 + (c1 - c2), c2), G.frame(c1, c3)
+    can2 = None
+    for dw in (0.0, 3.0, -3.0, 6.0):
+        can2 = G.canal(G.Grid(lab, a2), LABEL_OF["C2"], c2 + dw * F2[2], F2)
+        if can2:
+            break
+    if not can2:
+        raise SystemExit("C2 root: the canal at C2 was not found")
+    r1, r2 = (P1 - c2) @ F2.T, (P2 - c2) @ F2.T       # the atlas's and the axis's bone in the axis's frame
+    q1 = (P1 - c1) @ F1.T                              # the atlas's bone in its own frame
+    arch = q1[q1[:, 1] < ARCH_BEHIND]                  # its posterior arch
+    in_joint = cKDTree(P2).query(P1, distance_upper_bound=JOINT_NEAR_MM)[0] < JOINT_NEAR_MM
+    axial = np.array([0.0, 0.0, 1.0])
+
+    def led(path: list[np.ndarray], clearance: float) -> tuple[np.ndarray, float]:
+        """A path splined, led round the bone and the artery and pushed clear of both; its start stays in the sac."""
+        Q, _ = both.thread(G.resample(G.catmull(path, 8), PATH_STEP_MM), clearance)
+        return both.clear(Q, clearance, fixed=1)
+
+    def sac_band(at: np.ndarray, up: np.ndarray, what: str) -> np.ndarray:
+        """The sac's voxels in a thin band level with a point, which must hold whole slices of its segmentation."""
+        w = (sac_pts - at) @ up
+        here, below = np.abs(w) < SAC_BAND_MM, int((np.abs(w + 6.0) < SAC_BAND_MM).sum())
+        if here.sum() < 0.5 * below or here.sum() < 100:
+            raise SystemExit(f"{what}: the sac's segmentation thins out at this height ({int(here.sum())} voxels, {below} 6 mm lower)")
+        return sac_pts[here]
+
+    def leaves_sac(towards: np.ndarray, up: np.ndarray, what: str) -> tuple[np.ndarray, np.ndarray]:
+        """Where a root leaves the sac for a point outside it: the sac's wall nearest that point, level with it, and
+        the root's start ROOT_IN_MM inside the wall (towards the sac's middle at that height)."""
+        band = sac_band(towards, up, what)
+        wall = band[np.argmin(np.linalg.norm(band - towards, axis=1))]
+        if np.linalg.norm(wall - towards) < 0.5:
+            raise SystemExit(f"{what}: the place the root leaves the sac for lies inside the sac")
+        inwards = band.mean(0) - wall
+        return wall, wall + ROOT_IN_MM * inwards / np.linalg.norm(inwards)
+
+    def length(Q: np.ndarray) -> float:
+        return round(float(np.linalg.norm(np.diff(Q, axis=0), axis=1).sum()), 1)
+    parts = {"C1": {}, "C2": {}}
+    drg, measured = {}, {"C1": {}, "C2": {}}
+    depth, intrusion, scale = {}, {}, {}
+    for sd, sg in (("L", -1), ("R", 1)):
+        cv, rad, groove = course[sd]["curve"], course[sd]["radius"], course[sd]["groove"]
+        # ------------------------------------------------ C2
+        clearance = ROOT_RADIUS + ROOT_CLEAR_MM
+        # the lateral atlantoaxial joint and its posterior margin (the mean of its hindmost tenth)
+        J = r1[in_joint & (sg * (r1[:, 0] - can2["u"]) > JOINT_MEDIAL_MM)]
+        if len(J) < 100:
+            raise SystemExit(f"C2 root {sd}: the lateral atlantoaxial joint was not found ({len(J)} voxels)")
+        jp = J[J[:, 1] <= np.percentile(J[:, 1], 10)].mean(0)
+        # the ganglion's seat: its centre half its length beyond C2_DRG_GAP_MM lateral of the sac's wall, at the
+        # nearest place behind the joint's margin where the ganglion has room (else the roomiest)
+        band = sac_band(c2 + jp[2] * F2[2], F2[2], f"C2 root {sd}")
+        from_sac = C2_DRG_GAP_MM + C2_DRG_RADII[2]
+        u_seat = sg * float((sg * ((band - c2) @ F2[0])).max()) + sg * from_sac
+        V, W = np.meshgrid(np.arange(jp[1] - C2_SEAT_BEHIND_MM, jp[1] + 0.01, 0.5),
+                           np.arange(jp[2] - C2_SEAT_DOWN_MM, jp[2] + C2_SEAT_UP_MM + 0.01, 0.5), indexing="ij")
+        cand = c2 + u_seat * F2[0] + V.reshape(-1, 1) * F2[1] + W.reshape(-1, 1) * F2[2]
+        room = bone.dist(cand)
+        order = np.argsort(np.hypot(V.ravel() - jp[1], W.ravel() - jp[2]), kind="stable")
+        fits = room[order] >= C2_DRG_RADII[0] + ROOT_CLEAR_MM
+        seat = cand[order[int(np.argmax(fits))] if fits.any() else int(np.argmax(room))]
+        wall, p0 = leaves_sac(seat, F2[2], f"C2 root {sd}")
+        p2 = seat + sg * C2_RAMI_PART_MM * F2[0]
+        # O, the greater occipital nerve's turn (Lian 2024), on the axis's dorsal surface: sideways from the canal's
+        # edge, down from the top of the atlas's arch at the artery's groove; where no bone of the axis lies there,
+        # the nearest point of its dorsal surface
+        u_o = (can2["uMin"] if sg < 0 else can2["uMax"]) + sg * C2_GON_FROM_CANAL_MM
+        w_o = float((groove - c2) @ F2[2]) - C2_GON_BELOW_ARCH_MM
+        on = np.hypot(r2[:, 0] - u_o, r2[:, 2] - w_o)       # (the nerve lies on the surface: the hindmost bone within
+        moved = max(float(on.min()) - ROOT_RADIUS, 0.0)     # a root's radius of that place, sideways and in height)
+        O = c2 + np.array([u_o, r2[on <= ROOT_RADIUS + moved + 1e-6][:, 1].min(), w_o]) @ F2
+        curve, left = led([p0, seat, p2, O - clearance * F2[1]], clearance)
+        parts["C2"][sd] = G.tube(curve - o, ROOT_RADIUS)
+        drg[sd], scale[f"C2{sd}"] = place_ganglion(bone, o, curve, seat, F2[2], C2_DRG_RADII)
+        gc = drg[sd][0].mean(0) + o
+        # the ganglion's two ends on its long axis (the direction its vertices spread most along): the inner one
+        # towards the sac, the outer one towards the artery
+        along = np.linalg.svd(drg[sd][0] + o - gc, full_matrices=False)[2][0]
+        along *= sg * np.sign(along @ F2[0]) * scale[f"C2{sd}"] * C2_DRG_RADII[2]
+        inner, outer = gc - along, gc + along
+        intrusion[f"C2{sd}"] = round(left, 2)
+        depth[f"C2{sd}"] = {"root": bone.deepest(parts["C2"][sd][0] + o), "ganglion": bone.deepest(drg[sd][0] + o)}
+        measured["C2"][sd] = {
+            "leavesSac": (wall - o).round(2).tolist(), "ganglionCentre": (gc - o).round(2).tolist(),
+            "jointMargin": (c2 + jp @ F2 - o).round(2).tolist(),
+            # the ganglion as drawn: its length and width; its inner end from the sac (the nearest voxel of its
+            # segmentation) and its outer end from the schematic artery's surface, as Li 2025 measured them; its
+            # centre sideways from the sac's wall and behind the joint's posterior margin
+            "ganglionSizeMm": [round(2 * scale[f"C2{sd}"] * C2_DRG_RADII[2], 2), round(2 * scale[f"C2{sd}"] * C2_DRG_RADII[0], 2)],
+            "ganglionScale": scale[f"C2{sd}"],
+            "innerEndToSacMm": round(float(sac_tree.query(inner)[0]), 1),
+            "outerEndToArteryMm": off_artery(outer[None], sd),
+            "ganglionLateralOfSacMm": round(float(sg * ((gc - c2) @ F2[0] - u_seat)) + from_sac, 1),
+            "ganglionBehindJointMm": round(float(jp[1] - (gc - c2) @ F2[1]), 1),
+            # the ganglion's surface and the root's to the schematic artery's surface; the root's to the bone
+            "ganglionToArteryMm": off_artery(drg[sd][0] + o, sd), "rootToArteryMm": off_artery(parts["C2"][sd][0] + o, sd),
+            "rootToBoneMm": round(float(bone.dist(curve[3:]).min()) - ROOT_RADIUS, 2),
+            "gonTurn": (O - o).round(2).tolist(), "gonTurnOffBoneMm": round(moved, 1),
+            "dorsalRamusMm": length(curve[int(np.argmin(np.linalg.norm(curve - p2, axis=1))):]),
+            "lengthMm": length(curve)}
+        # ------------------------------------------------ C1
+        clearance = C1_ROOT_RADIUS + ROOT_CLEAR_MM
+        need = 2 * C1_ROOT_RADIUS + ROOT_CLEAR_MM + VA_KEEP_OFF_MM     # the gap a root lies in beneath the artery
+        A = (cv - c1) @ F1.T
+        gap = bone.dist(cv) - rad
+        # straight below each of the artery's points (in the atlas's frame): the top of the posterior arch, if any
+        below = np.full(len(cv), np.nan)
+        for k in range(len(cv)):
+            col = arch[(np.abs(arch[:, 0] - A[k, 0]) < 0.75) & (np.abs(arch[:, 1] - A[k, 1]) < 0.75) & (arch[:, 2] < A[k, 2])]
+            if len(col):
+                below[k] = col[:, 2].max()
+        under = c1 + np.stack([A[:, 0], A[:, 1], below + clearance], 1) @ F1       # the root's place below each
+        k0 = int(np.argmin(np.linalg.norm(cv - course[sd]["pin"], axis=1)))        # the artery over the groove point
+        if not np.isfinite(below[k0]) or gap[k0] < need:
+            raise SystemExit(f"C1 root {sd}: no room beneath the artery over its groove (gap {gap[k0]:.2f} mm, {need:g} needed)")
+        # the groove's lateral end: the last place, going out, where the artery stands free over the arch (beyond it
+        # the artery turns forwards round the lateral mass and lies against it); its medial end: the last place,
+        # going in, where the arch lies below the artery and the root has not reached the sac
+        k_lat = k0
+        while k_lat > 0 and np.isfinite(below[k_lat - 1]) and gap[k_lat - 1] >= need:
+            k_lat -= 1
+        k_med = k0
+        while k_med < len(cv) - 1 and np.isfinite(below[k_med + 1]) and sac_tree.query(under[k_med + 1])[0] > clearance:
+            k_med += 1
+        if gap[k_lat:k_med + 1].min() < need:
+            raise SystemExit(f"C1 root {sd}: the artery leaves the root {gap[k_lat:k_med + 1].min():.2f} mm of room along its groove ({need:g} needed)")
+        wall, start = leaves_sac(under[k_med], axial, f"C1 root {sd}")
+        line = under[k_med:k_lat - 1 if k_lat else None:-1]            # from the medial end out to the lateral end
+        knots = [line[i] for i in range(0, len(line) - 1, 3)] + [line[-1]]
+        curve, left = led([start] + knots, clearance)
+        parts["C1"][sd] = G.tube(curve - o, C1_ROOT_RADIUS)
+        intrusion[f"C1{sd}"] = round(left, 2)
+        depth[f"C1{sd}"] = {"root": bone.deepest(parts["C1"][sd][0] + o)}
+        # as drawn, outside the sac (from the point nearest the groove's medial end on): how far its surface stands
+        # off the arch at the most, how far its centre line lies sideways from the artery's, and how far any of it
+        # lies behind the arch's posterior edge
+        out = curve[int(np.argmin(np.linalg.norm(curve - under[k_med], axis=1))):]
+        B_ = (out - c1) @ F1.T                                   # (in the atlas's frame)
+        Af = (fine[sd][2] - c1) @ F1.T                         # the artery's centre line, finely, in the atlas's frame
+        flat = np.linalg.norm(B_[:, None, :2] - Af[None, :, :2], axis=2)
+        flat[Af[None, :, 2] <= B_[:, None, 2]] = np.inf          # (only where it runs higher than the root)
+        over_k = np.argmin(flat, axis=1)                          # for each of the root's points: the artery above it
+        edge = np.array([arch[np.abs(arch[:, 0] - u) < 0.75][:, 1].min() if (np.abs(arch[:, 0] - u) < 0.75).any() else np.nan for u in B_[:, 0]])
+        measured["C1"][sd] = {
+            "leavesSac": (wall - o).round(2).tolist(), "medialEnd": (under[k_med] - o).round(2).tolist(),
+            "lateralEnd": (under[k_lat] - o).round(2).tolist(),
+            # the groove's two ends from the midline (the atlas's frame); the groove point of the artery's rule
+            "medialEndFromMidlineMm": round(abs(float(A[k_med, 0])), 1), "lateralEndFromMidlineMm": round(abs(float(A[k_lat, 0])), 1),
+            "groovePointFromMidlineMm": round(abs(float((groove - c1) @ F1[0])), 1),
+            "inGrooveMm": length(out), "lengthMm": length(curve),
+            # the take-off: from the sac's wall to the groove's medial end; how far below the end of the sac's
+            # segmentation; and to the artery's surface (which rises from the groove's medial end to the dura)
+            "sacToGrooveMm": round(float(np.linalg.norm(wall - under[k_med])), 1),
+            "belowSacEndMm": round(sac_top - float(wall[2]), 1),
+            "sacWallToArteryMm": off_artery(wall[None], sd),
+            # the gap between the artery's surface and the bone along the groove (the least), and what the root needs
+            "roomUnderArteryMm": round(float(gap[k_lat:k_med + 1].min()), 2), "roomNeededMm": need,
+            "rootToArteryMm": off_artery(parts["C1"][sd][0] + o, sd),
+            "rootToBoneMm": round(float(bone.dist(out).min()) - C1_ROOT_RADIUS, 2),
+            "offArchMm": round(float(bone.dist(out).max()) - C1_ROOT_RADIUS, 2),
+            "besideArteryMm": round(float(flat[np.arange(len(out)), over_k].max()), 2),
+            "arteryAboveMm": round(float((Af[over_k, 2] - B_[:, 2]).min()), 2),
+            "behindArchMm": round(float(np.nanmax(np.r_[edge - B_[:, 1], -99.0])), 2),
+            "endToGrooveEndMm": round(float(np.linalg.norm(curve[-1] - under[k_lat])), 2)}
+    write_glb(BUILD / "sp_root_c1.glb", mesh_nodes(parts["C1"]), {"id": "sp_root_c1"})
+    whole = {sd: merge([parts["C2"][sd], drg[sd]]) for sd in parts["C2"]}
+    write_glb(BUILD / "sp_root_c2.glb", mesh_nodes(whole), {"id": "sp_root_c2"})
+    report.setdefault("rootIntrusionMm", {}).update(intrusion)
+    report.setdefault("rootInBoneMm", {}).update(depth)
+    report.setdefault("ganglionScale", {}).update(scale)
+    report["upperCervicalRoots"] = measured
+    print(f"upper cervical roots: left in the bone or the artery (mm) {intrusion}; deepest vertex in the drawn bone (mm) {depth}")
+    for lv in ("C1", "C2"):
+        for sd in ("L", "R"):
+            print(f"  {lv} {sd}: {measured[lv][sd]}")
+    sc = {sd: scale[f"C2{sd}"] for sd in ("L", "R")}
+    small = ("" if min(sc.values()) >= 1 else
+             f", drawn smaller {'on both sides' if max(sc.values()) < 1 else 'on the left' if sc['L'] < 1 else 'on the right'} "
+             f"to fit the space as drawn (to {round(100 * min(sc.values()))} % at the least)")
+    m1 = measured["C1"]
+    lift = course["L"]["liftMm"]
+    base = {"token": "spRoot", "layer": "tracts", "category": "root", "region": "cervical", "schematic": True, "estimated": []}
+    return [
+        {**base, "id": "sp_root_c1", "name": "C1 nerve root", "level": "C1", "centroid": side_centroids(parts["C1"]),
+         "source": "Schematic: leaves the wall of the dural sac nearest the medial end of the vertebral artery's groove on the "
+                   "posterior arch of the atlas and runs sideways in the groove, on the arch and straight below the schematic "
+                   f"artery, to the groove's lateral end beside the lateral mass ({m1['L']['medialEndFromMidlineMm']:g} to "
+                   f"{m1['L']['lateralEndFromMidlineMm']:g} mm from the midline on the left, {m1['R']['medialEndFromMidlineMm']:g} to "
+                   f"{m1['R']['lateralEndFromMidlineMm']:g} mm on the right); the artery is drawn {lift:g} mm higher over the groove "
+                   "to leave it room. No ganglion is drawn (one has been reported in less than a tenth of dissections: Lake "
+                   "2018) and no rami. Kept out of the bone as it is drawn and off the schematic artery; drawn "
+                   f"{2 * C1_ROOT_RADIUS:g} mm thick (not to scale)"},
+        {**base, "id": "sp_root_c2", "name": "C2 nerve root", "level": "C2", "centroid": side_centroids(whole),
+         "source": "Schematic: leaves the lateral wall of the dural sac between the posterior arch of the atlas and the lamina of "
+                   "the axis; its dorsal root ganglion behind the lateral atlantoaxial joint, at its measured size "
+                   f"({C2_DRG_LENGTH_MM:g} mm long, {C2_DRG_WIDTH_MM:g} mm wide, drawn round in cross-section) with its inner end "
+                   f"{C2_DRG_GAP_MM:g} mm from the sac (Li 2025){small}, where the space behind the joint has room for it; then its "
+                   "dorsal ramus back and down over the axis to where the greater occipital nerve turns round the inferior "
+                   f"oblique muscle (Lian 2024: {C2_GON_FROM_CANAL_MM:g} mm from the canal, {C2_GON_BELOW_ARCH_MM:g} mm below the upper "
+                   "edge of the atlas's arch). Kept out of the bone as it is drawn and off the schematic vertebral artery; "
+                   f"drawn {2 * ROOT_RADIUS:g} mm thick (not to scale). Its ventral ramus and the muscle are not drawn"},
+    ]
 
 
 PALETTE = json.loads((REPO / "src" / "data" / "palette.json").read_text())
@@ -1349,7 +1707,8 @@ REF_KEYS = ("hwang2019", "merckaert2015", "hasegawa1996", "fardon2014",
             "mitsunaga2012", "wang2018", "cho2026", "li2026",
             "eslami2026", "sobanski2023", "berry2019", "angileri2026",
             "bateman2025", "aduri2026", "ikuta2013", "ahn2022", "li2025", "yang2014", "botelho2013", "alves2020", "chanplakorn2014", "singh2011",
-            "muthu2026", "soh2021", "arockiaraj2025", "yurtluk2025", "corazzelli2024", "hamid2023", "khan2026", "liu2017")
+            "muthu2026", "soh2021", "arockiaraj2025", "yurtluk2025", "corazzelli2024", "hamid2023", "khan2026", "liu2017",
+            "janjua2017", "lake2018", "goel2015", "lic2025", "singla2023", "lian2024", "jhawar2016")
 
 # What a reference was checked against where that was not an open-access full text (the site audit's E-013): the note
 # follows its citation on the Sources page, in the words the other sections use. Europe PMC's record on 16 November
@@ -1457,18 +1816,52 @@ def validate() -> int:
     placed = levels_json.get("placed")
     check(placed is not None, "no record of the placed structures against the drawn bone")
     if placed:
-        roots = [f"{r}{sd}" for r in [f"C{i}" for i in range(3, 9)] + [f"T{i}" for i in range(1, 13)] + [f"L{i}" for i in range(1, 6)] + ["S1"]
+        roots = [f"{r}{sd}" for r in [f"C{i}" for i in range(1, 9)] + [f"T{i}" for i in range(1, 13)] + [f"L{i}" for i in range(1, 6)] + ["S1"]
                  for sd in ("L", "R")]
         for r in roots:
             d = placed["rootInBoneMm"].get(r)
             check(d is not None, f"root {r}: not measured against the drawn bone")
             if d:
                 check(d["root"] <= PLACED_IN_MAX_MM, f"root {r}: its tube {d['root']} mm inside the drawn bone")
+            if r.startswith("C1"):     # no ganglion is drawn on the C1 root
+                check(d is None or "ganglion" not in d, f"root {r}: a ganglion measured where none is drawn")
+                check(r not in placed["ganglionScale"], f"root {r}: a ganglion scale where no ganglion is drawn")
+                continue
+            if d:
                 check(d["ganglion"] <= PLACED_IN_MAX_MM, f"root {r}: its ganglion {d['ganglion']} mm inside the drawn bone")
             check(DRG_MIN_SCALE - 1e-6 <= placed["ganglionScale"].get(r, 0) <= 1, f"root {r}: ganglion scale {placed['ganglionScale'].get(r)}")
+        # the C1 and C2 roots (upper_cervical_roots): also off the schematic artery. The C1 root lies in the artery's
+        # groove: on the arch, beneath the artery (which is lifted over it and leaves it its room), ending at the
+        # groove's lateral end, with nothing of it behind the arch. The C2 ganglion sits behind the joint, at its
+        # measured size or smaller. Its two distances that Li 2025 measured are set beside his ranges and reported,
+        # not forced: the artery is schematic too
+        up = placed.get("upperCervicalRoots")
+        check(up is not None, "C1 and C2 roots: not measured")
+        for sd in ("L", "R") if up else ():
+            u1, u2 = up["C1"][sd], up["C2"][sd]
+            for lv, u in (("C1", u1), ("C2", u2)):
+                check(u["rootToArteryMm"] >= 0, f"root {lv}{sd}: {-u['rootToArteryMm']} mm inside the schematic artery")
+            check(u1["roomUnderArteryMm"] >= u1["roomNeededMm"], f"root C1{sd}: {u1['roomUnderArteryMm']} mm of room beneath the artery, {u1['roomNeededMm']} needed")
+            check(u1["offArchMm"] <= C1_ON_ARCH_MAX_MM, f"root C1{sd}: stands {u1['offArchMm']} mm off the arch (not in the groove)")
+            check(u1["besideArteryMm"] <= C1_UNDER_MAX_MM and u1["arteryAboveMm"] > 0,
+                  f"root C1{sd}: not beneath the artery ({u1['besideArteryMm']} mm to its side, the artery {u1['arteryAboveMm']} mm above)")
+            check(u1["behindArchMm"] <= C1_BEHIND_MAX_MM, f"root C1{sd}: {u1['behindArchMm']} mm behind the arch's posterior edge")
+            check(u1["endToGrooveEndMm"] <= C1_END_MAX_MM, f"root C1{sd}: ends {u1['endToGrooveEndMm']} mm from the groove's lateral end")
+            check(u1["lateralEndFromMidlineMm"] > u1["medialEndFromMidlineMm"] + 5, f"root C1{sd}: runs from {u1['medialEndFromMidlineMm']} to {u1['lateralEndFromMidlineMm']} mm from the midline (not sideways)")
+            check(u1["belowSacEndMm"] >= 0, f"root C1{sd}: leaves the sac {-u1['belowSacEndMm']} mm above the end of its segmentation")
+            check(u2["ganglionToArteryMm"] >= 0, f"root C2{sd}: its ganglion {-u2['ganglionToArteryMm']} mm inside the schematic artery")
+            check(u2["ganglionBehindJointMm"] > 0, f"root C2{sd}: its ganglion {-u2['ganglionBehindJointMm']} mm in front of the joint's posterior margin")
+            near, far = u2["innerEndToSacMm"], u2["outerEndToArteryMm"]
+            print(f"C2 ganglion {sd}: drawn {u2['ganglionSizeMm'][0]} x {u2['ganglionSizeMm'][1]} mm (Li 2025: {C2_DRG_LENGTH_MM} x {C2_DRG_WIDTH_MM}); "
+                  f"its inner end {near} mm from the sac (Li 2025: {C2_DRG_GAP_MM} mm, 1.9 to 5.8); its outer end {far} mm from the "
+                  f"schematic artery (Li 2025: 8.41 mm, 6.1 to 12.2; Singla 2023: 5 to 14.5)"
+                  + ("" if 1.9 <= near <= 5.8 and 5.0 <= far <= 14.5 else " NOTE: outside the published ranges"))
         for sd in ("L", "R"):
             a = placed["vertebralArtery"][sd]
             check(a["inBoneMm"] <= VA_IN_MAX_MM, f"vertebral artery {sd}: {a['inBoneMm']} mm inside the drawn bone")
+            # lifted over the C1 root: its surface over the groove point as far above the bone as the root needs
+            check(a.get("overGrooveMm", 0) >= 2 * C1_ROOT_RADIUS + ROOT_CLEAR_MM + VA_KEEP_OFF_MM,
+                  f"vertebral artery {sd}: {a.get('overGrooveMm')} mm above its groove (no room for the C1 root beneath it)")
             check(all(2 * VA_MIN_RADIUS - 0.05 <= d <= 2 * VA_RADIUS + 0.05 for d in a["diameterAt"].values()),
                   f"vertebral artery {sd}: drawn diameters {a['diameterAt']}")
         # each foramen transversarium also measured on the CT's own bone, which the cards lead with (decision 8)
@@ -1517,12 +1910,15 @@ def validate() -> int:
         check(f"sp_disc_{a.lower()}_{b.lower()}" in by, f"disc {a}-{b} missing")
     for i in range(1, 13):
         check(f"sp_root_t{i}" in by, f"root T{i} missing")
-    # cervical: discs C2-C3 to C7-T1, roots C3-C8, the vertebral artery; the neck's soft tissue on the right sides and in
+    # cervical: discs C2-C3 to C7-T1, roots C1-C8, the vertebral artery; the neck's soft tissue on the right sides and in
     # the right order from front to back (trachea, oesophagus, vertebral bodies), the carotids beside the trachea
     for a, b in zip(CERVICAL, CERVICAL[1:]):
         check(f"sp_disc_{a.lower()}_{b.lower()}" in by, f"disc {a}-{b} missing")
-    for i in range(3, 9):
+    for i in range(1, 9):
         check(f"sp_root_c{i}" in by, f"root C{i} missing")
+    for i in (1, 2):     # each side's part of the C1 and C2 roots on its own side
+        c = by.get(f"sp_root_c{i}", {}).get("centroid")
+        check(c is not None and c["L"][0] < c["R"][0], f"root C{i}: its sides are not left and right")
     check(by.get("sp_vertebral_artery", {}).get("schematic") is True, "vertebral artery missing or not flagged schematic")
     for _, cls, sid, *_ in CERVICAL_TS:
         check(sid in by, f"{sid} missing")
@@ -1590,16 +1986,17 @@ def main() -> int:
     levels_t, roots_t = segment_geometry(report, "thoracic")
     levels_c, roots_c = segment_geometry(report, "cervical")
     soft = cervical_soft(report)
-    va, va_data = vertebral_artery(report)
+    va, va_data, va_course = vertebral_artery(report)
+    roots_u = upper_cervical_roots(report, va_course)    # (after the artery: C1 and C2 are kept off it)
     landmarks = neck_landmarks(levels_c)
     import spine_ccj
     ccj, ccj_data, _ = spine_ccj.build(report)
     (BUILD / "report.json").write_text(json.dumps(report, indent=1, default=float))
-    write_manifest(verts, ts, dsc + roots + roots_t + roots_c + soft + va + ccj)
+    write_manifest(verts, ts, dsc + roots + roots_t + roots_u + roots_c + soft + va + ccj)
     # the structures placed by rule, against the bone as drawn: how deep each root's tube and ganglion and the
     # vertebral artery still reach into it, and the scale each ganglion is drawn at (validate() holds them to limits)
     placed = {"rootInBoneMm": report["rootInBoneMm"], "ganglionScale": report["ganglionScale"],
-              "vertebralArtery": report["vertebralArtery"]["drawn"]}
+              "vertebralArtery": report["vertebralArtery"]["drawn"], "upperCervicalRoots": report["upperCervicalRoots"]}
     (GEN / "spine-levels.json").write_text(json.dumps({"lumbar": levels, "thoracic": levels_t, "cervical": levels_c,
                                                        "vertebralArtery": va_data, "neckLandmarks": landmarks, "ccj": ccj_data,
                                                        "neighbours": report["neighbours"], "placed": placed},

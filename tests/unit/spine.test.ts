@@ -39,7 +39,7 @@ describe('spine data (VerSe CT + TotalSegmentator)', () => {
     const roots = (region: string) => SP_MANIFEST.structures.filter((s) => s.category === 'root' && s.region === region).map((s) => s.level);
     expect(roots('lumbar')).toEqual(['L1', 'L2', 'L3', 'L4', 'L5', 'S1']);
     expect(roots('thoracic')).toEqual(Array.from({ length: 12 }, (_, i) => `T${i + 1}`));
-    expect(roots('cervical')).toEqual(['C3', 'C4', 'C5', 'C6', 'C7', 'C8']);
+    expect(roots('cervical')).toEqual(['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8']);
   });
   it('measured lumbar geometry is plausible, with a disc height at every lumbar disc above L5-S1', () => {
     for (const g of LUMBAR_GEOM) {
@@ -78,11 +78,13 @@ describe('spine data (VerSe CT + TotalSegmentator)', () => {
     // (the audit’s findings MC-05 and MC-08: six roots ran 4 to 5 mm deep through a pedicle, the S1 roots 3 mm into the
     // sacrum and the vertebral artery 3.6 mm through C2, while the build’s report called them clear: it measured
     // against the CT’s bright voxels, not the solid the vertebrae are drawn from)
-    const halves = [...[3, 4, 5, 6, 7, 8].map((i) => `C${i}`), ...Array.from({ length: 12 }, (_, i) => `T${i + 1}`), ...[1, 2, 3, 4, 5].map((i) => `L${i}`), 'S1']
+    const halves = [...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `C${i}`), ...Array.from({ length: 12 }, (_, i) => `T${i + 1}`), ...[1, 2, 3, 4, 5].map((i) => `L${i}`), 'S1']
       .flatMap((r) => [`${r}L`, `${r}R`]);
     expect(Object.keys(PLACED.rootInBoneMm).sort()).toEqual([...halves].sort());
     for (const k of halves) {
       expect(PLACED.rootInBoneMm[k].root, k).toBeLessThanOrEqual(0.5);
+      // the C1 root is drawn without a ganglion (one is found in about a tenth)
+      if (k.startsWith('C1')) { expect(PLACED.rootInBoneMm[k].ganglion, k).toBeUndefined(); expect(PLACED.ganglionScale[k], k).toBeUndefined(); continue; }
       expect(PLACED.rootInBoneMm[k].ganglion, k).toBeLessThanOrEqual(0.5);
       // a ganglion is drawn smaller where the opening as drawn is narrower than it, to 60 % at the least
       expect(PLACED.ganglionScale[k], k).toBeGreaterThanOrEqual(0.6);
@@ -414,10 +416,10 @@ describe('thoracic dorsal approaches (phase 3c)', () => {
 });
 
 describe('cervical region (phase 2a)', () => {
-  it('is built: C1-C7 with the discs C2-C3 to C7-T1, roots C3-C8, the vertebral artery and the neck', () => {
+  it('is built: C1-C7 with the discs C2-C3 to C7-T1, roots C1-C8, the vertebral artery and the neck', () => {
     const r = REGION.get('cervical')!;
     expect(r.levels).toEqual(['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7']);
-    for (const id of ['sp_c1', 'sp_c7', 'sp_t1', 'sp_dural_sac', 'sp_disc_c2_c3', 'sp_disc_c7_t1', 'sp_root_c8', 'sp_root_c3', 'sp_vertebral_artery',
+    for (const id of ['sp_c1', 'sp_c7', 'sp_t1', 'sp_dural_sac', 'sp_disc_c2_c3', 'sp_disc_c7_t1', 'sp_root_c8', 'sp_root_c3', 'sp_root_c1', 'sp_root_c2', 'sp_vertebral_artery',
       'sp_cca_left', 'sp_ijv_right', 'sp_trachea', 'sp_esophagus', 'sp_thyroid', 'sp_larynx', 'sp_prevertebral_left', 'sp_scm_right']) {
       expect(r.structures, id).toContain(id);
     }
@@ -446,7 +448,66 @@ describe('cervical region (phase 2a)', () => {
     }
     const m = await nodeMeans(SP.get('sp_vertebral_artery')!.file);
     expect(m.L[0]).toBeLessThan(m.R[0]);
-    for (const k of ['vaSegments', 'vaEntry', 'vaGroove', 'vaHighRiding', 'cervicalRootRule', 'cervicalRootDisc'] as const) expect(STATEMENTS[k].refIds.length, k).toBeGreaterThan(0);
+    for (const k of ['vaSegments', 'vaEntry', 'vaGroove', 'vaHighRiding', 'cervicalRootRule', 'cervicalRootDisc', 'c1Root', 'c2Root', 'c2Ganglion', 'c2Drawn'] as const) expect(STATEMENTS[k].refIds.length, k).toBeGreaterThan(0);
+  });
+  it('the C1 and C2 roots are drawn by their own rules: each on its own side and off the schematic artery, C1 sideways in the groove under the lifted artery, the C2 ganglion at its measured size behind the joint', async () => {
+    // (neither has an intervertebral foramen: pipeline/spine_build.py upper_cervical_roots, after the artery)
+    for (const lv of ['C1', 'C2'] as const) {
+      const st = SP.get(`sp_root_${lv.toLowerCase()}`)!;
+      expect(st.schematic, lv).toBe(true);
+      expect(st.derivation, lv).not.toContain('lower part of the');
+      const m = await nodeMeans(st.file);
+      expect(m.L[0], lv).toBeLessThan(m.R[0]);
+      const u = PLACED.upperCervicalRoots[lv];
+      // each leaves the sac on its own side: the left one's place left of the right one's, the mesh further out
+      expect(u.L.leavesSac[0], lv).toBeLessThan(u.R.leavesSac[0]);
+      expect(m.L[0], lv).toBeLessThan(u.L.leavesSac[0] + 1);
+      expect(m.R[0], lv).toBeGreaterThan(u.R.leavesSac[0] - 1);
+      for (const sd of ['L', 'R'] as const) expect(u[sd].rootToArteryMm, `${lv}${sd}`).toBeGreaterThanOrEqual(0);
+    }
+    // the C1 root above the C2 root, both above the C3 root
+    const z = async (id: string) => (await nodeMeans(SP.get(id)!.file)).L[2];
+    expect(await z('sp_root_c1')).toBeGreaterThan(await z('sp_root_c2'));
+    expect(await z('sp_root_c2')).toBeGreaterThan(await z('sp_root_c3'));
+    for (const sd of ['L', 'R'] as const) {
+      const c1 = PLACED.upperCervicalRoots.C1[sd], c2 = PLACED.upperCervicalRoots.C2[sd], va = PLACED.vertebralArtery[sd];
+      // the C1 root runs sideways in the artery's groove (the owner's correction of 2 December 2026: not back over the
+      // arch): from near the sac out to beside the lateral mass, on the arch, straight below the artery, nothing of it
+      // behind the arch's posterior edge, ending where the rule puts the groove's lateral end
+      expect(c1.lateralEndFromMidlineMm - c1.medialEndFromMidlineMm, sd).toBeGreaterThan(8);
+      expect(c1.lateralEndFromMidlineMm, sd).toBeGreaterThanOrEqual(c1.groovePointFromMidlineMm);
+      expect(Math.abs(c1.lateralEnd[0] - c1.leavesSac[0]), sd).toBeGreaterThan(8);
+      expect(Math.abs(c1.lateralEnd[1] - c1.leavesSac[1]), sd).toBeLessThan(4);     // (hardly backwards or forwards)
+      expect(c1.offArchMm, sd).toBeLessThanOrEqual(1.5);
+      expect(c1.besideArteryMm, sd).toBeLessThanOrEqual(2);
+      expect(c1.arteryAboveMm, sd).toBeGreaterThan(0);
+      expect(c1.behindArchMm, sd).toBeLessThanOrEqual(0.5);
+      expect(c1.endToGrooveEndMm, sd).toBeLessThanOrEqual(1.5);
+      expect(c1.belowSacEndMm, sd).toBeGreaterThanOrEqual(0);
+      // the artery is lifted over it by what a 2-mm root and its two clearances of 0.4 mm need
+      expect(c1.roomNeededMm, sd).toBeCloseTo(2.8, 5);
+      expect(c1.roomUnderArteryMm, sd).toBeGreaterThanOrEqual(c1.roomNeededMm);
+      expect(va.liftMm, sd).toBeCloseTo(2.5, 5);
+      expect(va.overGrooveMm, sd).toBeGreaterThanOrEqual(2.8);
+      // the C2 ganglion at Li 2025's measured size, behind the joint's posterior margin, its inner end and its outer
+      // end within the ranges Li 2025 measured (1.9-5.8 mm from the sac, 6.1-12.2 mm from the artery); the dorsal
+      // ramus ends on the bone; no ventral stub is drawn
+      expect(c2.ganglionSizeMm, sd).toEqual([5.47, 4.54]);
+      expect(c2.ganglionScale, sd).toBe(PLACED.ganglionScale[`C2${sd}`]);
+      expect(c2.ganglionBehindJointMm, sd).toBeGreaterThan(0);
+      expect(c2.innerEndToSacMm, sd).toBeGreaterThanOrEqual(1.9);
+      expect(c2.innerEndToSacMm, sd).toBeLessThanOrEqual(5.8);
+      expect(c2.outerEndToArteryMm, sd).toBeGreaterThanOrEqual(6.1);
+      expect(c2.outerEndToArteryMm, sd).toBeLessThanOrEqual(12.2);
+      expect(c2.gonTurnOffBoneMm, sd).toBeLessThanOrEqual(3);
+      expect(c2, sd).not.toHaveProperty('ventralRamusMm');
+    }
+    expect(STATEMENTS.c2Drawn.text).toMatch(/ventral ramus and the muscle are not drawn/);
+    expect(STATEMENTS.c1Drawn.text).not.toMatch(/back over the arch|behind it/);
+    // the cards' rule for C3-C8 no longer speaks of C1 and C2 (Moreno 2021 writes "From C1 to C7" in a passage on the
+    // middle and lower neck)
+    expect(STATEMENTS.cervicalRootRule.text).toContain('from C3 to C7');
+    expect(STATEMENTS.cervicalRootRule.text).not.toContain('from C1');
   });
   it('the foramina transversaria are given as the CT’s own bone leaves them, the drawn bone’s beside where it differs (C3)', () => {
     // (decision 8: the drawn bone's smoothing narrows a thin-walled foramen; the cards lead with the CT's measure)
