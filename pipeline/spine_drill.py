@@ -137,7 +137,9 @@ def main(only: list[str]) -> int:
     vox = np.abs(np.diag(aff)[:3])
     ctd = {c["label"]: nib.affines.apply_affine(aff, [c["X"], c["Y"], c["Z"]]) for c in json.loads(B.CTD.read_text()) if "label" in c}
     trees = {}
-    for region, ids in (("cervical", [f"sp_root_c{i}" for i in range(3, 9)]), ("lumbar", [f"sp_root_l{i}" for i in range(1, 6)] + ["sp_root_s1"])):
+    # (cervical: from C2, whose dorsal ramus runs over the lamina of the axis that the pair C2-C3 drills; the C1 root,
+    # above the atlas's arch, is not near any pair)
+    for region, ids in (("cervical", [f"sp_root_c{i}" for i in range(2, 9)]), ("lumbar", [f"sp_root_l{i}" for i in range(1, 6)] + ["sp_root_s1"])):
         pts = [p for p in (glb_points(x) for x in ids) if p is not None]
         trees[region] = cKDTree(np.vstack(pts)) if pts else None
     va = glb_points("sp_vertebral_artery")

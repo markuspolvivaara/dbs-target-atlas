@@ -4,7 +4,7 @@ import type { Hemi } from '../state';
 import { discBelow, LEVEL_ORDER, SP, SP_MANIFEST, SP_REFS, vertebraOf } from '../spine';
 import {
   ACDF_STATEMENTS, APPROACH_STATEMENTS, APPROACHES, CCJ, CCJ_MEASURES, discRegion, exitingRoot, exposureRegion, GEOM_BY_LEVEL, HERNIA_STATEMENTS, herniaZones,
-  NECK_LANDMARKS, RADICULOPATHY, ROOT_FUNCTION, STATEMENTS, TECHNIQUES, VERTEBRAL_ARTERY, zoneRoot, type ApproachId, type CcjMeasure, type CcjMeasureId, type HerniaZone,
+  NECK_LANDMARKS, PLACED, RADICULOPATHY, ROOT_FUNCTION, STATEMENTS, TECHNIQUES, VERTEBRAL_ARTERY, zoneRoot, type ApproachId, type CcjMeasure, type CcjMeasureId, type HerniaZone,
   type LevelGeom, type Statement,
 } from '../spine/content';
 import { bodyChart } from './body-chart';
@@ -477,7 +477,13 @@ export class SpineAtlasPage {
           : g && g.foramenMeasured === false ? [h('dt', {}, `Foramen ${g.pair}`), h('dd', {}, this.stmt(STATEMENTS.thoracicForamen),
           h('p', { class: 'aside' }, 'Its size is not given here: the measurement works on the vertebrae and discs alone, without the rib heads.'))]
           : g ? tech('foramen-measured', `Foramen ${g.pair} (measured)`, h('dd', {}, h('ul', { class: 'plain' }, h('li', {}, fo('L')), h('li', {}, fo('R'))))) : null,
-        root || traversing ? [h('dt', {}, `${traversing ? 'Roots' : 'Root'} at ${g?.pair ?? level}`), h('dd', {},
+        // the atlas: no disc and no foramen; its own root leaves above its posterior arch, the C2 root below it
+        level === 'C1' && SP.has('sp_root_c1') && SP.has('sp_root_c2') ? [h('dt', {}, 'Roots at C1'), h('dd', {},
+          h('p', {}, 'Above the posterior arch: ', this.link('sp_root_c1')),
+          h('p', {}, 'Below it, behind the joint with the axis: ', this.link('sp_root_c2')),
+          this.stmt(STATEMENTS.c1Root), this.stmt(STATEMENTS.c2Root))]
+        : root || traversing ? [h('dt', {}, `${traversing ? 'Roots' : 'Root'} at ${g?.pair ?? level}`), h('dd', {},
+          level === 'C2' && SP.has('sp_root_c2') ? h('p', {}, 'Above the axis, behind its joint with the atlas: ', this.link('sp_root_c2')) : null,
           root ? [h('p', {}, 'Exiting: ', this.link(root.id))] : null,
           traversing ? [h('p', {}, 'Traversing: ', this.link(traversing.id))] : null,
           this.stmt(thoracic ? STATEMENTS.thoracicNerve : cervical ? STATEMENTS.cervicalRootRule : STATEMENTS.rootRule))] : null,
@@ -807,7 +813,40 @@ export class SpineAtlasPage {
       const les = this.s.lesion && zoneRoot(this.s.lesion.pair, this.s.lesion.zone) === level ? this.s.lesion : null;
       add('Function', ...this.rootFunction(level, les?.side ?? 'L'));
     };
-    if (category === 'root' && cervical) {
+    // C1 and C2 have no intervertebral foramen and no disc: their own statements, how each is drawn and what was
+    // measured of it as drawn (the last two folded: technical parts)
+    const upper = level === 'C1' || level === 'C2';
+    const lr = (l: number, r: number) => `${fmtMm(l)} and ${fmtMm(r)} mm`;
+    if (category === 'root' && level === 'C1') {
+      const u = PLACED.upperCervicalRoots.C1;
+      add('Course', this.stmt(STATEMENTS.c1Root));
+      out.push(...tech('how-drawn', 'How it is drawn here', h('dd', {}, this.stmt(STATEMENTS.c1Drawn))));
+      out.push(...tech('measured', 'Measured on this CT', h('dd', {}, h('p', {},
+        `As drawn, left and right: the root leaves the sac ${lr(u.L.sacToGrooveMm, u.R.sacToGrooveMm)} from the groove’s medial end, `
+        + `${lr(u.L.belowSacEndMm, u.R.belowSacEndMm)} below the end of the sac’s segmentation, and runs in the groove for ${lr(u.L.inGrooveMm, u.R.inGrooveMm)}: `
+        + `from ${fmtMm(u.L.medialEndFromMidlineMm)} to ${fmtMm(u.L.lateralEndFromMidlineMm)} mm from the midline on the left, from `
+        + `${fmtMm(u.R.medialEndFromMidlineMm)} to ${fmtMm(u.R.lateralEndFromMidlineMm)} mm on the right. Its centre line lies within `
+        + `${lr(u.L.besideArteryMm, u.R.besideArteryMm)} of straight below the artery’s, and its surface at most ${lr(u.L.offArchMm, u.R.offArchMm)} off the arch. `
+        + `Along it the gap between the artery as drawn and the bone is at least ${lr(u.L.roomUnderArteryMm, u.R.roomUnderArteryMm)} `
+        + `(the root and its two clearances need ${fmtMm(u.L.roomNeededMm)} mm).`))));
+    }
+    if (category === 'root' && level === 'C2') {
+      const u = PLACED.upperCervicalRoots.C2;
+      const pct = (x: number) => `${Math.round(100 * x)}%`;
+      add('Course', this.stmt(STATEMENTS.c2Root));
+      add('Ganglion', this.stmt(STATEMENTS.c2Ganglion));
+      add('C1 lateral mass screw', this.stmt(TECHNIQUES.c1lm.note!));
+      out.push(...tech('how-drawn', 'How it is drawn here', h('dd', {}, this.stmt(STATEMENTS.c2Drawn))));
+      out.push(...tech('measured', 'Measured on this CT', h('dd', {}, h('p', {},
+        'As drawn, left and right: the ganglion is '
+        + (u.L.ganglionScale >= 1 && u.R.ganglionScale >= 1 ? `${u.L.ganglionSizeMm[0]} × ${u.L.ganglionSizeMm[1]} mm on both sides (its measured size)`
+          : `${u.L.ganglionSizeMm[0]} × ${u.L.ganglionSizeMm[1]} mm and ${u.R.ganglionSizeMm[0]} × ${u.R.ganglionSizeMm[1]} mm (${pct(u.L.ganglionScale)} and ${pct(u.R.ganglionScale)} of its measured size, to fit the space as drawn)`)
+        + `. Its inner end lies ${lr(u.L.innerEndToSacMm, u.R.innerEndToSacMm)} from the nearest point of the dural sac’s segmentation (Li 2025: 3.65 mm, `
+        + `1.9–5.8) and its outer end ${lr(u.L.outerEndToArteryMm, u.R.outerEndToArteryMm)} from the schematic artery (Li 2025: 8.41 mm, 6.1–12.2); its centre lies `
+        + `${lr(u.L.ganglionBehindJointMm, u.R.ganglionBehindJointMm)} behind the joint’s posterior margin. From where it turns back, the dorsal ramus is drawn `
+        + `${lr(u.L.dorsalRamusMm, u.R.dorsalRamusMm)} long.`))));
+    }
+    if (category === 'root' && cervical && !upper) {
       add('Exit', this.stmt(STATEMENTS.cervicalRootRule));
       add('Root and disc', this.stmt(STATEMENTS.cervicalRootDisc));
       add('Rootlets', this.stmt(STATEMENTS.cervicalRootlets));

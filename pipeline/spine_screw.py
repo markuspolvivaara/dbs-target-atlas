@@ -17,7 +17,8 @@ as there, and taken as one solid: solid()) and S1 (TotalSegmentator sacrum, as d
     promontory apex; thoracic straight-forward (parallel to the superior endplate) and anatomic (along the measured
     pedicle axis) trajectories, sized from the measured pedicle width and vertebral body depth;
   * a signed distance field of the bone (mm; 1 mm grid; int8 in 0.1 mm steps) and points on the surfaces of the
-    structures at risk nearby (dural sac, roots with their ganglia), together in one gzip file per level.
+    structures at risk nearby (dural sac, roots with their ganglia; not the C2 root: see RISK_IDS), together in one
+    gzip file per level.
 Writes public/assets/spine/screw_<level>.bin.gz and src/data/generated/spine-screw.json. Nothing is typed in except the
 published technique angles (TECHNIQUE_ANGLES, with their sources).
 """
@@ -55,7 +56,11 @@ CBT_ANGLES = {"L1": (26.2, 8.6), "L2": (25.5, 8.5), "L3": (26.2, 9.1), "L4": (26
 S1_CONVERGENCE = 20.0
 S1_BELOW_ENDPLATE = 5.0  # mm: drawing choice, the S1 screw axis this far below the endplate so the screw stays under it
 ROOTS = [f"c{i}" for i in range(3, 9)] + [x.lower() for x in THORACIC + LUMBAR + ["S1"]]
-RISK_IDS = ["sp_dural_sac", "sp_vertebral_artery", "sp_ica_left", "sp_ica_right"] + [f"sp_root_{x}" for x in ROOTS]  # roots with their ganglia
+# roots with their ganglia. The C1 root is listed like the others (last: the others' sampled points stay as they were).
+# The C2 root is left out on purpose (the owner's decision, 1 December 2026): it lies with its ganglion on the entry of
+# the C1 lateral mass screw, where at surgery it is moved down or cut, so a distance to it as it is drawn would read
+# as a contact at every C1 lateral mass screw; the technique's note says that it is drawn and not measured to.
+RISK_IDS = ["sp_dural_sac", "sp_vertebral_artery", "sp_ica_left", "sp_ica_right"] + [f"sp_root_{x}" for x in ROOTS] + ["sp_root_c1"]
 # Lateral mass techniques (Joaquim 2018): entry offset from the midpoint of the lateral mass (mm medial, mm cranial),
 # lateral angle from the sagittal plane, and the sagittal inclination: Roy-Camille perpendicular to the lateral mass
 # surface; Magerl parallel to the adjacent facet joints (20-30 deg lateral: the middle, 25); An 15 deg cephalad (taken

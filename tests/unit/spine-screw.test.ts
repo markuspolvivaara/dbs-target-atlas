@@ -42,6 +42,22 @@ describe('virtual screw data (pipeline/spine_screw.py)', () => {
     expect(n).toBeGreaterThan(100);
     expect(touching).toEqual([]);
   });
+  it('the C2 root is drawn but is not one of the screw tool’s structures at any level; the C1 lateral mass note says so', () => {
+    // (the owner's decision, 1 December 2026: the root and its ganglion lie on the C1 lateral mass screw's entry, where
+    // at surgery the root is moved down or its ganglion sacrificed; a distance to them as drawn would read as a
+    // contact at every such screw. The C1 root is counted like the other roots.)
+    expect(SP.has('sp_root_c2')).toBe(true);
+    for (const [lv, d] of Object.entries(SCREW_LEVELS)) {
+      expect(d.risk.map((r) => r.id), lv).not.toContain('sp_root_c2');
+      for (const [key, ck] of Object.entries(d.check)) expect(ck.nearest.map((x) => x.id), `${lv} ${key}`).not.toContain('sp_root_c2');
+    }
+    expect(SCREW_LEVELS.C1.risk.map((r) => r.id)).toContain('sp_root_c1');
+    const note = TECHNIQUES.c1lm.note!;
+    expect(note.text).toMatch(/drawn where they lie/);
+    expect(note.text).toMatch(/does not measure/);
+    expect(note.text).not.toMatch(/not drawn here/);
+    expect(note.refIds).toEqual(['joaquim2020', 'kendirlioglu2026']);
+  });
   it('pedicle measurements sit near the published values (wide bounds: one subject)', () => {
     for (const lv of ['L1', 'L2', 'L3', 'L4', 'L5'] as const) {
       const pub = published.levels[lv];

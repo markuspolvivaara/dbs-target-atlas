@@ -25,7 +25,7 @@
    "root": "sp_root_c3",
    "artery": true,
    "file": "assets/spine/drill_c2_c3.bin.gz",
-   "bytes": 774433,
+   "bytes": 791589,
    "dims": [
     100,
     97,
@@ -161,7 +161,7 @@
    "root": "sp_root_c4",
    "artery": true,
    "file": "assets/spine/drill_c3_c4.bin.gz",
-   "bytes": 636514,
+   "bytes": 641530,
    "dims": [
     102,
     98,

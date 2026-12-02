@@ -388,6 +388,34 @@
   "liu2017": {
    "citation": "Liu XM, Pan FM, Yong ZY, Ba ZY, Wang SJ, Liu Z, et al. Does the longus colli have an effect on cervical vertigo?: A retrospective study of 116 patients. Medicine (Baltimore). 2017;96(12):e6365. doi:10.1097/md.0000000000006365.",
    "url": "https://doi.org/10.1097/md.0000000000006365"
+  },
+  "janjua2017": {
+   "citation": "Janjua MB, Zhou PL, Greenfield JP, Baaj AA, Frempong-Boadu A. C2 and greater occipital nerve: the anatomic and functional implications in spinal surgery. Cureus. 2017;9(3):e1074. doi:10.7759/cureus.1074.",
+   "url": "https://doi.org/10.7759/cureus.1074"
+  },
+  "lake2018": {
+   "citation": "Lake S, Iwanaga J, Oskouian RJ, Loukas M, Tubbs RS. A case report of an enlarged suboccipital nerve with cutaneous branch. Cureus. 2018;10(7):e2933. doi:10.7759/cureus.2933.",
+   "url": "https://doi.org/10.7759/cureus.2933"
+  },
+  "goel2015": {
+   "citation": "Goel A. C2 ganglion resection for lateral mass fixation techniques. J Craniovertebr Junction Spine. 2015;6(1):10-11. doi:10.4103/0974-8237.151581.",
+   "url": "https://doi.org/10.4103/0974-8237.151581"
+  },
+  "lic2025": {
+   "citation": "Li C, Jiang Y, Yuan L, Luo C, Liu T, Tang Y, et al. Step-by-step description of percutaneous full-endoscopic C2 ganglionectomy: an anatomic feasibility study in human cadavers. Oper Neurosurg. 2025;28(3):407-417. doi:10.1227/ons.0000000000001309.",
+   "url": "https://doi.org/10.1227/ons.0000000000001309"
+  },
+  "singla2023": {
+   "citation": "Singla M, Kandwal P, Malhotra R, Ansari MS, Arora RK, Bisht K, et al. Surgical anatomy of vertebral artery in relation to atlantoaxial instrumentation: a cadaveric study. Cureus. 2023;15(3):e35949. doi:10.7759/cureus.35949.",
+   "url": "https://doi.org/10.7759/cureus.35949"
+  },
+  "lian2024": {
+   "citation": "Lian P, Chen H, Wang W, Zhu C, Tu Q, Ma X, et al. Evaluation of the anatomical reference point in posterior minimally invasive atlantoaxial spine surgery: a cadaveric anatomical study. Orthop Surg. 2024;16(4):943-952. doi:10.1111/os.14023.",
+   "url": "https://doi.org/10.1111/os.14023"
+  },
+  "jhawar2016": {
+   "citation": "Jhawar SS, Nunez M, Pacca P, Voscoboinik DS, Truong H. Craniovertebral junction 360 degrees: a combined microscopic and endoscopic anatomical study. J Craniovertebr Junction Spine. 2016;7(4):204-216. doi:10.4103/0974-8237.193270.",
+   "url": "https://doi.org/10.4103/0974-8237.193270"
   }
  },
  "generatedBy": "pipeline/spine_segment.py (TotalSegmentator) + pipeline/spine_build.py + pipeline/compress.mjs",
@@ -3951,6 +3979,110 @@
   },
   {
    "aliases": [],
+   "bytes": 6516,
+   "dataset": "verse",
+   "source": "VerSe whole-spine CT (sub-verse823) with TotalSegmentator segmentations",
+   "licence": "CC BY-SA 4.0 (VerSe); segmentations made here with TotalSegmentator (Apache-2.0 models) from the same CT",
+   "citation": [
+    "Löffler MT, Sekuboyina A, Jacob A, Grau AL, Scharr A, El Husseini M, et al. A Vertebral Segmentation Dataset with Fracture Grading. Radiol Artif Intell. 2020;2(4):e190138. doi:10.1148/ryai.2020190138.",
+    "Liebl H, Schinz D, Sekuboyina A, Malagutti L, Löffler MT, Bayat A, et al. A computed tomography vertebral segmentation dataset with anatomical variations and multi-vendor scanner data. Sci Data. 2021;8(1):284. doi:10.1038/s41597-021-01060-0.",
+    "Sekuboyina A, Husseini ME, Bayat A, Löffler M, Liebl H, Li H, et al. VerSe: A Vertebrae labelling and segmentation benchmark for multi-detector CT images. Med Image Anal. 2021;73:102166. doi:10.1016/j.media.2021.102166.",
+    "Wasserthal J, Breit HC, Meyer MT, Pradella M, Hinck D, Sauter AW, et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiol Artif Intell. 2023;5(5):e230024. doi:10.1148/ryai.230024."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1148/ryai.2020190138",
+    "https://doi.org/10.1038/s41597-021-01060-0",
+    "https://doi.org/10.1016/j.media.2021.102166",
+    "https://doi.org/10.1148/ryai.230024"
+   ],
+   "refIds": [
+    "loffler2020",
+    "liebl2021",
+    "sekuboyina2021",
+    "wasserthal2023"
+   ],
+   "id": "sp_root_c1",
+   "name": "C1 nerve root",
+   "type": "soft",
+   "layer": "tracts",
+   "file": "assets/spine/sp_root_c1.glb",
+   "colour": {
+    "token": "spRoot",
+    "light": "#BD7738",
+    "dark": "#F88C28"
+   },
+   "category": "root",
+   "level": "C1",
+   "region": "cervical",
+   "schematic": true,
+   "derivation": "Schematic: leaves the wall of the dural sac nearest the medial end of the vertebral artery's groove on the posterior arch of the atlas and runs sideways in the groove, on the arch and straight below the schematic artery, to the groove's lateral end beside the lateral mass (11.8 to 22.2 mm from the midline on the left, 11 to 21.7 mm on the right); the artery is drawn 2.5 mm higher over the groove to leave it room. No ganglion is drawn (one has been reported in less than a tenth of dissections: Lake 2018) and no rami. Kept out of the bone as it is drawn and off the schematic artery; drawn 2 mm thick (not to scale).",
+   "centroid": {
+    "L": [
+     -25.92,
+     44.32,
+     528.94
+    ],
+    "R": [
+     4.33,
+     41.77,
+     529.57
+    ]
+   }
+  },
+  {
+   "aliases": [],
+   "bytes": 15568,
+   "dataset": "verse",
+   "source": "VerSe whole-spine CT (sub-verse823) with TotalSegmentator segmentations",
+   "licence": "CC BY-SA 4.0 (VerSe); segmentations made here with TotalSegmentator (Apache-2.0 models) from the same CT",
+   "citation": [
+    "Löffler MT, Sekuboyina A, Jacob A, Grau AL, Scharr A, El Husseini M, et al. A Vertebral Segmentation Dataset with Fracture Grading. Radiol Artif Intell. 2020;2(4):e190138. doi:10.1148/ryai.2020190138.",
+    "Liebl H, Schinz D, Sekuboyina A, Malagutti L, Löffler MT, Bayat A, et al. A computed tomography vertebral segmentation dataset with anatomical variations and multi-vendor scanner data. Sci Data. 2021;8(1):284. doi:10.1038/s41597-021-01060-0.",
+    "Sekuboyina A, Husseini ME, Bayat A, Löffler M, Liebl H, Li H, et al. VerSe: A Vertebrae labelling and segmentation benchmark for multi-detector CT images. Med Image Anal. 2021;73:102166. doi:10.1016/j.media.2021.102166.",
+    "Wasserthal J, Breit HC, Meyer MT, Pradella M, Hinck D, Sauter AW, et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiol Artif Intell. 2023;5(5):e230024. doi:10.1148/ryai.230024."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1148/ryai.2020190138",
+    "https://doi.org/10.1038/s41597-021-01060-0",
+    "https://doi.org/10.1016/j.media.2021.102166",
+    "https://doi.org/10.1148/ryai.230024"
+   ],
+   "refIds": [
+    "loffler2020",
+    "liebl2021",
+    "sekuboyina2021",
+    "wasserthal2023"
+   ],
+   "id": "sp_root_c2",
+   "name": "C2 nerve root",
+   "type": "soft",
+   "layer": "tracts",
+   "file": "assets/spine/sp_root_c2.glb",
+   "colour": {
+    "token": "spRoot",
+    "light": "#BD7738",
+    "dark": "#F88C28"
+   },
+   "category": "root",
+   "level": "C2",
+   "region": "cervical",
+   "schematic": true,
+   "derivation": "Schematic: leaves the lateral wall of the dural sac between the posterior arch of the atlas and the lamina of the axis; its dorsal root ganglion behind the lateral atlantoaxial joint, at its measured size (5.47 mm long, 4.54 mm wide, drawn round in cross-section) with its inner end 3.65 mm from the sac (Li 2025), where the space behind the joint has room for it; then its dorsal ramus back and down over the axis to where the greater occipital nerve turns round the inferior oblique muscle (Lian 2024: 11.5 mm from the canal, 21.3 mm below the upper edge of the atlas's arch). Kept out of the bone as it is drawn and off the schematic vertebral artery; drawn 3 mm thick (not to scale). Its ventral ramus and the muscle are not drawn.",
+   "centroid": {
+    "L": [
+     -27.36,
+     49.29,
+     516.15
+    ],
+    "R": [
+     7.74,
+     47.16,
+     516.57
+    ]
+   }
+  },
+  {
+   "aliases": [],
    "bytes": 18420,
    "dataset": "verse",
    "source": "VerSe whole-spine CT (sub-verse823) with TotalSegmentator segmentations",
@@ -4963,7 +5095,7 @@
   },
   {
    "aliases": [],
-   "bytes": 36304,
+   "bytes": 36544,
    "dataset": "verse",
    "source": "VerSe whole-spine CT (sub-verse823) with TotalSegmentator segmentations",
    "licence": "CC BY-SA 4.0 (VerSe); segmentations made here with TotalSegmentator (Apache-2.0 models) from the same CT",
@@ -4998,7 +5130,7 @@
    "category": "vessel",
    "region": "cervical",
    "schematic": true,
-   "derivation": "Schematic: from the subclavian artery (TotalSegmentator) into the foramen transversarium of C6 (left) and C6 (right), inferred from the foramina's size on this CT; up through the foramina measured on this CT to C1; behind the lateral mass of the atlas and over the groove on its posterior arch (measured surface); then a short way towards the foramen magnum; led round the bone as it is drawn. Drawn 4 mm thick, thinner where the foramen as drawn leaves less room (3.2 mm or more in the foramina, except 2 mm at C2 on the right; 2 mm at C3 on the left; 1.5 mm at C3 on the right) (not to scale).",
+   "derivation": "Schematic: from the subclavian artery (TotalSegmentator) into the foramen transversarium of C6 (left) and C6 (right), inferred from the foramina's size on this CT; up through the foramina measured on this CT to C1; behind the lateral mass of the atlas and over the groove on its posterior arch (measured surface), drawn 2.5 mm higher there so that the C1 root lies beneath it; then a short way towards the foramen magnum; led round the bone as it is drawn. Drawn 4 mm thick, thinner where the foramen as drawn leaves less room (3.2 mm or more in the foramina, except 2 mm at C2 on the right; 2 mm at C3 on the left; 1.5 mm at C3 on the right) (not to scale).",
    "centroid": {
     "L": [
      -26.19,

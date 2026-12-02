@@ -1057,11 +1057,19 @@ its own space (mm from the centre of the L5 vertebral body), except the cranioce
 - **Cervical** (phase 2a): vertebrae C1–C7, discs C2–C3 to C7–T1, canal contents, canal and disc height per level;
   schematic roots C3–C8 by the cervical rule (each above the vertebra of its number, C8 between C7 and T1; Moreno
   2021), through the lower part of foramina found in planes turned 30° forwards (their size is not reported); the
+  C1 and C2 roots, which have no such foramen, each by its own rule and kept off the schematic artery as well as out
+  of the bone (C2: from the sac between the atlas's arch and the axis's lamina to its ganglion behind the lateral
+  atlantoaxial joint, the ganglion at its measured size with its inner end 3.65 mm from the sac after Li 2025, then
+  its dorsal ramus over the axis to where the greater occipital nerve turns, after Lian 2024; its ventral ramus is
+  not drawn. C1: 2 mm thick, from the sac sideways in the artery's groove on the atlas's posterior arch, on the arch
+  and straight below the artery, to the groove's lateral end beside the lateral mass, without a ganglion; the screw
+  tool leaves the C2 root out of its distances, the drilling of C2–C3 counts it); the
   foramina transversaria C1–C7 measured (on the CT's own bone at 200 HU; the drawn bone's smoothing narrows a
   thin-walled foramen, C3's to 12 and 7 mm² against 24 and 18, and the card gives that beside it), and a schematic
   vertebral artery from the subclavian artery through them
   (entry level inferred from their size, C6 on both sides here), behind the lateral mass of the atlas and over the
-  groove on its posterior arch. The neck from TotalSegmentator (common and internal carotids, internal jugular veins,
+  groove on its posterior arch (drawn 2.5 mm higher there, so that the C1 root lies beneath it; below the atlas it
+  is as it was). The neck from TotalSegmentator (common and internal carotids, internal jugular veins,
   trachea, oesophagus, thyroid, larynx, prevertebral muscles, sternocleidomastoids) on two layers of their own,
   shown in this region only and off at first (Layers and cut, or the legend's eye, turns them on).
 - **Cervical screws** (phase 2b): lateral mass screws at C3–C6 by Magerl (offered; Roy-Camille and An are kept in the

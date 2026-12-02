@@ -1277,7 +1277,7 @@
   },
   "drawnDiameter": {
    "L": {
-    "C1": 3.6,
+    "C1": 3.7,
     "C2": 3.7,
     "C3": 2.0,
     "C4": 3.5,
@@ -1778,6 +1778,20 @@
    "C8R": {
     "root": 0.0,
     "ganglion": 0.0
+   },
+   "C2L": {
+    "root": 0.0,
+    "ganglion": 0.0
+   },
+   "C1L": {
+    "root": 0.0
+   },
+   "C2R": {
+    "root": 0.0,
+    "ganglion": 0.0
+   },
+   "C1R": {
+    "root": 0.0
    }
   },
   "ganglionScale": {
@@ -1828,14 +1842,18 @@
    "C7L": 1.0,
    "C7R": 1.0,
    "C8L": 1.0,
-   "C8R": 1.0
+   "C8R": 1.0,
+   "C2L": 1.0,
+   "C2R": 1.0
   },
   "vertebralArtery": {
    "L": {
     "ledRoundMm": 27.9,
     "inBoneMm": 0.69,
+    "liftMm": 2.5,
+    "overGrooveMm": 2.99,
     "diameterAt": {
-     "C1": 3.6,
+     "C1": 3.7,
      "C2": 3.7,
      "C3": 2.0,
      "C4": 3.5,
@@ -1846,6 +1864,8 @@
    "R": {
     "ledRoundMm": 41.9,
     "inBoneMm": 0.86,
+    "liftMm": 2.5,
+    "overGrooveMm": 3.05,
     "diameterAt": {
      "C1": 3.8,
      "C2": 2.0,
@@ -1853,6 +1873,154 @@
      "C4": 3.4,
      "C5": 3.2,
      "C6": 3.9
+    }
+   }
+  },
+  "upperCervicalRoots": {
+   "C1": {
+    "L": {
+     "leavesSac": [
+      -19.77,
+      44.78,
+      529.91
+     ],
+     "medialEnd": [
+      -22.5,
+      45.09,
+      530.06
+     ],
+     "lateralEnd": [
+      -32.84,
+      45.26,
+      527.81
+     ],
+     "medialEndFromMidlineMm": 11.8,
+     "lateralEndFromMidlineMm": 22.2,
+     "groovePointFromMidlineMm": 19.9,
+     "inGrooveMm": 12.4,
+     "lengthMm": 16.2,
+     "sacToGrooveMm": 2.8,
+     "belowSacEndMm": 3.5,
+     "sacWallToArteryMm": 4.64,
+     "roomUnderArteryMm": 2.87,
+     "roomNeededMm": 2.8,
+     "rootToArteryMm": 0.51,
+     "rootToBoneMm": 0.36,
+     "offArchMm": 0.94,
+     "besideArteryMm": 0.21,
+     "arteryAboveMm": 3.56,
+     "behindArchMm": -1.64,
+     "endToGrooveEndMm": 0.0
+    },
+    "R": {
+     "leavesSac": [
+      -1.08,
+      43.34,
+      529.91
+     ],
+     "medialEnd": [
+      0.31,
+      43.14,
+      529.89
+     ],
+     "lateralEnd": [
+      10.96,
+      41.59,
+      529.19
+     ],
+     "medialEndFromMidlineMm": 11.0,
+     "lateralEndFromMidlineMm": 21.7,
+     "groovePointFromMidlineMm": 19.7,
+     "inGrooveMm": 11.8,
+     "lengthMm": 14.8,
+     "sacToGrooveMm": 1.4,
+     "belowSacEndMm": 3.5,
+     "sacWallToArteryMm": 5.54,
+     "roomUnderArteryMm": 2.99,
+     "roomNeededMm": 2.8,
+     "rootToArteryMm": 0.55,
+     "rootToBoneMm": 0.43,
+     "offArchMm": 1.17,
+     "besideArteryMm": 0.19,
+     "arteryAboveMm": 3.58,
+     "behindArchMm": -2.43,
+     "endToGrooveEndMm": 0.0
+    }
+   },
+   "C2": {
+    "L": {
+     "leavesSac": [
+      -19.77,
+      50.53,
+      518.01
+     ],
+     "ganglionCentre": [
+      -26.23,
+      50.33,
+      517.76
+     ],
+     "jointMargin": [
+      -30.55,
+      55.32,
+      517.45
+     ],
+     "ganglionSizeMm": [
+      5.47,
+      4.54
+     ],
+     "ganglionScale": 1.0,
+     "innerEndToSacMm": 3.8,
+     "outerEndToArteryMm": 11.36,
+     "ganglionLateralOfSacMm": 6.4,
+     "ganglionBehindJointMm": 5.0,
+     "ganglionToArteryMm": 10.91,
+     "rootToArteryMm": 8.7,
+     "rootToBoneMm": 0.4,
+     "gonTurn": [
+      -33.58,
+      44.09,
+      504.97
+     ],
+     "gonTurnOffBoneMm": 0.0,
+     "dorsalRamusMm": 14.9,
+     "lengthMm": 28.6
+    },
+    "R": {
+     "leavesSac": [
+      0.36,
+      47.65,
+      518.01
+     ],
+     "ganglionCentre": [
+      6.79,
+      47.93,
+      517.85
+     ],
+     "jointMargin": [
+      9.79,
+      51.91,
+      517.3
+     ],
+     "ganglionSizeMm": [
+      5.47,
+      4.54
+     ],
+     "ganglionScale": 1.0,
+     "innerEndToSacMm": 3.7,
+     "outerEndToArteryMm": 9.63,
+     "ganglionLateralOfSacMm": 6.4,
+     "ganglionBehindJointMm": 4.0,
+     "ganglionToArteryMm": 9.13,
+     "rootToArteryMm": 7.09,
+     "rootToBoneMm": 0.62,
+     "gonTurn": [
+      13.9,
+      43.36,
+      506.53
+     ],
+     "gonTurnOffBoneMm": 0.0,
+     "dorsalRamusMm": 12.9,
+     "lengthMm": 26.7
     }
    }
   }
