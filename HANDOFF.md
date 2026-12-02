@@ -289,6 +289,133 @@ starts at the lateral geniculate body, but its loop reaches only 4 to 5 mm furth
 loading per view, side effects, geometry checks and browser tests in CI, a linter, figure export, isolate and
 per-structure opacity, slices under the cortex, the citation panel, keyboard control of the 3D view.
 
+## The C1 and C2 nerve roots in the cervical region (desktop, 2026-12-01 and 02)
+
+Branch `feat/spine-c1-c2-roots` (off `main` at d131549), **nothing committed, not pushed**. The first of two pull
+requests: the cervical region. The second (the same two roots in the craniocervical junction's own CT) is not started;
+`pipeline/spine_ccj.py` and the junction's files are untouched. Plan, sources (20 open full texts, every fact with its
+place and a checked quote) and the full texts: `.claude/spine-c1c2/PLAN.md`, `SOURCES.md`, `fulltext/` in the main
+checkout; scratch (scripts, logs, screenshots, `PROGRESS.md`, the page texts as drafts in `text-drafts.md`):
+`.claude/spine-c1c2/build/`. Built in two rounds; what follows is the second, after the owner's review of the first
+(2 December: the C1 root "goes pretty dorsally when it should exit laterally"; no ventral stub on C2; the C2 ganglion
+at its measured size). The first round's pictures are in `shots/round1/`.
+
+- **Why their own rules:** C1 and C2 have no intervertebral foramen, so `segment_geometry()` cannot draw them. One
+  function, `upper_cervical_roots(report, course)` in `pipeline/spine_build.py`, called in `main()` after
+  `vertebral_artery()`, which hands it each side's centre line, radius, groove point and the point over the groove
+  (`course`). The roots are led round and pushed clear of one solid, the drawn bone and the artery's tubes together;
+  the checks against the bone use the bone alone. `place_ganglion()` is the old `ganglion()` moved to module level,
+  arithmetic unchanged, with the ganglion's half-axes as an optional argument.
+- **The artery is lifted over the C1 root** (the owner's choice: "Under the artery, lift it"). Over the groove point
+  its surface stood 0.5 mm above the bone (`VA_ON_GROOVE_MM`); it now stands 3.0 mm above it: a 2 mm root
+  (`C1_ROOT_RADIUS`), 0.4 mm to the bone, 0.4 mm to the artery (`VA_KEEP_OFF_MM`) and 0.2 mm of slack
+  (`VA_LIFT_SLACK_MM`: the pinned point gives a little when the path is smoothed). The lift is 2.5 mm, and the points
+  behind the lateral mass, at the dura and beyond are raised by the same (raising the groove point alone left 2.5 mm
+  under the artery further in). **Below the atlas the artery is point for point what it was:** it is built twice, as it
+  was and lifted, and joined at the centre of the C1 foramen (the step there, 0.3 and 0.5 mm, spread over 6 mm,
+  `VA_JOIN_MM`). Lifting by the control points alone resampled the whole spline and changed its thickness in the C2 and
+  C5 foramina and its depth in the bone (1.0 mm on the right, the limit). As built: thickness in the foramina as
+  before except C1 on the left (3.6 → 3.7 mm); in the bone 0.69 and 0.86 mm as before; `placed.vertebralArtery` has
+  `liftMm` 2.5 and `overGrooveMm` 2.99 and 3.05; the shipped mesh differs from the old one only above z 521 (left) and
+  527 (right); its upper end is 2.4 mm higher (it ended above the CT before, too).
+- **The C1 rule** (per side, in the atlas's frame): for each point of the artery's centre line, the top of the
+  posterior arch straight below it (the arch: the atlas's bone more than 12 mm behind its centre, as the artery's rule
+  reads it). The root lies there, 1.4 mm above the bone, from the groove's medial end (going in from the groove point:
+  the last place where the arch lies below the artery and the root has not reached the sac) to its lateral end (going
+  out: the last place where the arch lies below the artery and the artery stands a root and its clearances off the
+  bone; beyond it the artery turns forwards round the lateral mass and lies against it). It starts 1.5 mm inside the
+  sac's wall nearest the medial end (read in the CT's axial slices). 2 mm thick, no ganglion, no rami, nothing behind
+  the arch. The build stops if the gap under the artery falls short anywhere along the groove or the sac's segmentation
+  thins out at the take-off.
+- **The C2 rule** (per side, in the axis's frame): the lateral atlantoaxial joint is the atlas's bone within 2.5 mm of
+  the axis's, more than 8 mm from the midline; its posterior margin the mean of its hindmost tenth. The ganglion is
+  drawn at Li 2025's measured size, 5.47 mm long and 4.54 mm wide, round in cross-section (the third dimension is a
+  drawing choice: Li gives none), its inner end 3.65 mm from the sac's wall (so its centre 6.385 mm), at the nearest
+  place behind the joint's margin (within 10 mm back, 5 mm down, 6 mm up) where the bone leaves it room. The root
+  starts 1.5 mm inside the sac's wall nearest that seat, runs through it to 5 mm beyond the ganglion's centre and
+  then as the dorsal ramus to O, the greater occipital nerve's turn (Lian 2024: 11.5 mm from the canal, 21.3 mm from
+  the upper edge of the atlas's arch; taken as sideways from the canal's edge and down from the arch's top at the
+  artery's groove; O is the hindmost bone of the axis within a root's radius of that place). No ventral ramus.
+- **As built** (left, right; `placed.upperCervicalRoots` in `spine-levels.json`):
+  - C1: in the groove from 11.8 to 22.2 and from 11.0 to 21.7 mm from the midline (the artery's groove point: 19.9 and
+    19.7), 12.4 and 11.8 mm long there, 16.2 and 14.8 mm in all; leaves the sac 2.8 and 1.4 mm from the groove's
+    medial end, 3.5 mm below the end of the sac's segmentation, 4.6 and 5.5 mm from the artery's surface; gap under
+    the artery at least 2.87 and 2.99 mm (2.8 needed); surface 0.51 and 0.55 mm from the artery, 0.36 and 0.43 mm
+    from the bone at the least and 0.94 and 1.17 mm at the most; centre line within 0.21 and 0.19 mm of straight below
+    the artery's; nothing behind the arch's posterior edge (1.6 and 2.4 mm in front of it at the nearest); 0 mm in bone.
+  - C2: ganglion 5.47 × 4.54 mm on both sides (scale 1), 0 mm in bone; inner end 3.8 and 3.7 mm from the sac's
+    nearest voxel (Li 2025: 3.65, 1.9–5.8); outer end 11.4 and 9.6 mm from the schematic artery (Li 2025: 8.41,
+    6.1–12.2); centre 5.0 and 4.0 mm behind the joint's margin; dorsal ramus 14.9 and 12.9 mm; O on the bone, as in the
+    first round 1.9 and 1.4 mm from the C2 pedicle screw's start entry (Lian 2024: 4.23 ± 1.69).
+- **Where the build departs from the plan:** no canal is found for C1 by `G.canal` (it never was), so C1's features
+  are measured about its centroid in its frame, as the artery's groove is; "21.3 mm below the arch at O's own distance
+  from the midline" meets the lateral mass, so the arch's top is taken at the groove point; the ganglion's seat is the
+  nearest place with room behind the joint, not a fixed distance behind its margin; each root starts from the sac's
+  wall nearest its target, not from `lateral_point` (among equal voxels it picked one 5 mm in front of the right
+  ganglion); C1 is drawn in the groove under a lifted artery, not across the arch under its rising limb (the owner's
+  correction); the C1 root is 2 mm thick.
+- **Downstream:** `spine_screw.py`: `sp_root_c1` added at the end of `RISK_IDS`, **the C2 root left out on purpose**
+  (the owner's decision: it lies on the C1 lateral mass screw's entry, where it is moved down or its ganglion
+  sacrificed). Start screws' nearest structures, before → now: C1 lateral mass left: artery 5.18, sac 8.6, internal
+  carotid 10.57 → artery 5.18, C1 root 7.75, sac 8.6; right: sac 4.96, artery 6.74, internal carotid 12.95 → sac 4.96,
+  artery 6.74, C1 root 10.99 (the root takes the third place; no distance to the artery changed). Four distances to
+  the C3 root moved by 0.01 to 0.05 mm (C2 pedicle right 4.42 → 4.46, transarticular left 5.07 → 5.08, C3 Magerl right
+  2.1 → 2.05, C4 Roy-Camille left 5.5 → 5.53): the structures' points are sampled in turn from one random sequence,
+  and the artery's new mesh shifts it. No grade and no test expectation changed. Files of C1, C2, C1–C2, C3 and C4
+  changed. `spine_drill.py`: the cervical root field counts the C2 root (C2–C3's and C3–C4's files changed; C4–C5 to C7–T1 came out 7 to 80 bytes different because the artery's surface is sampled at random over its whole, now different, mesh: they were put back from git with their entries in `spine-drill.json`). `validate()`:
+  roots C1–C8 present and on their own sides; C1 without ganglion records, in the groove (surface within 1.5 mm of
+  the arch), beneath the artery (within 2 mm of straight below, the artery higher), its end at the groove's lateral
+  end, nothing more than 0.5 mm behind the arch, the gap under the artery enough; the artery lifted enough; C2's
+  ganglion behind the joint; the ganglion's two distances printed beside Li 2025's ranges, not forced. Cards
+  (`src/spine/content.ts`, `src/ui/spine-atlas.ts`): statements `c1Root`, `c1Drawn`, `c2Root`, `c2Ganglion`,
+  `c2Drawn`; `cervicalRootRule` narrowed to C3–C7 and C8 (Moreno 2021 writes "From C1 to C7" in a passage on the
+  middle and lower neck); `vaGroove` puts the C1 dorsal ramus between the artery above and the arch below and names
+  Vigo 2020's differing description; the C1 lateral mass note says the C2 root is drawn and not measured to; the C1
+  level card lists both roots, the C2 level card names the C2 root above the axis; the root cards' "How it is drawn
+  here" and "Measured on this CT" are folded parts (`tech`). Seven references added (`citations.json`, `REF_KEYS`):
+  Janjua 2017, Lake 2018, Goel 2015, Li 2025 (key `lic2025`: `li2025` is another paper), Singla 2023, Lian 2024,
+  Jhawar 2016. **The owner accepted the first round's wording; the sentences changed in the second round are drafts**
+  (`c1Drawn`, `c2Drawn`, the two "Measured on this CT" sentences, the two roots' and the artery's Geometry, the
+  Sources page's paragraph on C1 and C2 and one sentence added to its paragraph on the artery).
+- **Shipped meshes:** `node pipeline/compress.mjs spine` rewrites all 96 older GLBs with other bytes (the shipped ones
+  were re-encoded in place by `recompress.mjs` since they were built). Decoded, 90 are identical vertex for vertex and 6
+  differ by their decimation (dural sac, sacrum, left hip, L5–S1 disc, larynx, left prevertebral muscle; none touched
+  by this change), and the manifest's entries differ only in `bytes`. **After a spine rebuild compress only what
+  changed** (`node pipeline/compress.mjs spine sp_root_c1.glb sp_root_c2.glb sp_vertebral_artery.glb`), leave the
+  rest as git has it, then `finalize`. Here: two new GLBs and the artery's.
+- **Tests:** `tests/unit/spine.test.ts` (roots C1–C8 in the manifest's order; C1 without ganglion records; a test of
+  the two roots: sides, off the artery; C1 sideways in the groove, on the arch, below the artery, nothing behind the
+  arch, its end at the groove's lateral end, the artery's lift and the room under it; C2's ganglion at Li 2025's size,
+  behind the joint, its two ends within Li's ranges, no ventral stub; the narrowed rule), `tests/unit/spine-screw.test.ts`
+  (the C2 root is in no level's structures and in no start screw's nearest three, the C1 root is in C1's, the note's
+  wording and references; "no start position has its screw in a nerve root" is unchanged and passes),
+  `tests/e2e/smoke.spec.ts` (the C1 level card lists both roots without Moreno 2021, the two root cards with their
+  folded parts opened by `openFold`, the C2 level card, the artery's card). On the desktop, 2 December, second round:
+  build validation 644/644; `spine_screw.py` all checks passed; tsc clean; eslint 0 errors (799 warnings, none on the
+  new lines); 642 unit tests; 247 browser tests with `CI=1` (picture comparisons skipped).
+- **Seen:** `.claude/spine-c1c2/build/shots/` (from the built site; `-vessels` and `-novessels` pairs): the atlas from
+  above, from above and behind, from behind, obliquely from each side and from each side as one half; the C2 ganglion
+  from low behind on each side, from each side, and with the atlas hidden; the cards; drilling C2–C3; the C1 lateral
+  mass screw's read-out. The C1 root reads as a nerve leaving the sac sideways: it lies along the top of the arch in
+  the groove and ends beside the lateral mass, where the artery turns forwards; with the vessels on, the artery lies
+  over it and only its first millimetres at the sac and its underside show. The C2 ganglion is a small swelling (4.5 mm
+  on a 3 mm root) 3.7 to 3.8 mm out from the sac, under the atlas's arch behind the joint. The vessels layer is off at first,
+  so the C1 root is first seen without the artery it lies under.
+- **On the MacBook and on CI, picture baselines to retake:** `spine-cervical`, `spine-cervical-c5`,
+  `spine-cervical-screw`, `spine-cervical-acdf`, `spine-cervical-transarticular` (`tests/e2e/smoke.spec.ts-snapshots`,
+  darwin and linux).
+- **Left:** the junction view's roots (the second pull request). For the owner: the second round's drafts
+  (`text-drafts.md`); the C1 root is 2 mm thick and the others 3 mm; the C2 ganglion at its measured size is only
+  1.5 mm wider than the 3 mm root it sits on; the artery's upper end, already above the CT's last slice, is 2.4 mm
+  higher; the C1 root now counts among the C1 lateral mass screw's three nearest structures (7.75 and 10.99 mm), in
+  the internal carotid's place; the dorsal ramus of C2 ends 1.4 to 1.9 mm from the C2 pedicle screw's start entry and
+  the screw tool, by decision, says nothing of it; `citations.json`'s `moreno2021` still has no `pmcid` (PMC8668143);
+  the drilling text reads "where the c3 nerve root exits" (`src/ui/spine-drill.ts`, lower case, older than this
+  work); the artery's drawn centre line has sharp turns between samples in its lower part (up to 171° at one point on
+  the left, older than this work, seen while checking the join). `scripts/check-references.ts` (a hand-run check
+  against the network) was not run for the seven new references: they were checked against the PubMed records stored
+  in `.claude/spine-c1c2/fulltext/medline.txt`.
+
 ## The cards' technical parts folded (desktop, 2026-12-01)
 
 Branch `feat/collapsible-technical` (off `main` at 8e1dcfa), **nothing committed, not pushed**. The user's decision:
