@@ -26,7 +26,7 @@ export const REGIONS: SpineRegion[] = [
     // its own CT; its measurements are drawn on its midsagittal CT in the card, and over the bone here
     id: 'ccj', name: 'Craniocervical', title: 'Craniocervical junction', ready: true, levels: [], camera: 'lateral',
     structures: inRegion('ccj'),
-    description: 'The occipital bone around the foramen magnum, C1 to C3 and the spinal canal contents of a second adult CT (a cervical scan; the whole-spine CT ends just above C1), with the junction’s standard measurements taken in its midsagittal plane and compared with published normal values.',
+    description: 'The occipital bone around the foramen magnum, C1 to C3 and the spinal canal contents of a second adult CT (a cervical scan; the whole-spine CT ends just above C1), with the C1 and C2 nerve roots (schematic; no vertebral artery is drawn in this view) and the junction’s standard measurements taken in its midsagittal plane and compared with published normal values.',
   },
   {
     id: 'cervical', name: 'Cervical', title: 'Cervical spine', ready: true, levels: Array.from({ length: 7 }, (_, i) => `C${i + 1}`), camera: 'lateral',

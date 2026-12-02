@@ -289,11 +289,117 @@ starts at the lateral geniculate body, but its loop reaches only 4 to 5 mm furth
 loading per view, side effects, geometry checks and browser tests in CI, a linter, figure export, isolate and
 per-structure opacity, slices under the cortex, the citation panel, keyboard control of the 3D view.
 
+## The C1 and C2 nerve roots in the craniocervical junction view (desktop, 2026-12-02)
+
+Branch `feat/spine-ccj-roots` (off `feat/spine-c1-c2-roots` at d666bc7), **nothing committed, not pushed**. The second
+of the two pull requests: the same two roots in the junction's own CT (VerSe sub-gl090), by the cervical region's rules
+as far as that view allows, **without a vertebral artery** (the owner's decision: none in the junction view for now).
+Scratch (scripts, logs, screenshots, `PROGRESS.md`, the page texts as drafts in `text-drafts.md`):
+`.claude/spine-c1c2/ccj/` in the main checkout.
+
+- **One implementation for both CTs.** `pipeline/spine_build.py`: `upper_roots(scene)` holds the two rules;
+  `UpperScene` is what they are drawn from on one CT (origin, grid, bone labelled from the CT, the bone as drawn, the
+  sac's voxels, the centres of C1 to C3, and where there is one the artery's course). `upper_cervical_roots()` builds
+  the cervical scene exactly as before and calls it; `spine_ccj.root_scene()` builds the junction's and
+  `spine_ccj.roots()` calls it, writes `sp_ccj_root_c1.glb` and `sp_ccj_root_c2.glb` and hands back the manifest items
+  and `placed`. `atlas_groove_point()` is the artery rule's groove point taken out of `vertebral_artery()` (both
+  callers), `c2_root_source()` the C2 source line with two endings, and `drawn_solid()` takes other bones' labels
+  (`extra`: the occipital bone).
+- **The cervical region's output is unchanged, byte for byte.** `scripts/cerv_run.py` runs `vertebral_artery()` and
+  `upper_cervical_roots()` into a scratch folder: with the code at d666bc7 (`logs/cerv_head`) and with the final code
+  (`logs/cerv_final`) the two root GLBs, the artery's GLB, the artery's course and everything the two functions report
+  are identical files (`cmp`), and equal to the raw build's. Two full runs of `spine_build.py`: after the first,
+  `spine-levels.json` and the manifest differ from HEAD only by the junction's note, `ccj.placed` and the two new
+  structures; every raw GLB re-compressed and decoded gives the pattern the first pull request found (94 of 100
+  identical vertex for vertex, the same six differing by their decimation by the same amounts, `logs/cmp_dump.log`),
+  and the three files that pull request compressed (C1 root, C2 root, artery) come out byte-identical; the second run,
+  with the final code, gave all 100 raw GLBs and the three generated files byte-identical to before it
+  (`logs/before_full2/raw.sha`). Shipped: two new GLBs only (`node pipeline/compress.mjs spine sp_ccj_root_c1.glb
+  sp_ccj_root_c2.glb`); the junction's five older raw GLBs and `ccj_midsag.png` are byte-identical after every run.
+- **The junction's scene** (`root_scene`): the block round the atlas that the cervical rule reads (100 x 105 x 110 mm,
+  cut at the CT's top), resampled to 0.5 mm as the junction's bones are meshed; VerSe's labels and the occipital bone
+  (label 40) on it; each bone cut as `mesh_of()` cuts it and joined to one solid (`drawn_solid`), the atlas alone
+  beside it; the bone labelled from the CT with the occiput as its own label (the condyles lie within reach of the
+  atlas's mask); the sac; centres from VerSe's centroid file (`sub-gl090_dir-ax_seg-subreg_ctd.json`).
+- **The C2 rule** is the cervical one unchanged; its "down from the arch's top at the artery's groove" uses the groove
+  point of the artery's rule (the lowest point of the arch's top 10 to 20 mm from the midline), read on the atlas's
+  labelled bone. No distance to an artery is measured.
+- **The C1 rule without an artery: the groove on the bone** (`atlas_groove`). In the atlas's frame, every 0.5 mm from
+  the midline, the top of the atlas's bone behind its centre is read from front to back (columns 1.5 mm wide). Its
+  highest point there is the lateral mass's top; the floor is the surface behind that top that runs level (falls less
+  than 1 mm over the next 2 mm) at least 2 mm (a C1 root's thickness) below it; the foot of the lateral mass's
+  posterior wall is where the surface, coming down from the top, first reaches within 1 mm of the floor's lowest level.
+  The groove is the unbroken run of distances with such a floor that holds the groove point: towards the midline the
+  arch itself is the highest bone and there is no floor; beyond the lateral mass the transverse process is flat. The
+  root lies on the arch midway between the wall's foot and the arch's posterior edge (averaged over 2 mm), from the
+  groove's medial end to its lateral end; from the medial end the line is led straight on towards the midline along the
+  arch's top for as long as the arch lies below it and the root has not reached the sac (as the artery rule finds its
+  medial end), and the root leaves the sac at the wall nearest that place. The build stops if the groove point has no
+  floor. Why this rule: it reads the hollow the sources describe (Jhawar 2016: nerve and artery in a groove on the
+  upper surface of the arch's lateral part), needs no height fixed in millimetres from the atlas's centre
+  (`ARCH_BEHIND` = -12 mm cuts through the groove's floor on this smaller atlas), and its medial edge can be set
+  beside a published figure (Singla 2023, ten cadavers: 17.2 mm right, 16.7 mm left; here 17.5 and 16.0).
+- **The rule on the cervical CT, read-only** (`scripts/cerv_groove.py`, `logs/cerv_groove3.log`): groove 15.0 to 24.5 mm
+  (left) and 16.5 to 27.5 mm (right); the root would lie on the arch from 9.0 to 24.5 and from 11.0 to 27.5 mm, where
+  the root drawn there below the artery runs from 11.8 to 22.2 and from 11.0 to 21.7 mm (medial end -2.8 and 0.0 mm,
+  lateral end +2.3 and +5.8 mm); over the stretch both cover the two centre lines lie 0.6 mm apart on the left (1.2 at
+  the most) and 1.2 mm on the right (2.0). The lateral ends differ by what they are: there the root stops where the
+  schematic artery turns forwards round the lateral mass, here where the bony groove ends. (A first version put the
+  line at the wall's foot: 3.6 and 4.2 mm in front of the cervical root; and one without the straight run to the sac
+  left the sac obliquely backwards.)
+- **As built** (left, right; `ccj.placed` in `spine-levels.json`, mm from the tip of the dens):
+  - C1: on the arch from 12.0 and 11.0 mm to 25.5 and 25.5 mm from the midline, 16.3 and 16.7 mm along its course,
+    19.2 and 19.6 mm in all; the groove 16.0 to 25.5 and 17.5 to 25.5 mm (groove point 19.5 and 19.5), the lateral mass
+    2.1 to 5.9 and 3.3 to 5.3 mm above its floor; leaves the sac 1.6 and 1.5 mm from where it comes onto the arch, 9.5
+    and 10.0 mm below the end of the sac's segmentation; there the sac's wall lies 5.7 and 5.6 mm from the occipital
+    bone and 1.8 and 1.8 mm from the atlas (labelled bone); the root's surface 0.40 and 0.39 mm from the bone at the
+    least, 0.68 and 0.82 mm off the arch at the most, 4.1 and 2.4 mm from the occiput at the least; nothing behind the
+    arch's posterior edge (1.8 and 1.9 mm in front of it); 0 mm in bone.
+  - C2: ganglion 5.47 x 4.54 mm on both sides (scale 1), 0 mm in bone; inner end 3.6 and 3.7 mm from the sac (Li 2025:
+    3.65, 1.9 to 5.8); centre 6.0 and 5.5 mm behind the joint's margin; dorsal ramus 12.5 and 16.7 mm; O on the bone.
+- **What the view now shows of C1's exit:** the root leaves the sac's lateral wall in the gap between the occipital
+  bone and the atlas's posterior arch and runs sideways on the arch. The sac's segmentation reaches two slices above
+  the atlas's top slice and about 10 mm above the take-off. Not shown: the artery over the nerve, the dura as a
+  membrane, the rootlets, the rami.
+- **`validate()`**: `upper_checks()` holds both CTs' roots to the same limits (with or without an artery); for the
+  junction also: the two structures (schematic, sides), in bone at most 0.5 mm, no ganglion on C1, the groove holds its
+  groove point and the root runs through it, the lateral mass at least 2 mm above the floor, clear of the occiput.
+  686 checks (644 before).
+- **Site:** `sp_ccj_root_c1`, `sp_ccj_root_c2` (region `ccj`, category `root`, layer `tracts`, **no `level`**, like the
+  junction's bones: nothing in that view is picked by level). `src/spine/content.ts`: schema `JunctionC1`,
+  `JunctionC2`, `ccj.placed`; statements `ccjC1Drawn`, `ccjC2Drawn` (the cervical C2 text with another ending:
+  `C2_DRAWN`), `grooveMedialEdge` (Singla 2023); `c1Drawn` now points to the craniocervical view for the root's exit.
+  `src/ui/spine-atlas.ts`: `junctionRoot()` (the cards: Course and Ganglion open; "How it is drawn here", "Measured on
+  this CT" folded with `tech`), `c2Measured()` shared by the two C2 cards. `regions.ts` (description), the Sources
+  page (one new paragraph). **The screw and the drilling tools do not run on the junction view** (it has no levels;
+  a link with `lv`, `scr` and `dr` there shows neither; `spine_screw.py` and `spine_drill.py` pick structures by
+  their ids and were not rerun).
+- **All new and changed page sentences are drafts** for the owner: `.claude/spine-c1c2/ccj/text-drafts.md`.
+- **Tests:** `tests/unit/spine.test.ts` (the region's list; a test of the two roots: category, layer and colour as the
+  cervical ones, no level, nothing measured against an artery, no vertex inside the occiput, the atlas, the axis or C3
+  as shipped, C1 sideways through the groove, off the sac sideways, between occiput and atlas, the C2 ganglion at Li
+  2025's size behind the joint, the texts), `tests/e2e/smoke.spec.ts` (the two roots listed, no vessel, no screw and
+  no drilling, the two cards with their folded parts opened by `openFold`, the cervical C1 card's pointer).
+  On the desktop, 2 December: build validation 686/686; tsc clean; eslint 0 errors (799 warnings as before, none on
+  the new lines); 643 unit tests; 248 browser tests with `CI=1` (picture comparisons skipped).
+- **Seen:** `.claude/spine-c1c2/ccj/shots/` (from the built site): the view from behind, from above and behind and from
+  above with and without the occiput, from each side, obliquely from behind, close on each C1 root and its exit, the
+  C2 ganglia with and without the atlas, the two cards, the view's card. The C1 root reads as a nerve leaving the sac
+  sideways between the occiput and the arch, lying along the arch's top and turning forwards round the back of the
+  lateral mass at its lateral end. `shots/pass1/` is the first look (line at the wall's foot).
+- **On the MacBook and on CI, picture baseline to retake:** `spine-ccj` (`tests/e2e/smoke.spec.ts-snapshots`, darwin
+  and linux). No other picture shows the junction.
+- **Left, for the owner:** the drafts; the C1 root runs to the end of the bony groove (25.5 mm), where it turns
+  forwards round the lateral mass, while the cervical one stops where the schematic artery turns (22 mm): if the two
+  should end alike, either can be changed; the sac on this CT is TotalSegmentator's canal contents and is as wide as
+  the canal, so "from the sac" starts at the canal's wall; a schematic artery for this view (the plan's J2) is not
+  built; the root cards of this view have no `level`, so their heading reads "Root".
+
 ## The C1 and C2 nerve roots in the cervical region (desktop, 2026-12-01 and 02)
 
-Branch `feat/spine-c1-c2-roots` (off `main` at d131549), **nothing committed, not pushed**. The first of two pull
-requests: the cervical region. The second (the same two roots in the craniocervical junction's own CT) is not started;
-`pipeline/spine_ccj.py` and the junction's files are untouched. Plan, sources (20 open full texts, every fact with its
+Branch `feat/spine-c1-c2-roots` (off `main` at d131549), pushed as pull request 64. The first of two pull
+requests: the cervical region. The second (the same two roots in the craniocervical junction's own CT) is the section
+above this one. Plan, sources (20 open full texts, every fact with its
 place and a checked quote) and the full texts: `.claude/spine-c1c2/PLAN.md`, `SOURCES.md`, `fulltext/` in the main
 checkout; scratch (scripts, logs, screenshots, `PROGRESS.md`, the page texts as drafts in `text-drafts.md`):
 `.claude/spine-c1c2/build/`. Built in two rounds; what follows is the second, after the owner's review of the first
@@ -404,7 +510,7 @@ at its measured size). The first round's pictures are in `shots/round1/`.
 - **On the MacBook and on CI, picture baselines to retake:** `spine-cervical`, `spine-cervical-c5`,
   `spine-cervical-screw`, `spine-cervical-acdf`, `spine-cervical-transarticular` (`tests/e2e/smoke.spec.ts-snapshots`,
   darwin and linux).
-- **Left:** the junction view's roots (the second pull request). For the owner: the second round's drafts
+- **Left:** (the junction view's roots: done, the section above.) For the owner: the second round's drafts
   (`text-drafts.md`); the C1 root is 2 mm thick and the others 3 mm; the C2 ganglion at its measured size is only
   1.5 mm wider than the 3 mm root it sits on; the artery's upper end, already above the CT's last slice, is 2.4 mm
   higher; the C1 root now counts among the C1 lateral mass screw's three nearest structures (7.75 and 10.99 mm), in

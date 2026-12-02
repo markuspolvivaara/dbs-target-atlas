@@ -1257,6 +1257,72 @@ test('spine: craniocervical junction — its own CT, the measurements on its mid
   expect(g.errors).toEqual([]);
 });
 
+test('spine: craniocervical junction — its C1 and C2 roots: listed, their cards with the folded parts, no artery, no screw and no drilling', async ({ page }) => {
+  const g = guard(page);
+  await page.goto('./spine/#/atlas?r=ccj');
+  await settle(page);
+  // the two roots are listed with the view's structures; no vessel is (no vertebral artery is drawn in this view)
+  const c1 = page.locator('.sb-item[data-id="sp_ccj_root_c1"]'), c2 = page.locator('.sb-item[data-id="sp_ccj_root_c2"]');
+  await expect(c1).toHaveText('C1 nerve root (junction CT)');
+  await expect(c2).toHaveText('C2 nerve root (junction CT)');
+  await expect(page.locator('.sb-item[data-id="sp_vertebral_artery"]')).toHaveCount(0);
+  await expect(page.locator('.list-head', { hasText: 'Nerve roots (schematic) (2)' })).toBeVisible();
+  await expect(page.getByText('no vertebral artery is drawn in this view').first()).toBeVisible();
+  // the view has no levels: neither the virtual screw nor the drilling is offered
+  await expect(page.locator('.level-chips')).toHaveCount(0);
+  await expect(page.locator('.screw-panel')).toHaveCount(0);
+  await expect(page.locator('.drill-panel')).toHaveCount(0);
+  // the C1 root's card: the nerve's course open, how it is drawn here and what was measured folded
+  await c1.click();
+  const card = page.locator('.card.sel');
+  await expect(card.locator('h2')).toHaveText('C1 nerve root (junction CT)');
+  await expect(card.locator('.schematic-note')).toBeVisible();
+  await expect(card).toContainText('suboccipital nerve');
+  await expect(card).toContainText('Lake 2018');
+  await expect(card).not.toContainText('Take-off');
+  await expect(card).not.toContainText('Moreno 2021');
+  await openFold(card, 'How it is drawn here');
+  await expect(card.locator('[data-fold-body="how-drawn"]')).toBeVisible();
+  await expect(card.locator('[data-fold-body="how-drawn"]')).toContainText('between the occipital bone above and the atlas’s posterior arch below');
+  await expect(card.locator('[data-fold-body="how-drawn"]')).toContainText('No vertebral artery is drawn in this view, so the groove is found on the bone alone');
+  await expect(card.locator('[data-fold-body="how-drawn"]')).not.toContainText('2.5 mm higher');
+  await openFold(card, 'Measured on this CT');
+  await expect(card.locator('[data-fold-body="measured"]')).toBeVisible();
+  await expect(card.locator('[data-fold-body="measured"]')).toContainText('from the occipital bone above');
+  await expect(card.locator('[data-fold-body="measured"]')).toContainText('Singla 2023');
+  await expect(card.locator('[data-fold-body="measured"]')).not.toContainText('artery’s,');
+  await openFold(card, 'Geometry');
+  await expect(card.locator('[data-fold-body="geometry"]')).toContainText('is not drawn in this view');
+  await expect.poll(() => new URL(page.url()).hash).toContain('sel=sp_ccj_root_c1');
+  // the C2 root's card, by its link
+  await page.goto('./spine/#/atlas?r=ccj&sel=sp_ccj_root_c2');
+  await settle(page);
+  await expect(card.locator('h2')).toHaveText('C2 nerve root (junction CT)');
+  await expect(card).toContainText('behind the lateral atlantoaxial joint');
+  await expect(card).toContainText('Janjua 2017');
+  await expect(card).toContainText('Li 2025');
+  await expect(card).not.toContainText('the screw tool does not measure the distance to them');
+  await openFold(card, 'How it is drawn here');
+  await expect(card.locator('[data-fold-body="how-drawn"]')).toContainText('Lian 2024');
+  await expect(card.locator('[data-fold-body="how-drawn"]')).toContainText('the ventral ramus, the muscle and the vertebral artery are not drawn in this view');
+  await openFold(card, 'Measured on this CT');
+  await expect(card.locator('[data-fold-body="measured"]')).toContainText('No vertebral artery is drawn in this view');
+  await expect(card.locator('[data-fold-body="measured"]')).not.toContainText('from the schematic artery');
+  // a link that asks for a level, a screw and drilling here gets none of them
+  await page.goto('./spine/#/atlas?r=ccj&lv=C1&scr=c1lm~L~15~0~28~3.5~0~0&dr=1');
+  await settle(page);
+  await expect(page.locator('.screw-panel')).toHaveCount(0);
+  await expect(page.locator('.drill-panel')).toHaveCount(0);
+  await expect(page.locator('.card.ccj')).toContainText('Measurements in the midsagittal plane');
+  // the cervical C1 root's card points here for the root's exit
+  await page.goto('./spine/#/atlas?r=cervical&lv=C1&sel=sp_root_c1');
+  await settle(page);
+  await openFold(card, 'How it is drawn here');
+  await expect(card.locator('[data-fold-body="how-drawn"]')).toContainText('the craniocervical view, from another CT that reaches the occipital bone, shows it');
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
 test('spine: thoracic region — levels, the root and the rib-head note on the level card', async ({ page }) => {
   const g = guard(page);
   await page.goto('./spine/#/atlas?r=lumbar');
