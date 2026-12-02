@@ -80,6 +80,27 @@ function approachCamera(g: LevelGeom, deg: number, side: 'L' | 'R'): SpineState[
 }
 
 /** A measurement's value on the junction's CT, as the card gives it. */
+/** one side of the C2 root as drawn, as far as the cervical view and the junction's share it (the junction has no
+ * schematic artery, so no distance to one) */
+interface C2Side { ganglionScale: number; ganglionSizeMm: [number, number]; innerEndToSacMm: number; outerEndToArteryMm?: number; ganglionBehindJointMm: number; dorsalRamusMm: number }
+
+/** The C2 root's "Measured on this CT" sentence, for the cervical view and for the junction's (where no artery is
+ * drawn: the ganglion's distance from one is left out and the sentence says so). */
+function c2Measured(u: { L: C2Side; R: C2Side }): string {
+  const lr = (l: number, r: number) => `${fmtMm(l)} and ${fmtMm(r)} mm`;
+  const pct = (x: number) => `${Math.round(100 * x)}%`;
+  const al = u.L.outerEndToArteryMm, ar = u.R.outerEndToArteryMm;
+  return 'As drawn, left and right: the ganglion is '
+    + (u.L.ganglionScale >= 1 && u.R.ganglionScale >= 1 ? `${u.L.ganglionSizeMm[0]} × ${u.L.ganglionSizeMm[1]} mm on both sides (its measured size)`
+      : `${u.L.ganglionSizeMm[0]} × ${u.L.ganglionSizeMm[1]} mm and ${u.R.ganglionSizeMm[0]} × ${u.R.ganglionSizeMm[1]} mm (${pct(u.L.ganglionScale)} and ${pct(u.R.ganglionScale)} of its measured size, to fit the space as drawn)`)
+    + `. Its inner end lies ${lr(u.L.innerEndToSacMm, u.R.innerEndToSacMm)} from the nearest point of the dural sac’s segmentation (Li 2025: 3.65 mm, `
+    + '1.9–5.8)'
+    + (al !== undefined && ar !== undefined ? ` and its outer end ${lr(al, ar)} from the schematic artery (Li 2025: 8.41 mm, 6.1–12.2)` : '')
+    + `; its centre lies ${lr(u.L.ganglionBehindJointMm, u.R.ganglionBehindJointMm)} behind the joint’s posterior margin. From where it turns back, the dorsal ramus is drawn `
+    + `${lr(u.L.dorsalRamusMm, u.R.dorsalRamusMm)} long.`
+    + (al !== undefined && ar !== undefined ? '' : ' No vertebral artery is drawn in this view, so the ganglion’s distance from one is not measured here.');
+}
+
 function ccjValue(x: CcjMeasure): string {
   const v = CCJ.measurements[x.id];
   if (x.unit === '°') return `${Math.round(v)}°`;
@@ -801,10 +822,43 @@ export class SpineAtlasPage {
         ...tech('source', 'Source', h('dd', {}, `${st.source}. `, h('a', { href: '#/credits' }, 'Licence and attribution')))));
   }
 
+  /** The junction view's C1 and C2 root cards: the cervical cards' statements on the nerves, and this view's own
+   * "how it is drawn" and what was measured of each root as drawn on this CT (pipeline/spine_ccj.py roots; no
+   * vertebral artery is drawn in this view). */
+  private junctionRoot(id: string): HTMLElement[] {
+    const out: HTMLElement[] = [];
+    const add = (dt: string, ...dd: (Element | string | null)[]) => out.push(h('dt', {}, dt), h('dd', {}, ...dd));
+    const lr = (l: number, r: number) => `${fmtMm(l)} and ${fmtMm(r)} mm`;
+    const roots = CCJ.placed.upperCervicalRoots;
+    if (id === 'sp_ccj_root_c1') {
+      const u = roots.C1;
+      add('Course', this.stmt(STATEMENTS.c1Root));
+      out.push(...tech('how-drawn', 'How it is drawn here', h('dd', {}, this.stmt(STATEMENTS.ccjC1Drawn))));
+      out.push(...tech('measured', 'Measured on this CT', h('dd', {}, h('p', {},
+        `As drawn, left and right: the root leaves the sac ${lr(u.L.belowSacEndMm, u.R.belowSacEndMm)} below the end of the sac’s segmentation; `
+        + `there the sac’s wall lies ${lr(u.L.exitToOcciputMm, u.R.exitToOcciputMm)} from the occipital bone above and `
+        + `${lr(u.L.exitToAtlasMm, u.R.exitToAtlasMm)} from the atlas below (to the bone as labelled on the CT). The root lies on the arch from `
+        + `${fmtMm(u.L.medialEndFromMidlineMm)} to ${fmtMm(u.L.lateralEndFromMidlineMm)} mm from the midline on the left and from `
+        + `${fmtMm(u.R.medialEndFromMidlineMm)} to ${fmtMm(u.R.lateralEndFromMidlineMm)} mm on the right, ${lr(u.L.inGrooveMm, u.R.inGrooveMm)} along its course. `
+        + `The groove as the bone shows it runs from ${fmtMm(u.L.grooveFromMidlineMm[0])} to ${fmtMm(u.L.grooveFromMidlineMm[1])} mm from the midline on the left `
+        + `and from ${fmtMm(u.R.grooveFromMidlineMm[0])} to ${fmtMm(u.R.grooveFromMidlineMm[1])} mm on the right; along it the lateral mass stands `
+        + `${fmtMm(u.L.grooveWallMm[0])}–${fmtMm(u.L.grooveWallMm[1])} mm above its floor on the left and ${fmtMm(u.R.grooveWallMm[0])}–${fmtMm(u.R.grooveWallMm[1])} mm `
+        + `on the right. The root’s surface lies at most ${lr(u.L.offArchMm, u.R.offArchMm)} off the arch and at least `
+        + `${lr(u.L.rootToOcciputMm, u.R.rootToOcciputMm)} from the occipital bone.`), this.stmt(STATEMENTS.grooveMedialEdge))));
+    } else {
+      add('Course', this.stmt(STATEMENTS.c2Root));
+      add('Ganglion', this.stmt(STATEMENTS.c2Ganglion));
+      out.push(...tech('how-drawn', 'How it is drawn here', h('dd', {}, this.stmt(STATEMENTS.ccjC2Drawn))));
+      out.push(...tech('measured', 'Measured on this CT', h('dd', {}, h('p', {}, c2Measured(roots.C2)))));
+    }
+    return out;
+  }
+
   /** Sourced statements and measurements for a structure's card. */
   private extra(id: string, category: string, level?: string): HTMLElement[] {
     const out: HTMLElement[] = [];
     const add = (dt: string, ...dd: (Element | string | null)[]) => out.push(h('dt', {}, dt), h('dd', {}, ...dd));
+    if (id === 'sp_ccj_root_c1' || id === 'sp_ccj_root_c2') return this.junctionRoot(id);
     const thoracic = (level ?? '').startsWith('T');
     const cervical = (level ?? '').startsWith('C');
     // a root's function (radiculopathy, and for L1-S1 the ISNCSCI worksheet), on the side of a herniation chosen for it
@@ -832,19 +886,11 @@ export class SpineAtlasPage {
     }
     if (category === 'root' && level === 'C2') {
       const u = PLACED.upperCervicalRoots.C2;
-      const pct = (x: number) => `${Math.round(100 * x)}%`;
       add('Course', this.stmt(STATEMENTS.c2Root));
       add('Ganglion', this.stmt(STATEMENTS.c2Ganglion));
       add('C1 lateral mass screw', this.stmt(TECHNIQUES.c1lm.note!));
       out.push(...tech('how-drawn', 'How it is drawn here', h('dd', {}, this.stmt(STATEMENTS.c2Drawn))));
-      out.push(...tech('measured', 'Measured on this CT', h('dd', {}, h('p', {},
-        'As drawn, left and right: the ganglion is '
-        + (u.L.ganglionScale >= 1 && u.R.ganglionScale >= 1 ? `${u.L.ganglionSizeMm[0]} × ${u.L.ganglionSizeMm[1]} mm on both sides (its measured size)`
-          : `${u.L.ganglionSizeMm[0]} × ${u.L.ganglionSizeMm[1]} mm and ${u.R.ganglionSizeMm[0]} × ${u.R.ganglionSizeMm[1]} mm (${pct(u.L.ganglionScale)} and ${pct(u.R.ganglionScale)} of its measured size, to fit the space as drawn)`)
-        + `. Its inner end lies ${lr(u.L.innerEndToSacMm, u.R.innerEndToSacMm)} from the nearest point of the dural sac’s segmentation (Li 2025: 3.65 mm, `
-        + `1.9–5.8) and its outer end ${lr(u.L.outerEndToArteryMm, u.R.outerEndToArteryMm)} from the schematic artery (Li 2025: 8.41 mm, 6.1–12.2); its centre lies `
-        + `${lr(u.L.ganglionBehindJointMm, u.R.ganglionBehindJointMm)} behind the joint’s posterior margin. From where it turns back, the dorsal ramus is drawn `
-        + `${lr(u.L.dorsalRamusMm, u.R.dorsalRamusMm)} long.`))));
+      out.push(...tech('measured', 'Measured on this CT', h('dd', {}, h('p', {}, c2Measured(u)))));
     }
     if (category === 'root' && cervical && !upper) {
       add('Exit', this.stmt(STATEMENTS.cervicalRootRule));

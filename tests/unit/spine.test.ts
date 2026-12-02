@@ -546,11 +546,12 @@ describe('cervical region (phase 2a)', () => {
 });
 
 describe('spine craniocervical junction (its own CT)', () => {
-  it('is a region of its own: the occiput, C1-C3 and the canal contents, nothing of the whole-spine CT, not even ghosted', () => {
+  it('is a region of its own: the occiput, C1-C3, the canal contents and its two roots, nothing of the whole-spine CT, not even ghosted', () => {
     const r = REGION.get('ccj')!;
     expect(r.ready).toBe(true);
-    expect(r.levels).toEqual([]);
-    expect([...r.structures].sort()).toEqual(['sp_ccj_c1', 'sp_ccj_c2', 'sp_ccj_c3', 'sp_ccj_dural_sac', 'sp_ccj_occiput']);
+    expect(r.levels).toEqual([]);     // (no level, so no virtual screw and no drilling in this view)
+    expect([...r.structures].sort()).toEqual(['sp_ccj_c1', 'sp_ccj_c2', 'sp_ccj_c3', 'sp_ccj_dural_sac', 'sp_ccj_occiput', 'sp_ccj_root_c1', 'sp_ccj_root_c2']);
+    expect(r.description).toMatch(/C1 and C2 nerve roots \(schematic; no vertebral artery is drawn in this view\)/);
     const p = spinePlan({ ...defaultSpineState(), region: 'ccj' });
     for (const st of SP_MANIFEST.structures) expect(p.looks.get(st.id), st.id).toBe(r.structures.includes(st.id) ? 'primary' : 'hidden');
     // and the junction is never drawn with the other regions
@@ -582,6 +583,91 @@ describe('spine craniocervical junction (its own CT)', () => {
     for (const k of ['bdi', 'bai']) expect(normal[k].text, k).toMatch(/Harris’s limit on radiographs.*12 mm or less/);
     expect(normal.cca.refIds).toEqual(['fidan2026', 'botelho2013']);
     expect(CCJ.image.file).toBe('assets/spine/ccj_midsag.png');
+  });
+
+  it('its C1 and C2 roots are the cervical region\'s, drawn by the same rules without an artery: C1 sideways in the groove found on the bone, leaving between the occiput and the atlas; the C2 ganglion at its measured size behind the joint', async () => {
+    // (pipeline/spine_ccj.py roots -> spine_build.upper_roots: one implementation for both CTs; no vertebral artery is
+    // drawn in this view, the owner's decision of 2 December 2026)
+    const R = CCJ.placed.upperCervicalRoots;
+    const bones = await Promise.all(['sp_ccj_occiput', 'sp_ccj_c1', 'sp_ccj_c2', 'sp_ccj_c3'].map((id) => meshSoup(SP.get(id)!.file)));
+    for (const lv of ['C1', 'C2'] as const) {
+      const st = SP.get(`sp_ccj_root_${lv.toLowerCase()}`)!, cerv = SP.get(`sp_root_${lv.toLowerCase()}`)!;
+      expect(st.schematic, lv).toBe(true);
+      expect([st.category, st.layer, st.colour.token, st.region], lv).toEqual([cerv.category, cerv.layer, cerv.colour.token, 'ccj']);
+      expect(st.level, lv).toBeUndefined();        // (as the junction's bones: nothing here is picked by level)
+      expect(st.name, lv).toBe(`${lv} nerve root (junction CT)`);
+      expect(st.derivation, lv).toMatch(/vertebral artery.* not drawn/);
+      const m = await nodeMeans(st.file);
+      expect(m.L[0], lv).toBeLessThan(0);
+      expect(m.R[0], lv).toBeGreaterThan(0);
+      const u = R[lv];
+      expect(u.L.leavesSac[0], lv).toBeLessThan(u.R.leavesSac[0]);
+      expect(m.L[0], lv).toBeLessThan(u.L.leavesSac[0] + 1);
+      expect(m.R[0], lv).toBeGreaterThan(u.R.leavesSac[0] - 1);
+      for (const sd of ['L', 'R'] as const) {
+        // nothing is measured against an artery here, and each root lies out of the bone as drawn
+        for (const k of ['rootToArteryMm', 'outerEndToArteryMm', 'roomUnderArteryMm', 'besideArteryMm']) expect(u[sd], `${lv}${sd}`).not.toHaveProperty(k);
+        expect(CCJ.placed.rootInBoneMm[`${lv}${sd}`].root, `${lv}${sd}`).toBeLessThanOrEqual(0.5);
+        expect(u[sd].rootToBoneMm, `${lv}${sd}`).toBeGreaterThanOrEqual(0);
+      }
+      // and out of the bones as they are shipped: no vertex of a root inside the occiput, the atlas, the axis or C3
+      const soup = await meshSoup(st.file);
+      for (const b of bones) expect(pointsInside(soup.P, b.P, b.T), lv).toBe(0);
+    }
+    expect(CCJ.placed.rootInBoneMm.C1L.ganglion).toBeUndefined();
+    expect(CCJ.placed.ganglionScale).not.toHaveProperty('C1L');
+    const z = async (id: string) => (await nodeMeans(SP.get(id)!.file)).L[2];
+    expect(await z('sp_ccj_root_c1')).toBeGreaterThan(await z('sp_ccj_root_c2'));
+    for (const sd of ['L', 'R'] as const) {
+      const c1 = R.C1[sd], c2 = R.C2[sd];
+      // the C1 root runs sideways in the groove as the bone shows it: the groove holds the point the artery's rule
+      // takes on the arch, the lateral mass stands at least a root's thickness (2 mm) above its floor all along it,
+      // the root lies on the arch with nothing of it behind the arch's posterior edge and ends at the groove's end
+      const [g0, g1] = c1.grooveFromMidlineMm;
+      expect(g1 - g0, sd).toBeGreaterThan(5);
+      expect(g0, sd).toBeLessThanOrEqual(c1.groovePointFromMidlineMm);
+      expect(g1, sd).toBeGreaterThanOrEqual(c1.groovePointFromMidlineMm);
+      expect(c1.grooveWallMm[0], sd).toBeGreaterThanOrEqual(2);
+      // it comes off the sac sideways onto the arch, medial of the groove, and runs through the groove to its end
+      expect(c1.medialEndFromMidlineMm, sd).toBeLessThanOrEqual(g0);
+      expect(c1.lateralEndFromMidlineMm, sd).toBe(g1);
+      expect(c1.sacToGrooveMm, sd).toBeLessThan(3);
+      expect(Math.abs(c1.medialEnd[1] - c1.leavesSac[1]), sd).toBeLessThan(1.5);    // (off the sac sideways, not backwards)
+      expect(Math.abs(c1.lateralEnd[0] - c1.leavesSac[0]), sd).toBeGreaterThan(8);
+      expect(c1.lateralEnd[1] - c1.leavesSac[1], sd).toBeGreaterThan(-1);           // (nothing of its course runs back
+      expect(c1.lateralEnd[1] - c1.leavesSac[1], sd).toBeLessThan(6);               // over the arch; it ends further forward)
+      expect(c1.offArchMm, sd).toBeLessThanOrEqual(1.5);
+      expect(c1.behindArchMm, sd).toBeLessThanOrEqual(0.5);
+      expect(c1.endToGrooveEndMm, sd).toBeLessThanOrEqual(1.5);
+      // Singla 2023's ten cadavers: the groove's medial edge 17.2 (right) and 16.7 mm (left) from the midline
+      expect(Math.abs(g0 - 17), sd).toBeLessThan(3);
+      // this CT reaches the occipital bone: the root leaves the sac between the occiput above and the atlas below,
+      // below the opisthion, where the sac's segmentation is still whole, and stays clear of the occiput
+      expect(c1.belowSacEndMm, sd).toBeGreaterThan(3);
+      expect(c1.exitToOcciputMm, sd).toBeGreaterThan(0);
+      expect(c1.exitToAtlasMm, sd).toBeGreaterThan(0);
+      expect(c1.rootToOcciputMm, sd).toBeGreaterThan(0.4);
+      expect(c1.leavesSac[2], sd).toBeLessThan(CCJ.landmarks.opisthion[2]);
+      // the C2 ganglion at Li 2025's measured size behind the joint, its inner end within Li's range from the sac
+      expect(c2.ganglionSizeMm, sd).toEqual([5.47, 4.54]);
+      expect(c2.ganglionScale, sd).toBe(CCJ.placed.ganglionScale[`C2${sd}`]);
+      expect(c2.ganglionBehindJointMm, sd).toBeGreaterThan(0);
+      expect(c2.innerEndToSacMm, sd).toBeGreaterThanOrEqual(1.9);
+      expect(c2.innerEndToSacMm, sd).toBeLessThanOrEqual(5.8);
+      expect(c2.gonTurnOffBoneMm, sd).toBeLessThanOrEqual(3);
+      expect(c2.gonTurn[2], sd).toBeLessThan(c2.ganglionCentre[2]);       // the dorsal ramus runs down
+      expect(c2.gonTurn[1], sd).toBeLessThan(c2.ganglionCentre[1]);       // and back
+    }
+    // the texts: each view says what it shows of the C1 root's exit and of the artery
+    expect(STATEMENTS.ccjC1Drawn.text).toMatch(/between the occipital bone above and the atlas’s posterior arch below/);
+    expect(STATEMENTS.ccjC1Drawn.text).toMatch(/No vertebral artery is drawn in this view, so the groove is found on the bone alone/);
+    expect(STATEMENTS.c1Drawn.text).toMatch(/is not shown here; the craniocervical view, from another CT that reaches the occipital bone, shows it\.$/);
+    expect(STATEMENTS.ccjC2Drawn.text).toMatch(/the ventral ramus, the muscle and the vertebral artery are not drawn in this view\.$/);
+    expect(STATEMENTS.c2Drawn.text).toMatch(/is a drawing choice; the ventral ramus and the muscle are not drawn\.$/);
+    // (the two views' C2 texts are one text with two endings)
+    expect(STATEMENTS.ccjC2Drawn.text.slice(0, 600)).toBe(STATEMENTS.c2Drawn.text.slice(0, 600));
+    expect(STATEMENTS.grooveMedialEdge.refIds).toEqual(['singla2023']);
+    expect(CCJ.note).toMatch(/no vertebral artery is drawn in this view/);
   });
 
   it('the measurement shown is in the link, and only in the junction', () => {

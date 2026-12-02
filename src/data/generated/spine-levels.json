@@ -1428,7 +1428,7 @@
     141.0
    ]
   },
-  "note": "The craniocervical junction comes from a second adult CT of the VerSe dataset (a cervical scan, 0.27 x 0.27 x 1.25 mm), not the whole-spine CT of the other regions, whose field of view ends just above C1. Coordinates are millimetres from the tip of the dens. C1-C3: CT surfaces within reach of VerSe's hand-corrected masks; the occipital bone (cut 50 mm around the foramen magnum) and the canal contents: TotalSegmentator segmentations of the same CT.",
+  "note": "The craniocervical junction comes from a second adult CT of the VerSe dataset (a cervical scan, 0.27 x 0.27 x 1.25 mm), not the whole-spine CT of the other regions, whose field of view ends just above C1. Coordinates are millimetres from the tip of the dens. C1-C3: CT surfaces within reach of VerSe's hand-corrected masks; the occipital bone (cut 50 mm around the foramen magnum) and the canal contents: TotalSegmentator segmentations of the same CT. The C1 and C2 nerve roots are schematic, drawn by the cervical region's rules on this CT's bone; no vertebral artery is drawn in this view.",
   "image": {
    "file": "assets/spine/ccj_midsag.png",
    "width": 425,
@@ -1437,6 +1437,180 @@
    "left": 30.0,
    "top": 28.0,
    "slab": 2.0
+  },
+  "placed": {
+   "rootInBoneMm": {
+    "C2L": {
+     "root": 0.0,
+     "ganglion": 0.0
+    },
+    "C1L": {
+     "root": 0.0
+    },
+    "C2R": {
+     "root": 0.0,
+     "ganglion": 0.0
+    },
+    "C1R": {
+     "root": 0.0
+    }
+   },
+   "ganglionScale": {
+    "C2L": 1.0,
+    "C2R": 1.0
+   },
+   "upperCervicalRoots": {
+    "C1": {
+     "L": {
+      "leavesSac": [
+       -9.94,
+       -22.48,
+       -6.65
+      ],
+      "medialEnd": [
+       -11.41,
+       -22.8,
+       -7.19
+      ],
+      "lateralEnd": [
+       -24.98,
+       -16.64,
+       -7.25
+      ],
+      "medialEndFromMidlineMm": 12.0,
+      "lateralEndFromMidlineMm": 25.5,
+      "groovePointFromMidlineMm": 19.5,
+      "inGrooveMm": 16.3,
+      "lengthMm": 19.2,
+      "sacToGrooveMm": 1.6,
+      "belowSacEndMm": 9.5,
+      "rootToBoneMm": 0.4,
+      "offArchMm": 0.68,
+      "behindArchMm": -1.83,
+      "endToGrooveEndMm": 0.0,
+      "grooveFromMidlineMm": [
+       16.0,
+       25.5
+      ],
+      "grooveWallMm": [
+       2.1,
+       5.9
+      ],
+      "rootToOcciputMm": 4.1,
+      "exitToOcciputMm": 5.7,
+      "exitToAtlasMm": 1.8
+     },
+     "R": {
+      "leavesSac": [
+       10.53,
+       -21.48,
+       -7.15
+      ],
+      "medialEnd": [
+       11.6,
+       -22.5,
+       -7.0
+      ],
+      "lateralEnd": [
+       25.99,
+       -16.17,
+       -9.23
+      ],
+      "medialEndFromMidlineMm": 11.0,
+      "lateralEndFromMidlineMm": 25.5,
+      "groovePointFromMidlineMm": 19.5,
+      "inGrooveMm": 16.7,
+      "lengthMm": 19.6,
+      "sacToGrooveMm": 1.5,
+      "belowSacEndMm": 10.0,
+      "rootToBoneMm": 0.39,
+      "offArchMm": 0.82,
+      "behindArchMm": -1.89,
+      "endToGrooveEndMm": 0.0,
+      "grooveFromMidlineMm": [
+       17.5,
+       25.5
+      ],
+      "grooveWallMm": [
+       3.3,
+       5.3
+      ],
+      "rootToOcciputMm": 2.4,
+      "exitToOcciputMm": 5.6,
+      "exitToAtlasMm": 1.8
+     }
+    },
+    "C2": {
+     "L": {
+      "leavesSac": [
+       -12.94,
+       -12.46,
+       -19.62
+      ],
+      "ganglionCentre": [
+       -19.19,
+       -12.44,
+       -19.45
+      ],
+      "jointMargin": [
+       -19.4,
+       -6.8,
+       -16.57
+      ],
+      "ganglionSizeMm": [
+       5.47,
+       4.54
+      ],
+      "ganglionScale": 1.0,
+      "innerEndToSacMm": 3.6,
+      "ganglionLateralOfSacMm": 6.0,
+      "ganglionBehindJointMm": 6.0,
+      "rootToBoneMm": 0.36,
+      "gonTurn": [
+       -25.31,
+       -16.14,
+       -29.94
+      ],
+      "gonTurnOffBoneMm": 0.0,
+      "dorsalRamusMm": 12.5,
+      "lengthMm": 26.0
+     },
+     "R": {
+      "leavesSac": [
+       12.02,
+       -14.46,
+       -18.62
+      ],
+      "ganglionCentre": [
+       18.39,
+       -14.67,
+       -18.73
+      ],
+      "jointMargin": [
+       18.39,
+       -9.24,
+       -17.91
+      ],
+      "ganglionSizeMm": [
+       5.47,
+       4.54
+      ],
+      "ganglionScale": 1.0,
+      "innerEndToSacMm": 3.7,
+      "ganglionLateralOfSacMm": 6.3,
+      "ganglionBehindJointMm": 5.5,
+      "rootToBoneMm": 0.73,
+      "gonTurn": [
+       21.19,
+       -22.09,
+       -32.32
+      ],
+      "gonTurnOffBoneMm": 0.0,
+      "dorsalRamusMm": 16.7,
+      "lengthMm": 30.4
+     }
+    }
+   }
   }
  },
  "neighbours": [

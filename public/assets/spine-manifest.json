@@ -5393,6 +5393,108 @@
      -24.25
     ]
    }
+  },
+  {
+   "aliases": [],
+   "bytes": 6640,
+   "dataset": "verse",
+   "source": "VerSe cervical CT (sub-gl090) with TotalSegmentator segmentations",
+   "licence": "CC BY-SA 4.0 (VerSe); segmentations made here with TotalSegmentator (Apache-2.0 models) from the same CT",
+   "citation": [
+    "Löffler MT, Sekuboyina A, Jacob A, Grau AL, Scharr A, El Husseini M, et al. A Vertebral Segmentation Dataset with Fracture Grading. Radiol Artif Intell. 2020;2(4):e190138. doi:10.1148/ryai.2020190138.",
+    "Liebl H, Schinz D, Sekuboyina A, Malagutti L, Löffler MT, Bayat A, et al. A computed tomography vertebral segmentation dataset with anatomical variations and multi-vendor scanner data. Sci Data. 2021;8(1):284. doi:10.1038/s41597-021-01060-0.",
+    "Sekuboyina A, Husseini ME, Bayat A, Löffler M, Liebl H, Li H, et al. VerSe: A Vertebrae labelling and segmentation benchmark for multi-detector CT images. Med Image Anal. 2021;73:102166. doi:10.1016/j.media.2021.102166.",
+    "Wasserthal J, Breit HC, Meyer MT, Pradella M, Hinck D, Sauter AW, et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiol Artif Intell. 2023;5(5):e230024. doi:10.1148/ryai.230024."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1148/ryai.2020190138",
+    "https://doi.org/10.1038/s41597-021-01060-0",
+    "https://doi.org/10.1016/j.media.2021.102166",
+    "https://doi.org/10.1148/ryai.230024"
+   ],
+   "refIds": [
+    "loffler2020",
+    "liebl2021",
+    "sekuboyina2021",
+    "wasserthal2023"
+   ],
+   "id": "sp_ccj_root_c1",
+   "name": "C1 nerve root (junction CT)",
+   "type": "soft",
+   "layer": "tracts",
+   "file": "assets/spine/sp_ccj_root_c1.glb",
+   "colour": {
+    "token": "spRoot",
+    "light": "#BD7738",
+    "dark": "#F88C28"
+   },
+   "category": "root",
+   "region": "ccj",
+   "schematic": true,
+   "derivation": "Schematic: leaves the wall of the dural sac between the occipital bone above and the posterior arch of the atlas below and runs sideways on the top of the arch, into the vertebral artery's groove and along it, midway between the foot of the lateral mass's posterior wall and the arch's posterior edge, to the groove's lateral end beside the lateral mass (on the arch from 12 to 25.5 mm from the midline on the left, 11 to 25.5 mm on the right). The groove is found on the bone alone: where the lateral mass stands at least 2 mm above the level floor behind it (16 to 25.5 mm from the midline on the left, 17.5 to 25.5 mm on the right). The vertebral artery, which lies over the nerve in the groove, is not drawn in this view. No ganglion is drawn (one has been reported in less than a tenth of dissections: Lake 2018) and no rami. Kept out of the bone as it is drawn; drawn 2 mm thick (not to scale).",
+   "centroid": {
+    "L": [
+     -17.52,
+     -20.97,
+     -7.56
+    ],
+    "R": [
+     17.79,
+     -20.28,
+     -8.2
+    ]
+   }
+  },
+  {
+   "aliases": [],
+   "bytes": 15804,
+   "dataset": "verse",
+   "source": "VerSe cervical CT (sub-gl090) with TotalSegmentator segmentations",
+   "licence": "CC BY-SA 4.0 (VerSe); segmentations made here with TotalSegmentator (Apache-2.0 models) from the same CT",
+   "citation": [
+    "Löffler MT, Sekuboyina A, Jacob A, Grau AL, Scharr A, El Husseini M, et al. A Vertebral Segmentation Dataset with Fracture Grading. Radiol Artif Intell. 2020;2(4):e190138. doi:10.1148/ryai.2020190138.",
+    "Liebl H, Schinz D, Sekuboyina A, Malagutti L, Löffler MT, Bayat A, et al. A computed tomography vertebral segmentation dataset with anatomical variations and multi-vendor scanner data. Sci Data. 2021;8(1):284. doi:10.1038/s41597-021-01060-0.",
+    "Sekuboyina A, Husseini ME, Bayat A, Löffler M, Liebl H, Li H, et al. VerSe: A Vertebrae labelling and segmentation benchmark for multi-detector CT images. Med Image Anal. 2021;73:102166. doi:10.1016/j.media.2021.102166.",
+    "Wasserthal J, Breit HC, Meyer MT, Pradella M, Hinck D, Sauter AW, et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiol Artif Intell. 2023;5(5):e230024. doi:10.1148/ryai.230024."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1148/ryai.2020190138",
+    "https://doi.org/10.1038/s41597-021-01060-0",
+    "https://doi.org/10.1016/j.media.2021.102166",
+    "https://doi.org/10.1148/ryai.230024"
+   ],
+   "refIds": [
+    "loffler2020",
+    "liebl2021",
+    "sekuboyina2021",
+    "wasserthal2023"
+   ],
+   "id": "sp_ccj_root_c2",
+   "name": "C2 nerve root (junction CT)",
+   "type": "soft",
+   "layer": "tracts",
+   "file": "assets/spine/sp_ccj_root_c2.glb",
+   "colour": {
+    "token": "spRoot",
+    "light": "#BD7738",
+    "dark": "#F88C28"
+   },
+   "category": "root",
+   "region": "ccj",
+   "schematic": true,
+   "derivation": "Schematic: leaves the lateral wall of the dural sac between the posterior arch of the atlas and the lamina of the axis; its dorsal root ganglion behind the lateral atlantoaxial joint, at its measured size (5.47 mm long, 4.54 mm wide, drawn round in cross-section) with its inner end 3.65 mm from the sac (Li 2025), where the space behind the joint has room for it; then its dorsal ramus back and down over the axis to where the greater occipital nerve turns round the inferior oblique muscle (Lian 2024: 11.5 mm from the canal, 21.3 mm below the upper edge of the atlas's arch). Kept out of the bone as it is drawn; drawn 3 mm thick (not to scale). Its ventral ramus, the muscle and the vertebral artery are not drawn.",
+   "centroid": {
+    "L": [
+     -20.06,
+     -13.1,
+     -20.65
+    ],
+    "R": [
+     19.04,
+     -15.9,
+     -20.63
+    ]
+   }
   }
  ],
  "dataset": {

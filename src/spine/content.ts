@@ -71,6 +71,15 @@ const UpperC2 = z.object({
   ganglionToArteryMm: z.number(), rootToArteryMm: z.number(), rootToBoneMm: z.number(), gonTurn: V3, gonTurnOffBoneMm: z.number(),
   dorsalRamusMm: z.number(), lengthMm: z.number(),
 });
+/** the junction's C1 and C2 roots as drawn (pipeline/spine_ccj.py roots: the same rules on its own CT, where no
+ * vertebral artery is drawn, so nothing is measured against one). The C1 root's groove is found on the bone alone:
+ * grooveFromMidlineMm is its medial and lateral end (the root comes onto the arch further in, at medialEnd, and runs
+ * sideways into it), grooveWallMm how far the lateral mass stands above its floor along it (the least, the most). That CT
+ * holds the occipital bone: the root's surface to it at the least, and at the take-off the sac's wall to the occiput
+ * above and to the atlas below (to the bone as labelled on the CT) */
+const JunctionC1 = UpperC1.omit({ sacWallToArteryMm: true, roomUnderArteryMm: true, roomNeededMm: true, rootToArteryMm: true, besideArteryMm: true, arteryAboveMm: true })
+  .extend({ grooveFromMidlineMm: z.tuple([z.number(), z.number()]), grooveWallMm: z.tuple([z.number(), z.number()]), rootToOcciputMm: z.number(), exitToOcciputMm: z.number(), exitToAtlasMm: z.number() });
+const JunctionC2 = UpperC2.omit({ outerEndToArteryMm: true, ganglionToArteryMm: true, rootToArteryMm: true });
 const LEVELS = z.object({
   lumbar: z.array(LevelGeomSchema), thoracic: z.array(LevelGeomSchema), cervical: z.array(LevelGeomSchema),
   /** the vertebral artery's entry level per side (inferred from the foramina's size) and the foramina transversaria
@@ -118,6 +127,15 @@ const LEVELS = z.object({
     measurements: z.object({ adi: z.number(), padi: z.number(), mcrae: z.number(), densBelowMcRae: z.number(), bdi: z.number(), bai: z.number(), cca: z.number() }),
     /** each value's range with the plane moved up to 1 mm to either side */
     range: z.record(z.string(), z.tuple([z.number(), z.number()])),
+    /** its two schematic roots against the bone as drawn there (as `placed` above holds the other roots') */
+    placed: z.object({
+      rootInBoneMm: z.record(z.string(), z.object({ root: z.number(), ganglion: z.number().optional() })),
+      ganglionScale: z.record(z.string(), z.number()),
+      upperCervicalRoots: z.object({
+        C1: z.object({ L: JunctionC1, R: JunctionC1 }),
+        C2: z.object({ L: JunctionC2, R: JunctionC2 }),
+      }),
+    }),
   }),
   /** each vertebra against the next, as drawn (pipeline/spine_build.py neighbours): the bone inside both surfaces, and
    * the vertices of one that lie more than 0.5 mm inside the other's bone. Neighbours share no bone. */
@@ -185,6 +203,10 @@ export function exitingRoot(level: string): string {
 
 export interface Statement { text: string; refIds: string[] }
 
+/** how the C2 root is drawn, in the cervical view and in the junction's (the two end differently: STATEMENTS.c2Drawn,
+ * ccjC2Drawn) */
+const C2_DRAWN = 'Here the C2 root is drawn from the sac’s wall between the atlas’s arch and the axis’s lamina to its ganglion behind the joint. The ganglion is drawn at its measured size, 5.5 mm long and 4.5 mm wide (round in cross-section, a drawing choice), with its inner end 3.65 mm from the sac, the measured mean, at the nearest place behind the joint’s posterior margin with room for it. Its dorsal ramus is drawn back and down over the axis to the point where the greater occipital nerve turns round the lower border of the inferior oblique muscle: in ten cadavers 11.5 mm from the spinal canal and 21.3 mm from the upper edge of the atlas’s posterior arch, taken here as sideways from the canal’s edge and down from the arch’s top at the artery’s groove. The place where the dorsal ramus turns back (5 mm beyond the ganglion’s centre) is a drawing choice;';
+
 export const STATEMENTS = {
   rootRule: {
     text: 'At a lumbar level the root of the upper vertebra leaves the canal beneath its pedicle (the exiting root), while the next root runs past the disc in the lateral recess (the traversing root): at L5–S1, for example, L5 is the exiting and S1 the traversing root.',
@@ -237,7 +259,7 @@ export const STATEMENTS = {
     refIds: ['janjua2017', 'lake2018'],
   },
   c1Drawn: {
-    text: 'Here the C1 root is drawn leaving the sac’s wall at the medial end of the artery’s groove and running sideways in the groove, on the top of the atlas’s posterior arch and straight below the schematic artery, to the groove’s lateral end beside the lateral mass. So that it fits, the artery is drawn 2.5 mm higher over the groove than it otherwise would be, and the root 2 mm thick, thinner than the other roots (drawing choices; the nerve is described as small). No ganglion is drawn, and none of the nerve’s branches beyond the groove. This CT ends just above the atlas, without the occipital bone, so the root’s exit between the occiput and the atlas is not shown here.',
+    text: 'Here the C1 root is drawn leaving the sac’s wall at the medial end of the artery’s groove and running sideways in the groove, on the top of the atlas’s posterior arch and straight below the schematic artery, to the groove’s lateral end beside the lateral mass. So that it fits, the artery is drawn 2.5 mm higher over the groove than it otherwise would be, and the root 2 mm thick, thinner than the other roots (drawing choices; the nerve is described as small). No ganglion is drawn, and none of the nerve’s branches beyond the groove. This CT ends just above the atlas, without the occipital bone, so the root’s exit between the occiput and the atlas is not shown here; the craniocervical view, from another CT that reaches the occipital bone, shows it.',
     refIds: [],
   },
   c2Root: {
@@ -249,7 +271,21 @@ export const STATEMENTS = {
     refIds: ['lic2025', 'singla2023'],
   },
   c2Drawn: {
-    text: 'Here the C2 root is drawn from the sac’s wall between the atlas’s arch and the axis’s lamina to its ganglion behind the joint. The ganglion is drawn at its measured size, 5.5 mm long and 4.5 mm wide (round in cross-section, a drawing choice), with its inner end 3.65 mm from the sac, the measured mean, at the nearest place behind the joint’s posterior margin with room for it. Its dorsal ramus is drawn back and down over the axis to the point where the greater occipital nerve turns round the lower border of the inferior oblique muscle: in ten cadavers 11.5 mm from the spinal canal and 21.3 mm from the upper edge of the atlas’s posterior arch, taken here as sideways from the canal’s edge and down from the arch’s top at the artery’s groove. The place where the dorsal ramus turns back (5 mm beyond the ganglion’s centre) is a drawing choice; the ventral ramus and the muscle are not drawn.',
+    text: `${C2_DRAWN} the ventral ramus and the muscle are not drawn.`,
+    refIds: ['lic2025', 'lian2024'],
+  },
+  // the same two roots in the craniocervical junction's view (its own CT; pipeline/spine_ccj.py): how each is drawn
+  // there. No vertebral artery is drawn in that view, so the C1 root's groove is found on the bone alone
+  ccjC1Drawn: {
+    text: 'Here the C1 root is drawn leaving the sac’s wall between the occipital bone above and the atlas’s posterior arch below and running sideways on the top of the arch, into the artery’s groove and along it to the groove’s lateral end beside the lateral mass. No vertebral artery is drawn in this view, so the groove is found on the bone alone: it is the stretch behind the lateral mass where the lateral mass stands at least 2 mm above the level top of the arch behind it. In the groove the root is drawn midway between the foot of the lateral mass’s posterior wall and the arch’s posterior edge; from the groove’s medial end it is drawn straight on towards the midline along the arch’s top until it meets the sac. The root is drawn 2 mm thick, thinner than the C2 root (a drawing choice; the nerve is described as small). No ganglion is drawn, and none of the nerve’s branches beyond the groove. The cervical view shows the root with the artery over it, on another CT.',
+    refIds: [],
+  },
+  grooveMedialEdge: {
+    text: 'In ten cadavers the medial edge of the artery’s groove on the atlas’s posterior arch lay 17.2 mm (right) and 16.7 mm (left) from the midline of the posterior tubercle.',
+    refIds: ['singla2023'],
+  },
+  ccjC2Drawn: {
+    text: `${C2_DRAWN} the ventral ramus, the muscle and the vertebral artery are not drawn in this view.`,
     refIds: ['lic2025', 'lian2024'],
   },
   cervicalRootDisc: {

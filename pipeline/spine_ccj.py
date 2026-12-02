@@ -8,10 +8,13 @@ Inputs
   pipeline/data/raw/verse/sub-gl090/      CT (0.27 x 0.27 x 1.25 mm), hand-corrected vertebra masks C1-T3, centroids
   pipeline/data/build/spine/ccj/ts/       TotalSegmentator segmentations of it (spine_segment.py --ccj): skull, canal
 Writes
-  pipeline/data/build/spine/sp_ccj_*.glb  the occipital bone around the foramen magnum, C1, C2, C3, the dural sac
+  pipeline/data/build/spine/sp_ccj_*.glb  the occipital bone around the foramen magnum, C1, C2, C3, the dural sac; the
+                                          C1 and C2 nerve roots, schematic (roots(): the cervical region's rules,
+                                          spine_build.upper_roots, without a vertebral artery, which is not drawn here)
   public/assets/spine/ccj_midsag.png      the midsagittal CT the measurements are drawn on in the card
   the 'ccj' structures of src/data/generated/spine-manifest.json and the 'ccj' entry of spine-levels.json: the
-  landmarks and measurements of the junction in its midsagittal plane (Fidan 2026's definitions)
+  landmarks and measurements of the junction in its midsagittal plane (Fidan 2026's definitions), and `placed`: the two
+  roots against the bone as drawn and what was measured of each (as spine-levels.json's own `placed` for the others)
 
 Space: RAS millimetres of this CT, moved so the origin is the tip of the dens. A second subject: not registered to the
 whole-spine CT, and shown on its own.
@@ -31,11 +34,13 @@ sys.path.insert(0, str(ROOT))
 from build import isosurface  # noqa: E402
 from glb import write_glb  # noqa: E402
 import spine_build as B  # noqa: E402
+from drawn_bone import DrawnBone  # noqa: E402
 
 SUBJECT = "sub-gl090"
 RAW = ROOT / "data" / "raw" / "verse" / SUBJECT
 CT = RAW / f"{SUBJECT}_dir-ax_ct.nii.gz"
 MASK = RAW / f"{SUBJECT}_dir-ax_seg-vert_msk.nii.gz"
+CTD = RAW / f"{SUBJECT}_dir-ax_seg-subreg_ctd.json"
 TS = ROOT / "data" / "build" / "spine" / "ccj" / "ts"
 STEP = 0.5            # mm: the thick-sliced CT is resampled to this grid before its surfaces are taken
 SLAB = 1.5            # mm either side of the midsagittal plane: the measurements' landmarks lie within it
@@ -48,6 +53,7 @@ PX = 5
 IMAGE_SLAB = 2.0
 WINDOW = (-200.0, 1400.0)   # HU at black and at white
 VERTEBRAE = {1: "C1", 2: "C2", 3: "C3"}
+OCCIPUT = 40          # the occipital bone's label beside VerSe's vertebra labels, on the grid the roots are drawn on
 DATASET = {
     "name": "VerSe cervical CT (sub-gl090) with TotalSegmentator segmentations",
     "licence": B.DATASET["licence"],
@@ -55,7 +61,8 @@ DATASET = {
             "x 1.25 mm), not the whole-spine CT of the other regions, whose field of view ends just above C1. "
             "Coordinates are millimetres from the tip of the dens. C1-C3: CT surfaces within reach of VerSe's "
             "hand-corrected masks; the occipital bone (cut 50 mm around the foramen magnum) and the canal contents: "
-            "TotalSegmentator segmentations of the same CT.",
+            "TotalSegmentator segmentations of the same CT. The C1 and C2 nerve roots are schematic, drawn by the "
+            "cervical region's rules on this CT's bone; no vertebral artery is drawn in this view.",
 }
 
 
@@ -211,6 +218,76 @@ def midsagittal_image(ct: np.ndarray, aff: np.ndarray, o: np.ndarray) -> dict:
             "slab": IMAGE_SLAB}
 
 
+def root_scene(ct: np.ndarray, m: np.ndarray, occ: np.ndarray, cord: np.ndarray, aff: np.ndarray, o: np.ndarray) -> B.UpperScene:
+    """What the C1 and C2 roots are drawn from on this CT (spine_build.UpperScene): a block round the atlas (as the
+    cervical region's), resampled to STEP mm as the bones' surfaces are, with VerSe's labels and the occipital bone
+    (OCCIPUT) on it; the bone labelled from the CT; the bones as they are drawn, as one solid (each cut as mesh_of()
+    cuts it: the CT within reach of its mask, kept out of the others', smoothed, at BONE_HU), and the atlas alone; the
+    dural sac; the centres of C1, C2 and C3 from VerSe's centroid file. No vertebral artery: none is drawn here."""
+    C = {c["label"]: nib.affines.apply_affine(aff, [c["X"], c["Y"], c["Z"]]) for c in json.loads(CTD.read_text()) if "label" in c}
+    corners = np.array([[x, y, z] for x in (-50, 50) for y in (-60, 45) for z in (-50, 60)], float)
+    span = nib.affines.apply_affine(np.linalg.inv(aff), C[1] + corners)
+    lo = np.maximum(np.floor(span.min(0)).astype(int), 0)
+    hi = np.minimum(np.ceil(span.max(0)).astype(int) + 1, ct.shape)
+    cr = tuple(slice(int(a), int(b)) for a, b in zip(lo, hi))
+    a = B.block_affine(aff, cr)
+    ct_i, a2 = iso(ct[cr], a, 1)
+    vm = np.zeros(ct_i.shape, np.uint8)
+    vm[iso(occ[cr].astype(np.float32), a, 1)[0] > 0.5] = OCCIPUT
+    for lab in np.unique(m[cr]):
+        if lab:
+            vm[iso((m[cr] == lab).astype(np.float32), a, 1)[0] > 0.5] = lab
+    vox = np.abs(np.diag(a2)[:3])
+    # the bone labelled from the CT (as upper_cervical_roots labels it): the occipital bone has its own label, so the
+    # condyles, which lie within reach of the atlas's mask, are not read as the atlas
+    bright = ndimage.gaussian_filter(ct_i, B.SIGMA_VOX) > B.BONE_HU
+    dist, ind = ndimage.distance_transform_edt(vm == 0, sampling=vox, return_indices=True)
+    lab = np.where(bright & (dist <= B.MASK_REACH_MM), vm[tuple(ind)], 0).astype(vm.dtype)
+    solid = B.drawn_solid(ct_i, vm, STEP, extra=(OCCIPUT,))
+    atlas = ndimage.binary_fill_holes(ndimage.gaussian_filter(B.bone_volume(ct_i, vm == 1, STEP, vm > 0), B.SIGMA_VOX) > B.BONE_HU)
+    sac_pts = nib.affines.apply_affine(a2, np.argwhere(iso(cord[cr].astype(np.float32), a, 1)[0] > 0.5))
+    return B.UpperScene(o, a2, lab, DrawnBone(solid, a2), sac_pts, C[1], C[2], C[3], atlas=DrawnBone(atlas, a2),
+                        occiput=nib.affines.apply_affine(a2, np.argwhere(lab == OCCIPUT)))
+
+
+def roots(report: dict, sc: B.UpperScene) -> tuple[list[dict], dict]:
+    """The junction's C1 and C2 roots, schematic: the cervical region's rules (spine_build.upper_roots) on this CT,
+    without a vertebral artery. The C2 root as there. The C1 root sideways on the arch from the sac into the artery's
+    groove as the bone shows it (spine_build.atlas_groove) and along it, midway across the arch behind the lateral
+    mass; this CT holds the occipital bone, so its exit from the sac between the occiput and the atlas is drawn. Returns the manifest's items and what was
+    measured of the roots as drawn (`placed`, as spine-levels.json's `placed` holds the other roots')."""
+    res = B.upper_roots(sc, " (junction)")
+    m1 = res["measured"]["C1"]
+    base = {"token": "spRoot", "layer": "tracts", "category": "root", "region": "ccj", "schematic": True}
+    items = [
+        {**base, "id": "sp_ccj_root_c1", "name": "C1 nerve root (junction CT)", "centroid": B.side_centroids(res["C1"]),
+         "source": "Schematic: leaves the wall of the dural sac between the occipital bone above and the posterior arch of the "
+                   "atlas below and runs sideways on the top of the arch, into the vertebral artery's groove and along it, "
+                   "midway between the foot of the lateral mass's posterior wall and the arch's posterior edge, to the groove's "
+                   "lateral end beside the lateral mass (on the arch from "
+                   f"{m1['L']['medialEndFromMidlineMm']:g} to {m1['L']['lateralEndFromMidlineMm']:g} mm from the midline on the left, "
+                   f"{m1['R']['medialEndFromMidlineMm']:g} to {m1['R']['lateralEndFromMidlineMm']:g} mm on the right). The groove is "
+                   f"found on the bone alone: where the lateral mass stands at least {B.GROOVE_WALL_MM:g} mm above the level floor "
+                   f"behind it ({m1['L']['grooveFromMidlineMm'][0]:g} to {m1['L']['grooveFromMidlineMm'][1]:g} mm from the midline on "
+                   f"the left, {m1['R']['grooveFromMidlineMm'][0]:g} to {m1['R']['grooveFromMidlineMm'][1]:g} mm on the right). The vertebral artery, which lies over the nerve in the groove, is not drawn in "
+                   "this view. No ganglion is drawn (one has been reported in less than a tenth of dissections: Lake 2018) and no "
+                   f"rami. Kept out of the bone as it is drawn; drawn {2 * B.C1_ROOT_RADIUS:g} mm thick (not to scale)"},
+        {**base, "id": "sp_ccj_root_c2", "name": "C2 nerve root (junction CT)", "centroid": B.side_centroids(res["C2"]),
+         "source": B.c2_root_source(res["scale"], ". Kept out of the bone as it is drawn; drawn "
+                                    f"{2 * B.ROOT_RADIUS:g} mm thick (not to scale). Its ventral ramus, the muscle and the "
+                                    "vertebral artery are not drawn")},
+    ]
+    for it, lv in zip(items, ("C1", "C2")):
+        write_glb(B.BUILD / f"{it['id']}.glb", B.mesh_nodes(res[lv]), {"id": it["id"]})
+        report[it["id"]] = it
+    placed = {"rootInBoneMm": res["depth"], "ganglionScale": res["scale"], "upperCervicalRoots": res["measured"]}
+    print(f"junction roots: left in the bone (mm) {res['intrusion']}; deepest vertex in the drawn bone (mm) {res['depth']}")
+    for lv in ("C1", "C2"):
+        for sd in ("L", "R"):
+            print(f"  {lv} {sd}: {res['measured'][lv][sd]}")
+    return items, placed
+
+
 def build(report: dict) -> tuple[list[dict], dict, dict]:
     """The junction's structures (for the manifest), its measurements, and the dataset note."""
     img = nib.load(CT)
@@ -257,7 +334,9 @@ def build(report: dict) -> tuple[list[dict], dict, dict]:
                       "faces": int(len(mesh.faces)), "centroid": mesh.centroid.round(2).tolist(), "source": src})
         report[sid] = items[-1]
         print(f"{sid:20s} faces {len(mesh.faces):6d} centroid {mesh.centroid.round(1)}")
-    return items, meas, DATASET
+    # the C1 and C2 roots, schematic, against the bones as drawn above
+    root_items, meas["placed"] = roots(report, root_scene(ct, m, occ, cord, aff, o))
+    return items + root_items, meas, DATASET
 
 
 def main() -> int:

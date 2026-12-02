@@ -1086,11 +1086,19 @@ its own space (mm from the centre of the L5 vertebral body), except the cranioce
   breaches along its own line (front and back walls of the dens, the far cortex at the apex).
 - **Craniocervical junction** (its own region): the whole-spine CT ends just above C1, so the junction comes from a
   second VerSe CT, a cervical scan reaching the clivus (sub-gl090, 0.27 × 0.27 × 1.25 mm; mm from the tip of the
-  dens), shown on its own: the occipital bone around the foramen magnum, C1–C3, the canal contents. In its
+  dens), shown on its own: the occipital bone around the foramen magnum, C1–C3, the canal contents, and the C1 and
+  C2 nerve roots (schematic: the cervical region's rules run on this CT, one implementation, `upper_roots` in
+  `pipeline/spine_build.py`). No vertebral artery is drawn in this view, so the C1 root's groove is found on the
+  atlas's bone alone (the stretch behind the lateral mass where the lateral mass stands at least 2 mm above the
+  level top of the arch behind it; the root midway between the foot of the lateral mass's posterior wall and the
+  arch's posterior edge, and from the groove's medial end straight on along the arch's top to the sac), and nothing
+  is measured against an artery; this CT reaches the occipital bone, so the C1
+  root is seen leaving the sac between the occiput and the atlas, which the cervical region's CT cannot show. In its
   midsagittal plane the ADI, PADI, McRae's line (and the dens tip below it), BDI, BAI and the clivus–canal angle
   are measured between landmarks found automatically and compared with 500 adults' CT values (Fidan 2026); the card
   draws each on a midsagittal CT of the scan, with its range when the plane is moved up to 1 mm sideways.
-  `pipeline/spine_ccj.py` (run by `spine_build.py`, or alone followed by compress and finalize).
+  `pipeline/spine_ccj.py` (run by `spine_build.py`, or alone followed by compress and finalize; compress only the
+  files that changed, `node pipeline/compress.mjs spine sp_ccj_root_c1.glb sp_ccj_root_c2.glb`).
 - **Anterior approach (ACDF)** (phase 2d, cervical level card): from either side, with the carotid sheath, trachea,
   oesophagus, thyroid, larynx, prevertebral muscles and vertebral arteries shown; the approach plane, side choice,
   nerve injuries (Hasan 2025; Arumalla 2021), landmark levels and their variability (Siribumrungwong 2018;
