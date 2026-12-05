@@ -116,8 +116,12 @@ SURFACE_LEVEL = 0.4          # skullbase_ct.SURFACE_LEVEL: the bone surface at t
 V3_SMOOTH_VOX = 0.6          # skullbase_v3_skull.py smooths its field by this before taking the surface
 ROOT_MM = 10.0               # the root's first this many mm from its entry zone
 CAMERA_BACK_MM = 3.0         # the MVD camera this far short of the first thing on its line
-NEEDLE_OUT_MM = 40.0         # the needle's outer end this far below the crossing
+NEEDLE_OUT_MM = 30.0         # the needle's outer end this far below the crossing (the owner's decision of 5 December 2026;
+#                              40 until then: with the ganglion redrawn the line turned 4.9 degrees further towards the
+#                              midline, and carried on straight it touches the inner edge of the mandible on the CT 33.2 mm
+#                              below the foramen, which the model does not draw; the CT's data end 34.5 mm below it)
 TIP_LIFT_MM = 1.5            # the needle's tip this far straight above the bone at the impression's middle
+NEEDLE_BEYOND_MM = 60.0      # the line is followed on the CT this far below the crossing, past the needle's outer end (read-out only)
 EDGE_RUN_MM = 0.5            # an edge of the petrous apex under the nerve: the bone's upper surface this far further along
 EDGE_FALL_MM = 1.0           # the nerve lies more than this lower (or no bone lies below): a fall steeper than about 63
 #                              degrees. On v3 any fall from 0.6 to 1.5 mm gives the same middle (the edges move 0.2 mm at most)
@@ -1056,6 +1060,17 @@ def run_model(key: str, tmp: Path) -> tuple[dict, dict]:
                            'needleMaxHU': round(float(hu.max())), 'needleInBoneMm': r2((hu > CT_CHECK_HU).sum() * 0.05),
                            'needleBeyondTheCtsDataMm': r2((hu <= -990).sum() * 0.05),
                            'axisFromTheBonePointMaxHU': round(float(hu_ax.max())), 'axisFromTheBonePointInBoneMm': r2((hu_ax > CT_CHECK_HU).sum() * 0.05)}
+        # the needle against the CT itself, for the page: the highest value along the drawn needle; and the line carried on
+        # straight past its outer end: where it first meets CT bone (above CT_CHECK_HU; none: null) and where the CT's data
+        # end, both in mm below the crossing
+        if nd['boneCrossedMm'] == 0 and (hu > CT_CHECK_HU).any():
+            raise RuntimeError(f"{key}: the needle is clear of the bone as drawn but runs {nlog['ctCheck']['needleInBoneMm']} mm through "
+                               f"CT bone above {CT_CHECK_HU:.0f} HU (highest {hu.max():.0f}): NEEDLE_OUT_MM")
+        tb = np.arange(NEEDLE_OUT_MM, NEEDLE_BEYOND_MM + 1e-9, 0.05)
+        hb = ct.sample(np.array(nd['crossing']) + np.outer(tb, unit(b - a)))
+        nd['ct'] = {'boneHU': int(CT_CHECK_HU), 'maxHU': round(float(hu.max())),
+                    'carriedOnBoneAtMm': r1(tb[int(np.argmax(hb > CT_CHECK_HU))]) if (hb > CT_CHECK_HU).any() else None,
+                    'dataEndMm': r1(tb[int(np.argmax(hb <= -990))]) if (hb <= -990).any() else None}
     ids = [l['id'] for l in M.landmarks]
     for l in landmarks:
         if l['id'] in ids:

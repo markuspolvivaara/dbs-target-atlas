@@ -7,14 +7,14 @@
    "bone": "Pons",
    "part": null,
    "ras": [
-    17.63,
-    -19.8,
-    0.47
+    16.94,
+    -19.16,
+    -0.07
    ],
    "side": "R",
    "boneFrom": "located on this CT",
-   "distanceToBoneMm": 0.05,
-   "placed": "Where the trigeminal nerve as drawn on this CT meets the fitted pons: the centre of the nerve's end there (each routed nerve is cut where it enters the drawn brainstem), 0.05 mm from the pons's surface."
+   "distanceToBoneMm": 0.08,
+   "placed": "Where the trigeminal nerve as drawn on this CT meets the fitted pons: the centre of the nerve's end there (each routed nerve is cut where it enters the drawn brainstem), 0.08 mm from the pons's surface."
   },
   {
    "id": "lm_root_entry_zone_of_the_trigeminal_nerve_l",
@@ -22,211 +22,217 @@
    "bone": "Pons",
    "part": null,
    "ras": [
-    -12.73,
-    -23.88,
-    6.73
+    -12.69,
+    -23.08,
+    5.95
    ],
    "side": "L",
    "boneFrom": "located on this CT",
-   "distanceToBoneMm": 0.05,
-   "placed": "Where the trigeminal nerve as drawn on this CT meets the fitted pons: the centre of the nerve's end there (each routed nerve is cut where it enters the drawn brainstem), 0.05 mm from the pons's surface."
+   "distanceToBoneMm": 0.17,
+   "placed": "Where the trigeminal nerve as drawn on this CT meets the fitted pons: the centre of the nerve's end there (each routed nerve is cut where it enters the drawn brainstem), 0.17 mm from the pons's surface."
   }
  ],
  "mvd": {
   "side": "R",
   "rootEntry": [
-   17.63,
-   -19.8,
-   0.47
+   16.94,
+   -19.16,
+   -0.07
   ],
   "porus": [
-   18.08,
-   -12.55,
-   -1.3
+   16.76,
+   -11.45,
+   -2.0
   ],
-  "cisternalMm": 7.5,
+  "cisternalMm": 8.0,
   "camera": {
    "position": [
-    40.57,
-    -44.04,
-    -8.29
+    40.44,
+    -43.79,
+    -8.2
    ],
    "target": [
-    17.63,
-    -19.8,
-    0.47
+    16.94,
+    -19.16,
+    -0.07
    ]
   },
-  "cameraToRootMm": 34.5,
-  "rootVisiblePct": 56,
-  "craniotomyBelowRootMm": 30.61,
+  "cameraToRootMm": 35.0,
+  "rootVisiblePct": 55,
+  "craniotomyBelowRootMm": 30.05,
   "arteries": [
    {
     "name": "Superior cerebellar artery",
-    "toRootMm": 6.95,
+    "toRootMm": 6.77,
     "where": "above and medial to the root at its entry"
    },
    {
     "name": "Superior cerebellar artery (fitted course)",
-    "toRootMm": 3.65,
+    "toRootMm": 4.35,
     "where": "above the root at its entry"
    },
    {
     "name": "Anterior inferior cerebellar artery",
-    "toRootMm": 17.03,
+    "toRootMm": 16.51,
     "where": "below the root at its entry"
    }
   ],
   "nerves": [
    {
     "name": "Facial nerve (VII)",
-    "fromRootMm": 17.61,
-    "belowMm": 13.72
+    "fromRootMm": 17.25,
+    "belowMm": 13.19
    },
    {
     "name": "Vestibulocochlear nerve (VIII)",
-    "fromRootMm": 20.64,
-    "belowMm": 15.63
+    "fromRootMm": 20.3,
+    "belowMm": 15.09
    }
   ]
  },
  "needle": {
   "side": "R",
   "outer": [
-   39.55,
-   29.48,
-   -35.84
+   38.46,
+   20.15,
+   -30.71
   ],
   "crossing": [
-   24.5,
-   0.4,
-   -12.87
+   24.49,
+   0.43,
+   -12.92
   ],
   "tip": [
-   18.2,
-   -11.78,
-   -3.25
+   16.7,
+   -10.57,
+   -2.99
   ],
   "tipAt": "the trigeminal impression",
   "impression": {
    "middle": [
-    18.2,
-    -11.78,
-    -4.75
+    16.7,
+    -10.57,
+    -4.49
    ],
    "liftMm": 1.5,
    "front": [
-    18.43,
-    -6.79,
-    -8.44
+    16.7,
+    -5.49,
+    -7.99
    ],
    "back": [
-    17.81,
-    -16.81,
-    -5.16
+    16.77,
+    -15.8,
+    -5.42
    ],
-   "runMm": 10.3,
-   "tipFromPorusMm": 2.1,
-   "tipFromCaveMm": 10.59,
+   "runMm": 10.7,
+   "tipFromPorusMm": 1.33,
+   "tipFromCaveMm": 8.39,
    "axis": {
     "angles": {
-     "fromVerticalDeg": 59.4,
-     "medialDeg": 37.8,
-     "backwardDeg": 56.3
+     "fromVerticalDeg": 58.0,
+     "medialDeg": 42.8,
+     "backwardDeg": 52.6
     },
     "toNeedleDeg": 4.4,
-    "boneCrossedMm": 7.85
+    "boneCrossedMm": 3.2
    }
   },
   "ovaleCentre": [
-   24.5,
-   0.4,
-   -12.87
+   24.49,
+   0.43,
+   -12.92
   ],
   "crossingFromCentreMm": 0.0,
   "tipBeyondCrossingMm": 16.75,
-  "outerBelowCrossingMm": 40,
+  "outerBelowCrossingMm": 30,
   "angles": {
-   "fromVerticalDeg": 54.9,
-   "medialDeg": 33.2,
-   "backwardDeg": 51.7
+   "fromVerticalDeg": 53.6,
+   "medialDeg": 38.1,
+   "backwardDeg": 47.9
   },
   "boneCrossedMm": 0.0,
-  "clearanceMm": 0.15,
+  "clearanceMm": 0.05,
   "nearest": [
    {
     "name": "Trigeminal nerve (V)",
-    "mm": 1.23,
+    "mm": 0.27,
     "atMm": -16.75
    },
    {
     "name": "Middle meningeal artery",
-    "mm": 3.07,
-    "atMm": -8.5
-   },
-   {
-    "name": "Internal carotid artery (petrous and lacerum parts)",
-    "mm": 2.31,
-    "atMm": -7.25
-   },
-   {
-    "name": "Accessory branch of middle meningeal artery",
-    "mm": 0.0,
-    "atMm": -5.75
+    "mm": 4.03,
+    "atMm": -8.25
    },
    {
     "name": "Trigeminal ganglion",
     "mm": 0.0,
-    "atMm": -5.75
+    "atMm": -7.75
+   },
+   {
+    "name": "Internal carotid artery (petrous and lacerum parts)",
+    "mm": 2.46,
+    "atMm": -7.25
+   },
+   {
+    "name": "Accessory branch of middle meningeal artery",
+    "mm": 0.21,
+    "atMm": -2.25
    },
    {
     "name": "Mandibular nerve (V3)",
-    "mm": 0.64,
-    "atMm": -1.5
+    "mm": 0.14,
+    "atMm": -2.0
    }
   ],
   "lateralAim": {
-   "lineAheadOfMeatusMm": 28.7,
+   "lineAheadOfMeatusMm": 27.45,
    "eminenceAheadOfMeatusMm": 16.5
   },
   "views": {
    "along": {
     "position": [
-     58.36,
-     65.83,
-     -64.56
+     66.38,
+     59.58,
+     -66.28
     ],
     "target": [
-     24.5,
-     0.4,
-     -12.87
+     24.49,
+     0.43,
+     -12.92
     ]
    },
    "overview": {
     "position": [
-     121.55,
-     -83.83,
-     -111.32
+     120.25,
+     -87.89,
+     -108.62
     ],
     "target": [
-     28.87,
-     8.85,
-     -19.55
+     27.58,
+     4.79,
+     -16.85
     ]
    }
   },
-  "openingSeenAlongMm2": 0.75
+  "openingSeenAlongMm2": 0.5,
+  "ct": {
+   "boneHU": 300,
+   "maxHU": 113,
+   "carriedOnBoneAtMm": 33.2,
+   "dataEndMm": 34.5
+  }
  },
  "ovale": {
   "side": "R",
-  "lengthMm": 4.28,
+  "lengthMm": 4.25,
   "widthMm": 2.4,
-  "areaMm2": 7.36,
+  "areaMm2": 7.28,
   "how": "the narrowest section square to the canal (the axis that makes it narrowest), in the bone field the skull is drawn from",
   "ct": {
-   "lengthMm": 6.93,
-   "widthMm": 4.35,
-   "areaMm2": 23.66,
+   "lengthMm": 6.9,
+   "widthMm": 4.34,
+   "areaMm2": 23.53,
    "how": "half-maximum HU profiles across the CT through the opening, along the section’s long and short axes; area as an ellipse"
   }
  }

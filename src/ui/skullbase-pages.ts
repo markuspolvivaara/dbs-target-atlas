@@ -1,7 +1,7 @@
 import { APPROACH_GEOM, DEFINITIONS, LANDMARKS, SB_MANIFEST, SB_MODEL, V3_FIT } from '../skullbase';
 import { APPROACH_REF, APPROACH_REFS, type ApproachClaim } from '../skullbase/approaches';
 import { SB_GROUP } from '../skullbase/groups';
-import { TRIGEMINAL } from '../skullbase/trigeminal';
+import { needleRoomText, TRIGEMINAL } from '../skullbase/trigeminal';
 import { HERNIATION } from '../skullbase/herniation';
 import { V1_NO_MVD, V1_NO_PERC } from '../skullbase/trigeminal-text';
 
@@ -73,6 +73,29 @@ export function skullGradingPage() {
 }
 
 /** The temporal-bone model's sources: how a real ear was registered into the CT, and the references of its notes. */
+type TrigeminalFit = NonNullable<NonNullable<typeof V3_FIT>['trigeminal']>;
+/** how the trigeminal ganglion is drawn on v3, with each division's drawn length beside the published mean (a draft:
+ * the owner's wording to settle) */
+function trigeminalRule(t: TrigeminalFit): string {
+  const one = (x: number) => x.toFixed(1);
+  const signed = (x: number) => `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(1)}`;
+  const short: Record<string, string> = { 'Ophthalmic nerve (V1)': 'V1', 'Maxillary nerve (V2)': 'V2', 'Mandibular nerve (V3)': 'V3' };
+  const sideWords = (sd: 'R' | 'L') => `${sd === 'R' ? 'right' : 'left'}: ` + Object.entries(t[sd].divisions)
+    .map(([n, d]) => `${short[n] ?? n} ${one(d.drawnMm)} mm drawn against ${one(d.publishedMm)} mm published (${signed(d.residualMm)})`).join(', ');
+  const g = t.R;
+  return 'The trigeminal complex is drawn on this CT by rule from published means (Chaware 2023, 80 sides), not traced. '
+    + `The ganglion is a flat crescent of the published mean size (${g.lengthMm} mm between its horns, ${g.widthMm} mm across its middle, ${g.thickMm} mm thick), `
+    + `its concave margin ${g.hollowMm} mm deep (a drawing choice: no source gives its depth). The mandibular nerve leaves its lateral horn, the maxillary nerve the middle of its convex margin and the ophthalmic nerve its medial horn. `
+    + `It is seated on what lies under it, ${g.clearMm} mm off the bone and off this patient’s petrous carotid as traced (it may tilt up to ${g.tiltMaxDeg}° about each of its two axes, and takes the tilt that leaves the least gap under it), with its concave margin towards the porus trigeminus. `
+    + 'It is placed where the three divisions’ straight lengths to their foramina as located here come nearest, by least squares, to the published mean lengths (measured with a calliper, so straight). '
+    + `A crescent of this size cannot meet all three on this CT, where the superior orbital fissure and the foramen rotundum lie closer together than those means allow; ${sideWords('R')}; ${sideWords('L')}. `
+    + 'As drawn the ganglion lies in front of the petrous apex’s upper face, which the root crosses behind it, its hind margin at about the apex’s front edge: on the slope of the sphenoid bone beside the cavernous sinus, whose lateral wall is drawn through its medial margin, and partly over the carotid canal, which has no bony roof under it on this CT '
+    + `(the artery lies straight below ${Math.round(100 * t.R.under.carotid)} % of the right and ${Math.round(100 * t.L.under.carotid)} % of the left ganglion with no bone between). `
+    + `It stands steeply: ${Math.round(t.R.tiltDeg)}° (right) and ${Math.round(t.L.tiltDeg)}° (left) from level, its medial horn ${one(t.R.medialHornAboveLateralMm)} and ${one(t.L.medialHornAboveLateralMm)} mm higher than its lateral horn. `
+    + 'The sensory root runs from where it leaves the side of the fitted pons to the middle of the ganglion’s concave margin. '
+    + `The “Meckel’s cave” landmark is the middle of the ganglion’s centre line; it lies ${t.R.movedFromFittedMm} mm (right) and ${t.L.movedFromFittedMm} mm (left) from where the fitted model’s divisions begin.`;
+}
+
 function temporalSourcesPage() {
   const el = h('div', { class: 'page wrap' });
   const f = V3_FIT;
@@ -114,8 +137,7 @@ function temporalSourcesPage() {
           h('td', {}, `${r.R.maxFromFittedMm} / ${r.L.maxFromFittedMm} mm`))))),
       h('p', { class: 'aside' }, '“Bone crossed”: where the 0.5 mm bone mask closes a small canal with a voxel of blurred bone (the right foramen rotundum here), the path may cross it rather than detour through another opening.'
         + (f.drawnBone ? ' “Under the bone as drawn”: the share of the nerve’s surface that lies more than 0.25 mm inside the skull as shown, and the greatest depth. That surface is smoothed from the mask and fuller than it, so a nerve shows under it where it passes a narrow foramen or runs along the bone; the routing does not see the drawn surface. The skull is carved round V2 and VI, so they lie clear of it.' : '')),
-      f.trigeminal ? h('p', {}, 'The trigeminal complex is drawn on this CT by rule from published means (Chaware 2023, 80 sides), not traced: each division leaves the ganglion the published mean distance from Meckel’s cave to its foramen as located here (V1 27.4 mm to the superior orbital fissure, V2 11.2 mm to the foramen rotundum, V3 4.5 mm to the foramen ovale); the ganglion is the crescent through those three origins, as wide as the published mean, kept off bone; the sensory root runs from where it leaves the side of the fitted pons to the ganglion’s concave margin. ',
-        `Meckel’s cave so placed lies ${f.trigeminal.R.movedFromFittedMm} mm (right) and ${f.trigeminal.L.movedFromFittedMm} mm (left) from where the fitted model’s divisions begin; the origins of V1 and V3 lie ${f.trigeminal.R.spanMm} / ${f.trigeminal.L.spanMm} mm apart. `,
+      f.trigeminal ? h('p', {}, trigeminalRule(f.trigeminal), ' ',
         'Near the brainstem, the nerves’ fitted courses and the fitted anterior inferior and superior cerebellar arteries follow the posterior fossa fit (the deformation that fits the cerebellum and brainstem into this skull, in full within 6 mm of them, none beyond 16 mm), and the two arteries are then kept just outside the fitted cerebellum and brainstem.') : null,
       h('p', {}, 'Foramina are located from the routes: where a nerve first passes between bone on most sides; the superior orbital fissure where III, IV, V1 and VI run closest together; the jugular foramen from IX, X and XI. The foramen lacerum and the foramen magnum are the cranial floor’s through-holes seen from above; the carotid canal’s outer opening is the top of TotalSegmentator’s internal carotid artery. Independent checks: ',
         `the mandibular nerve leaves ${f.nerveChecks.mandibularNerveToOvaleHoleMm.R} mm (right) and ${f.nerveChecks.mandibularNerveToOvaleHoleMm.L} mm (left) from the foramen ovale hole the floor shows; `,
@@ -238,7 +260,7 @@ function tnSources(): HTMLElement[] {
     // (v1 has neither view, and says why)
     ...(!n ? [h('p', {}, V1_NO_MVD), h('p', {}, V1_NO_PERC)] : [
       h('p', {}, 'The root entry zone of the trigeminal nerve (labelled on both sides) is where the nerve as drawn on this CT meets the fitted pons: the centre of the nerve’s end there, each routed nerve being cut where it enters the drawn brainstem (pipeline/skullbase_trigeminal.py). The microvascular decompression view is drawn through the retrosigmoid view’s craniotomy, its camera placed inside the posterior fossa along the petrous ridge, aimed at the root entry zone and clear of everything the view draws with the cerebellum drawn back; its card gives the distances measured from the root.'),
-      h('p', {}, `The percutaneous route’s needle is a straight line along Härtel’s trigeminal axis: from ${n.impression.liftMm} mm above the middle of the trigeminal impression out through the centre of the right foramen ovale and 40 mm on below it, checked clear of the bone along its whole length. The impression’s middle is placed by rule on this CT’s bone (pipeline/skullbase_trigeminal.py): under the trigeminal nerve’s centre line where the nerve crosses the petrous apex, between the apex’s front edge, where the bone falls away to the carotid canal, and its back edge, where it falls away to the posterior fossa, the point of the bone’s surface below the middle of that run. The bone as drawn leaves ${n.clearanceMm} mm of room round the line at its tightest, so the needle is drawn that thin here.`),
+      h('p', {}, `The percutaneous route’s needle is a straight line along Härtel’s trigeminal axis: from ${n.impression.liftMm} mm above the middle of the trigeminal impression out through the centre of the right foramen ovale and ${n.outerBelowCrossingMm} mm on below it, checked clear of the bone along its whole length. The impression’s middle is placed by rule on this CT’s bone (pipeline/skullbase_trigeminal.py): under the trigeminal nerve’s centre line where the nerve crosses the petrous apex, between the apex’s front edge, where the bone falls away to the carotid canal, and its back edge, where it falls away to the posterior fossa, the point of the bone’s surface below the middle of that run. ${needleRoomText(n)}`),
       h('p', {}, 'The foramen ovale is measured in its narrowest section square to its canal, both in the bone field the skull is drawn from and across the CT itself (half-maximum profiles), which shows more of the opening than the bone as drawn.')]))];
 }
 

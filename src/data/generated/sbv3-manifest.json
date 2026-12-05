@@ -28,20 +28,20 @@
    "name": "Ethmoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_ethmoid_bone.glb",
-   "bytes": 124948,
+   "bytes": 125108,
    "refIds": [],
    "category": "bone",
    "derivation": "Cut at the midline (x = 0) into left and right halves. The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 19 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -7.0,
-     21.82,
-     -7.77
+     -7.04,
+     21.8,
+     -7.73
     ],
     "R": [
-     7.75,
-     22.22,
-     -8.24
+     7.76,
+     22.21,
+     -8.27
     ]
    }
   },
@@ -71,19 +71,19 @@
    "name": "Frontal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_frontal_bone.glb",
-   "bytes": 511892,
+   "bytes": 513156,
    "refIds": [],
    "category": "bone",
    "derivation": "Cut at the midline (x = 0) into left and right halves. The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 47 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -24.22,
-     32.48,
-     42.01
+     -24.16,
+     32.54,
+     41.95
     ],
     "R": [
-     24.33,
-     35.87,
+     24.34,
+     35.83,
      40.94
     ]
    }
@@ -114,20 +114,20 @@
    "name": "Inferior nasal concha bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_inferior_nasal_concha_bone.glb",
-   "bytes": 41960,
+   "bytes": 41764,
    "refIds": [],
    "category": "bone",
    "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
      -6.57,
-     30.06,
+     30.04,
      -24.89
     ],
     "R": [
-     8.81,
-     30.3,
-     -26.85
+     8.8,
+     30.27,
+     -26.86
     ]
    }
   },
@@ -157,20 +157,20 @@
    "name": "Lacrimal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_lacrimal_bone.glb",
-   "bytes": 25120,
+   "bytes": 25116,
    "refIds": [],
    "category": "bone",
    "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -8.15,
-     32.39,
-     -9.61
+     -8.07,
+     32.44,
+     -9.73
     ],
     "R": [
      9.16,
-     30.83,
-     -5.9
+     30.8,
+     -5.95
     ]
    }
   },
@@ -200,20 +200,20 @@
    "name": "Maxilla",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_maxilla.glb",
-   "bytes": 250084,
+   "bytes": 250504,
    "refIds": [],
    "category": "bone",
    "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -14.44,
-     36.8,
-     -27.92
+     -14.42,
+     36.86,
+     -27.98
     ],
     "R": [
-     15.64,
-     36.46,
-     -29.54
+     15.59,
+     36.48,
+     -29.5
     ]
    }
   },
@@ -243,20 +243,20 @@
    "name": "Nasal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_nasal_bone.glb",
-   "bytes": 41032,
+   "bytes": 40932,
    "refIds": [],
    "category": "bone",
    "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -2.49,
-     48.66,
-     -5.75
+     -2.5,
+     48.65,
+     -5.74
     ],
     "R": [
-     2.96,
-     47.38,
-     -6.86
+     2.97,
+     47.36,
+     -6.87
     ]
    }
   },
@@ -286,20 +286,20 @@
    "name": "Occipital bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_occipital_bone.glb",
-   "bytes": 497620,
+   "bytes": 496284,
    "refIds": [],
    "category": "bone",
    "derivation": "Cut at the midline (x = 0) into left and right halves. The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 21 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -23.71,
-     -61.13,
+     -23.73,
+     -61.17,
      -20.68
     ],
     "R": [
-     22.31,
-     -58.14,
-     -21.45
+     22.27,
+     -58.25,
+     -21.39
     ]
    }
   },
@@ -329,20 +329,20 @@
    "name": "Palatine bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_palatine_bone.glb",
-   "bytes": 80840,
+   "bytes": 80732,
    "refIds": [],
    "category": "bone",
    "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
      -10.74,
-     18.31,
-     -25.69
+     18.34,
+     -25.73
     ],
     "R": [
      11.53,
-     17.92,
-     -24.31
+     17.96,
+     -24.33
     ]
    }
   },
@@ -372,20 +372,20 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_parietal_bone.glb",
-   "bytes": 585360,
+   "bytes": 585396,
    "refIds": [],
    "category": "bone",
    "derivation": "The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 25 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -41.63,
-     -43.66,
-     53.7
+     -41.71,
+     -43.67,
+     53.63
     ],
     "R": [
-     40.36,
-     -42.5,
-     58.2
+     40.28,
+     -42.44,
+     58.32
     ]
    }
   },
@@ -415,19 +415,19 @@
    "name": "Sphenoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_sphenoid_bone.glb",
-   "bytes": 422932,
+   "bytes": 420880,
    "refIds": [],
    "category": "bone",
    "derivation": "Cut at the midline (x = 0) into left and right halves. The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 4 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -18.4,
+     -18.44,
      7.14,
-     -5.63
+     -5.66
     ],
     "R": [
-     20.46,
-     9.08,
+     20.43,
+     9.09,
      -5.03
     ]
    }
@@ -458,20 +458,20 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_temporal_bone.glb",
-   "bytes": 717588,
+   "bytes": 717528,
    "refIds": [],
    "category": "bone",
    "derivation": "The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 31 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -49.0,
-     -23.27,
-     -12.59
+     -48.98,
+     -23.26,
+     -12.6
     ],
     "R": [
-     47.33,
-     -22.24,
-     -16.11
+     47.35,
+     -22.29,
+     -16.12
     ]
    }
   },
@@ -501,20 +501,20 @@
    "name": "Vomer",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_vomer.glb",
-   "bytes": 71068,
+   "bytes": 71428,
    "refIds": [],
    "category": "bone",
    "derivation": "Cut at the midline (x = 0) into left and right halves. The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -2.08,
-     17.32,
-     -21.44
+     -2.07,
+     17.15,
+     -21.4
     ],
     "R": [
      2.66,
-     19.39,
-     -20.95
+     19.36,
+     -20.96
     ]
    }
   },
@@ -544,20 +544,20 @@
    "name": "Zygomatic bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_zygomatic_bone.glb",
-   "bytes": 103588,
+   "bytes": 103736,
    "refIds": [],
    "category": "bone",
    "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -42.2,
-     23.05,
-     -6.53
+     -42.17,
+     23.08,
+     -6.55
     ],
     "R": [
-     44.75,
-     28.75,
-     -8.01
+     44.74,
+     28.78,
+     -8.0
     ]
    }
   },
@@ -1648,7 +1648,7 @@
    "type": "tube",
    "fitted": true,
    "file": "assets/skullbase-v3/sb_inferior_petrosal_sinus.joined.glb",
-   "bytes": 13388,
+   "bytes": 13592,
    "colour": {
     "token": "sbVein",
     "light": "#2E5FB0",
@@ -1671,7 +1671,7 @@
    ],
    "refIds": [],
    "category": "vein",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.1 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py).",
+   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.7 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py).",
    "centroid": {
     "L": [
      -17.02,
@@ -1785,7 +1785,7 @@
    "type": "tube",
    "fitted": true,
    "file": "assets/skullbase-v3/sb_superior_petrosal_sinus.joined.glb",
-   "bytes": 18088,
+   "bytes": 18456,
    "colour": {
     "token": "sbVein",
     "light": "#2E5FB0",
@@ -1808,7 +1808,7 @@
    ],
    "refIds": [],
    "category": "vein",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 7.5 mm gap; to the cavernous sinus by a drawn segment across a 7.3 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py).",
+   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 8.2 mm gap; to the cavernous sinus by a drawn segment across a 8.1 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py).",
    "centroid": {
     "L": [
      -35.67,
@@ -2299,7 +2299,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_oculomotor_nerve_iii.cleared.glb",
-   "bytes": 10268,
+   "bytes": 11288,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -2323,14 +2323,14 @@
    "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 55.2 mm drawn, at most 1.3 mm from the fitted course, 0.0 mm through bone the mask closes; left: 55.0 mm drawn, at most 0.8 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base. In the cavernous sinus it is re-routed by rule (skullbase_v3_cavernous.py): into the roof at the oculomotor triangle's centre, then forward in the top of the sinus's lateral wall to the superior orbital fissure. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 0 % of its surface on the right and 7 % on the left lay under the bone shown; now none of it does. Where the bone is thick it runs in a canal of its own, where it is thin in a groove. Cut at the brainstem's surface: its routed course began 1.7 mm inside the fitted brainstem (skullbase_v3_roots.py).",
    "centroid": {
     "L": [
-     -11.72,
-     0.66,
-     8.54
+     -11.69,
+     0.88,
+     8.53
     ],
     "R": [
-     13.51,
-     0.93,
-     7.3
+     13.42,
+     1.0,
+     7.34
     ]
    },
    "clearedFrom": "assets/skullbase-v3/tb_oculomotor_nerve_iii.glb"
@@ -2362,15 +2362,15 @@
    "category": "nerve",
    "layer": "tracts",
    "cranialNerve": 4,
-   "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 52.7 mm drawn, at most 5.5 mm from the fitted course, 0.0 mm through bone the mask closes; left: 54.3 mm drawn, at most 4.8 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base. In the cavernous sinus it is re-routed by rule (skullbase_v3_cavernous.py): into the roof at the back of the oculomotor triangle's lateral side, then forward in the lateral wall below the oculomotor nerve to the superior orbital fissure. Round the brainstem it is laid on the surface (skullbase_v3_roots.py): the routed course ran through the fitted brainstem there (for 17.9 mm, up to 3.3 mm deep). Its first 38.6 mm are drawn from where the fitted course runs furthest back, moved straight back onto the brainstem's surface, then over the surface as near the fitted course as the brainstem and the drawn vessels allow (at most 5.6 mm from it), to where the routed course has left the brainstem; so drawn it is 65.2 mm long on the right and 69.1 mm on the left. The fitted course's way through the brainstem to that point is not drawn.",
+   "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 52.7 mm drawn, at most 5.5 mm from the fitted course, 0.0 mm through bone the mask closes; left: 54.3 mm drawn, at most 4.8 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base. In the cavernous sinus it is re-routed by rule (skullbase_v3_cavernous.py): into the roof at the back of the oculomotor triangle's lateral side, then forward in the lateral wall below the oculomotor nerve to the superior orbital fissure. Round the brainstem it is laid on the surface (skullbase_v3_roots.py): the routed course ran through the fitted brainstem there (for 17.9 mm, up to 3.3 mm deep). Its first 38.6 mm are drawn from where the fitted course runs furthest back, moved straight back onto the brainstem's surface, then over the surface as near the fitted course as the brainstem and the drawn vessels allow (at most 5.6 mm from it), to where the routed course has left the brainstem; so drawn it is 65.2 mm long on the right and 69.3 mm on the left. The fitted course's way through the brainstem to that point is not drawn.",
    "centroid": {
     "L": [
-     -11.04,
-     -11.65,
+     -11.0,
+     -11.66,
      7.12
     ],
     "R": [
-     13.0,
+     12.98,
      -12.35,
      4.44
     ]
@@ -2383,7 +2383,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_trigeminal_nerve_v.cleared.glb",
-   "bytes": 6464,
+   "bytes": 5644,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -2404,17 +2404,17 @@
    "category": "nerve",
    "layer": "tracts",
    "cranialNerve": 5,
-   "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 31.4 mm drawn, at most 6.7 mm from the fitted course, 0.0 mm through bone the mask closes; left: 33.1 mm drawn, at most 5.8 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base. The fitted model's trigeminal root runs in front of the fitted pons, its ganglion medial of where this skull's foramina put Meckel's cave: so here the nerve starts where the fitted course leaves the pons (that pons as fitted into the posterior fossa: skullbase_pfossa.py) and is routed through this CT to the concave margin of the trigeminal ganglion, drawn in Meckel's cave as placed on this CT (Chaware 2023). Cut at the brainstem's surface: its routed course began 1.8 mm inside the fitted brainstem (skullbase_v3_roots.py).",
+   "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 26.6 mm drawn, at most 6.7 mm from the fitted course, 0.0 mm through bone the mask closes; left: 26.1 mm drawn, at most 5.8 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base. The fitted model's trigeminal root runs in front of the fitted pons, its ganglion medial of where this skull's foramina put it: so here the nerve starts where the fitted course leaves the pons (that pons as fitted into the posterior fossa: skullbase_pfossa.py) and is routed through this CT to the middle of the concave margin of the trigeminal ganglion as drawn on this CT (a crescent placed by rule, Chaware 2023). Cut at the brainstem's surface: its routed course began 1.8 mm inside the fitted brainstem (skullbase_v3_roots.py).",
    "centroid": {
     "L": [
-     -15.47,
-     -11.83,
-     1.93
+     -13.96,
+     -14.66,
+     2.36
     ],
     "R": [
-     18.23,
-     -9.78,
-     -1.82
+     16.84,
+     -11.66,
+     -1.95
     ]
    },
    "clearedFrom": "assets/skullbase-v3/tb_trigeminal_nerve_v.glb"
@@ -2425,7 +2425,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_ophthalmic_nerve_v1.glb",
-   "bytes": 10900,
+   "bytes": 10040,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -2446,17 +2446,17 @@
    "category": "nerve",
    "layer": "tracts",
    "cranialNerve": 5,
-   "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 41.9 mm drawn, at most 0.7 mm from the fitted course, 0.0 mm through bone the mask closes; left: 39.8 mm drawn, at most 0.8 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base. It leaves the trigeminal ganglion, drawn in Meckel's cave as placed on this CT (Chaware 2023), and is routed from there to its foramen. In the cavernous sinus it is re-routed by rule (skullbase_v3_cavernous.py): from the ganglion forward in the lateral wall below the trochlear nerve to the superior orbital fissure.",
+   "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 38.1 mm drawn, at most 0.7 mm from the fitted course, 0.0 mm through bone the mask closes; left: 37.4 mm drawn, at most 0.8 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base. It leaves the trigeminal ganglion as drawn on this CT (a crescent placed by rule, Chaware 2023: its medial horn) and is routed from there through its foramen. Its straight length from the ganglion to the foramen: right 23.9 mm (−3.5), left 25.2 mm (−2.1), against a published mean of 27.4 mm; the ganglion's place is a fit to all three divisions' lengths. In the cavernous sinus it is re-routed by rule (skullbase_v3_cavernous.py): from the ganglion forward in the lateral wall below the trochlear nerve to the superior orbital fissure.",
    "centroid": {
     "L": [
-     -15.86,
-     8.68,
-     6.68
+     -15.88,
+     9.89,
+     7.43
     ],
     "R": [
-     17.33,
-     8.91,
-     6.69
+     17.92,
+     10.51,
+     7.06
     ]
    }
   },
@@ -2466,7 +2466,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_maxillary_nerve_v2.glb",
-   "bytes": 7744,
+   "bytes": 7864,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -2487,17 +2487,17 @@
    "category": "nerve",
    "layer": "tracts",
    "cranialNerve": 5,
-   "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 23.0 mm drawn, at most 5.0 mm from the fitted course, 0.0 mm through bone the mask closes; left: 23.0 mm drawn, at most 5.5 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base. It leaves the trigeminal ganglion, drawn in Meckel's cave as placed on this CT (Chaware 2023), and is routed from there to its foramen. In the cavernous sinus it is re-routed by rule (skullbase_v3_cavernous.py): from the ganglion forward in the lowest part of the lateral wall to the foramen rotundum. The skull is carved round it (0.5 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 62 % of its surface on the right and 70 % on the left lay under the bone shown; now 0 % on the right and 1 % on the left. Where the bone is thick it runs in a canal of its own, where it is thin in a groove.",
+   "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 27.0 mm drawn, at most 5.0 mm from the fitted course, 0.0 mm through bone the mask closes; left: 29.2 mm drawn, at most 5.5 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base. It leaves the trigeminal ganglion as drawn on this CT (a crescent placed by rule, Chaware 2023: the middle of its convex margin) and is routed from there through its foramen. Its straight length from the ganglion to the foramen: right 15.2 mm (+3.9), left 17.3 mm (+6.1), against a published mean of 11.2 mm; the ganglion's place is a fit to all three divisions' lengths. In the cavernous sinus it is re-routed by rule (skullbase_v3_cavernous.py): from the ganglion forward in the lowest part of the lateral wall to the foramen rotundum. The skull is carved round it (0.5 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 41 % of its surface on the right and 54 % on the left lay under the bone shown; now 0 % on the right and 2 % on the left. Where the bone is thick it runs in a canal of its own, where it is thin in a groove.",
    "centroid": {
     "L": [
-     -17.68,
-     14.17,
-     -2.54
+     -17.79,
+     11.42,
+     -1.57
     ],
     "R": [
-     19.31,
-     13.53,
-     -3.64
+     19.41,
+     11.75,
+     -3.5
     ]
    }
   },
@@ -2507,7 +2507,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_mandibular_nerve_v3.glb",
-   "bytes": 10092,
+   "bytes": 10532,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -2528,17 +2528,17 @@
    "category": "nerve",
    "layer": "tracts",
    "cranialNerve": 5,
-   "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 35.2 mm drawn, at most 2.6 mm from the fitted course, 0.0 mm through bone the mask closes; left: 40.5 mm drawn, at most 4.0 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base. It leaves the trigeminal ganglion, drawn in Meckel's cave as placed on this CT (Chaware 2023), and is routed from there to its foramen.",
+   "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 37.0 mm drawn, at most 2.6 mm from the fitted course, 0.0 mm through bone the mask closes; left: 44.4 mm drawn, at most 4.0 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base. It leaves the trigeminal ganglion as drawn on this CT (a crescent placed by rule, Chaware 2023: its lateral horn) and is routed from there through its foramen. Its straight length from the ganglion to the foramen: right 6.4 mm (+1.8), left 8.6 mm (+4.0), against a published mean of 4.5 mm; the ganglion's place is a fit to all three divisions' lengths.",
    "centroid": {
     "L": [
-     -29.16,
-     2.98,
-     -24.52
+     -28.75,
+     2.14,
+     -23.39
     ],
     "R": [
      28.87,
-     1.9,
-     -24.31
+     1.59,
+     -23.87
     ]
    }
   },
@@ -2569,12 +2569,12 @@
    "category": "nerve",
    "layer": "tracts",
    "cranialNerve": 6,
-   "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 64.5 mm drawn, at most 2.4 mm from the fitted course, 0.0 mm through bone the mask closes; left: 63.7 mm drawn, at most 2.5 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base. In the cavernous sinus it is re-routed by rule (skullbase_v3_cavernous.py): under Gruber's ligament at the petrous apex (Dorello's canal), against the carotid's posterior vertical segment, then forward inside the sinus, lateral to the carotid and medial to the ophthalmic nerve, to the superior orbital fissure (Wysiadecki 2021, Corvino 2023). The skull is carved round it (0.5 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 8 % of its surface on the right and 12 % on the left lay under the bone shown; now none of it does. Where the bone is thick it runs in a canal of its own, where it is thin in a groove. Cut at the brainstem's surface: its routed course began 1.4 mm inside the fitted brainstem (skullbase_v3_roots.py).",
+   "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 64.5 mm drawn, at most 2.4 mm from the fitted course, 0.0 mm through bone the mask closes; left: 63.7 mm drawn, at most 2.5 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base. In the cavernous sinus it is re-routed by rule (skullbase_v3_cavernous.py): under Gruber's ligament at the petrous apex (Dorello's canal), against the carotid's posterior vertical segment, then forward inside the sinus, lateral to the carotid and medial to the ophthalmic nerve, to the superior orbital fissure (Wysiadecki 2021, Corvino 2023). The skull is carved round it (0.5 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 9 % of its surface on the right and 6 % on the left lay under the bone shown; now none of it does. Where the bone is thick it runs in a canal of its own, where it is thin in a groove. Cut at the brainstem's surface: its routed course began 1.4 mm inside the fitted brainstem (skullbase_v3_roots.py).",
    "centroid": {
     "L": [
-     -11.97,
-     -0.58,
-     -1.37
+     -12.08,
+     -0.57,
+     -1.24
     ],
     "R": [
      11.43,
@@ -2844,7 +2844,7 @@
    ],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_trigeminal_ganglion.glb",
-   "bytes": 4752,
+   "bytes": 12080,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -2862,17 +2862,17 @@
    "layer": "tracts",
    "cranialNerve": 5,
    "schematic": true,
-   "derivation": "Drawn by rule on this CT: each division leaves the ganglion's convex margin the published mean distance from Meckel’s cave to its foramen (Chaware 2023, 80 sides: the ophthalmic nerve 27.4 mm before the superior orbital fissure, the maxillary 11.2 mm before the foramen rotundum, the mandibular 4.5 mm before the foramen ovale), each found along its route through this CT's own foramen; the ganglion is the crescent through those three points, set back half its width (4.39 mm, Chaware 2023) towards the root and kept off bone, the root joining its concave margin. Its span between the ophthalmic and mandibular origins: right 19.0 mm, left 18.3 mm (Chaware 2023: the ganglion 15.39 mm long).",
+   "derivation": "Drawn by rule on this CT: a flat crescent of the published mean size (15.39 mm between its horns, 4.39 mm across its middle, 2.54 mm thick; Chaware 2023, 80 sides), its concave margin 1.5 mm deep (a drawing choice: no source gives its depth). The mandibular nerve leaves its lateral horn, the maxillary nerve the middle of its convex margin, the ophthalmic nerve its medial horn. It is seated on what lies under it, 1 mm off the bone and off this patient's petrous carotid as traced, its concave margin towards the porus trigeminus, and placed where the three divisions' straight lengths to their foramina as located on this CT come nearest (least squares) to the published mean lengths (Chaware 2023). A crescent of this size cannot meet all three on this CT; right: V1 23.9 mm drawn against 27.4 mm (−3.5), V2 15.2 mm drawn against 11.2 mm (+3.9), V3 6.4 mm drawn against 4.5 mm (+1.8); left: V1 25.2 mm drawn against 27.4 mm (−2.1), V2 17.3 mm drawn against 11.2 mm (+6.1), V3 8.6 mm drawn against 4.5 mm (+4.0). As drawn it lies in front of the petrous apex's upper face, which the root crosses behind it, its hind margin at about the apex's front edge: on the slope of the sphenoid bone beside the cavernous sinus, whose lateral wall is drawn through its medial margin, and partly over the carotid canal, which has no bony roof under it on this CT (the artery lies straight below 20 % of the right ganglion and 19 % of the left with no bone between). It stands steeply: 50° from level on the right and 51° on the left, its medial horn 10.9 and 10.9 mm higher than its lateral horn. The root joins the middle of its concave margin.",
    "centroid": {
     "L": [
-     -16.72,
-     -1.15,
-     -2.61
+     -16.1,
+     -3.9,
+     -0.81
     ],
     "R": [
-     17.4,
-     -1.22,
-     -3.56
+     17.2,
+     -2.2,
+     -3.23
     ]
    }
   },
@@ -4476,7 +4476,7 @@
    "name": "Frontal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__frontal_bone.glb",
-   "bytes": 531648,
+   "bytes": 557080,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4484,14 +4484,14 @@
    "derivation": "The CT's frontal bone with the bone of the pterional (frontotemporal) craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -24.15,
-     32.53,
-     42.08
+     -23.94,
+     32.71,
+     42.15
     ],
     "R": [
-     23.92,
-     36.45,
-     40.37
+     24.25,
+     36.59,
+     40.28
     ]
    }
   },
@@ -4521,7 +4521,7 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__parietal_bone.glb",
-   "bytes": 580784,
+   "bytes": 586584,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4529,14 +4529,14 @@
    "derivation": "The CT's parietal bone with the bone of the pterional (frontotemporal) craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -41.63,
-     -43.66,
-     53.7
+     -41.71,
+     -43.67,
+     53.63
     ],
     "R": [
-     40.39,
-     -45.22,
-     58.95
+     40.74,
+     -45.09,
+     58.59
     ]
    }
   },
@@ -4566,7 +4566,7 @@
    "name": "Sphenoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__sphenoid_bone.glb",
-   "bytes": 433248,
+   "bytes": 433272,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4574,14 +4574,14 @@
    "derivation": "The CT's sphenoid bone with the bone of the pterional (frontotemporal) craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -18.4,
+     -18.44,
      7.14,
-     -5.63
+     -5.66
     ],
     "R": [
-     20.08,
-     9.33,
-     -4.75
+     20.05,
+     9.37,
+     -4.66
     ]
    }
   },
@@ -4611,7 +4611,7 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__temporal_bone.glb",
-   "bytes": 716916,
+   "bytes": 715936,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4619,14 +4619,14 @@
    "derivation": "The CT's temporal bone with the bone of the pterional (frontotemporal) craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -49.0,
-     -23.27,
-     -12.59
+     -48.98,
+     -23.26,
+     -12.6
     ],
     "R": [
-     47.39,
-     -22.78,
-     -16.63
+     47.38,
+     -22.85,
+     -16.67
     ]
    }
   },
@@ -4656,7 +4656,7 @@
    "name": "Zygomatic bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__zygomatic_bone.glb",
-   "bytes": 105016,
+   "bytes": 105308,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4664,14 +4664,14 @@
    "derivation": "The CT's zygomatic bone, which the pterional (frontotemporal) craniotomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -42.2,
-     23.05,
-     -6.53
+     -42.17,
+     23.08,
+     -6.55
     ],
     "R": [
-     44.66,
-     28.79,
-     -7.44
+     44.64,
+     28.83,
+     -7.37
     ]
    }
   },
@@ -4681,7 +4681,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/sb_appr_pterional__removed.glb",
-   "bytes": 243192,
+   "bytes": 243320,
    "colour": {
     "token": "sbRemoved",
     "light": "#5F81DD",
@@ -4699,14 +4699,14 @@
    "derivation": "The bone the pterional (frontotemporal) craniotomy removes: 12.8 ml. A flap through the skull joining four burr holes on this skull: the keyhole just above the frontozygomatic suture (Yilmaz 2025, Sevgi 2026; placed from the model's zygomatic process of the frontal bone, 6 mm up and 3 mm back, then onto the bone's surface: 11 mm from that landmark); a frontal hole near the superior orbital rim (Yilmaz 2025; placed 20 mm above, 10 mm lateral to and 8 mm behind the supraorbital notch, then onto the bone's surface: 29 mm from the notch, 28 mm from the keyhole); a temporal hole on the squama near the zygomatic root (Sevgi 2026; here 14 mm above the level of the foramen spinosum); and a posterior hole below the superior temporal line (Yilmaz 2025: near the coronal suture; here 30 mm behind and 18 mm above the pterion, illustrative). Then the lateral two-thirds of the sphenoid ridge drilled, as in Yasargil's modification (Yilmaz 2025): the ridge between the anterior and middle fossae as found on this skull, and the bone within 6 mm of a line from the pterion towards the anterior clinoid process, each to two-thirds of the way from the pterion to the process's tip (31 of 47 mm); and, over the first half of that, the opening's edge where the ridge starts taken back towards the cavity, as the basal drilling takes the residual sphenoid wing and temporal squama (Yilmaz 2025; here the sphenoid, frontal and temporal bone within 6 mm of both the opening and the cavity and 14 mm of the line, illustrative, keeping 1.5 mm of bone over the orbit). As cut, the bone removed ends 17 mm from the process (Yilmaz 2025 limits this resection at the meningo-orbital artery, at the superior orbital fissure's superolateral corner, which the model does not show). The drilled bone is a piece of its own: with the switch for the ridge off it is drawn back, the ridge intact (1.2 ml). With the anterior clinoidectomy switched on, the anterior clinoid process is taken too (0.2 ml, drawn by rule): the rest of the ridge between the fossae, from where the drilling stops to the process's tip, and the bone within 5 mm of the tip as found on this CT; the optic canal's roof and the optic strut, which are drilled to free it, are not drawn taken. The flap is the oval round the four holes (seen face on, they lie on its margin), a smooth curve as a craniotome cuts it, behind the zygomatic bone (which stays), leaving no slot under bone it keeps narrower than 3 mm, the corners where the cranial floor is kept rounded over 2.5 mm and its edge smoothed over 1 mm (illustrative). Burr holes: (46, 39, 30) mm, (36, 54, 52) mm, (62, -7, -1) mm, (66, -10, 40) mm.",
    "centroid": {
     "L": [
-     53.83,
-     14.94,
-     30.36
+     53.84,
+     14.9,
+     30.34
     ],
     "R": [
-     53.83,
-     14.94,
-     30.36
+     53.84,
+     14.9,
+     30.34
     ]
    }
   },
@@ -4736,7 +4736,7 @@
    "aliases": [],
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__clinoid.glb",
-   "bytes": 15168,
+   "bytes": 15124,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4744,14 +4744,14 @@
    "derivation": "The CT's sphenoid bone's anterior clinoid process, as a piece of its own in the pterional (frontotemporal) craniotomy's view: bone until the view's anterior clinoidectomy (a switch) takes it, 0.2 ml. The rest of the ridge between the anterior and middle fossae from where the view's drilling stops to the process's tip, and the bone round the tip, drawn by rule (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     16.72,
+     16.74,
      8.55,
-     11.24
+     11.22
     ],
     "R": [
-     16.72,
+     16.74,
      8.55,
-     11.24
+     11.22
     ]
    }
   },
@@ -4781,7 +4781,7 @@
    "aliases": [],
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__ridge.glb",
-   "bytes": 64952,
+   "bytes": 65732,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4789,14 +4789,14 @@
    "derivation": "The bone the pterional (frontotemporal) craniotomy's drilling of the lateral sphenoid ridge takes, as a piece of its own (1.2 ml): drawn as the bone removed, or as bone with the view's switch for the ridge off. The ridge between the anterior and middle fossae and the bone round the line from the pterion towards the anterior clinoid process, to two-thirds of the way, and the opening's edge where the ridge starts, drawn by rule (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     47.77,
+     47.84,
      13.97,
-     18.46
+     18.52
     ],
     "R": [
-     47.77,
+     47.84,
      13.97,
-     18.46
+     18.52
     ]
    }
   },
@@ -4826,7 +4826,7 @@
    "name": "Frontal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_lso__frontal_bone.glb",
-   "bytes": 544084,
+   "bytes": 542308,
    "refIds": [],
    "category": "bone",
    "approach": "lso",
@@ -4834,14 +4834,14 @@
    "derivation": "The CT's frontal bone with the bone of the lateral supraorbital craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -24.22,
-     32.48,
-     42.01
+     -24.16,
+     32.54,
+     41.95
     ],
     "R": [
-     25.27,
-     36.02,
-     40.69
+     25.4,
+     35.84,
+     40.9
     ]
    }
   },
@@ -4871,7 +4871,7 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_lso__parietal_bone.glb",
-   "bytes": 591588,
+   "bytes": 591644,
    "refIds": [],
    "category": "bone",
    "approach": "lso",
@@ -4879,14 +4879,14 @@
    "derivation": "The CT's parietal bone, which the lateral supraorbital craniotomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -41.63,
-     -43.66,
-     53.7
+     -41.71,
+     -43.67,
+     53.63
     ],
     "R": [
-     40.73,
-     -41.22,
-     57.81
+     40.66,
+     -41.15,
+     57.96
     ]
    }
   },
@@ -4916,7 +4916,7 @@
    "name": "Sphenoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_lso__sphenoid_bone.glb",
-   "bytes": 424104,
+   "bytes": 422008,
    "refIds": [],
    "category": "bone",
    "approach": "lso",
@@ -4924,14 +4924,14 @@
    "derivation": "The CT's sphenoid bone, which the lateral supraorbital craniotomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -18.4,
+     -18.44,
      7.14,
-     -5.63
+     -5.66
     ],
     "R": [
-     20.6,
+     20.55,
      9.13,
-     -4.89
+     -4.91
     ]
    }
   },
@@ -4941,7 +4941,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/sb_appr_lso__removed.glb",
-   "bytes": 143520,
+   "bytes": 141628,
    "colour": {
     "token": "sbRemoved",
     "light": "#5F81DD",
@@ -4956,17 +4956,17 @@
    "category": "removed",
    "approach": "lso",
    "layer": "nuclei",
-   "derivation": "The bone the lateral supraorbital craniotomy removes: 6.7 ml. A frontolateral flap over the orbital roof, with one burr hole posteriorly just below the temporal line (Cha 2012, Choque-Velasquez 2018), cut down to the anterior fossa floor (the basal part drilled off, Cha 2012); the sphenoid ridge is not drilled. Its outline is placed by hand on this skull (1482 mm² seen face on as drawn), its basal edge at the level of the orbital roof; the cut keeps to the frontal bone and stops at the floor, and the bone removed covers about 1185 mm² seen face on, 7 % smaller than the mean LSO craniotomy of 1275 mm² (Cha 2012) (illustrative). The outline is a smooth curve through those points and the cut's edge is smoothed over 1 mm (illustrative). Burr hole: (61, 8, 37) mm.",
+   "derivation": "The bone the lateral supraorbital craniotomy removes: 6.7 ml. A frontolateral flap over the orbital roof, with one burr hole posteriorly just below the temporal line (Cha 2012, Choque-Velasquez 2018), cut down to the anterior fossa floor (the basal part drilled off, Cha 2012); the sphenoid ridge is not drilled. Its outline is placed by hand on this skull (1481 mm² seen face on as drawn), its basal edge at the level of the orbital roof; the cut keeps to the frontal bone and stops at the floor, and the bone removed covers about 1174 mm² seen face on, 8 % smaller than the mean LSO craniotomy of 1275 mm² (Cha 2012) (illustrative). The outline is a smooth curve through those points and the cut's edge is smoothed over 1 mm (illustrative). Burr hole: (61, 8, 37) mm.",
    "centroid": {
     "L": [
-     47.6,
-     32.37,
-     53.88
+     47.41,
+     32.58,
+     54.09
     ],
     "R": [
-     47.6,
-     32.37,
-     53.88
+     47.41,
+     32.58,
+     54.09
     ]
    }
   },
@@ -4996,7 +4996,7 @@
    "name": "Frontal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_interhemispheric__frontal_bone.glb",
-   "bytes": 528104,
+   "bytes": 529560,
    "refIds": [],
    "category": "bone",
    "approach": "interhemispheric",
@@ -5004,14 +5004,14 @@
    "derivation": "The CT's frontal bone with the bone of the right parasagittal craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -22.63,
-     32.16,
-     45.37
+     -22.57,
+     32.2,
+     45.31
     ],
     "R": [
-     25.48,
-     37.16,
-     39.35
+     25.49,
+     37.13,
+     39.32
     ]
    }
   },
@@ -5041,7 +5041,7 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_interhemispheric__parietal_bone.glb",
-   "bytes": 596576,
+   "bytes": 600056,
    "refIds": [],
    "category": "bone",
    "approach": "interhemispheric",
@@ -5049,14 +5049,14 @@
    "derivation": "The CT's parietal bone with the bone of the right parasagittal craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -41.08,
-     -43.15,
-     54.34
+     -41.13,
+     -43.13,
+     54.31
     ],
     "R": [
-     40.52,
-     -42.06,
-     58.83
+     40.33,
+     -41.68,
+     59.27
     ]
    }
   },
@@ -5066,7 +5066,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/sb_appr_interhemispheric__removed.glb",
-   "bytes": 249096,
+   "bytes": 248836,
    "colour": {
     "token": "sbRemoved",
     "light": "#5F81DD",
@@ -5081,17 +5081,17 @@
    "category": "removed",
    "approach": "interhemispheric",
    "layer": "nuclei",
-   "derivation": "The bone the right parasagittal craniotomy removes: 16.8 ml. A right parasagittal flap at the coronal suture, its medial edge on the midline (over the superior sagittal sinus): from 40 mm in front of bregma to 20 mm behind it and 40 mm wide; the bone removed covers about 2354 mm² seen face on (illustrative: the sources describe a right precoronal parasagittal or frontoparietal midline craniotomy without giving its size). Bregma here: (0, 6, 100) mm, where this skull's frontal and parietal bones meet at the midline.",
+   "derivation": "The bone the right parasagittal craniotomy removes: 16.8 ml. A right parasagittal flap at the coronal suture, its medial edge on the midline (over the superior sagittal sinus): from 40 mm in front of bregma to 20 mm behind it and 40 mm wide; the bone removed covers about 2357 mm² seen face on (illustrative: the sources describe a right precoronal parasagittal or frontoparietal midline craniotomy without giving its size). Bregma here: (0, 6, 100) mm, where this skull's frontal and parietal bones meet at the midline.",
    "centroid": {
     "L": [
-     18.09,
-     14.3,
-     87.96
+     18.1,
+     14.23,
+     87.99
     ],
     "R": [
-     18.09,
-     14.3,
-     87.96
+     18.1,
+     14.23,
+     87.99
     ]
    }
   },
@@ -5121,7 +5121,7 @@
    "name": "Occipital bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_suboccipital__occipital_bone.glb",
-   "bytes": 504888,
+   "bytes": 503828,
    "refIds": [],
    "category": "bone",
    "approach": "suboccipital",
@@ -5129,14 +5129,14 @@
    "derivation": "The CT's occipital bone with the bone of the midline suboccipital craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -24.5,
-     -61.54,
-     -20.73
+     -24.51,
+     -61.55,
+     -20.75
     ],
     "R": [
-     22.89,
-     -58.46,
-     -21.64
+     22.87,
+     -58.56,
+     -21.58
     ]
    }
   },
@@ -5146,7 +5146,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/sb_appr_suboccipital__removed.glb",
-   "bytes": 245348,
+   "bytes": 245084,
    "colour": {
     "token": "sbRemoved",
     "light": "#5F81DD",
@@ -5164,13 +5164,13 @@
    "derivation": "The bone the midline suboccipital craniotomy removes: 11.1 ml. A midline suboccipital flap from 10 mm below the internal occipital protuberance (the confluence of the sinuses) down to the foramen magnum, its posterior rim taken 12 mm to each side of the midline; above, it reaches 30 mm to the left and 30 mm to the right of the midline at its widest. The bone removed covers about 1867 mm² seen face on (the flap faces 74° below the horizontal here) (illustrative: the sources describe a median suboccipital craniotomy or craniectomy without one size; a keyhole of about 2 cm in Wang 2023). The posterior arch of C1 is left (Cho 2024).",
    "centroid": {
     "L": [
-     -0.35,
-     -68.97,
+     -0.37,
+     -68.98,
      -39.83
     ],
     "R": [
-     -0.35,
-     -68.97,
+     -0.37,
+     -68.98,
      -39.83
     ]
    }
@@ -5201,7 +5201,7 @@
    "name": "Occipital bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_retrosigmoid__occipital_bone.glb",
-   "bytes": 508348,
+   "bytes": 508160,
    "refIds": [],
    "category": "bone",
    "approach": "retrosigmoid",
@@ -5209,14 +5209,14 @@
    "derivation": "The CT's occipital bone with the bone of the retrosigmoid craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -23.71,
-     -61.13,
+     -23.73,
+     -61.17,
      -20.68
     ],
     "R": [
-     22.78,
-     -58.0,
-     -21.79
+     22.77,
+     -58.11,
+     -21.75
     ]
    }
   },
@@ -5246,7 +5246,7 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_retrosigmoid__temporal_bone.glb",
-   "bytes": 731912,
+   "bytes": 730180,
    "refIds": [],
    "category": "bone",
    "approach": "retrosigmoid",
@@ -5254,14 +5254,14 @@
    "derivation": "The CT's temporal bone with the bone of the retrosigmoid craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -49.0,
-     -23.27,
-     -12.59
+     -48.98,
+     -23.26,
+     -12.6
     ],
     "R": [
-     47.42,
+     47.43,
      -23.19,
-     -16.55
+     -16.53
     ]
    }
   },
@@ -5271,7 +5271,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/sb_appr_retrosigmoid__removed.glb",
-   "bytes": 109948,
+   "bytes": 110264,
    "colour": {
     "token": "sbRemoved",
     "light": "#5F81DD",
@@ -5286,17 +5286,17 @@
    "category": "removed",
    "approach": "retrosigmoid",
    "layer": "nuclei",
-   "derivation": "The bone the retrosigmoid craniotomy removes: 4.1 ml. A right retrosigmoid craniotomy: its upper edge along the transverse sinus' lower margin for 28 mm and its front edge along the sigmoid sinus' posterior margin for 35 mm (Jian 2021: the window's upper and front margins against the two sinuses), closed behind and below by straight edges, its corners rounded; larger than Jian 2021's keyhole (18-20 x 20-25 mm), about the size of the craniotomies in Tang 2025 (a mean 3.8 cm across), the shape drawn by hand (illustrative). The sinuses are this CT's own (traced through its lumen), the edges drawn on their margins on the inner table and carried out through the bone; as cut, the bone removed comes within 2.0 mm of the transverse sinus and 1.5 mm of the sigmoid. The keypoint is where the two margins meet (Jian 2021, 2022, 2024); the burr hole 3.5 mm behind and below it (Jian 2021). The bone removed covers about 728 mm² seen face on; its edge smoothed over 1 mm (illustrative). Keypoint: (55, -57, -25) mm; burr hole: (53, -59, -26) mm.",
+   "derivation": "The bone the retrosigmoid craniotomy removes: 4.1 ml. A right retrosigmoid craniotomy: its upper edge along the transverse sinus' lower margin for 28 mm and its front edge along the sigmoid sinus' posterior margin for 35 mm (Jian 2021: the window's upper and front margins against the two sinuses), closed behind and below by straight edges, its corners rounded; larger than Jian 2021's keyhole (18-20 x 20-25 mm), about the size of the craniotomies in Tang 2025 (a mean 3.8 cm across), the shape drawn by hand (illustrative). The sinuses are this CT's own (traced through its lumen), the edges drawn on their margins on the inner table and carried out through the bone; as cut, the bone removed comes within 2.0 mm of the transverse sinus and 1.5 mm of the sigmoid. The keypoint is where the two margins meet (Jian 2021, 2022, 2024); the burr hole 3.5 mm behind and below it (Jian 2021). The bone removed covers about 726 mm² seen face on; its edge smoothed over 1 mm (illustrative). Keypoint: (55, -57, -25) mm; burr hole: (53, -59, -26) mm.",
    "centroid": {
     "L": [
-     43.19,
-     -57.19,
-     -30.22
+     43.21,
+     -57.2,
+     -30.2
     ],
     "R": [
-     43.19,
-     -57.19,
-     -30.22
+     43.21,
+     -57.2,
+     -30.2
     ]
    }
   },
@@ -5326,7 +5326,7 @@
    "name": "Frontal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__frontal_bone.glb",
-   "bytes": 479432,
+   "bytes": 501940,
    "refIds": [],
    "category": "bone",
    "approach": "orbitozygomatic",
@@ -5334,14 +5334,14 @@
    "derivation": "The CT's frontal bone with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -24.15,
-     32.53,
-     42.08
+     -23.95,
+     32.7,
+     42.14
     ],
     "R": [
-     20.24,
-     37.26,
-     43.5
+     20.34,
+     37.5,
+     43.44
     ]
    }
   },
@@ -5371,7 +5371,7 @@
    "name": "Maxilla",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__maxilla.glb",
-   "bytes": 253212,
+   "bytes": 253412,
    "refIds": [],
    "category": "bone",
    "approach": "orbitozygomatic",
@@ -5379,14 +5379,14 @@
    "derivation": "The CT's maxilla with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -14.44,
-     36.8,
-     -27.92
+     -14.42,
+     36.86,
+     -27.98
     ],
     "R": [
-     16.24,
-     36.18,
-     -29.35
+     16.15,
+     36.21,
+     -29.3
     ]
    }
   },
@@ -5416,7 +5416,7 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__parietal_bone.glb",
-   "bytes": 580904,
+   "bytes": 586544,
    "refIds": [],
    "category": "bone",
    "approach": "orbitozygomatic",
@@ -5424,14 +5424,14 @@
    "derivation": "The CT's parietal bone with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -41.63,
-     -43.66,
-     53.7
+     -41.71,
+     -43.67,
+     53.63
     ],
     "R": [
-     40.39,
-     -45.21,
-     58.94
+     40.74,
+     -45.09,
+     58.6
     ]
    }
   },
@@ -5461,7 +5461,7 @@
    "name": "Sphenoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__sphenoid_bone.glb",
-   "bytes": 433916,
+   "bytes": 432196,
    "refIds": [],
    "category": "bone",
    "approach": "orbitozygomatic",
@@ -5469,14 +5469,14 @@
    "derivation": "The CT's sphenoid bone with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -18.4,
+     -18.44,
      7.14,
-     -5.63
+     -5.66
     ],
     "R": [
-     20.09,
-     9.32,
-     -5.14
+     20.1,
+     9.36,
+     -5.17
     ]
    }
   },
@@ -5506,7 +5506,7 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__temporal_bone.glb",
-   "bytes": 717672,
+   "bytes": 717880,
    "refIds": [],
    "category": "bone",
    "approach": "orbitozygomatic",
@@ -5514,13 +5514,13 @@
    "derivation": "The CT's temporal bone with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -49.0,
-     -23.27,
-     -12.59
+     -48.98,
+     -23.26,
+     -12.6
     ],
     "R": [
-     47.15,
-     -23.08,
+     47.18,
+     -23.09,
      -16.62
     ]
    }
@@ -5551,7 +5551,7 @@
    "name": "Zygomatic bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__zygomatic_bone.glb",
-   "bytes": 73768,
+   "bytes": 74300,
    "refIds": [],
    "category": "bone",
    "approach": "orbitozygomatic",
@@ -5559,14 +5559,14 @@
    "derivation": "The CT's zygomatic bone with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -42.2,
-     23.05,
-     -6.53
+     -42.17,
+     23.08,
+     -6.55
     ],
     "R": [
-     36.98,
-     27.16,
-     -16.63
+     36.89,
+     27.13,
+     -16.72
     ]
    }
   },
@@ -5576,7 +5576,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__removed.glb",
-   "bytes": 254328,
+   "bytes": 254524,
    "colour": {
     "token": "sbRemoved",
     "light": "#5F81DD",
@@ -5591,17 +5591,17 @@
    "category": "removed",
    "approach": "orbitozygomatic",
    "layer": "nuclei",
-   "derivation": "The bone the orbitozygomatic craniotomy removes: 19.8 ml. A flap through the skull joining four burr holes on this skull: the keyhole just above the frontozygomatic suture (Yilmaz 2025, Sevgi 2026; placed from the model's zygomatic process of the frontal bone, 6 mm up and 3 mm back, then onto the bone's surface: 11 mm from that landmark); a frontal hole near the superior orbital rim (Yilmaz 2025; placed 20 mm above, 10 mm lateral to and 8 mm behind the supraorbital notch, then onto the bone's surface: 29 mm from the notch, 28 mm from the keyhole); a temporal hole on the squama near the zygomatic root (Sevgi 2026; here 14 mm above the level of the foramen spinosum); and a posterior hole below the superior temporal line (Yilmaz 2025: near the coronal suture; here 30 mm behind and 18 mm above the pterion, illustrative). Then the lateral two-thirds of the sphenoid ridge drilled, as in Yasargil's modification (Yilmaz 2025): the ridge between the anterior and middle fossae as found on this skull, and the bone within 6 mm of a line from the pterion towards the anterior clinoid process, each to two-thirds of the way from the pterion to the process's tip (31 of 47 mm); and, over the first half of that, the opening's edge where the ridge starts taken back towards the cavity, as the basal drilling takes the residual sphenoid wing and temporal squama (Yilmaz 2025; here the sphenoid, frontal and temporal bone within 6 mm of both the opening and the cavity and 14 mm of the line, illustrative, keeping 1.5 mm of bone over the orbit). As cut, the bone removed ends 17 mm from the process (Yilmaz 2025 limits this resection at the meningo-orbital artery, at the superior orbital fissure's superolateral corner, which the model does not show). The drilled bone is a piece of its own: with the switch for the ridge off it is drawn back, the ridge intact (0.6 ml). With the anterior clinoidectomy switched on, the anterior clinoid process is taken too (0.2 ml, drawn by rule): the rest of the ridge between the fossae, from where the drilling stops to the process's tip, and the bone within 5 mm of the tip as found on this CT; the optic canal's roof and the optic strut, which are drilled to free it, are not drawn taken. The flap is the oval round the four holes (seen face on, they lie on its margin), a smooth curve as a craniotome cuts it, behind the zygomatic bone, leaving no slot under bone it keeps narrower than 3 mm, the corners where the cranial floor is kept rounded over 2.5 mm and its edge smoothed over 1 mm (illustrative). Burr holes: (46, 39, 30) mm, (36, 54, 52) mm, (62, -7, -1) mm, (66, -10, 40) mm. Then the orbitozygomatic piece (the two-piece craniotomy, Yilmaz 2025): the superolateral orbital rim from 4 mm lateral to the supraorbital notch to 5 mm lateral to the frontozygomatic suture (the model's zygomatic process of the frontal bone), with the orbital roof 25 mm back from the rim (illustrative), the zygoma's frontal process and its body down to 5 mm below the arch's level (Yilmaz 2025: the cut from the zygomatic body to the inferior orbital fissure about 1 cm below its frontal and temporal processes; its medial part with the infraorbital rim, medial of x = 33 mm, kept; illustrative), and the zygomatic arch from 8 mm in front of the zygomatic bone's back end back to its root in front of the articular tubercle (y = 0 mm here; illustrative).",
+   "derivation": "The bone the orbitozygomatic craniotomy removes: 19.8 ml. A flap through the skull joining four burr holes on this skull: the keyhole just above the frontozygomatic suture (Yilmaz 2025, Sevgi 2026; placed from the model's zygomatic process of the frontal bone, 6 mm up and 3 mm back, then onto the bone's surface: 11 mm from that landmark); a frontal hole near the superior orbital rim (Yilmaz 2025; placed 20 mm above, 10 mm lateral to and 8 mm behind the supraorbital notch, then onto the bone's surface: 29 mm from the notch, 28 mm from the keyhole); a temporal hole on the squama near the zygomatic root (Sevgi 2026; here 14 mm above the level of the foramen spinosum); and a posterior hole below the superior temporal line (Yilmaz 2025: near the coronal suture; here 30 mm behind and 18 mm above the pterion, illustrative). Then the lateral two-thirds of the sphenoid ridge drilled, as in Yasargil's modification (Yilmaz 2025): the ridge between the anterior and middle fossae as found on this skull, and the bone within 6 mm of a line from the pterion towards the anterior clinoid process, each to two-thirds of the way from the pterion to the process's tip (31 of 47 mm); and, over the first half of that, the opening's edge where the ridge starts taken back towards the cavity, as the basal drilling takes the residual sphenoid wing and temporal squama (Yilmaz 2025; here the sphenoid, frontal and temporal bone within 6 mm of both the opening and the cavity and 14 mm of the line, illustrative, keeping 1.5 mm of bone over the orbit). As cut, the bone removed ends 17 mm from the process (Yilmaz 2025 limits this resection at the meningo-orbital artery, at the superior orbital fissure's superolateral corner, which the model does not show). The drilled bone is a piece of its own: with the switch for the ridge off it is drawn back, the ridge intact (0.7 ml). With the anterior clinoidectomy switched on, the anterior clinoid process is taken too (0.2 ml, drawn by rule): the rest of the ridge between the fossae, from where the drilling stops to the process's tip, and the bone within 5 mm of the tip as found on this CT; the optic canal's roof and the optic strut, which are drilled to free it, are not drawn taken. The flap is the oval round the four holes (seen face on, they lie on its margin), a smooth curve as a craniotome cuts it, behind the zygomatic bone, leaving no slot under bone it keeps narrower than 3 mm, the corners where the cranial floor is kept rounded over 2.5 mm and its edge smoothed over 1 mm (illustrative). Burr holes: (46, 39, 30) mm, (36, 54, 52) mm, (62, -7, -1) mm, (66, -10, 40) mm. Then the orbitozygomatic piece (the two-piece craniotomy, Yilmaz 2025): the superolateral orbital rim from 4 mm lateral to the supraorbital notch to 5 mm lateral to the frontozygomatic suture (the model's zygomatic process of the frontal bone), with the orbital roof 25 mm back from the rim (illustrative), the zygoma's frontal process and its body down to 5 mm below the arch's level (Yilmaz 2025: the cut from the zygomatic body to the inferior orbital fissure about 1 cm below its frontal and temporal processes; its medial part with the infraorbital rim, medial of x = 33 mm, kept; illustrative), and the zygomatic arch from 8 mm in front of the zygomatic bone's back end back to its root in front of the articular tubercle (y = 0 mm here; illustrative).",
    "centroid": {
     "L": [
-     47.66,
-     20.82,
-     19.79
+     47.69,
+     20.86,
+     19.9
     ],
     "R": [
-     47.66,
-     20.82,
-     19.79
+     47.69,
+     20.86,
+     19.9
     ]
    }
   },
@@ -5631,7 +5631,7 @@
    "aliases": [],
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__clinoid.glb",
-   "bytes": 15172,
+   "bytes": 15128,
    "refIds": [],
    "category": "bone",
    "approach": "orbitozygomatic",
@@ -5639,14 +5639,14 @@
    "derivation": "The CT's sphenoid bone's anterior clinoid process, as a piece of its own in the orbitozygomatic craniotomy's view: bone until the view's anterior clinoidectomy (a switch) takes it, 0.2 ml. The rest of the ridge between the anterior and middle fossae from where the view's drilling stops to the process's tip, and the bone round the tip, drawn by rule (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     16.72,
+     16.74,
      8.55,
-     11.24
+     11.22
     ],
     "R": [
-     16.72,
+     16.74,
      8.55,
-     11.24
+     11.22
     ]
    }
   },
@@ -5676,22 +5676,22 @@
    "aliases": [],
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__ridge.glb",
-   "bytes": 47944,
+   "bytes": 48680,
    "refIds": [],
    "category": "bone",
    "approach": "orbitozygomatic",
    "ridge": true,
-   "derivation": "The bone the orbitozygomatic craniotomy's drilling of the lateral sphenoid ridge takes, as a piece of its own (0.6 ml): drawn as the bone removed, or as bone with the view's switch for the ridge off. The ridge between the anterior and middle fossae and the bone round the line from the pterion towards the anterior clinoid process, to two-thirds of the way, and the opening's edge where the ridge starts, drawn by rule (pipeline/skullbase_v3_approach.py).",
+   "derivation": "The bone the orbitozygomatic craniotomy's drilling of the lateral sphenoid ridge takes, as a piece of its own (0.7 ml): drawn as the bone removed, or as bone with the view's switch for the ridge off. The ridge between the anterior and middle fossae and the bone round the line from the pterion towards the anterior clinoid process, to two-thirds of the way, and the opening's edge where the ridge starts, drawn by rule (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     51.23,
-     11.01,
-     18.15
+     51.29,
+     11.03,
+     18.24
     ],
     "R": [
-     51.23,
-     11.01,
-     18.15
+     51.29,
+     11.03,
+     18.24
     ]
    }
   },
@@ -5721,7 +5721,7 @@
    "name": "Occipital bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_far_lateral__occipital_bone.glb",
-   "bytes": 516672,
+   "bytes": 513580,
    "refIds": [],
    "category": "bone",
    "approach": "far_lateral",
@@ -5729,14 +5729,14 @@
    "derivation": "The CT's occipital bone with the bone of the far lateral craniectomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -23.53,
-     -61.06,
-     -20.87
+     -23.55,
+     -61.1,
+     -20.86
     ],
     "R": [
-     22.71,
-     -57.13,
-     -21.51
+     22.64,
+     -57.37,
+     -21.36
     ]
    }
   },
@@ -5766,7 +5766,7 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_far_lateral__temporal_bone.glb",
-   "bytes": 728300,
+   "bytes": 729040,
    "refIds": [],
    "category": "bone",
    "approach": "far_lateral",
@@ -5774,14 +5774,14 @@
    "derivation": "The CT's temporal bone with the bone of the far lateral craniectomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -49.0,
-     -23.27,
-     -12.59
+     -48.98,
+     -23.26,
+     -12.6
     ],
     "R": [
-     47.3,
-     -22.94,
-     -16.53
+     47.32,
+     -23.0,
+     -16.55
     ]
    }
   },
@@ -5791,7 +5791,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/sb_appr_far_lateral__removed.glb",
-   "bytes": 217236,
+   "bytes": 217364,
    "colour": {
     "token": "sbRemoved",
     "light": "#5F81DD",
@@ -5806,15 +5806,15 @@
    "category": "removed",
    "approach": "far_lateral",
    "layer": "nuclei",
-   "derivation": "The bone the far lateral craniectomy removes: 7.7 ml. A right lateral suboccipital craniectomy (Pai 2018: lateral suboccipital, reaching the sigmoid sinus, the foramen magnum's rim taken), its outline following this CT's own sinuses (traced through their lumen): its upper edge along the transverse sinus' lower margin for 30 mm from the junction, its lateral edge along the sigmoid sinus' posterior margin for 35 mm down towards the jugular bulb, and below, the foramen magnum's posterior rim taken from x = 3 to 16 mm, so that the opening runs into the foramen; its medial edge bowed outwards and its corners rounded (the extents and shape illustrative); the bone removed, the condyle's part with it, covers about 1584 mm² seen face on. Then the posterior third of the right occipital condyle drilled (Pai 2018: the posterior 30-40 %; here the third of the condyle's bone within 11 mm of its fitted landmark that lies furthest back). The hemilaminectomy of C1 that goes with it is not shown: the atlas is not part of this model.",
+   "derivation": "The bone the far lateral craniectomy removes: 7.7 ml. A right lateral suboccipital craniectomy (Pai 2018: lateral suboccipital, reaching the sigmoid sinus, the foramen magnum's rim taken), its outline following this CT's own sinuses (traced through their lumen): its upper edge along the transverse sinus' lower margin for 30 mm from the junction, its lateral edge along the sigmoid sinus' posterior margin for 35 mm down towards the jugular bulb, and below, the foramen magnum's posterior rim taken from x = 3 to 16 mm, so that the opening runs into the foramen; its medial edge bowed outwards and its corners rounded (the extents and shape illustrative); the bone removed, the condyle's part with it, covers about 1585 mm² seen face on. Then the posterior third of the right occipital condyle drilled (Pai 2018: the posterior 30-40 %; here the third of the condyle's bone within 11 mm of its fitted landmark that lies furthest back). The hemilaminectomy of C1 that goes with it is not shown: the atlas is not part of this model.",
    "centroid": {
     "L": [
-     27.81,
+     27.82,
      -54.83,
      -38.83
     ],
     "R": [
-     27.81,
+     27.82,
      -54.83,
      -38.83
     ]
@@ -5846,7 +5846,7 @@
    "name": "Occipital bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_kawase__occipital_bone.glb",
-   "bytes": 506216,
+   "bytes": 505392,
    "refIds": [],
    "category": "bone",
    "approach": "kawase",
@@ -5854,14 +5854,14 @@
    "derivation": "The CT's occipital bone with the bone of the anterior petrosectomy (kawase) removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -23.71,
-     -61.13,
+     -23.73,
+     -61.17,
      -20.68
     ],
     "R": [
-     22.28,
-     -56.98,
-     -21.52
+     22.24,
+     -57.07,
+     -21.48
     ]
    }
   },
@@ -5891,7 +5891,7 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_kawase__parietal_bone.glb",
-   "bytes": 592800,
+   "bytes": 592972,
    "refIds": [],
    "category": "bone",
    "approach": "kawase",
@@ -5899,14 +5899,14 @@
    "derivation": "The CT's parietal bone with the bone of the anterior petrosectomy (kawase) removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -41.63,
-     -43.66,
-     53.7
+     -41.71,
+     -43.67,
+     53.63
     ],
     "R": [
-     40.91,
-     -41.81,
-     57.37
+     40.82,
+     -41.75,
+     57.5
     ]
    }
   },
@@ -5936,7 +5936,7 @@
    "name": "Sphenoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_kawase__sphenoid_bone.glb",
-   "bytes": 437448,
+   "bytes": 437468,
    "refIds": [],
    "category": "bone",
    "approach": "kawase",
@@ -5944,14 +5944,14 @@
    "derivation": "The CT's sphenoid bone with the bone of the anterior petrosectomy (kawase) removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -18.4,
+     -18.44,
      7.14,
-     -5.63
+     -5.66
     ],
     "R": [
-     20.46,
-     8.11,
-     -5.5
+     20.43,
+     8.02,
+     -5.56
     ]
    }
   },
@@ -5981,7 +5981,7 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_kawase__temporal_bone.glb",
-   "bytes": 792472,
+   "bytes": 790976,
    "refIds": [],
    "category": "bone",
    "approach": "kawase",
@@ -5989,14 +5989,14 @@
    "derivation": "The CT's temporal bone with the bone of the anterior petrosectomy (kawase) removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -49.0,
-     -23.27,
-     -12.59
+     -48.98,
+     -23.26,
+     -12.6
     ],
     "R": [
-     45.05,
-     -21.49,
-     -16.82
+     45.09,
+     -21.57,
+     -16.81
     ]
    }
   },
@@ -6006,7 +6006,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/sb_appr_kawase__removed.glb",
-   "bytes": 253328,
+   "bytes": 253500,
    "colour": {
     "token": "sbRemoved",
     "light": "#5F81DD",
@@ -6021,16 +6021,16 @@
    "category": "removed",
    "approach": "kawase",
    "layer": "nuclei",
-   "derivation": "The bone the anterior petrosectomy (kawase) removes: 8.4 ml. A right temporal flap drawn 40 × 32 mm (1280 mm² seen from the side as drawn; Signoretti 2025 measured a mean 1272 mm²; the bone removed, the drilled apex with it, covers about 1566 mm² seen from the side), its base at the middle fossa floor's level (the tegmen, as located on this CT), two thirds of it in front of the external auditory canal and one third behind (Flores-Justa 2021; the canal's line taken from the registered ear's tympanic membrane), cut down flush with the floor. Then the petrous apex drilled within the rhomboid of four landmarks (Signoretti 2025): the petrous apex, where the greater petrosal nerve meets V3 (seen from above), the geniculate ganglion and the arcuate eminence (the bone over the superior semicircular canal, from the registered ear), seen from above and drilled straight down to the level of the inferior petrosal sinus, the ridge and the pyramid behind it taken through to the posterior fossa's dura (up to 12 mm behind the line from the apex to the eminence, from the apex to the porus: not medial to the apex, not behind the internal acoustic canal), kept 1.5 mm off the internal carotid artery (petrous and lacerum parts), 1.5 mm off the scala tympani, 1.5 mm off the scala vestibuli, vestibule and semicircular canals, 1 mm off the nerves in the internal acoustic meatus (VII, VIII), 1.5 mm off the facial nerve (VII), 1 mm off the mandibular nerve (V3), 1 mm off the trigeminal ganglion, 0.5 mm off the greater petrosal nerve, 1 mm off the abducens nerve (VI) (the margins illustrative): 2.58 ml (Signoretti 2025: 2.83 ± 0.28 cm³). On this model the arcuate eminence lies 10.5 mm from the geniculate ganglion, that 14.5 mm from the nerves' meeting, that 16.3 mm from the petrous apex, and the apex 34.1 mm (straight) from the eminence.",
+   "derivation": "The bone the anterior petrosectomy (kawase) removes: 8.4 ml. A right temporal flap drawn 40 × 32 mm (1280 mm² seen from the side as drawn; Signoretti 2025 measured a mean 1272 mm²; the bone removed, the drilled apex with it, covers about 1566 mm² seen from the side), its base at the middle fossa floor's level (the tegmen, as located on this CT), two thirds of it in front of the external auditory canal and one third behind (Flores-Justa 2021; the canal's line taken from the registered ear's tympanic membrane), cut down flush with the floor. Then the petrous apex drilled within the rhomboid of four landmarks (Signoretti 2025): the petrous apex, where the greater petrosal nerve meets V3 (seen from above), the geniculate ganglion and the arcuate eminence (the bone over the superior semicircular canal, from the registered ear), seen from above and drilled straight down to the level of the inferior petrosal sinus, the ridge and the pyramid behind it taken through to the posterior fossa's dura (up to 12 mm behind the line from the apex to the eminence, from the apex to the porus: not medial to the apex, not behind the internal acoustic canal), kept 1.5 mm off the internal carotid artery (petrous and lacerum parts), 1.5 mm off the scala tympani, 1.5 mm off the scala vestibuli, vestibule and semicircular canals, 1 mm off the nerves in the internal acoustic meatus (VII, VIII), 1.5 mm off the facial nerve (VII), 1 mm off the mandibular nerve (V3), 1 mm off the trigeminal ganglion, 0.5 mm off the greater petrosal nerve, 1 mm off the abducens nerve (VI) (the margins illustrative): 2.59 ml (Signoretti 2025: 2.83 ± 0.28 cm³). On this model the arcuate eminence lies 10.5 mm from the geniculate ganglion, that 14.5 mm from the nerves' meeting, that 16.4 mm from the petrous apex, and the apex 34.1 mm (straight) from the eminence.",
    "centroid": {
     "L": [
-     47.15,
-     -12.72,
+     47.16,
+     -12.74,
      -2.46
     ],
     "R": [
-     47.15,
-     -12.72,
+     47.16,
+     -12.74,
      -2.46
     ]
    }
@@ -6041,7 +6041,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/sb_appr_kawase__guide.glb",
-   "bytes": 4112,
+   "bytes": 4104,
    "colour": {
     "token": "sbGuide",
     "light": "#1F2A36",
@@ -6058,14 +6058,14 @@
    "schematic": true,
    "centroid": {
     "L": [
-     26.81,
-     -15.12,
-     -5.44
+     26.8,
+     -15.14,
+     -5.42
     ],
     "R": [
-     26.81,
-     -15.12,
-     -5.44
+     26.8,
+     -15.14,
+     -5.42
     ]
    },
    "derivation": "The rhomboid drawn on the middle fossa floor between its four landmarks on this model (Signoretti 2025): the petrous apex, where the greater petrosal nerve meets V3 seen from above, the geniculate ganglion and the arcuate eminence (the bone over the superior semicircular canal)."
@@ -6076,7 +6076,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/br_temporal_lobe__kawase.glb",
-   "bytes": 142636,
+   "bytes": 142644,
    "colour": {
     "token": "sbBrain",
     "light": "#9E625E",
@@ -6108,7 +6108,7 @@
     "R": [
      42.84,
      -32.11,
-     11.19
+     11.21
     ]
    },
    "replaces": "br_temporal_lobe",
@@ -6141,7 +6141,7 @@
    "name": "Frontal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_subtemporal__frontal_bone.glb",
-   "bytes": 530736,
+   "bytes": 533668,
    "refIds": [],
    "category": "bone",
    "approach": "subtemporal",
@@ -6149,14 +6149,14 @@
    "derivation": "The CT's frontal bone, which the subtemporal craniotomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -24.22,
-     32.48,
-     42.01
+     -24.16,
+     32.54,
+     41.95
     ],
     "R": [
-     25.85,
-     35.0,
-     40.26
+     26.0,
+     34.91,
+     40.27
     ]
    }
   },
@@ -6186,7 +6186,7 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_subtemporal__parietal_bone.glb",
-   "bytes": 597208,
+   "bytes": 598088,
    "refIds": [],
    "category": "bone",
    "approach": "subtemporal",
@@ -6194,14 +6194,14 @@
    "derivation": "The CT's parietal bone with the bone of the subtemporal craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -41.63,
-     -43.66,
-     53.7
+     -41.71,
+     -43.67,
+     53.63
     ],
     "R": [
-     41.13,
-     -40.97,
-     57.58
+     41.06,
+     -40.86,
+     57.69
     ]
    }
   },
@@ -6231,7 +6231,7 @@
    "name": "Sphenoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_subtemporal__sphenoid_bone.glb",
-   "bytes": 441744,
+   "bytes": 441356,
    "refIds": [],
    "category": "bone",
    "approach": "subtemporal",
@@ -6239,14 +6239,14 @@
    "derivation": "The CT's sphenoid bone with the bone of the subtemporal craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -18.4,
+     -18.44,
      7.14,
-     -5.63
+     -5.66
     ],
     "R": [
-     21.83,
-     9.78,
-     -4.19
+     21.88,
+     9.84,
+     -4.13
     ]
    }
   },
@@ -6276,7 +6276,7 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_subtemporal__temporal_bone.glb",
-   "bytes": 721220,
+   "bytes": 719856,
    "refIds": [],
    "category": "bone",
    "approach": "subtemporal",
@@ -6284,14 +6284,14 @@
    "derivation": "The CT's temporal bone with the bone of the subtemporal craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -49.0,
-     -23.27,
-     -12.59
+     -48.98,
+     -23.26,
+     -12.6
     ],
     "R": [
-     46.8,
-     -22.67,
-     -17.46
+     46.79,
+     -22.75,
+     -17.5
     ]
    }
   },
@@ -6301,7 +6301,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/sb_appr_subtemporal__removed.glb",
-   "bytes": 257548,
+   "bytes": 256716,
    "colour": {
     "token": "sbRemoved",
     "light": "#5F81DD",
@@ -6316,15 +6316,15 @@
    "category": "removed",
    "approach": "subtemporal",
    "layer": "nuclei",
-   "derivation": "The bone the subtemporal craniotomy removes: 9.9 ml. A right temporal flap drawn 50 × 50 mm (2500 mm² seen from the side as drawn; Nakov 2017: 5 × 5 cm, below the superior temporal line and centred above the root of the zygoma; the bone removed covers about 2161 mm² seen from the side), centred front to back over the zygomatic arch's root as found on this skull (where, going back, the arch last stands free of the squama: 2.0 mm in front of the frame's origin; its upper surface there lies 2.6 mm above the level of the middle fossa floor, taken at the tegmen as located on this CT; Nakov 2017: the floor is level with the root's upper surface), its base at that level, cut down flush with the floor. Only the wall of the cranial cavity is taken, of the temporal, sphenoid and parietal bones: the zygoma, its arch and the orbit's lateral wall stay. The petrous apex is not drilled.",
+   "derivation": "The bone the subtemporal craniotomy removes: 9.9 ml. A right temporal flap drawn 50 × 50 mm (2500 mm² seen from the side as drawn; Nakov 2017: 5 × 5 cm, below the superior temporal line and centred above the root of the zygoma; the bone removed covers about 2152 mm² seen from the side), centred front to back over the zygomatic arch's root as found on this skull (where, going back, the arch last stands free of the squama: 2.0 mm in front of the frame's origin; its upper surface there lies 2.6 mm above the level of the middle fossa floor, taken at the tegmen as located on this CT; Nakov 2017: the floor is level with the root's upper surface), its base at that level, cut down flush with the floor. Only the wall of the cranial cavity is taken, of the temporal, sphenoid and parietal bones: the zygoma, its arch and the orbit's lateral wall stay. The petrous apex is not drilled.",
    "centroid": {
     "L": [
-     56.95,
+     56.96,
      1.05,
      14.46
     ],
     "R": [
-     56.95,
+     56.96,
      1.05,
      14.46
     ]
@@ -6494,7 +6494,7 @@
    ],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_cavernous_sinus.glb",
-   "bytes": 65564,
+   "bytes": 64440,
    "colour": {
     "token": "sbVein",
     "light": "#2E5FB0",
@@ -6508,17 +6508,17 @@
    "refIds": [],
    "category": "vein",
    "schematic": true,
-   "derivation": "Modelled on this CT (skullbase_v3_cavernous.py), between the borders Chotai 2018 gives: medially the sella and the sphenoid body (0.4 mm off the bone and the hypophysis modelled in its fossa), laterally its lateral wall (a plane through the superior orbital fissure, the foramen rotundum, the trigeminal ganglion's medial margin and the petrous apex: a drawing choice), under its roof (the plane of the oculomotor triangle: the anterior and posterior clinoids and the petrous apex), from the petrous apex back to the carotid's anterior bend, and within 5.5 mm of the carotid it contains (this CT's own, TopBrain's label). A CT does not show its walls: its shape is drawn by rule round what the CT does show. Right 966 mm³, left 993 mm³.",
+   "derivation": "Modelled on this CT (skullbase_v3_cavernous.py), between the borders Chotai 2018 gives: medially the sella and the sphenoid body (0.4 mm off the bone and the hypophysis modelled in its fossa), laterally its lateral wall (a plane through the superior orbital fissure, the foramen rotundum, the trigeminal ganglion's medial margin and the petrous apex: a drawing choice), under its roof (the plane of the oculomotor triangle: the anterior and posterior clinoids and the petrous apex), from the petrous apex back to the carotid's anterior bend, and within 5.5 mm of the carotid it contains (this CT's own, TopBrain's label). A CT does not show its walls: its shape is drawn by rule round what the CT does show. Right 901 mm³, left 930 mm³.",
    "centroid": {
     "L": [
-     -11.33,
-     1.61,
-     3.63
+     -11.27,
+     1.75,
+     3.62
     ],
     "R": [
-     11.8,
-     2.28,
-     3.46
+     11.72,
+     2.49,
+     3.47
     ]
    }
   },
@@ -6530,7 +6530,7 @@
    ],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_cavernous_sinus_walls.glb",
-   "bytes": 90940,
+   "bytes": 90308,
    "colour": {
     "token": "sbDura",
     "light": "#7E8294",
@@ -6547,14 +6547,14 @@
    "derivation": "Drawn by rule round the cavernous sinus modelled on this CT (skullbase_v3_cavernous.py): a shell of dura, 1.2 mm thick at the lateral wall (its outer and inner layers, the oculomotor, trochlear, ophthalmic and maxillary nerves running between them, Chotai 2018) and 0.3 mm medially, above and below. A CT does not show the dura: its thicknesses are drawing choices.",
    "centroid": {
     "L": [
-     -11.71,
-     1.41,
-     3.28
+     -11.62,
+     1.52,
+     3.39
     ],
     "R": [
-     12.46,
-     2.25,
-     3.32
+     12.38,
+     2.4,
+     3.33
     ]
    }
   },
@@ -6605,7 +6605,7 @@
    ],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_triangle_superior.glb",
-   "bytes": 3632,
+   "bytes": 3628,
    "colour": {
     "token": "sbTriMedial",
     "light": "#B8467A",
@@ -6622,13 +6622,13 @@
    "derivation": "One of the ten triangles round the cavernous sinus as Chung 2016 defines them (medial group): optic nerve, oculomotor nerve before the superior orbital fissure, dural fold between the two nerves' dural entries (borders). Drawn here as the flat triangle between those structures as they are drawn in this model (the nerves re-routed through the sinus's wall, the landmarks found on this CT): where they lie follows from them, not from a dissection.",
    "centroid": {
     "L": [
-     -13.58,
-     9.66,
-     9.24
+     -13.56,
+     9.62,
+     9.23
     ],
     "R": [
      14.19,
-     9.21,
+     9.2,
      8.52
     ]
    },
@@ -6644,7 +6644,7 @@
    ],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_triangle_middle.glb",
-   "bytes": 3620,
+   "bytes": 3628,
    "colour": {
     "token": "sbTriMedial",
     "light": "#B8467A",
@@ -6661,9 +6661,9 @@
    "derivation": "One of the ten triangles round the cavernous sinus as Chung 2016 defines them (medial group): oculomotor nerve, trochlear nerve, dural fold between their dural entries (borders). Drawn here as the flat triangle between those structures as they are drawn in this model (the nerves re-routed through the sinus's wall, the landmarks found on this CT): where they lie follows from them, not from a dissection.",
    "centroid": {
     "L": [
-     -13.22,
-     2.86,
-     4.88
+     -13.2,
+     2.83,
+     4.86
     ],
     "R": [
      13.44,
@@ -6683,7 +6683,7 @@
    ],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_triangle_inferior.glb",
-   "bytes": 3604,
+   "bytes": 3612,
    "colour": {
     "token": "sbTriMedial",
     "light": "#B8467A",
@@ -6700,14 +6700,14 @@
    "derivation": "One of the ten triangles round the cavernous sinus as Chung 2016 defines them (medial group): trochlear nerve, ophthalmic nerve, dural fold between their dural entries (borders). Drawn here as the flat triangle between those structures as they are drawn in this model (the nerves re-routed through the sinus's wall, the landmarks found on this CT): where they lie follows from them, not from a dissection.",
    "centroid": {
     "L": [
-     -12.3,
-     -0.18,
-     4.09
+     -12.12,
+     -0.09,
+     3.75
     ],
     "R": [
-     13.18,
-     -0.81,
-     3.05
+     13.4,
+     0.3,
+     2.32
     ]
    },
    "triangle": {
@@ -6722,7 +6722,7 @@
    ],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_triangle_anteromedial.glb",
-   "bytes": 3608,
+   "bytes": 3620,
    "colour": {
     "token": "sbTriLateral",
     "light": "#2C8F62",
@@ -6739,13 +6739,13 @@
    "derivation": "One of the ten triangles round the cavernous sinus as Chung 2016 defines them (lateral group): ophthalmic nerve, maxillary nerve, between the superior orbital fissure and the foramen rotundum (borders). Drawn here as the flat triangle between those structures as they are drawn in this model (the nerves re-routed through the sinus's wall, the landmarks found on this CT): where they lie follows from them, not from a dissection.",
    "centroid": {
     "L": [
-     -16.81,
-     9.65,
-     2.91
+     -16.87,
+     8.94,
+     3.18
     ],
     "R": [
-     18.26,
-     8.78,
+     18.54,
+     8.96,
      1.7
     ]
    },
@@ -6761,7 +6761,7 @@
    ],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_triangle_anterolateral.glb",
-   "bytes": 3636,
+   "bytes": 3632,
    "colour": {
     "token": "sbTriLateral",
     "light": "#2C8F62",
@@ -6778,14 +6778,14 @@
    "derivation": "One of the ten triangles round the cavernous sinus as Chung 2016 defines them (lateral group): maxillary nerve, mandibular nerve, between the foramen rotundum and the foramen ovale (borders). Drawn here as the flat triangle between those structures as they are drawn in this model (the nerves re-routed through the sinus's wall, the landmarks found on this CT): where they lie follows from them, not from a dissection.",
    "centroid": {
     "L": [
-     -20.15,
-     5.42,
-     -5.69
+     -20.55,
+     3.24,
+     -5.28
     ],
     "R": [
-     21.1,
-     5.15,
-     -7.42
+     21.5,
+     3.93,
+     -7.27
     ]
    },
    "triangle": {
@@ -6800,7 +6800,7 @@
    ],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_triangle_posterolateral.glb",
-   "bytes": 3624,
+   "bytes": 3620,
    "colour": {
     "token": "sbTriLateral",
     "light": "#2C8F62",
@@ -6817,14 +6817,14 @@
    "derivation": "One of the ten triangles round the cavernous sinus as Chung 2016 defines them (lateral group): mandibular nerve, greater petrosal nerve, between the foramen ovale and the hiatus of the greater petrosal nerve (borders). Drawn here as the flat triangle between those structures as they are drawn in this model (the nerves re-routed through the sinus's wall, the landmarks found on this CT): where they lie follows from them, not from a dissection.",
    "centroid": {
     "L": [
-     -26.6,
-     -6.72,
-     -9.38
+     -26.95,
+     -8.62,
+     -9.07
     ],
     "R": [
-     27.0,
-     -6.84,
-     -11.33
+     27.4,
+     -7.99,
+     -11.19
     ]
    },
    "triangle": {
@@ -7215,7 +7215,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tm_knosp_3a.glb",
-   "bytes": 42700,
+   "bytes": 42372,
    "colour": {
     "token": "sbTumour",
     "light": "#7A9A01",
@@ -7229,7 +7229,7 @@
    "refIds": [],
    "category": "tumour",
    "schematic": true,
-   "derivation": "Drawn by rule to show Knosp grade 3A on the right (skullbase_v3_tumours.py), not a patient's tumour: grade 2's shape with the right cavernous sinus as modelled here added above the cavernous carotid (its superior compartment), within 5 mm of the section: lateral to the lateral tangent, above the artery. 1.19 ml.",
+   "derivation": "Drawn by rule to show Knosp grade 3A on the right (skullbase_v3_tumours.py), not a patient's tumour: grade 2's shape with the right cavernous sinus as modelled here added above the cavernous carotid (its superior compartment), within 5 mm of the section: lateral to the lateral tangent, above the artery. 1.17 ml.",
    "centroid": {
     "L": [
      -2.89,
@@ -7237,9 +7237,9 @@
      9.76
     ],
     "R": [
-     6.75,
-     1.84,
-     8.74
+     6.65,
+     1.89,
+     8.76
     ]
    },
    "tumour": {
@@ -7253,7 +7253,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tm_knosp_3b.glb",
-   "bytes": 57064,
+   "bytes": 56320,
    "colour": {
     "token": "sbTumour",
     "light": "#7A9A01",
@@ -7267,7 +7267,7 @@
    "refIds": [],
    "category": "tumour",
    "schematic": true,
-   "derivation": "Drawn by rule to show Knosp grade 3B on the right (skullbase_v3_tumours.py), not a patient's tumour: grade 2's shape with the right cavernous sinus as modelled here added below the cavernous carotid (its inferior compartment), within 5 mm of the section: lateral to the lateral tangent, below the artery. 1.34 ml.",
+   "derivation": "Drawn by rule to show Knosp grade 3B on the right (skullbase_v3_tumours.py), not a patient's tumour: grade 2's shape with the right cavernous sinus as modelled here added below the cavernous carotid (its inferior compartment), within 5 mm of the section: lateral to the lateral tangent, below the artery. 1.32 ml.",
    "centroid": {
     "L": [
      -2.89,
@@ -7275,9 +7275,9 @@
      9.76
     ],
     "R": [
-     8.45,
-     1.66,
-     6.32
+     8.35,
+     1.74,
+     6.36
     ]
    },
    "tumour": {
@@ -7291,7 +7291,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tm_knosp_4.glb",
-   "bytes": 57288,
+   "bytes": 56732,
    "colour": {
     "token": "sbTumour",
     "light": "#7A9A01",
@@ -7305,7 +7305,7 @@
    "refIds": [],
    "category": "tumour",
    "schematic": true,
-   "derivation": "Drawn by rule to show Knosp grade 4 on the right (skullbase_v3_tumours.py), not a patient's tumour: grade 2's shape with the whole right cavernous sinus as modelled here added within 5 mm of the section, so that it surrounds the cavernous carotid. 1.41 ml.",
+   "derivation": "Drawn by rule to show Knosp grade 4 on the right (skullbase_v3_tumours.py), not a patient's tumour: grade 2's shape with the whole right cavernous sinus as modelled here added within 5 mm of the section, so that it surrounds the cavernous carotid. 1.38 ml.",
    "centroid": {
     "L": [
      -2.89,
@@ -7313,9 +7313,9 @@
      9.76
     ],
     "R": [
-     8.49,
-     1.65,
-     6.37
+     8.42,
+     1.72,
+     6.4
     ]
    },
    "tumour": {
@@ -8449,7 +8449,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_trigeminal_nerve_v__koos_4.glb",
-   "bytes": 3320,
+   "bytes": 3092,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -8470,17 +8470,17 @@
    "category": "nerve",
    "layer": "tracts",
    "cranialNerve": 5,
-   "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 31.4 mm drawn, at most 6.7 mm from the fitted course, 0.0 mm through bone the mask closes; left: 33.1 mm drawn, at most 5.8 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base. The fitted model's trigeminal root runs in front of the fitted pons, its ganglion medial of where this skull's foramina put Meckel's cave: so here the nerve starts where the fitted course leaves the pons (that pons as fitted into the posterior fossa: skullbase_pfossa.py) and is routed through this CT to the concave margin of the trigeminal ganglion, drawn in Meckel's cave as placed on this CT (Chaware 2023). Cut at the brainstem's surface: its routed course began 1.8 mm inside the fitted brainstem (skullbase_v3_roots.py). In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 1.7 mm), its course in the meatus kept: a shape, not a simulation.",
+   "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 26.6 mm drawn, at most 6.7 mm from the fitted course, 0.0 mm through bone the mask closes; left: 26.1 mm drawn, at most 5.8 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base. The fitted model's trigeminal root runs in front of the fitted pons, its ganglion medial of where this skull's foramina put it: so here the nerve starts where the fitted course leaves the pons (that pons as fitted into the posterior fossa: skullbase_pfossa.py) and is routed through this CT to the middle of the concave margin of the trigeminal ganglion as drawn on this CT (a crescent placed by rule, Chaware 2023). Cut at the brainstem's surface: its routed course began 1.8 mm inside the fitted brainstem (skullbase_v3_roots.py). In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 1.1 mm), its course in the meatus kept: a shape, not a simulation.",
    "centroid": {
     "L": [
-     -15.47,
-     -11.83,
-     1.93
+     -13.96,
+     -14.66,
+     2.36
     ],
     "R": [
-     18.33,
-     -9.05,
-     -1.79
+     16.89,
+     -11.19,
+     -1.91
     ]
    },
    "replaces": "tb_trigeminal_nerve_v",
@@ -9026,7 +9026,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tm_men_petroclival.glb",
-   "bytes": 141168,
+   "bytes": 141200,
    "colour": {
     "token": "sbTumour",
     "light": "#7A9A01",
@@ -9154,7 +9154,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/pf_midbrain__men_petroclival.glb",
-   "bytes": 28760,
+   "bytes": 28756,
    "colour": {
     "token": "sbBrainstem",
     "light": "#51474C",
@@ -9186,7 +9186,7 @@
     "R": [
      6.2,
      -31.1,
-     14.41
+     14.4
     ]
    },
    "replaces": "pf_midbrain",
@@ -9199,7 +9199,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/pf_pons__men_petroclival.glb",
-   "bytes": 47748,
+   "bytes": 47756,
    "colour": {
     "token": "sbBrainstem",
     "light": "#51474C",
@@ -9229,7 +9229,7 @@
      -3.26
     ],
     "R": [
-     2.25,
+     2.26,
      -32.17,
      -3.72
     ]
@@ -9334,7 +9334,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_anterior_inferior_cerebellar_artery__men_petroclival.glb",
-   "bytes": 23984,
+   "bytes": 23992,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -9366,7 +9366,7 @@
     "R": [
      15.97,
      -32.46,
-     -16.6
+     -16.59
     ]
    },
    "replaces": "tb_anterior_inferior_cerebellar_artery",
@@ -9383,7 +9383,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_lateral_pontine_branches_of_basilar_artery__men_petroclival.glb",
-   "bytes": 14208,
+   "bytes": 14212,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -9415,7 +9415,7 @@
     "R": [
      14.04,
      -16.34,
-     -3.92
+     -3.93
     ]
    },
    "replaces": "tb_lateral_pontine_branches_of_basilar_artery",
@@ -9614,7 +9614,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/pf_tonsil__hn_tonsillar.glb",
-   "bytes": 61204,
+   "bytes": 61196,
    "colour": {
     "token": "sbTonsil",
     "light": "#7D6DFF",
@@ -9663,7 +9663,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/pf_cerebellar_hemisphere__hn_tonsillar.glb",
-   "bytes": 577972,
+   "bytes": 577936,
    "colour": {
     "token": "sbBrain",
     "light": "#9E625E",
@@ -9781,7 +9781,7 @@
    "id": "tb_posterior_inferior_cerebellar_artery_fitted_course__hn_tonsillar",
    "name": "Posterior inferior cerebellar artery (fitted course)",
    "file": "assets/skullbase-v3/tb_posterior_inferior_cerebellar_artery_fitted_course__hn_tonsillar.glb",
-   "bytes": 200040,
+   "bytes": 200420,
    "system": "Vertebral artery",
    "morph": true,
    "derivation": "The model's typical course on from this CT's PICA origin: a run drawn from the end of the labelled origin round the outside of the brainstem (11.0 mm on the right, 11.5 mm on the left) to the start of the Z-Anatomy PICA's trunk, then that trunk (lateral to the medulla, round the tonsil) and the branches that start on it, fitted onto this CT (the whole-skull fit, then the posterior fossa's) and kept clear of the fitted cerebellum and brainstem. It moves with the cerebellum in the telovelar and retrosigmoid views. Its course is approximate, not this patient's: this CT's own PICAs loop medially from long, tortuous vertebral arteries. Lifted out of the fitted brainstem and cerebellum where this course ran into them, onto their surface (skullbase_v3_clearance.py). In the tonsillar herniation view its slider moves it with the cerebellum it lies on, as the tonsils go down through the foramen magnum (by up to 10.5 mm at full; skullbase_v3_herniation.py): an illustration drawn by rule, not a simulation.",

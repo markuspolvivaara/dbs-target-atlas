@@ -67,46 +67,316 @@ XI_BESIDE_X_MM = 16.0      # the accessory nerve follows the vagus nerve's route
 NERVE_OFF_NERVE_MM = 1.2   # the foramen's nerves keep this far from each other's centre lines (their tubes are 0.4 to 0.5 mm in radius)
 JUGULAR_OFF_MM = 0.8       # their routes keep this far outside the traced sigmoid sinus's lumen (their tubes are 0.3 to 0.5 mm in radius)
 # the trigeminal complex, placed on this CT: the fitted model's ganglion lies medial of where this skull's foramina put
-# it, and its root runs in front of the fitted pons rather than out of its side. Each division leaves the ganglion's convex
-# margin the published mean distance from Meckel’s cave to its foramen (Chaware 2023, 80 sides, mm; its abstract and its Table 1 disagree on the nerves' and the foramen spinosum's distances: Table 1 is used), the foramina as located on this CT
+# it, and its root runs in front of the fitted pons rather than out of its side. The ganglion is a crescent of the published
+# size whose place is fitted to the three divisions' published lengths (Chaware 2023, 80 sides, mm, measured with a calliper:
+# straight distances from the ganglion's convex margin to the foramen; its abstract and its Table 1 disagree on the nerves'
+# and the foramen spinosum's distances: Table 1 is used), the foramina as located on this CT. Until December 2026 the
+# ganglion was drawn THROUGH three origins found by cutting each division's route back by its length: on this CT those lie
+# 18 to 19 mm apart, and the ganglion came out 28 mm long (27.4 mm is V1's length, not the ganglion's).
 TG_BRANCHES = {"Ophthalmic nerve (V1)": ("Superior orbital fissure", 27.38), "Maxillary nerve (V2)": ("Foramen rotundum", 11.23),
                "Mandibular nerve (V3)": ("Foramen ovale", 4.54)}
-TG_LENGTH_MM, TG_WIDTH_MM, TG_THICK_MM = 15.39, 4.39, 2.54   # the ganglion (Chaware 2023)
-TG_CLEAR_MM = 1.0          # kept at least this far off bone (lifted)
+TG_LENGTH_MM, TG_WIDTH_MM, TG_THICK_MM = 15.39, 4.39, 2.54   # the ganglion: between its horns, across its middle, thick (Chaware 2023)
+TG_CLEAR_MM = 1.0          # kept at least this far off bone and off this patient's petrous carotid as traced
+TG_HOLLOW_MM = 1.5         # how deep its concave margin is, from the line between the horns (a drawing choice: no source gives it)
+# where each division leaves the convex margin, as a share of the margin's length from the lateral horn to the medial one
+# (the owner's decision of 2 December 2026: the horns and the middle)
+TG_ORIGIN_AT = {"Mandibular nerve (V3)": 0.0, "Maxillary nerve (V2)": 0.5, "Ophthalmic nerve (V1)": 1.0}
+TG_TILT_MAX_DEG = 45.0     # the seat: the flat body may tilt this far about its long axis and about its symmetry axis (a choice)
+TG_FLOOR_FROM_Z = 4.0      # the floor under it is looked for from this height down (frame mm; under the clinoids and the lesser wing)
+TG_FIELD_MM = 0.25         # the grid the seat is found on
+TG_BOX = ((6.0, 34.0), (-18.0, 12.0), (-20.0, 8.0))     # ... over this box (|x|, y, z; frame mm)
+TG_SEARCH = ((10.0, 30.0), (-14.0, 9.0))                 # the centre's place is looked for here (|x|, y), every ...
+TG_SEARCH_STEPS = (0.5, 0.1)                             # ... this far, then this finely round the best
+TG_STATIONS, TG_RING = 41, 12                            # its mesh: sections along its length, points round each
+TG_OTHER_MM = 1.5          # the fit's report names the best place at least this far from the chosen one (how sharp the choice is)
+TG_JOIN_PAST_MM = 5.0      # a division is routed anew from the ganglion to this far past its foramen along its route ...
+TG_JOIN_PTS = (15, 10, 6, 3)   # ... and rounded into the route there over this many points (0.3 mm apart) either side, or the
+#                            next fewer where that curve would bring more of the path into bone
 
 
-def trigeminal(g: NV.Grid, routes: dict, landmarks: list, side: str, root: np.ndarray) -> dict:
-    """The trigeminal ganglion on this CT: each division's route (through the CT's own foramen) cut back to its mean
-    intracranial length before its foramen (TG_BRANCHES): there it leaves the ganglion's convex margin. The ganglion is
-    the crescent through those origins (V3's end to V1's), set back TG_WIDTH_MM / 2 towards the root (its centre line) and
-    lifted TG_CLEAR_MM off bone; the root joins its concave margin, opposite the maxillary nerve's origin."""
+def _arc(a: float, s: float, n: int) -> np.ndarray:
+    """The circular arc through (-a, 0), (0, s), (a, 0), n points from u = -a to u = +a (s < a)."""
+    if s < 1e-9:
+        return np.c_[np.linspace(-a, a, n), np.zeros(n)]
+    r = (a * a + s * s) / (2 * s)
+    th = np.linspace(-np.arcsin(a / r), np.arcsin(a / r), n)
+    return np.c_[r * np.sin(th), r * np.cos(th) - (r - s)]
+
+
+def _along(curve: np.ndarray, f: float) -> np.ndarray:
+    s = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(curve, axis=0), axis=1))]
+    return np.array([np.interp(f * s[-1], s, curve[:, k]) for k in range(curve.shape[1])])
+
+
+def _rot(axis: np.ndarray, deg: float) -> np.ndarray:
+    k = axis / np.linalg.norm(axis)
+    K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    a = np.radians(deg)
+    return np.eye(3) + np.sin(a) * K + (1 - np.cos(a)) * (K @ K)
+
+
+def crescent() -> dict:
+    """The ganglion's shape in its own plane (u along the line between the horns, from the lateral horn to the medial;
+    v towards the convexity; w its thickness): the convex and the concave margin are circular arcs through the two horns,
+    TG_WIDTH_MM apart at the middle, the concave one TG_HOLLOW_MM deep; each section across it is an ellipse, as wide as
+    the margins are apart there and thinning to the horns with the square root of that width. Origin: the middle of its
+    centre line. Returns the margins and the centre line, the surface points (sections of TG_RING points, the two horns
+    as single points) with their triangles, and where each division leaves the convex margin."""
+    a = TG_LENGTH_MM / 2
+    cv, cc, cl = _arc(a, TG_WIDTH_MM + TG_HOLLOW_MM, 401), _arc(a, TG_HOLLOW_MM, 401), _arc(a, TG_HOLLOW_MM + TG_WIDTH_MM / 2, 401)
+    v0 = TG_HOLLOW_MM + TG_WIDTH_MM / 2
+    us = a * np.sin(np.linspace(-np.pi / 2, np.pi / 2, TG_STATIONS))[1:-1]       # closer together towards the horns
+    vc, vk = np.interp(us, cv[:, 0], cv[:, 1]), np.interp(us, cc[:, 0], cc[:, 1])
+    mid, hw = (vc + vk) / 2, (vc - vk) / 2
+    ht = TG_THICK_MM / 2 * np.sqrt(np.clip(hw / (TG_WIDTH_MM / 2), 0, 1))
+    th = np.linspace(0, 2 * np.pi, TG_RING, endpoint=False)
+    ring = np.stack([np.repeat(us, TG_RING), (mid[:, None] + hw[:, None] * np.cos(th)).ravel() - v0, (ht[:, None] * np.sin(th)).ravel()], 1)
+    V = np.vstack([[[-a, -v0, 0.0]], ring, [[a, -v0, 0.0]]])
+    n, m = len(us), TG_RING
+    F = [[0, 1 + j, 1 + (j + 1) % m] for j in range(m)]
+    for i in range(n - 1):
+        for j in range(m):
+            p, q, r, t = 1 + i * m + j, 1 + i * m + (j + 1) % m, 1 + (i + 1) * m + j, 1 + (i + 1) * m + (j + 1) % m
+            F += [[p, r, q], [q, r, t]]
+    last = 1 + n * m
+    F += [[last, 1 + (n - 1) * m + (j + 1) % m, 1 + (n - 1) * m + j] for j in range(m)]
+    shift = np.array([0.0, v0])
+    return {"points": V, "faces": np.array(F), "convex": cv - shift, "concave": cc - shift, "centre": cl - shift,
+            "origins": {name: _along(cv, f) - shift for name, f in TG_ORIGIN_AT.items()}, "rootEnd": _along(cc, 0.5) - shift}
+
+
+class _Seat:
+    """What the ganglion may not touch near one side's Meckel's cave, on a grid in the frame (TG_BOX, TG_FIELD_MM): the
+    distance to the bone mask and to the traced petrous carotid's surface, and the floor seen from above: at each (x, y),
+    going down from TG_FLOOR_FROM_Z, the lowest height that is still TG_CLEAR_MM off both (-inf over an opening that
+    reaches the box's bottom, +inf where there is no room at the top)."""
+
+    def __init__(self, g: NV.Grid, side: str, carotid: dict):
+        sg = 1.0 if side == "R" else -1.0
+        (x0, x1), (y0, y1), (z0, z1) = TG_BOX
+        self.lo = np.array([min(sg * x0, sg * x1), y0, z0])
+        hi = np.array([max(sg * x0, sg * x1), y1, z1])
+        n = np.rint((hi - self.lo) / TG_FIELD_MM).astype(int) + 1
+        self.ax = [self.lo[k] + TG_FIELD_MM * np.arange(n[k]) for k in range(3)]
+        bone = np.zeros(tuple(n), bool)
+        car = np.zeros(tuple(n), np.float32)
+        C, r = np.asarray(carotid["path"], float), np.asarray(carotid["radius"], float)
+        tree = cKDTree(C)
+        X, Y = np.meshgrid(self.ax[0], self.ax[1], indexing="ij")
+        for k, z in enumerate(self.ax[2]):                     # (a slab at a time: the step's memory is near its cap)
+            P = np.c_[X.ravel(), Y.ravel(), np.full(X.size, z)]
+            bone[:, :, k] = g.in_bone(P).reshape(X.shape)
+            d, j = tree.query(P)
+            car[:, :, k] = (d - r[j]).reshape(X.shape)
+        self.bone_d = (ndimage.distance_transform_edt(~bone) * TG_FIELD_MM).astype(np.float32)
+        self.car_d = car
+        obst = np.minimum(self.bone_d, np.maximum(car, 0))
+        zi = int(np.searchsorted(self.ax[2], TG_FLOOR_FROM_Z))
+        blocked = (obst < TG_CLEAR_MM)[:, :, :zi + 1][:, :, ::-1]          # from TG_FLOOR_FROM_Z downwards
+        first = np.argmax(blocked, axis=2)
+        self.floor = np.where(blocked.any(2), self.ax[2][zi] - (first - 1) * TG_FIELD_MM, -np.inf)
+        self.floor[blocked[:, :, 0]] = np.inf
+
+    def floor_at(self, xy: np.ndarray) -> np.ndarray:
+        i = np.clip(np.rint((xy - self.lo[:2]) / TG_FIELD_MM).astype(int), 0, np.array(self.floor.shape) - 1)
+        return self.floor[i[:, 0], i[:, 1]]
+
+    def off(self, field: np.ndarray, P: np.ndarray) -> np.ndarray:
+        return ndimage.map_coordinates(field, ((np.atleast_2d(P) - self.lo) / TG_FIELD_MM).T, order=1, mode="nearest")
+
+    def under(self, P: np.ndarray) -> dict:
+        """What lies straight below each point of P first, the bone mask or the traced carotid (or neither, down to the
+        box's bottom): the shares, and the median gap down to each."""
+        i = np.clip(np.rint((P - self.lo) / TG_FIELD_MM).astype(int), 0, np.array(self.bone_d.shape) - 1)
+        kind, gap = [], []
+        for a, b, c in i:
+            bone, car = self.bone_d[a, b, :c + 1][::-1] <= 0, self.car_d[a, b, :c + 1][::-1] <= 0
+            kb, kc = (int(np.argmax(bone)) if bone.any() else 10 ** 6), (int(np.argmax(car)) if car.any() else 10 ** 6)
+            kind.append("none" if min(kb, kc) == 10 ** 6 else "carotid" if kc < kb else "bone")
+            gap.append(min(kb, kc) * TG_FIELD_MM)
+        kind, gap = np.array(kind), np.array(gap)
+        out = {k: round(float((kind == k).mean()), 2) for k in ("bone", "carotid", "none")}
+        for k in ("bone", "carotid"):
+            out[k + "GapMedianMm"] = round(float(np.median(gap[kind == k])), 1) if (kind == k).any() else None
+        return out
+
+
+def seat(st: _Seat, shape: dict, cx: float, cy: float, porus: np.ndarray, sign: float) -> dict | None:
+    """The crescent seated with the middle of its centre line at (cx, cy) seen from above: its concave margin's middle
+    faces the porus trigeminus (seen from above, before it tilts); of all tilts up to TG_TILT_MAX_DEG about its long axis
+    and about its symmetry axis (found on grids of 15, 5 and 1.7 degrees) the one in which, lowered until it first comes
+    TG_CLEAR_MM from bone or carotid, it leaves the least mean gap to the floor under it (points over an opening do not
+    count). None where it has no place."""
+    vp = np.array([cx, cy]) - porus[:2]
+    v0 = np.r_[vp / np.linalg.norm(vp), 0.0]
+    n0 = np.array([0.0, 0.0, 1.0])
+    u0 = np.cross(v0, n0)
+    if u0[0] * sign > 0:                 # u runs to the medial horn
+        u0 = -u0
+    L = shape["points"]
+    best, centre, half, step = None, (0.0, 0.0), TG_TILT_MAX_DEG, 15.0
+    for _ in range(3):
+        for a in np.arange(max(centre[0] - half, -TG_TILT_MAX_DEG), min(centre[0] + half, TG_TILT_MAX_DEG) + 1e-6, step):
+            Ra = _rot(u0, a)
+            for b in np.arange(max(centre[1] - half, -TG_TILT_MAX_DEG), min(centre[1] + half, TG_TILT_MAX_DEG) + 1e-6, step):
+                R = _rot(v0, b) @ Ra
+                D = L @ np.stack([R @ u0, R @ v0, R @ n0])
+                h = st.floor_at(D[:, :2] + [cx, cy])
+                fin = np.isfinite(h)
+                if np.isposinf(h).any() or fin.sum() < 0.5 * len(h):
+                    continue
+                z = float((h[fin] - D[fin, 2]).max())
+                gap = float((z + D[fin, 2] - h[fin]).mean())
+                if best is None or gap < best[0] - 1e-9:
+                    best = (gap, float(a), float(b), z, R)
+        if best is None:
+            return None
+        centre, half, step = (best[1], best[2]), step, step / 3
+    gap, a, b, z, R = best
+    axes = np.stack([R @ u0, R @ v0, R @ n0])
+    o = np.array([cx, cy, z])
+    for _ in range(40):                  # (the floor is read at the nearest grid point: lifted until the surface itself is clear)
+        if min(st.off(st.bone_d, o + L @ axes).min(), st.off(st.car_d, o + L @ axes).min()) >= TG_CLEAR_MM:
+            break
+        o = o + [0, 0, 0.05]
+    else:
+        return None
+    return {"o": o, "axes": axes, "pitchDeg": a, "rollDeg": b, "meanGapMm": gap}
+
+
+def join_division(g: NV.Grid, origin: np.ndarray, P: np.ndarray, k: int, avoid: np.ndarray) -> tuple[np.ndarray, int]:
+    """A division from where it leaves the ganglion: the least-cost path through the CT (skullbase_nerves.route, the
+    traced petrous carotid counted as a vessel) from its origin on the convex margin through its foramen (its route's
+    point P[k]) to the route's point TG_JOIN_PAST_MM beyond the foramen, led by the straight line to the foramen and the
+    route beyond it; from there on the route as it was. Where the two meet, the path is rounded: over TG_JOIN_PTS points
+    either side one cubic curve that leaves and meets the path along its own direction (the widest of them that brings no
+    more of the path into bone). Returns the path and the index of its point at the foramen."""
+    arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    k2 = min(int(np.searchsorted(arc, arc[k] + TG_JOIN_PAST_MM)), len(P) - 3)
+    first = NV.route(g, np.vstack([np.linspace(origin, P[k], 40)[:-1], P[k:k2 + 1]]), origin, P[k2], avoid=avoid)
+    if first is None:
+        raise SystemExit("a division finds no way from the ganglion through its foramen")
+    first = np.vstack([origin, first[np.linalg.norm(first - origin, axis=1) >= 0.9]])   # (the path begins at the grid point nearest the origin)
+    if np.linalg.norm(first[-1] - P[k2]) < 0.15:                                   # (and ends at the one nearest P[k2])
+        first = first[:-1]
+    J = np.vstack([first, P[k2:]])
+    j = len(first)
+    unit = lambda v: v / max(float(np.linalg.norm(v)), 1e-9)
+
+    def in_bone_share(A):
+        L = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))]
+        return float(g.in_bone(np.stack([np.interp(np.linspace(0, L[-1], 200), L, A[:, c]) for c in range(3)], 1)).mean())
+    for n in TG_JOIN_PTS:
+        i0, i1 = max(j - n, 1), min(j + n, len(J) - 2)
+        if i1 - i0 < 2:
+            continue
+        p0, p1 = J[i0], J[i1]
+        chord = float(np.linalg.norm(p1 - p0))
+        m0, m1 = chord * unit(J[i0 + 1] - J[i0 - 1]), chord * unit(J[i1 + 1] - J[i1 - 1])
+        t = np.linspace(0, 1, 200)[:, None]
+        H = (2 * t ** 3 - 3 * t ** 2 + 1) * p0 + (t ** 3 - 2 * t ** 2 + t) * m0 + (-2 * t ** 3 + 3 * t ** 2) * p1 + (t ** 3 - t ** 2) * m1
+        if in_bone_share(H) > in_bone_share(J[i0:i1 + 1]) + 1e-9:
+            continue
+        L = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(H, axis=0), axis=1))]
+        m = max(int(round(L[-1] / 0.3)), 1) + 1
+        W = np.stack([np.interp(np.linspace(0, L[-1], m), L, H[:, c]) for c in range(3)], 1)
+        J = np.vstack([J[:i0], W, J[i1 + 1:]])
+        break
+    return J, int(np.argmin(np.linalg.norm(J - P[k], axis=1)))
+
+
+def trigeminal(g: NV.Grid, routes: dict, landmarks: list, side: str, root: np.ndarray, carotid: dict) -> dict:
+    """The trigeminal ganglion on this CT: a flat crescent of the published size (crescent()), seated on the floor of the
+    middle fossa and over the petrous carotid (seat()), its concave margin's middle towards the porus trigeminus
+    (skullbase_v3_tentorium.PORUS: where the root crosses the petrous ridge). Its place (the middle of its centre line,
+    seen from above: two numbers) is the one for which the three straight distances from where the divisions leave its
+    convex margin (TG_ORIGIN_AT) to their foramina as located on this CT are nearest, by least squares, to the published
+    mean lengths (TG_BRANCHES). A 15 mm crescent cannot meet all three on this CT: what is left over is reported per
+    division (drawn length less published mean). Each division then runs from its origin to its foramen and on along its
+    route (join_division); the root joins the middle of the concave margin."""
+    import skullbase_v3_tentorium as TENT
+    sign = 1.0 if side == "R" else -1.0
+    porus = np.array(TENT.PORUS[side], float)
+
     def lm(name):
         return next(np.array(l["ras"], float) for l in landmarks if l["name"] == name and l["side"] == side)
+    shape = crescent()
+    st = _Seat(g, side, carotid)
+    target = {name: (lm(foramen), length) for name, (foramen, length) in TG_BRANCHES.items()}
 
-    def clear(p):
-        for dz in np.arange(0.0, 8.01, 0.25):
-            q = p + [0, 0, dz]
-            if not g.in_bone(q + TG_CLEAR_MM * np.array([[0, 0, -1.0], [0, 0, 0], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]])).any():
-                return q
-        return p + [0, 0, 8.0]
-    origins, cut = {}, {}
-    for name, (foramen, length) in TG_BRANCHES.items():
+    def world(ps, uv):
+        return ps["o"] + np.r_[uv, 0.0] @ ps["axes"]
+
+    def residuals(ps):
+        return {name: float(np.linalg.norm(world(ps, shape["origins"][name]) - f) - length) for name, (f, length) in target.items()}
+    best, coarse = None, []
+    (xa, xb), (ya, yb) = TG_SEARCH
+    cands = [(x, y) for x in np.arange(xa, xb + 1e-6, TG_SEARCH_STEPS[0]) for y in np.arange(ya, yb + 1e-6, TG_SEARCH_STEPS[0])]
+    for rnd in range(2):
+        for x, y in cands:
+            ps = seat(st, shape, sign * x, y, porus, sign)
+            if ps is None:
+                continue
+            res = residuals(ps)
+            cost = sum(v * v for v in res.values())
+            if rnd == 0:
+                coarse.append((cost, x, y, res))
+            if best is None or cost < best[0] - 1e-9:
+                best = (cost, (x, y), ps, res)
+        if best is None:
+            raise SystemExit(f"trigeminal ganglion {side}: no place off bone and carotid in the search area")
+        bx, by = best[1]
+        fine = np.arange(-TG_SEARCH_STEPS[0], TG_SEARCH_STEPS[0] + 1e-6, TG_SEARCH_STEPS[1])
+        cands = [(bx + dx, by + dy) for dx in fine for dy in fine]
+    cost, (bx, by), ps, res = best
+    if min(bx - xa, xb - bx, by - ya, yb - by) < TG_SEARCH_STEPS[0]:
+        raise SystemExit(f"trigeminal ganglion {side}: the best place lies at the search area's edge ({bx}, {by})")
+    V = ps["o"] + shape["points"] @ ps["axes"]
+    T = shape["faces"]
+    vol = float(np.einsum("ij,ij->i", V[T[:, 0]], np.cross(V[T[:, 1]], V[T[:, 2]])).sum() / 6)
+    if vol < 0:                          # wound outward on either side
+        T, vol = T[:, ::-1], -vol
+    origins = {name: world(ps, shape["origins"][name]) for name in TG_BRANCHES}
+    centre = np.array([world(ps, p) for p in shape["centre"][::10]])
+    avoid = tube_mask(g, carotid["path"], carotid["radius"])
+    ctree, crad = cKDTree(np.asarray(carotid["path"], float)), np.asarray(carotid["radius"], float)
+    paths, divisions = {}, {}
+    for name, (f, length) in target.items():
         P = routes[(name, side)]["path"]
-        k = int(np.argmin(np.linalg.norm(P - lm(foramen), axis=1)))      # where the route passes its foramen
-        arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
-        i = int(np.argmin(np.abs(arc - (arc[k] - length))))               # its mean length back towards the ganglion
-        origins[name], cut[name] = P[i], i
-    o1, o2, o3 = (origins[n] for n in ("Ophthalmic nerve (V1)", "Maxillary nerve (V2)", "Mandibular nerve (V3)"))
-    axis = (o1 - o3) / np.linalg.norm(o1 - o3)
-    back = (root - o2) - ((root - o2) @ axis) * axis                      # towards the root, square to the ganglion's length
-    back /= np.linalg.norm(back)
-    t = np.linspace(0, 1, 25)[:, None]
-    margin = (1 - t) ** 2 * o3 + 2 * (1 - t) * t * (2 * o2 - (o1 + o3) / 2) + t ** 2 * o1    # through o3, o2 (at t=0.5), o1
-    gang = np.array([clear(q) for q in margin + 0.5 * TG_WIDTH_MM * back])
-    return {"meckel": gang.mean(0), "ganglion": gang, "radius": round((TG_WIDTH_MM + TG_THICK_MM) / 4, 2), "origins": origins,
-            "cut": cut, "root_end": gang[12] + 0.5 * TG_WIDTH_MM * back,
-            "spanMm": round(float(np.linalg.norm(o1 - o3)), 1),
-            "arcMm": round(float(np.linalg.norm(np.diff(gang, axis=0), axis=1).sum()), 1)}
+        k = int(np.argmin(np.linalg.norm(P - f, axis=1)))                # where the route passes its foramen
+        J, j = join_division(g, origins[name], P, k, avoid)
+        paths[name] = J
+        d, i = ctree.query(J[:j + 1])
+        drawn = float(np.linalg.norm(origins[name] - f))
+        divisions[name] = {"origin": origins[name].round(2).tolist(), "foramen": TG_BRANCHES[name][0], "publishedMm": length,
+                           "drawnMm": round(drawn, 2), "residualMm": round(drawn - length, 2),
+                           "alongMm": round(float(np.linalg.norm(np.diff(J[:j + 1], axis=0), axis=1).sum()), 1),
+                           "firstStretchInBoneMm": round(NV.bone_crossed_mm(g, J[:j + 1]), 1),
+                           "firstStretchOffCarotidMm": round(float((d - crad[i]).min()), 2)}
+    n = ps["axes"][2]
+    v = ps["axes"][1]
+    report = {
+        "lengthMm": TG_LENGTH_MM, "widthMm": TG_WIDTH_MM, "thickMm": TG_THICK_MM, "hollowMm": TG_HOLLOW_MM,
+        "centreLineMm": round(float(np.linalg.norm(np.diff(centre, axis=0), axis=1).sum()), 1), "volumeMm3": round(vol, 1),
+        "clearMm": TG_CLEAR_MM, "tiltMaxDeg": TG_TILT_MAX_DEG,
+        "centre": ps["o"].round(2).tolist(), "horns": {"lateral": V[0].round(2).tolist(), "medial": V[-1].round(2).tolist()},
+        "rootEnd": world(ps, shape["rootEnd"]).round(2).tolist(),
+        "tiltDeg": round(float(np.degrees(np.arccos(abs(n[2])))), 1), "pitchDeg": round(ps["pitchDeg"], 1), "rollDeg": round(ps["rollDeg"], 1),
+        "medialHornAboveLateralMm": round(float(V[-1, 2] - V[0, 2]), 1),
+        "convexityLateralOfForwardDeg": round(float(np.degrees(np.arctan2(sign * v[0], v[1]))), 1),
+        "meanGapToFloorMm": round(ps["meanGapMm"], 2),
+        "offBoneMm": round(float(st.off(st.bone_d, V).min()), 2), "offCarotidMm": round(float(st.off(st.car_d, V).min()), 2),
+        "porus": porus[:2].round(2).tolist(), "rootEndToPorusMm": round(float(np.linalg.norm(world(ps, shape["rootEnd"])[:2] - porus[:2])), 1),
+        "fitRmsMm": round(float(np.sqrt(cost / 3)), 2),
+        # how sharply the fit chooses: the best place on the first grid at least TG_OTHER_MM from the chosen one
+        "otherPlace": (lambda o: {"centre": [round(sign * o[1], 1), round(o[2], 1)], "awayMm": round(float(np.hypot(o[1] - bx, o[2] - by)), 1),
+                                  "rmsMm": round(float(np.sqrt(o[0] / 3)), 2), "residualsMm": {k: round(v, 2) for k, v in o[3].items()}})(
+            min((c for c in coarse if np.hypot(c[1] - bx, c[2] - by) >= TG_OTHER_MM), key=lambda c: c[0])),
+        "under": st.under(V),
+        "divisions": divisions,
+    }
+    return {"meckel": ps["o"], "ganglion": centre, "mesh": (V, T), "origins": origins, "paths": paths,
+            "root_end": world(ps, shape["rootEnd"]), "spanMm": round(float(np.linalg.norm(V[-1] - V[0])), 1), "report": report}
 
 
 def fitted_course(ex: dict, sources, side: str, max_mm) -> np.ndarray:
@@ -298,15 +568,24 @@ def build(ex: dict, ct_fossa: np.ndarray, ct_R: np.ndarray, porus: dict, carotid
         landmarks.append({"name": "Superior orbital fissure", "side": side, "ras": np.mean(pts, 0), "from": list(SOF_NERVES),
                           "how": "Where the oculomotor, trochlear, ophthalmic and abducens nerves, routed through this CT, run "
                                  f"closest together (within {spread[i] / 3:.1f} mm of each other on average)."})
-    # the trigeminal complex, on this CT: Meckel's cave placed from the foramina, the ganglion in it, the root from the
-    # fitted pons to it, V1-V3 from its convex margin to their foramina
+    # this patient's carotid between the cervical segment (TotalSegmentator) and the cavernous one (TopBrain): traced
+    # before the trigeminal complex, whose ganglion is seated over it
+    cstart, cend = {}, {}
+    for side in ("R", "L"):
+        C = ts_points("headneck_bones_vessels/internal_carotid_artery_" + ("right" if side == "R" else "left"), ct_fossa, ct_R)
+        cstart[side] = C[C[:, 2] > C[:, 2].max() - 1.5].mean(0)
+        T = topbrain_surface("Internal carotid artery", side, ct_fossa, ct_R)
+        cend[side] = T[np.argmin(T[:, 2])]
+    carotids = trace_carotids(g, lum, cstart, cend, carotid_guide)
+    # the trigeminal complex, on this CT: the ganglion fitted to the divisions' published lengths, the root from the
+    # fitted pons to its concave margin, V1-V3 from its convex margin to their foramina
     tri = {}
     for side in ("R", "L"):
         old_origin = np.mean([routes[(n, side)]["path"][0] for n in TG_BRANCHES], axis=0)
-        tri[side] = trigeminal(g, routes, landmarks, side, roots[side])
+        tri[side] = trigeminal(g, routes, landmarks, side, roots[side], carotids[side])
         tri[side]["movedFromFittedMm"] = round(float(np.linalg.norm(tri[side]["meckel"] - old_origin)), 1)
         for name in TG_BRANCHES:                    # each division now starts at the ganglion's margin
-            routes[(name, side)]["path"] = routes[(name, side)]["path"][tri[side]["cut"][name]:]
+            routes[(name, side)]["path"] = tri[side]["paths"][name]
         start = tri[side]["root_end"]
         routes[("Trigeminal nerve (V)", side)]["path"] = NV.route(g, np.linspace(roots[side], start, 40), roots[side], start)
         for name in ["Trigeminal nerve (V)", *TG_BRANCHES]:
@@ -314,9 +593,10 @@ def build(ex: dict, ct_fossa: np.ndarray, ct_R: np.ndarray, porus: dict, carotid
             report[name][side].update({"lengthMm": round(float(np.linalg.norm(np.diff(P, axis=0), axis=1).sum()), 1),
                                        "boneCrossedMm": round(NV.bone_crossed_mm(g, P), 1)})
         landmarks.append({"name": "Meckel's cave", "side": side, "ras": tri[side]["meckel"], "from": [],
-                          "how": "The middle of the trigeminal ganglion as drawn on this CT: each division leaving it the published "
-                                 "mean distance from Meckel’s cave to its foramen (Chaware 2023, its table: V1 27.4 mm to the superior orbital fissure, V2 11.2 mm "
-                                 "to the foramen rotundum, V3 4.5 mm to the foramen ovale)."})
+                          "how": "The middle of the centre line of the trigeminal ganglion as drawn on this CT: half-way between its two "
+                                 "horns and between its convex and concave margins. It marks the drawn ganglion, which is placed by rule "
+                                 "(a crescent of the published size, its place fitted to the three divisions' published lengths, Chaware "
+                                 "2023); the dural cave itself is not drawn."})
     for side in ("R", "L"):
         pts = []
         for n in JUGULAR_NERVES:
@@ -356,14 +636,6 @@ def build(ex: dict, ct_fossa: np.ndarray, ct_R: np.ndarray, porus: dict, carotid
             landmarks.append({"name": "Foramen lacerum", "side": side, "ras": h["centre"], "from": [],
                               "how": f"The opening of the cranial floor beside the sella, medial to the foramen ovale, seen from above "
                                      f"({h['area']:.0f} mm²), at its rim's height."})
-    # this patient's carotid between the cervical segment (TotalSegmentator) and the cavernous one (TopBrain)
-    cstart, cend = {}, {}
-    for side in ("R", "L"):
-        C = ts_points("headneck_bones_vessels/internal_carotid_artery_" + ("right" if side == "R" else "left"), ct_fossa, ct_R)
-        cstart[side] = C[C[:, 2] > C[:, 2].max() - 1.5].mean(0)
-        T = topbrain_surface("Internal carotid artery", side, ct_fossa, ct_R)
-        cend[side] = T[np.argmin(T[:, 2])]
-    carotids = trace_carotids(g, lum, cstart, cend, carotid_guide)
     smalls = small_arteries(g, ex, ct_fossa, ct_R, clear)
     return {"routes": routes, "report": report, "landmarks": landmarks, "checks": checks, "sinuses": sinuses, "trigeminal": tri,
             "carotids": carotids, "small": smalls}

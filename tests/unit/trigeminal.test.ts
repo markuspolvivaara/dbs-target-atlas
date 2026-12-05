@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { meshSoup } from './glb';
-import { TRIGEMINAL as TRIGEMINAL_V1, TrigeminalSchema, type Trigeminal } from '../../src/skullbase/trigeminal';
-import { PERC_SECTIONS, MVD_SECTIONS, V1_NO_MVD, V1_NO_PERC } from '../../src/skullbase/trigeminal-text';
+import { NEEDLE_MIN_RADIUS_MM, needleRadiusMm, needleRoomText, TRIGEMINAL as TRIGEMINAL_V1, TrigeminalSchema, type Trigeminal } from '../../src/skullbase/trigeminal';
+import { PERC_NOT_SHOWN, PERC_SECTIONS, PERC_SUMMARY, MVD_SECTIONS, V1_NO_MVD, V1_NO_PERC } from '../../src/skullbase/trigeminal-text';
 import { crossCheckSb } from '../../src/skullbase';
 import { SB_GROUP, SB_GROUPS, crossCheckGroups } from '../../src/skullbase/groups';
 import { decodeSkull as decodeV1 } from '../../src/skullbase/state';
@@ -130,7 +130,7 @@ describe('trigeminal neuralgia: the measured geometry', () => {
     expect((await load('sb')).T.needle).toBeNull();
     const n3 = (await load('sbv3')).T.needle!;
     expect(n3.boneCrossedMm).toBe(0);
-    expect(n3.outerBelowCrossingMm).toBe(40);
+    expect(n3.outerBelowCrossingMm).toBe(30);       // (40 until 5 December 2026: see the test of the CT below)
     expect((await load('sbv3')).T.mvd).not.toBeNull();
     // v1's right foramen ovale is its left one mirrored
     const v1 = await load('sb');
@@ -274,6 +274,38 @@ describe('trigeminal neuralgia: the needle along Härtel’s axis', () => {
   // line through its foramen ovale is clear of its bone (HANDOFF.md, "The percutaneous needle on Härtel's axis"), so the
   // owner took the view off v1 (1 December 2026): no needle in its file; what is left is its mirrored right foramen ovale
   // and that foramen's size, which no view of v1's shows
+  it('v3: the needle ends short of the mandible and inside the CT’s data, and the view’s texts say what the build measures', async () => {
+    const { T } = await load('sbv3');
+    const n = T.needle!;
+    // on the CT itself the drawn needle meets no bone (the model does not draw the mandible: carried on straight, the
+    // line touches its inner edge; the needle ends before that and before the CT's data end)
+    expect(n.ct.maxHU).toBeLessThan(n.ct.boneHU);
+    expect(n.ct.carriedOnBoneAtMm).not.toBeNull();
+    expect(n.outerBelowCrossingMm).toBeLessThan(n.ct.carriedOnBoneAtMm! - 2);
+    expect(n.outerBelowCrossingMm).toBeLessThan(n.ct.dataEndMm!);
+    // the texts' numbers are the build's
+    expect(PERC_SUMMARY).toContain(`about ${Math.round(n.tipBeyondCrossingMm)} mm beyond the foramen`);
+    expect(PERC_SUMMARY).toContain(`to ${n.outerBelowCrossingMm} mm below it`);
+    expect(PERC_NOT_SHOWN).toContain(`the CT ends about ${Math.round(n.ct.dataEndMm!)} mm below the foramen`);
+    expect(PERC_NOT_SHOWN).toContain(`The needle is drawn to ${n.outerBelowCrossingMm} mm below the foramen`);
+    expect(PERC_NOT_SHOWN).toContain(`on this CT about ${Math.round(n.ct.carriedOnBoneAtMm!)} mm below it`);
+    expect(PERC_NOT_SHOWN).toContain(`${T.ovale.areaMm2.toFixed(1)} of ${T.ovale.ct!.areaMm2.toFixed(1)} mm²`);
+    const share = T.ovale.areaMm2 / T.ovale.ct!.areaMm2;          // "about a third"
+    expect(share).toBeGreaterThan(0.27);
+    expect(share).toBeLessThan(0.4);
+    expect(PERC_NOT_SHOWN).toContain(`about ${Math.round(n.impression.tipFromCaveMm)} mm from the needle’s tip`);
+    // the room round the line, as measured, and the shaft as drawn: never thinner than its least radius, so on this
+    // foramen a little wider than its room, which the texts say (they do not call it "that thin")
+    const r = needleRadiusMm(n);
+    expect(r).toBe(Math.max(NEEDLE_MIN_RADIUS_MM, Math.min(0.45, n.clearanceMm)));
+    expect(PERC_NOT_SHOWN).toContain(`${n.clearanceMm} mm at its tightest, less than the needle as drawn (${r} mm in radius)`);
+    expect(r).toBeGreaterThan(n.clearanceMm);
+    expect(needleRoomText(n)).toContain(`leaves ${n.clearanceMm} mm of room round the line at its tightest`);
+    expect(needleRoomText(n)).toContain(`drawn ${r} mm in radius`);
+    expect(needleRoomText(n)).toContain('a little wider than its room in the bone as drawn');
+    expect(needleRoomText(n)).not.toContain('that thin');
+  });
+
   it('v1: no needle is drawn on Z-Anatomy; its file keeps only the right foramen ovale’s point and size', async () => {
     const { T } = await load('sb');
     expect(T.needle).toBeNull();

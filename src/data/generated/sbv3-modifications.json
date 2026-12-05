@@ -152,8 +152,8 @@
     "checks": 65,
     "failed": []
    },
-   "revision": "cdedcf0",
-   "date": "2026-12-01"
+   "revision": "f974da3",
+   "date": "2026-12-05"
   },
   {
    "step": "skullbase_v3_ends",
@@ -204,8 +204,8 @@
    "validation": {
     "check": "skullbase_v3_clearance.check: none of it past the medulla's cut end"
    },
-   "revision": "cdedcf0",
-   "date": "2026-12-01"
+   "revision": "f974da3",
+   "date": "2026-12-05"
   },
   {
    "step": "skullbase_v3_junctions",
@@ -236,11 +236,11 @@
       ],
       [
        "Cavernous sinus",
-       7.5
+       8.2
       ],
       [
        "Cavernous sinus",
-       7.3
+       8.1
       ]
      ]
     },
@@ -248,7 +248,7 @@
      "gapsMm": [
       [
        "Cavernous sinus",
-       6.1
+       6.7
       ],
       [
        "Cavernous sinus",
@@ -361,8 +361,8 @@
     "checks": 30,
     "failed": []
    },
-   "revision": "cdedcf0",
-   "date": "2026-12-01"
+   "revision": "f974da3",
+   "date": "2026-12-05"
   },
   {
    "step": "skullbase_v3_roots",
@@ -417,18 +417,18 @@
     },
     "Trigeminal nerve (V)": {
      "L": {
-      "ringsCut": 7,
-      "lengthCutMm": 5.8,
+      "ringsCut": 8,
+      "lengthCutMm": 6.7,
       "deepestMm": 2.0,
       "wasInsideMm": 1.8,
-      "nowInsideMm": 0.25
+      "nowInsideMm": -0.16
      },
      "R": {
-      "ringsCut": 12,
-      "lengthCutMm": 9.7,
-      "deepestMm": 2.6,
+      "ringsCut": 13,
+      "lengthCutMm": 10.7,
+      "deepestMm": 2.9,
       "wasInsideMm": 1.7,
-      "nowInsideMm": 0.34
+      "nowInsideMm": 0.31
      }
     },
     "Abducens nerve (VI)": {
@@ -531,8 +531,8 @@
    "validation": {
     "failed": []
    },
-   "revision": "cdedcf0",
-   "date": "2026-12-01"
+   "revision": "f974da3",
+   "date": "2026-12-05"
   },
   {
    "step": "skullbase_v3_roots_round",
@@ -566,7 +566,7 @@
        -41.4,
        6.8
       ],
-      "lengthMm": 69.1
+      "lengthMm": 69.3
      },
      "R": {
       "ringsReplaced": 40,
@@ -591,8 +591,8 @@
    "validation": {
     "failed": []
    },
-   "revision": "cdedcf0",
-   "date": "2026-12-01"
+   "revision": "f974da3",
+   "date": "2026-12-05"
   }
  ]
 }

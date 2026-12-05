@@ -904,8 +904,12 @@ describe('v3 surgical view: the pterional craniotomy and the template brain fitt
     expect(T3.decodeSkull('#/atlas?g=retrosigmoid&rs=60&tv=40').morphs).toEqual({ retrosigmoid: 0.6 });
   });
   it('the trigeminal complex on this CT: the ganglion between the foramina, the root from the side of the pons, roughly mirror images', async () => {
+    type Division = { foramen: string; publishedMm: number; drawnMm: number; residualMm: number; origin: number[] };
     const tg = (await import('../../src/data/generated/sbv3-fit.json')).default as unknown as {
-      trigeminal: Record<string, { meckel: number[]; spanMm: number; movedFromFittedMm: number }>; pfossa: { trigeminalRoots: Record<string, number[]> } };
+      trigeminal: Record<string, { meckel: number[]; spanMm: number; movedFromFittedMm: number; lengthMm: number; widthMm: number; thickMm: number; hollowMm: number;
+        clearMm: number; tiltDeg: number; tiltMaxDeg: number; offBoneMm: number; offCarotidMm: number; horns: { lateral: number[]; medial: number[] };
+        under: { bone: number; carotid: number; none: number }; divisions: Record<string, Division> }>;
+      pfossa: { trigeminalRoots: Record<string, number[]> } };
     const ganglion = v3.structures.find((x) => x.name === 'Trigeminal ganglion')!;
     expect(ganglion).toBeTruthy();
     expect(ganglion.refIds).toContain('chaware2023');
@@ -917,8 +921,35 @@ describe('v3 surgical view: the pterional craniotomy and the template brain fitt
       // behind the foramen ovale and the superior orbital fissure, medial of the foramen ovale (Meckel's cave)
       expect(m[1], side).toBeLessThan(sof[1]);
       expect(Math.abs(m[0]), side).toBeLessThan(Math.abs(ov[0]));
-      expect(tg.trigeminal[side].spanMm, side).toBeGreaterThan(10);
-      expect(tg.trigeminal[side].spanMm, side).toBeLessThan(25);
+      // a crescent of the published size (Chaware 2023), not the 28 mm hook drawn through three origins until December 2026:
+      // its horns the published length apart, in the report and in the shipped mesh (its two vertices furthest apart)
+      const t = tg.trigeminal[side];
+      expect([t.lengthMm, t.widthMm, t.thickMm], side).toEqual([15.39, 4.39, 2.54]);
+      expect(t.spanMm, side).toBeCloseTo(15.4, 1);
+      expect(Math.hypot(...t.horns.lateral.map((v, k) => v - t.horns.medial[k])), side).toBeCloseTo(15.39, 1);
+      expect(Math.abs(t.horns.medial[0]), side).toBeLessThan(Math.abs(t.horns.lateral[0]));
+      // kept off the bone and off the traced petrous carotid; all of it over one or the other
+      expect(t.offBoneMm, side).toBeGreaterThanOrEqual(t.clearMm);
+      expect(t.offCarotidMm, side).toBeGreaterThanOrEqual(t.clearMm);
+      expect(t.under.bone + t.under.carotid + t.under.none, side).toBeCloseTo(1, 1);
+      expect(t.tiltDeg, side).toBeLessThan(65);
+      // each division's straight length from where it leaves the ganglion to its foramen, stated beside the published mean:
+      // what the fit leaves over (the owner's limit of 2 December 2026: 6.5 mm)
+      const from: Record<string, [string, number, number[]]> = { 'Ophthalmic nerve (V1)': ['Superior orbital fissure', 27.38, t.horns.medial],
+        'Maxillary nerve (V2)': ['Foramen rotundum', 11.23, []], 'Mandibular nerve (V3)': ['Foramen ovale', 4.54, t.horns.lateral] };
+      expect(Object.keys(t.divisions).sort(), side).toEqual(Object.keys(from).sort());
+      for (const [name, d] of Object.entries(t.divisions)) {
+        const [foramen, published, horn] = from[name];
+        expect([d.foramen, d.publishedMm], `${side} ${name}`).toEqual([foramen, published]);
+        const f = lm(foramen, side);
+        expect(Math.hypot(...d.origin.map((v, k) => v - f[k])), `${side} ${name}`).toBeCloseTo(d.drawnMm, 1);
+        expect(d.drawnMm - d.publishedMm, `${side} ${name}`).toBeCloseTo(d.residualMm, 1);
+        expect(Math.abs(d.residualMm), `${side} ${name}`).toBeLessThanOrEqual(6.5);
+        if (horn.length) expect(Math.hypot(...d.origin.map((v, k) => v - horn[k])), `${side} ${name}`).toBeLessThan(0.03);
+      }
+      // the landmark is the middle of the ganglion's centre line: between the horns, nearer the convex side than their middle
+      const midHorns = t.horns.lateral.map((v, k) => (v + t.horns.medial[k]) / 2);
+      expect(Math.hypot(...m.map((v, k) => v - midHorns[k])), side).toBeCloseTo(t.hollowMm + t.widthMm / 2, 0);
       const root = tg.pfossa.trigeminalRoots[side];
       expect(Math.abs(root[0]), side).toBeGreaterThan(8);                     // the side of the pons, not its midline
       expect(m[1] - root[1], side).toBeGreaterThan(15);                       // the root runs forwards to the ganglion
@@ -926,6 +957,17 @@ describe('v3 surgical view: the pterional craniotomy and the template brain fitt
     const [r, l] = ['R', 'L'].map((sd) => lm("Meckel's cave", sd));
     expect(Math.abs(r[0] + l[0])).toBeLessThan(4);
     expect(Math.abs(r[1] - l[1])).toBeLessThan(4);
+    // the shipped mesh: each side's two vertices furthest apart are its horns
+    const soup = await meshSoup(ganglion.file);
+    for (const [side, sign] of [['R', 1], ['L', -1]] as const) {
+      const P: number[][] = [];
+      for (let i = 0; i < soup.P.length; i += 3) if (sign * soup.P[i] > 0) P.push([soup.P[i], soup.P[i + 1], soup.P[i + 2]]);
+      expect(P.length, side).toBeGreaterThan(100);
+      let far = 0;
+      for (const a of P) for (const b of P) far = Math.max(far, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
+      expect(far, side).toBeGreaterThan(15.3);
+      expect(far, side).toBeLessThan(15.5);
+    }
     // the superior cerebellar artery beyond the angiogram's label: the fitted model's course, marked fitted
     const sca = v3.structures.find((x) => x.name === 'Superior cerebellar artery (fitted course)')!;
     expect(sca.fitted).toBe(true);
