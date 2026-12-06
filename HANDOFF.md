@@ -289,6 +289,126 @@ starts at the lateral geniculate body, but its loop reaches only 4 to 5 mm furth
 loading per view, side effects, geometry checks and browser tests in CI, a linter, figure export, isolate and
 per-structure opacity, slices under the cortex, the citation panel, keyboard control of the 3D view.
 
+## The review of 30 November: the cortex's held side and the web findings fixed (F2, R1) (desktop, 2026-12-05 and 06)
+
+Branch `fix/review-2026-11-30` (off `main` at db4722d, `main` merged in after PR 66), **not pushed**. The findings are in
+`.claude/review-opus-2026-11-30/FINDINGS.md` (main checkout, not in git): F2 and R1's eleven points are done here; F1
+(the needle) was PR 62 and the ganglion PR 66; R2's wording points are the owner's. Front end and tests only: no
+pipeline, no shipped data but the cortex cards' notes on hemispheric dominance and their references (below). Scratch (the progress file, the
+measurements, the test logs, the variant not taken): `.claude/review-fixes-work/` in the main checkout; read its
+`PROGRESS.md`.
+
+- **F2, a syndrome or surgical region holds its side** (`src/cortex/state.ts`: `fixedSide`, `synOpens`). The labels
+  exist on both halves of the template, so with "Right" or "Both" a left-sided syndrome's colours were drawn on the right
+  under a card that says "On the left hemisphere", and `#/atlas?syn=neglect` alone opened both hemispheres from the left.
+  **The owner's decision (6 December): the side is locked.** A one-sided syndrome or region is drawn on its side only:
+  a link's `h=`, the toolbar, the H key and Reset view cannot change it (`decodeCortex`, and `sanitize` in
+  `cortex-main.ts`); the other hemisphere buttons are off, with a title saying why. A bare `syn=` link opens the
+  syndrome's view, side and camera as its chip does (the plan's camera is the syndrome's: `cortex/scene.ts`). Bálint
+  syndrome (both sides) and the field defects (either side) leave the side free.
+  - **The notes on hemispheric dominance** (`src/cortex/dominance.ts`). The owner asked that the reader be told that
+    the dominant hemisphere is not everyone's left, with sourced percentages, with the differences between functions
+    shown, and with language divided between the sides said. **Their choices of 6 December:** the language note as a
+    range with its caveat (no source gives ambidextrous people apart: they are pooled with left-handers); the sentence on
+    divided language added to it; each other function its own note; and a longer folded part with the figures.
+    Each one-sided item has a kind (`dominance` in `syndromes.ts` and `regions.ts`), and its card a line under its
+    heading, in sight and not in a folded part, each run of sentences followed by its sources:
+    - `language`: the six syndromes of the aphasia group and all five surgical regions (drawn on the left as the
+      language-dominant side). Sources: Mazoyer 2014, Carey 2014, Badzakova-Trajkov 2010; Labache 2020 and
+      Villar-Rodriguez 2026 for divided language.
+    - `attention`: hemispatial neglect (Badzakova-Trajkov 2010); `faces`: prosopagnosia (the same);
+      `praxis`: limb apraxia (Kroliczak 2016, no percentage: the series are small).
+    - `gerstmann`: Gerstmann syndrome, the plain line without figures (no measured dominance was found), from the
+      card's own Shahab 2022.
+    - none: Bálint syndrome and the field defects, whose side stays free.
+    The folded part **"Hemispheric dominance"** (fold kind `dominance`, the second-last part of the card, closed at
+    first) is the same six sentences on every card that has a line, each clause with its sources; a figure that a
+    source read reports from a paper that could not be read is said to be "as reported in" that source (five clauses).
+    The hemisphere buttons that are off say the item's name and side and then the first sentence of its line
+    (`heldSideTitle` in `cortex/state.ts`). The 17 papers are in the cortex's reference list with their PubMed
+    records, PMIDs and PMCIDs (`DOMINANCE_REFS`, merged into `CTX_REFS`) and under their own heading on the Sources
+    page; the preprint among the sources read is not used.
+    - **Where the sources and the decisions are kept:** `.claude/dominance/` in the main checkout, not in git:
+      `SOURCES.md` (28 sources with every figure's place and a quote, the full texts beside it), `DRAFTS.md` (the
+      alternatives; section 2 is the folded part), `DECISIONS.md` (the texts as accepted). The texts in the code are
+      those, word for word; `tests/unit/dominance.test.ts` holds a copy of each, each item's kind, each clause's
+      sources, and the notes' figures as `SOURCES.md` records them: change the site's text and the test's together.
+    - **Made exact (the owner's decision of 6 December, after the first build):** the language note's ranges are the
+      cited figures' own ends, "about 87–95 % of right-handers and 64–84 % of left-handers and other
+      non-right-handers" (right-handers 87 to 95.3 %, the others 64 to 83.7 %; the first draft had rounded each end to
+      the nearest five and said "left-handers" for groups the sources pool); the folded part says "left-handers and
+      other non-right-handers" for the pooled Wada figure and "non-right-handers" for Villar-Rodriguez 2024's sample.
+  - A changed expectation: `tests/unit/regions.test.ts` held that a link's `h=R` is kept with a region; the view is
+    kept, the side is the region's.
+- **R1-1:** with the text version open, the page's keys no longer act on the view behind it (`ui/section.ts`).
+- **R1-2, the legend's shift.** The open legend moved the picture right by half its width whatever the stage's size,
+  while the camera fits the model to the smaller of the stage's width and height: measured on the rendered pages, at
+  1440 × 900 and 1280 × 800 that cut 3 to 9 % of the cortex, the tracts and the ventricles off at the right edge, at
+  1024 × 768 a fifth to a quarter. **The owner's decision (6 December): the limited shift** (`legendShift` in
+  `ui/legendbox.ts`): half the legend's width, but no further than the stage has room beside the square the model is
+  fitted to, (width − min(width, height)) / 2. None at 1024 × 768, at most 77 to 86 px at 1280 × 800 and 1440 × 900 (it
+  was 70 to 172), unchanged on a wide screen.
+  - **The coverage test** ("the open legend covers under a tenth of the model…", 1440 × 900) counts the DBS section's
+    model **without the faint whole-brain shell**, by the same decision: the shell fills the stage with or without a
+    legend. Counted so, 0.3 % of the DBS model lies under the legend (11.2 % with the shell); the 10 % limit and the
+    other sections are as they were (at most 0.8 %).
+  - **Not taken:** fitting the camera to the width the legend leaves (built and measured: nothing under the legend,
+    nothing more cut, models 0.73 to 0.96 of their size at laptop widths). The camera then follows the legend's width,
+    which follows its rows: from Koos I to Koos III the legend grows 8 px and the camera moved 1.3 %, against "from one
+    tumour to another the camera stays". It is kept whole in the scratch folder (`variant-c-files/`), with the numbers
+    (`legend-variants.jsonl`, `legend-built-c-table.txt`).
+- **R1-3, R1-5, the text version.** Grouped as the legend groups the view: six pages record their legend's group rows
+  as they draw them (`lgGroups`, `legendGroups()`: skull base, spine, cortex, brainstem, ventricles, vascular), and
+  `textGroups` (`ui/textview.ts`) lists a structure under its row's name ("Bones", "Nerves", "Landmarks"). The DBS and
+  tracts legends list their structures one by one: those stay grouped by the part each plays, and the line under the
+  heading says which grouping is used. In the cortex a lobe's group holds the labels the view colours; the grey ones
+  stay under "Shown for context". While structures are still on their way the dialog says so (a status line inside the
+  dialog), and the list is completed when they arrive, the heading and the focus kept (`Viewer.loadingNow()`).
+- **R1-4, tours** (`src/skullbase/state.ts`: `stepState`, `settleTour`). A link with a tour's step and no view of its
+  own (`#/atlas?tour=pterional&ts=3`) opens the step's view; it opened the cranial floor under the step's card. A tour
+  is kept only in its step's own view: choosing another view leaves it (the chips, a link, Back alike). A link's own
+  `g=` wins: with another view the tour goes, without a note.
+- **R1-6, R1-7, focus** (`ui/skullbase-atlas.ts`). "Take the tour" puts the focus on Next; after Leave, Finish or
+  Escape from the tour's card it goes to "Take the tour", or to the folded "About …" heading that holds it, or to the
+  panel (each tried in turn: content of a closed `<details>` has a place in the layout in Chromium and takes no focus,
+  so `offsetParent` does not tell). Each step is said through the page's live region (the step's own paragraph was a
+  live region that arrived filled). "Measure positions from here" keeps the focus, there and back.
+- **R1-8:** the saved image's legend prints a row's name without its controls (`legendRowText` in `ui/figure.ts`): it
+  printed "Nerves (21)▸".
+- **R1-9, the reference check** (`src/data/all-references.ts`: `pmidOf`, `pmcidOf`, `lookupOf`;
+  `scripts/check-references.ts`). Every reference with an identifier is looked up, wherever it holds it: Reich 2000's
+  PMID stands only in its PubMed address and was never looked up. The script also lists look-ups a server did not
+  answer apart from "Not found". **The script has not been run since** (it needs the network).
+- **R1-10, tests made to hold what their names say:** the references' year check (the label's year is the citation's
+  year, also for "2019a"); the tours' views on v3's own table; the text version on five sections' real opening views;
+  the folded notice on the nine texts the pages ship, read from the entry scripts; the ventricles' read-out read in the
+  browser; the phone notice's 40 px at 375 × 812.
+- **R1-11, the smaller points done:** a tour's step is its whole view (a measurement or a structure's own opacity no
+  longer stays); a link's `fr=` naming a landmark the section does not have is said in the link note (skull base,
+  ventricles); another setting changed in View options no longer opens a legend that started closed.
+- **Left, and why:**
+  - the catheter, endoscope, lead and screws are not in the text version: listing them the way the needle is listed
+    would also put them under "Show only this" and `hid=`, which those overlays do not follow;
+  - the picture still steps sideways with the legend's width where the room is not the limit (wide screens);
+  - the shared "every cited reference resolves, none unused" helper of the plan's item 3 is not written: each section
+    keeps its citations differently, and a scan of the sources gave false alarms;
+  - for the owner: the five DBS references cited by nothing (meta2014, williams2014, brainsci2025, fmri2026, bmjno);
+    cavalheiro2015's "da Costa MD" against "MDS" (not checked against the record); two DBS references and one spine
+    reference whose short label is their id (hansen2021, warrington2020, aosurgeryrefpedicle);
+  - the field defects' card says "either hemisphere (the left is shown)" also when the reader has switched to the
+    right; a failed structure is not named in the text version (the stage's own notice names it).
+- **New sentences on the site** (drafts for the owner): the text version's "Some structures of this view are still
+  loading: the list is completed when they arrive." and "The list is now complete."; its line "…, grouped as in the
+  legend."; the headings "Ventricles (see-through)" and "Brain, fitted (see-through)"; the link note's "the landmark
+  “…”"; the hemisphere buttons' "… is shown on the right hemisphere only"; the Sources page's paragraph under
+  "Hemispheric dominance"; and the dominance notes above (the owner's accepted texts).
+- **Tests:** unit tests for each fix that has logic outside the browser (`syndromes`, `regions`, `dominance`,
+  `viewprefs`, `textview`, `tours`, `figure`, `references`, `disclaimer`, `links`); fourteen browser tests named "review …" at the
+  end of `tests/e2e/audit-fixes.spec.ts`, one a finding. The counts on the merged tree are in the scratch folder's
+  `PROGRESS.md`.
+- **MacBook baselines:** the pictures taken with the legend open change at 1280 × 800 (the shift is smaller); the
+  macOS baselines are older than the legend's shift itself (15 against 25 November), so they were due anyway.
+
 ## Skull base v3: the trigeminal ganglion as a crescent of the published size, the needle drawn to 30 mm (desktop, 2026-12-02 to 06) — built, not committed
 
 Branch `fix/ganglion-shape` (off the junction branch at f974da3), nothing committed. The checker of 1–2 December
