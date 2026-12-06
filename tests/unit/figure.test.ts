@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { captionText, wrap } from '../../src/ui/figure';
+import { captionText, legendRowText, wrap } from '../../src/ui/figure';
 
 // "Save image" (the audit's roadmap, figure export): the caption's text and its line breaking
 describe('the saved image’s caption', () => {
@@ -40,3 +40,23 @@ describe('the saved image’s caption', () => {
     expect(wrap(ctx, '', 10)).toEqual([]);
   });
 });
+
+// the review of 2026-11-30, R1-8: the saved image's legend printed a group's fold arrow after its name ("Nerves (12)▸")
+describe('the saved image’s legend', () => {
+  /** a legend row as the pages build it: an eye, a swatch, the name in `.lg-text` or `.lg-item`, and perhaps a fold button */
+  const row = (name: string | null, cls: string, extra = '') => ({
+    textContent: `${name ?? ''}${extra}`,
+    querySelector: (sel: string) => (name !== null && sel.split(',').map((x) => x.trim()).includes(`.${cls}`) ? { textContent: name } : null),
+  });
+  it('prints a row’s name without its controls: no disclosure arrow', () => {
+    expect(legendRowText(row('Nerves (12)', 'lg-text', '▸'))).toBe('Nerves (12)');
+    expect(legendRowText(row('Arteries (31)', 'lg-text', '▾'))).toBe('Arteries (31)');
+    expect(legendRowText(row('STN · Subthalamic nucleus', 'lg-item'))).toBe('STN · Subthalamic nucleus');
+    for (const arrow of ['▸', '▾']) expect(legendRowText(row('Bones (8)', 'lg-text', arrow))).not.toContain(arrow);
+  });
+  it('a note row, which has no name element, is its own text, its spaces tidied', () => {
+    expect(legendRowText({ textContent: '  Shading: light = gyral crown,\n dark = sulcal depth ', querySelector: () => null })).toBe('Shading: light = gyral crown, dark = sulcal depth');
+    expect(legendRowText({ textContent: null, querySelector: () => null })).toBe('');
+  });
+});
+

@@ -7,7 +7,9 @@ import type { FnGroupId, LobeId } from './index';
 import { FN_GROUPS, LOBE } from './index';
 import { VIEW, type ViewId } from './views';
 import { REGION } from './regions';
-import { SYNDROME } from './syndromes';
+import { SYNDROME, type Claim, type Syndrome } from './syndromes';
+import { DOMINANCE_NOTE, type DominanceKind } from './dominance';
+import type { Hemi } from '../state';
 import { defaultLabels, labelsFrom, labelsParam } from '../labels';
 
 export type CortexPage = 'atlas' | 'sources' | 'credits';
@@ -46,6 +48,42 @@ export function defaultCortexState(): CortexState {
     cutSide: 'none', sliceSeq: 't1', lead: { ...DEFAULT_LEAD },
     sel: null, hidden: [], inflate: 0,
   };
+}
+
+/** Where a syndrome opens: the view its camera belongs to (for the opercula and the view card) and its side (the medial
+ * camera shows one hemisphere: a syndrome of either side is shown on the left). The chips and a link without a view use it. */
+export function synOpens(sy: Syndrome): { view: ViewId; hemi: Hemi } {
+  return {
+    view: sy.camera === 'medial' ? 'medial' : sy.camera === 'inferior' ? 'basal' : 'lateral',
+    hemi: sy.camera === 'medial' && sy.side === 'both' ? 'L' : sy.side,
+  };
+}
+
+/** The one hemisphere a chosen surgical region or syndrome is tied to, or null. Its labels exist on both sides of the
+ * template, so on the other side the same colours would be drawn under a card that says "On the left hemisphere": while
+ * it is chosen the side is held (the toolbar, the H key, Reset view and a link's `h=` cannot change it). A syndrome of
+ * both or of either side leaves the side free. */
+export function fixedSide(s: Pick<CortexState, 'syn' | 'region'>): 'L' | 'R' | null {
+  const side = (s.region ? REGION.get(s.region) : undefined)?.side ?? (s.syn ? SYNDROME.get(s.syn) : undefined)?.side;
+  return side === 'L' || side === 'R' ? side : null;
+}
+
+/** The sentences of a card's line on hemispheric dominance (cortex/dominance.ts), or none: a syndrome of both or of
+ * either side. */
+export function dominanceNote(item: { dominance?: DominanceKind } | undefined): Claim[] {
+  return item?.dominance ? DOMINANCE_NOTE[item.dominance] : [];
+}
+
+/** Why the other hemisphere choices are off while a one-sided region or syndrome is chosen (their title): its name and
+ * side, then the first sentence of its card's line on dominance, so that the tooltip and the card agree; '' when the
+ * side is free. */
+export function heldSideTitle(s: Pick<CortexState, 'syn' | 'region'>): string {
+  const side = fixedSide(s);
+  const item = (s.region ? REGION.get(s.region) : undefined) ?? (s.syn ? SYNDROME.get(s.syn) : undefined);
+  if (!side || !item) return '';
+  const held = `${item.name} is shown on the ${side === 'L' ? 'left' : 'right'} hemisphere only`;
+  const first = dominanceNote(item)[0]?.text;
+  return first ? `${held}. ${first}` : held;
 }
 
 // #/atlas?v=lateral&lobe=frontal&syn=neglect&sel=ctx_g_precentral&h=B&c=lateral&inf=1&col=a&lb=a&co=-12&seq=t2
@@ -101,8 +139,17 @@ export function decodeCortex(hash: string): CortexState {
     if (!p.has('v')) s.view = rg.view;
     s.hemi = rg.side;
   }
+  // (a syndrome likewise: a link without a view or a side opens the syndrome's, as its chip does)
+  const sy = s.syn ? SYNDROME.get(s.syn) : undefined;
+  if (sy) {
+    const o = synOpens(sy);
+    if (!p.has('v')) s.view = o.view;
+    s.hemi = o.hemi;
+  }
   s.sel = p.get('sel');
   decodeHemi(p, s);
+  // (the side of a one-sided region or syndrome is not the link's to change: see fixedSide)
+  s.hemi = fixedSide(s) ?? s.hemi;
   decodeCamera(p, s, CTX_PRESETS);
   s.inflate = p.get('inf') === '1' && !rg ? 1 : 0;
   const col = p.get('col');

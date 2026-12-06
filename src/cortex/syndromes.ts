@@ -1,5 +1,6 @@
 import type { CameraPreset } from '../data/schema';
 import type { Hemi } from '../state';
+import type { DominanceKind } from './dominance';
 
 /**
  * Syndromes as a way into the cortex (module plan, Part A, addition 1): pick a classic syndrome of cognitive neurology and
@@ -24,6 +25,10 @@ export interface Syndrome {
   group: SynGroupId;
   /** the hemisphere the sources tie it to ('both': bilateral, or either side) */
   side: Hemi;
+  /** the kind of hemispheric dominance its side rests on (cortex/dominance.ts): its card says so under its heading,
+   * with how often that dominance holds, and has the folded part with the figures. Every one-sided syndrome has one;
+   * a syndrome of both or of either side has none. */
+  dominance?: DominanceKind;
   /** the camera it opens with */
   camera: CameraPreset;
   /** the Destrieux labels drawn for it, and why each (from the sources' wording) */
@@ -100,7 +105,7 @@ const SLF = [
 export const SYNDROMES: Syndrome[] = [
   // ---------------------------------------------------------------- aphasias and alexia
   {
-    id: 'broca', name: 'Broca’s aphasia', group: 'aphasia', side: 'L', camera: 'lateral',
+    id: 'broca', name: 'Broca’s aphasia', group: 'aphasia', side: 'L', dominance: 'language', camera: 'lateral',
     labels: [
       { id: 'ctx_g_front_inf_opercular', why: 'pars opercularis (area 44), part of Broca’s area' },
       { id: 'ctx_g_front_inf_triangul', why: 'pars triangularis (area 45), part of Broca’s area' },
@@ -119,7 +124,7 @@ export const SYNDROMES: Syndrome[] = [
     ],
   },
   {
-    id: 'wernicke', name: 'Wernicke’s aphasia', group: 'aphasia', side: 'L', camera: 'lateral',
+    id: 'wernicke', name: 'Wernicke’s aphasia', group: 'aphasia', side: 'L', dominance: 'language', camera: 'lateral',
     labels: [
       { id: 'ctx_g_temp_sup_lateral', why: 'the posterior superior temporal gyrus, classical Wernicke’s area' },
       { id: 'ctx_g_temp_sup_plan_tempo', why: 'the posterior superior temporal plane' },
@@ -141,7 +146,7 @@ export const SYNDROMES: Syndrome[] = [
     ],
   },
   {
-    id: 'conduction', name: 'Conduction aphasia', group: 'aphasia', side: 'L', camera: 'lateral',
+    id: 'conduction', name: 'Conduction aphasia', group: 'aphasia', side: 'L', dominance: 'language', camera: 'lateral',
     labels: [
       { id: 'ctx_g_pariet_inf_supramar', why: 'supramarginal gyrus' },
       { id: 'ctx_g_temp_sup_plan_tempo', why: 'the posterior planum temporale (area Spt)' },
@@ -162,7 +167,7 @@ export const SYNDROMES: Syndrome[] = [
   },
   {
     // (on the medial surface, where the supplementary motor areas lie)
-    id: 'tcmotor', name: 'Transcortical motor aphasia', group: 'aphasia', side: 'L', camera: 'medial',
+    id: 'tcmotor', name: 'Transcortical motor aphasia', group: 'aphasia', side: 'L', dominance: 'language', camera: 'medial',
     labels: [],
     fns: [
       { id: 'ctx_fn_presma', why: 'the pre-supplementary motor area: in a series of left-sided resections, of the medial frontal regions compared, the one whose damage went with a deficit of self-generated speech' },
@@ -185,7 +190,7 @@ export const SYNDROMES: Syndrome[] = [
     ],
   },
   {
-    id: 'tcsensory', name: 'Transcortical sensory aphasia', group: 'aphasia', side: 'L', camera: 'lateral',
+    id: 'tcsensory', name: 'Transcortical sensory aphasia', group: 'aphasia', side: 'L', dominance: 'language', camera: 'lateral',
     labels: [
       { id: 'ctx_g_temporal_middle', why: 'middle temporal gyrus, part of the semantic network' },
       { id: 'ctx_g_pariet_inf_angular', why: 'angular gyrus, part of the semantic network' },
@@ -203,7 +208,7 @@ export const SYNDROMES: Syndrome[] = [
     ],
   },
   {
-    id: 'purealexia', name: 'Alexia without agraphia', group: 'aphasia', side: 'L', camera: 'inferior',
+    id: 'purealexia', name: 'Alexia without agraphia', group: 'aphasia', side: 'L', dominance: 'language', camera: 'inferior',
     labels: [
       { id: 'ctx_g_oc_temp_lat_fusifor', why: 'the left mid-fusiform gyrus, with the visual word form area' },
       { id: 'ctx_s_oc_temp_lat', why: 'just lateral to the fusiform gyrus' },
@@ -226,7 +231,7 @@ export const SYNDROMES: Syndrome[] = [
   },
   // ---------------------------------------------------------------- attention and praxis
   {
-    id: 'neglect', name: 'Hemispatial neglect', group: 'attention', side: 'R', camera: 'lateral',
+    id: 'neglect', name: 'Hemispatial neglect', group: 'attention', side: 'R', dominance: 'attention', camera: 'lateral',
     labels: [
       { id: 'ctx_g_pariet_inf_angular', why: 'inferior parietal lobule, at the temporo-parietal junction' },
       { id: 'ctx_g_pariet_inf_supramar', why: 'inferior parietal lobule, at the temporo-parietal junction' },
@@ -250,7 +255,7 @@ export const SYNDROMES: Syndrome[] = [
     ],
   },
   {
-    id: 'gerstmann', name: 'Gerstmann syndrome', group: 'attention', side: 'L', camera: 'lateral',
+    id: 'gerstmann', name: 'Gerstmann syndrome', group: 'attention', side: 'L', dominance: 'gerstmann', camera: 'lateral',
     labels: [
       { id: 'ctx_g_pariet_inf_angular', why: 'the angular gyrus, the dominant parietal site earlier studies name' },
       { id: 'ctx_s_intrapariet_and_p_trans', why: 'the intraparietal sulcus, where a connectivity model puts its core' },
@@ -292,7 +297,7 @@ export const SYNDROMES: Syndrome[] = [
   },
   {
     // (from above: the supplementary motor areas lie on the medial surface, the parietal and temporal areas on the lateral)
-    id: 'apraxia', name: 'Limb apraxia (ideomotor)', group: 'attention', side: 'L', camera: 'axial',
+    id: 'apraxia', name: 'Limb apraxia (ideomotor)', group: 'attention', side: 'L', dominance: 'praxis', camera: 'axial',
     labels: [
       { id: 'ctx_g_pariet_inf_supramar', why: 'supramarginal gyrus, inferior parietal lobe' },
       { id: 'ctx_g_pariet_inf_angular', why: 'angular gyrus' },
@@ -322,7 +327,7 @@ export const SYNDROMES: Syndrome[] = [
   },
   // ---------------------------------------------------------------- vision
   {
-    id: 'prosopagnosia', name: 'Prosopagnosia', group: 'visual', side: 'R', camera: 'inferior',
+    id: 'prosopagnosia', name: 'Prosopagnosia', group: 'visual', side: 'R', dominance: 'faces', camera: 'inferior',
     labels: [
       { id: 'ctx_g_and_s_occipital_inf', why: 'the inferior occipital gyrus, where the occipital face area lies' },
       { id: 'ctx_g_oc_temp_lat_fusifor', why: 'the fusiform gyrus, with the fusiform face area in its posterior and middle part' },

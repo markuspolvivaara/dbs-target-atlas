@@ -11,7 +11,7 @@ import { APPROACH, APPROACH_REF, CAVERNOUS_INFO, ENDONASAL_INFO, INSULA, triangl
 import { measuredOn, TUMOUR_FAMILY, TUMOURS, tumourGroupId, type TumourFamily } from '../skullbase/tumours';
 import { CAVERNOUS } from '../skullbase/cavernous';
 import { TB_NOTES, TB_REF } from '../skullbase/temporal';
-import { decodeSkull, encodeSkull } from '../skullbase/state';
+import { encodeSkull, stepState } from '../skullbase/state';
 import { TOUR, TOURS, type Tour } from '../skullbase/tours';
 import { combinedCut, FLOOR_CUT_MM, SB_GROUP, SB_GROUPS, viewGroup, type SbGroup } from '../skullbase/groups';
 import { skullScene, type SkullPlan } from '../skullbase/scene';
@@ -19,6 +19,7 @@ import type { SkullState } from '../skullbase/state';
 import { Viewer, type PickInfo } from '../viewer/Viewer';
 import { announce, h, pointAt, touch } from './h';
 import { legendBox } from './legendbox';
+import type { LegendGroup } from './textview';
 import { citationPanel } from './citations';
 import { figureControl } from './figure';
 import { tech } from './fold';
@@ -410,7 +411,12 @@ export class SkullbaseAtlasPage {
     const key = `${s.grp}|${s.also.join(',')}|${s.sel}|${s.hidden.join(',')}|${s.from}|${s.tour}|${s.ts}`;
     // a tour's new step: the panel back at its top, where the tour's card is (not at the step's selected card)
     const tourStep = !!s.tour && (!prev || prev.tour !== s.tour || prev.ts !== s.ts);
-    if (tourStep) this.tourTop = true;
+    if (tourStep) {
+      this.tourTop = true;
+      // (said to a screen reader: the focus stays on the button pressed, which says only "Next")
+      const tour = TOUR.get(s.tour!)!;
+      announce(`Step ${s.ts} of ${tour.steps.length}: ${tour.steps[s.ts - 1].title}`);
+    }
     if (key !== this.lastKey || !prev) { this.lastKey = key; this.renderOverview(); }
     // the surgical view's sliders follow the state (keys move them too)
     for (const slider of this.tabs.overview.querySelectorAll<HTMLInputElement>('input[data-morph]')) {
@@ -470,6 +476,11 @@ export class SkullbaseAtlasPage {
     const keep = this.tourTop ? [0, 0] : [pane.scrollTop, this.panel.scrollTop];
     this.tourTop = false;
     requestAnimationFrame(() => { pane.scrollTop = keep[0]; this.panel.scrollTop = keep[1]; });
+    // the pane is drawn again, and the button that had the focus goes with it: where the keyboard was is noted, and the
+    // focus put back below (the review of 2026-11-30, R1-6 and R1-7: it fell to the top of the page after "Measure
+    // positions from here", and after leaving or finishing a tour)
+    const had = document.activeElement instanceof HTMLElement && pane.contains(document.activeElement) ? document.activeElement : null;
+    const hadFocus = had?.classList.contains('from-here') ? 'from' : had?.closest('.tour-card') ? 'tour' : null;
     clear(pane);
     // the two models: the same view in the other one (its page, this link)
     // v1 and v2 share their views; the temporal-bone model has its own (a view one does not have opens the default)
@@ -608,20 +619,34 @@ export class SkullbaseAtlasPage {
     const tc = this.tourCard();
     if (tc) {
       pane.prepend(tc);
-      // (after a step the panel is drawn again: the focus back on the button pressed)
-      if (this.tourFocus) { const b = tc.querySelector<HTMLElement>(`[data-tour="${this.tourFocus}"]:not([disabled])`) ?? tc.querySelector<HTMLElement>('[data-tour="next"]'); this.tourFocus = null; b?.focus(); }
+      // (after a step the panel is drawn again: the focus back on the button pressed; after "Take the tour", on Next)
+      if (this.tourFocus) { const b = tc.querySelector<HTMLElement>(`[data-tour="${this.tourFocus}"]:not([disabled])`) ?? tc.querySelector<HTMLElement>('[data-tour="next"]'); b?.focus(); }
+    } else if (hadFocus === 'tour') {
+      // the tour was left from its card (Leave, Finish, Escape): to the button that starts it again; with a structure
+      // selected the view's card, which holds it, is folded: to its heading then; without either, to the panel. Each is
+      // tried in turn: what lies in a closed fold takes no focus, though it has a place in the layout (so its
+      // `offsetParent` does not tell)
+      const start = pane.querySelector<HTMLElement>('.tour-start');
+      for (const to of [start, start?.closest('details')?.querySelector<HTMLElement>('summary'), this.panel]) {
+        to?.focus();
+        if (to && document.activeElement === to) break;
+      }
     }
+    this.tourFocus = null;
+    // ("Measure positions from here" and its way back are one button, drawn again with the other wording)
+    if (hadFocus === 'from') pane.querySelector<HTMLElement>('.from-here')?.focus();
   }
 
   /** Where the focus goes after a step: the tour's button just pressed (it is drawn again). */
   private tourFocus: string | null = null;
 
-  /** Show a tour's step: the view its link holds, the tour kept in the link (the camera moves to the view's). */
+  /** Show a tour's step: the view its link holds, the tour kept in the link (the camera moves to the view's). The whole
+   * view: what the step's link does not hold (a measurement, a structure's own opacity) does not stay from the view
+   * before, as the labels, the layers, the side and the hidden structures never did. */
   private goStep(tour: Tour, n: number): void {
-    const step = tour.steps[n - 1];
-    if (!step) return;
-    const v = decodeSkull(`#/atlas?${step.link}`);
-    this.update((s) => { Object.assign(s, v, { page: 'atlas', tour: tour.id, ts: n }); }, { camera: true });
+    const v = stepState(tour, n);
+    if (!v) return;
+    this.update((s) => { for (const k of Object.keys(s)) delete (s as unknown as Record<string, unknown>)[k]; Object.assign(s, v); }, { camera: true });
   }
 
   /** The tour being played: its title, the step and its sentence with sources, Previous and Next, and a way out. */
@@ -634,7 +659,9 @@ export class SkullbaseAtlasPage {
     return h('section', { class: 'card tour-card', 'aria-label': `Tour: ${tour.title}` },
       h('p', { class: 'eyebrow' }, 'Tour'),
       h('h2', {}, tour.title),
-      h('p', { class: 'tour-step', 'aria-live': 'polite' }, h('strong', {}, `Step ${n} of ${m}: ${step.title}`)),
+      // (said to a screen reader by render(), through the page's live region: this paragraph is made anew at every step,
+      // and a live region that arrives filled is not read out)
+      h('p', { class: 'tour-step' }, h('strong', {}, `Step ${n} of ${m}: ${step.title}`)),
       h('p', {}, step.text, ' ', refLinksFrom(APPROACH_REF, step.refIds)),
       h('div', { class: 'tour-nav' },
         h('button', { type: 'button', class: 'btn', 'data-tour': 'prev', disabled: n <= 1, onclick: () => go(n - 1, 'prev') }, 'Previous'),
@@ -917,7 +944,7 @@ export class SkullbaseAtlasPage {
     // a teaching tour through this approach's views, where there is one for this model
     const tour = TOURS.find((t) => t.approach === aid && t.model === SB_MODEL);
     return [
-      ...(tour && this.s.tour !== tour.id ? [h('p', {}, h('button', { type: 'button', class: 'btn tour-start', onclick: () => this.goStep(tour, 1) }, `Take the tour: ${tour.title}`))] : []),
+      ...(tour && this.s.tour !== tour.id ? [h('p', {}, h('button', { type: 'button', class: 'btn tour-start', onclick: () => { this.tourFocus = 'next'; this.goStep(tour, 1); } }, `Take the tour: ${tour.title}`))] : []),
       h('dl', {},
         ...ap.sections.map((x) => [h('dt', {}, x.title), h('dd', {}, this.claims(x.claims), measured(x.measured))]),
         ...tech('how-drawn', ap.geom && ap.geom !== ap.id ? `How the craniotomy is drawn (the ${APPROACH.get(ap.geom)?.name.toLowerCase() ?? ap.geom}’s)` : 'How the craniotomy is drawn', h('dd', {}, geom.how, ` Bone removed: ${geom.removedMl} ml (right side), drawn see-through.`)),
@@ -1053,9 +1080,14 @@ export class SkullbaseAtlasPage {
     keepFocus(this.legend, () => this.drawLegend());
   }
 
+  /** the legend's rows that stand for several structures, as drawn last (the text version of the view is grouped by them) */
+  private lgGroups: LegendGroup[] = [];
+  legendGroups(): LegendGroup[] { return this.lgGroups; }
+
   private drawLegend(): void {
     const p = this.viewer.currentPlan();
     clear(this.legend);
+    this.lgGroups = [];
     if (!p) return;
     const hidden = new Set(this.s.hidden);
     const kinds = new Map<string, string[]>();
@@ -1074,8 +1106,9 @@ export class SkullbaseAtlasPage {
         h('span', { class: `sw ${cls}`, style: `--c: var(--c-${token})` }), h('span', { class: 'lg-text' }, text));
     };
     const bones = [...p.looks].filter(([id, l]) => l !== 'hidden' && SB.get(id)?.type === 'bone').map(([id]) => id);
-    if (this.s.layers.nuclei.on && bones.length) this.legend.append(row('solid', 'sbBone', `Bones (${bones.length})`, bones));
+    if (this.s.layers.nuclei.on && bones.length) { this.legend.append(row('solid', 'sbBone', `Bones (${bones.length})`, bones)); this.lgGroups.push({ title: 'Bones', ids: bones }); }
     for (const [k, ids] of kinds) {
+      this.lgGroups.push({ title: KIND_PLURAL[k] ?? k, ids });
       const top = row(k === 'Soft tissue' ? 'patch' : 'solid', tokenOf(ids[0]), `${KIND_PLURAL[k] ?? k} (${ids.length})`, ids);
       this.legend.append(top);
       if (k !== KIND_LABEL.nerve && k !== KIND_LABEL.artery) continue;
@@ -1096,7 +1129,10 @@ export class SkullbaseAtlasPage {
         this.legend.append(r);
       }
     }
-    if (p.markers.length && this.s.layers.targets.on) this.legend.append(row('dot', 'ctx', `Landmarks (${p.markers.length})`, p.markers.map((m) => m.targetId)));
+    if (p.markers.length && this.s.layers.targets.on) {
+      this.legend.append(row('dot', 'ctx', `Landmarks (${p.markers.length})`, p.markers.map((m) => m.targetId)));
+      this.lgGroups.push({ title: 'Landmarks', ids: p.markers.map((m) => m.targetId) });
+    }
     // the percutaneous route's needle (drawn by the page over the view, ui/skullbase-needle.ts)
     if (grp?.needle) this.legend.append(row('solid', NEEDLE_TOKEN, NEEDLE_NAME, [NEEDLE_ID]));
     if (this.s.hidden.length) this.legend.append(h('li', { class: 'lg-actions' }, h('button', { type: 'button', class: 'linklike', onclick: () => this.update((s) => { s.hidden = []; }) }, `Show all (${this.s.hidden.length} hidden)`)));

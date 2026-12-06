@@ -2019,6 +2019,11 @@ const viewShift = (page: Page) => page.evaluate(() => {
   return c.view?.enabled ? -c.view.offsetX : 0;
 });
 const legendPrefs = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('atlas-view-prefs') ?? '{}'));
+/** the shift an open legend on the view asks for: half its width, limited to the room beside the framed square */
+async function legendShiftWanted(page: Page): Promise<number> {
+  const [b, st] = await Promise.all([page.locator('.stage .legend-box').boundingBox(), page.locator('.stage').boundingBox()]);
+  return Math.max(0, Math.min(b!.width / 2, (st!.width - Math.min(st!.width, st!.height)) / 2));
+}
 
 test('legend on the view: minimised from its title and remembered, groups folded, the picture moved to leave it room', async ({ page }) => {
   const g = guard(page);
@@ -2036,8 +2041,10 @@ test('legend on the view: minimised from its title and remembered, groups folded
   await expect(page.locator('.legend3d li.lg-sub')).toHaveCount(12);
   await expect(page.locator('.legend3d .lg-fold')).toHaveAttribute('aria-expanded', 'true');
   expect(await page.evaluate(() => document.activeElement?.classList.contains('lg-fold'))).toBe(true);
-  // the picture's centre is moved right by half the legend's width
-  await expect.poll(async () => Math.abs(await viewShift(page) - (await box.boundingBox())!.width / 2)).toBeLessThan(1.5);
+  // the picture's centre is moved right by half the legend's width, as far as the stage has room beside the square the
+  // camera frames the model in (the review of 2026-11-30, R1-2: src/ui/legendbox.ts legendShift)
+  await expect.poll(async () => Math.abs(await viewShift(page) - await legendShiftWanted(page))).toBeLessThan(1.5);
+  expect(await viewShift(page)).toBeGreaterThan(50);
   // minimised from its title: no shift, and remembered after a reload
   await box.locator('summary').click();
   await expect(box).toHaveJSProperty('open', false);
@@ -2105,19 +2112,31 @@ test('the open legend covers under a tenth of the model in each section’s open
     await open(page, `./${p}`);
     await expect(page.locator('.stage .legend-box')).toHaveJSProperty('open', true);
     await page.waitForTimeout(500);   // (the shift follows the legend's width once its rows are in)
-    shares[p] = await page.evaluate(() => {
-      const v = (window as unknown as { __atlas: { viewer: { scene: { background: { getHexString(): string } } } } }).__atlas.viewer;
+    // In the DBS section the model is counted without the faint whole-brain shell (the owner's decision of 6 December
+    // 2026): the shell fills the stage with or without a legend (a quarter to a half of it lies beyond the stage's edges
+    // with no legend at all), so any box lies on it; what the view draws as content (the nuclei, the targets, the
+    // tracts, the cortical areas) is what the legend must leave clear. The 10 % limit and every other section are as
+    // they were.
+    const shares1 = await page.evaluate((withoutShell) => {
+      type Item = { nodes: Record<string, { visible: boolean } | undefined> };
+      const v = (window as unknown as { __atlas: { viewer: { scene: { background: { getHexString(): string } }; camera: unknown; items: Map<string, Item>; renderer: { render(s: unknown, c: unknown): void }; invalidate(): void } } }).__atlas.viewer;
       const cv = document.querySelector<HTMLCanvasElement>('.viewer-host canvas')!;
       const W = cv.width, H = cv.height, k = W / cv.clientWidth;
       const c2 = document.createElement('canvas'); c2.width = W; c2.height = H;
+      // (the shell taken out of one frame drawn here, and put back)
+      const shell = withoutShell ? Object.values(v.items.get('cortex')?.nodes ?? {}).filter((n) => n?.visible) : [];
+      for (const n of shell) n!.visible = false;
+      if (withoutShell) v.renderer.render(v.scene, v.camera);
       const g2 = c2.getContext('2d')!; g2.drawImage(cv, 0, 0);
+      for (const n of shell) n!.visible = true;
+      if (withoutShell) v.invalidate();
       const d = g2.getImageData(0, 0, W, H).data;
       const hex = v.scene.background.getHexString();
       const bg = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
       const cr = cv.getBoundingClientRect(), lr = document.querySelector('.legend-box')!.getBoundingClientRect();
       const x0 = (lr.left - cr.left) * k, x1 = (lr.right - cr.left) * k, y0 = (lr.top - cr.top) * k, y1 = (lr.bottom - cr.top) * k;
-      // the model: what differs clearly from the background (the faint shells drawn for context, as the DBS
-      // section's whole brain, are left out: they fill the stage, and any box would lie on them)
+      // the model: what differs clearly from the background (the faint shells drawn for context mostly do not; the DBS
+      // section's whole brain does in places, and is taken out above)
       let model = 0, under = 0;
       for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
         const i = (y * W + x) * 4;
@@ -2125,9 +2144,14 @@ test('the open legend covers under a tenth of the model in each section’s open
         model++;
         if (x >= x0 && x < x1 && y >= y0 && y < y1) under++;
       }
-      return model ? under / model : 0;
-    });
+      return { share: model ? under / model : 0, model, shell: shell.length };
+    }, p === 'dbs/');
+    shares[p] = shares1.share;
+    // (something is counted, and in the DBS section the shell was there to take out)
+    expect(shares1.model, `${p}: the model's pixels`).toBeGreaterThan(500);
+    if (p === 'dbs/') expect(shares1.shell, 'dbs/: the whole-brain shell’s halves taken out of the count').toBeGreaterThan(0);
   }
+  if (process.env.LEGEND_SHARES) (await import('node:fs')).writeFileSync(process.env.LEGEND_SHARES, JSON.stringify(shares, null, 1));
   for (const [p, s] of Object.entries(shares)) expect(s, `${p}: the share of the model under the legend`).toBeLessThan(0.1);
 });
 
@@ -2529,6 +2553,510 @@ test('skull base v3: the ganglion’s card and the Sources page state the fit’
   await expect(perc).toContainText('a little wider than its room in the bone as drawn');
   await expect(perc).not.toContainText('that thin');
   await expect(perc.locator('[data-measured="tnNeedle"]')).toContainText(`from there to its outer end: ${T.needle.outerBelowCrossingMm.toFixed(1)} mm`);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The review of 30 November 2026 (.claude/review-opus-2026-11-30/FINDINGS.md): F2 and R1. One test a finding, so that a
+// failure names the fix it guards.
+
+/** A cortex structure as the viewer draws it now: its look and the sides shown ("primary R"). */
+const ctxDrawn = (page: Page, id: string) => page.evaluate((sid) => {
+  const v = (window as unknown as { __atlas: { viewer: { items: Map<string, { look?: string; role?: string | null; nodes: Record<string, { visible: boolean } | undefined> }> } } }).__atlas.viewer;
+  const it = v.items.get(sid);
+  return it ? `${it.look ?? it.role} ${(['L', 'R'] as const).filter((sd) => it.nodes[sd]?.visible).join('')}` : null;
+}, id);
+
+// F2: `syn=neglect` alone opened both hemispheres from the left; Right or Both coloured a left-sided syndrome's or
+// region's labels on the right under a card that says "On the left hemisphere"
+test('review F2, cortex: a syndrome or surgical region is drawn on its own side only: a bare link, the toolbar, H, Reset view and a link’s side', async ({ page }) => {
+  const g = guard(page);
+  const pressed = (v: string) => page.locator(`[data-hemi="${v}"]`);
+  // a bare link opens the right hemisphere for a right-sided syndrome, as its chip does
+  await open(page, './cortex/#/atlas?syn=neglect');
+  await expect(pressed('R')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => new URL(page.url()).hash).toContain('h=R');
+  expect(await ctxDrawn(page, 'ctx_g_pariet_inf_angular')).toBe('primary R');
+  await openFold(page.locator('.syn-card'), 'Drawn here');
+  await expect(page.locator('.syn-card')).toContainText('On the right hemisphere');
+  // its card says under its heading (in sight: not in a folded part, nor only in a tooltip) which dominance its side rests
+  // on and how often that holds, with its source: for neglect, spatial attention (the owner's choices of 6 December 2026)
+  const attention = 'On the right hemisphere, which is dominant for spatial attention in about 79 % of people, whatever their handedness.';
+  await expect(page.locator('.syn-card > h2 + .side-note')).toBeVisible();
+  await expect(page.locator('.syn-card .side-note')).toHaveText(`${attention} (Badzakova-Trajkov 2010)`);
+  await expect(page.locator('.syn-card .side-note a.src')).toHaveAttribute('href', 'https://doi.org/10.1371/journal.pone.0009682');
+  // the figures behind it: a folded part, closed until asked for, one wording on every card that has the line; what a
+  // source read reports from an earlier paper is said to be reported there
+  const part = page.locator('.syn-card .fold-btn', { hasText: 'Hemispheric dominance' });
+  await expect(part).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.syn-card').getByText('Language can also be divided')).toBeHidden();
+  await openFold(page.locator('.syn-card'), 'Hemispheric dominance');
+  const figures = page.locator('.syn-card dd.fold-body', { hasText: 'Language can also be divided' });
+  await expect(figures).toBeVisible();
+  for (const clause of [
+    'In healthy adults studied with fMRI during speech production, the left hemisphere was dominant for language in about 90–95 % of right-handers and about 80 % of left-handers (Mazoyer 2014, Badzakova-Trajkov 2010); clear right-hemisphere dominance',
+    'shifts language towards the right (Carey 2014; as reported in Hamberger 2011).',
+    '15 to 22 % of left-handers and other non-right-handers (Mazoyer 2014; the higher figure, from pooled Wada series, as reported in Gerrits 2025), only about half',
+    'in 4 of 490 Wada tests (as reported in Tailby 2017).',
+    'attention was on the left in 11 of 17 and on the right in none (Villar-Rodriguez 2024).',
+    '8–20 % of right hemisphere strokes (as reported in Latarnik 2022), and neglect after about 40–60 % of right and about 20 % (17 to 30 %) of left hemisphere strokes (Cazzoli 2025, Demeyere 2019, Latarnik 2022; partly as reported in these sources).',
+  ]) await expect(figures).toContainText(clause);
+  const paragraph = (await figures.innerText()).replace(/\s+/g, ' ').trim();
+  expect(paragraph).not.toMatch(/second-hand|\[S\d/);
+  expect(paragraph.split('. ').length).toBeGreaterThanOrEqual(6);
+  // the other choices are off and say why, with the first sentence of the card's line; the H key and Reset view (0)
+  // leave the side
+  for (const v of ['L', 'both']) {
+    await expect(pressed(v)).toBeDisabled();
+    await expect(pressed(v)).toHaveAttribute('title', `Hemispatial neglect is shown on the right hemisphere only. ${attention}`);
+  }
+  await expect(pressed('R')).toBeEnabled();
+  for (const key of ['h', 'h', '0']) {
+    await page.keyboard.press(key);
+    await settle(page);
+    await expect(pressed('R')).toHaveAttribute('aria-pressed', 'true');
+    expect(await ctxDrawn(page, 'ctx_g_pariet_inf_angular'), `after ${key}`).toBe('primary R');
+  }
+  // a link's own side does not move a left-sided syndrome or region to the right
+  await open(page, './cortex/#/atlas?syn=broca&h=B');
+  await expect(pressed('L')).toHaveAttribute('aria-pressed', 'true');
+  expect(await ctxDrawn(page, 'ctx_g_front_inf_opercular')).toBe('primary L');
+  // a syndrome of language: the language note, each run of sentences followed by its sources, and the same folded part
+  const language = ['On the left hemisphere, which is dominant for language in most people: about 87–95 % of right-handers and 64–84 % of left-handers and other non-right-handers, depending on the method and on whether healthy people or patients were studied.',
+    'In the rest, language is on the right or on both sides.',
+    'In a few people, more often left-handers, speech production and comprehension or reading are on different sides.'];
+  const languageLine = `${language[0]} ${language[1]} (Mazoyer 2014, Carey 2014, Badzakova-Trajkov 2010) ${language[2]} (Labache 2020, Villar-Rodriguez 2026)`;
+  await expect(page.locator('.syn-card > h2 + .side-note')).toBeVisible();
+  await expect(page.locator('.syn-card .side-note')).toHaveText(languageLine);
+  for (const v of ['R', 'both']) await expect(pressed(v)).toHaveAttribute('title', `Broca’s aphasia is shown on the left hemisphere only. ${language[0]}`);
+  // (the part opened above is open here too: a kind is remembered)
+  await expect(page.locator('.syn-card dd.fold-body', { hasText: 'Language can also be divided' })).toBeVisible();
+  expect((await page.locator('.syn-card dd.fold-body', { hasText: 'Language can also be divided' }).innerText()).replace(/\s+/g, ' ').trim()).toBe(paragraph);
+  await open(page, './cortex/#/atlas?r=operculum&h=R');
+  await expect(pressed('L')).toHaveAttribute('aria-pressed', 'true');
+  await expect(pressed('R')).toBeDisabled();
+  await expect(pressed('R')).toHaveAttribute('title', `Dominant frontal operculum is shown on the left hemisphere only. ${language[0]}`);
+  await expect(page.locator('.region-card > h2 + .side-note')).toBeVisible();
+  await expect(page.locator('.region-card .side-note')).toHaveText(languageLine);
+  expect((await page.locator('.region-card dd.fold-body', { hasText: 'Language can also be divided' }).innerText()).replace(/\s+/g, ' ').trim()).toBe(paragraph);
+  expect(await ctxDrawn(page, 'ctx_fn_broca')).toBe('primary L');
+  expect(await ctxDrawn(page, 'wm_af')).toMatch(/^(key|alt) L$/);
+  // ending it frees the side again
+  await page.locator('.region-card .close').click();
+  await expect(pressed('both')).toBeEnabled();
+  await expect(pressed('both')).toHaveAttribute('title', 'Both hemisphere (H cycles)');
+  await pressed('both').click();
+  await expect(pressed('both')).toHaveAttribute('aria-pressed', 'true');
+  // a syndrome of either side (the field defects) opens on the left and leaves the side free
+  await page.locator('.syn-chips .chip[data-v="hemianopia"]').click();
+  await expect(pressed('L')).toHaveAttribute('aria-pressed', 'true');
+  await expect(pressed('R')).toBeEnabled();
+  await pressed('R').click();
+  await expect(pressed('R')).toHaveAttribute('aria-pressed', 'true');
+  // (of either side: no line on dominance and no folded part)
+  await expect(page.locator('.syn-card h2')).toHaveText('Homonymous field defects (occipital)');
+  await expect(page.locator('.syn-card .side-note')).toHaveCount(0);
+  await expect(page.locator('.syn-card .fold-btn', { hasText: 'Hemispheric dominance' })).toHaveCount(0);
+  // the Sources page lists the notes' papers under their own heading
+  await page.goto('./cortex/#/sources');
+  const sources = page.locator('section.card', { has: page.locator('h2', { hasText: /^Hemispheric dominance$/ }) });
+  await expect(sources.locator('ul.refs > li')).toHaveCount(17);
+  await expect(sources).toContainText('Mazoyer B, Zago L, Jobard G, Crivello F, Joliot M, Perchey G, et al. Gaussian mixture modeling of hemispheric lateralization for language');
+  await expect(sources).toContainText('a figure one of them reports from an earlier paper is said to be reported there');
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+// R1-1: with the text version open, ArrowDown stepped the spine's level, the endoscope keys moved the endoscope and
+// Escape closed the card or the tour behind the dialog
+test('review R1-1: with the text version open the keys do not act on the view behind it, and Escape closes the dialog only', async ({ page }) => {
+  const g = guard(page);
+  const level = () => page.evaluate(() => (window as unknown as { __atlas: { state(): { level: string | null } } }).__atlas.state().level);
+  await open(page, './spine/#/atlas?r=cervical&lv=C5');
+  await page.locator('.skip-text').evaluate((a) => (a as HTMLElement).click());
+  const dlg = page.locator('dialog.textview');
+  await expect(dlg).toHaveJSProperty('open', true);
+  for (const key of ['ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowUp']) await page.keyboard.press(key);
+  expect(await level()).toBe('C5');
+  // Escape closes the dialog; the level's card behind it stays
+  await page.keyboard.press('Escape');
+  await expect(dlg).toHaveJSProperty('open', false);
+  expect(await level()).toBe('C5');
+  await expect(page.locator('.card.sel')).toBeVisible();
+  // with the dialog closed the keys are the view's again
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(level).toBe('C6');
+  // the same from the help dialog's link to the text version
+  await page.locator('.help-btn').click();
+  await page.locator('dialog.help button', { hasText: 'a text version of this view' }).click();
+  await expect(dlg).toHaveJSProperty('open', true);
+  await page.keyboard.press('ArrowDown');
+  expect(await level()).toBe('C6');
+  await page.keyboard.press('Escape');
+  await expect(dlg).toHaveJSProperty('open', false);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+// R1-2: the open legend moved the picture's centre right by half its width whatever the window's size; at 1024 × 768 the
+// skull left the stage's right edge
+test('review R1-2: the legend’s shift stays within the room the stage has: none at 1024 × 768, half the legend’s width on a wide screen', async ({ page }) => {
+  const g = guard(page);
+  /** the right edge of the square the camera frames the model in, shifted, against the stage's width (px) */
+  const framed = () => page.evaluate(() => {
+    const st = document.querySelector('.stage')!.getBoundingClientRect();
+    const c = (window as unknown as { __atlas: { viewer: { camera: { view: { enabled: boolean; offsetX: number } | null } } } }).__atlas.viewer.camera;
+    const shift = c.view?.enabled ? -c.view.offsetX : 0;
+    return { right: st.width / 2 + shift + Math.min(st.width, st.height) / 2, width: st.width, shift };
+  });
+  for (const url of ['./skullbase/', './cortex/']) {
+    // a narrower desktop window: the legend is open on the view, the stage is higher than wide, the picture is not moved
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await open(page, url);
+    await expect(page.locator('.stage .legend-box')).toHaveJSProperty('open', true);
+    await page.waitForTimeout(500);   // (the shift follows the legend's width once its rows are in)
+    expect(await viewShift(page), url).toBe(0);
+    // 1280 × 800 and 1440 × 900: as far as the room goes, and the framed square stays on the stage
+    for (const size of [{ width: 1280, height: 800 }, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(size);
+      await expect.poll(async () => Math.abs(await viewShift(page) - await legendShiftWanted(page)), { message: `${url} ${size.width}` }).toBeLessThan(1.5);
+      const f = await framed();
+      expect(f.shift, `${url} ${size.width}`).toBeGreaterThan(0);
+      expect(f.right, `${url} ${size.width}`).toBeLessThanOrEqual(f.width + 1);
+    }
+    // a wide screen: half the legend's width, as before
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await expect.poll(async () => Math.abs(await viewShift(page) - (await page.locator('.stage .legend-box').boundingBox())!.width / 2), { message: `${url} 1920` }).toBeLessThan(1.5);
+    expect((await framed()).right, `${url} 1920`).toBeLessThanOrEqual((await framed()).width + 1);
+    // back in the narrow window the shift goes again (the stage's size is watched, not only the legend's)
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect.poll(() => viewShift(page), { message: `${url} back at 1024` }).toBe(0);
+  }
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+
+// R1-3: the text version listed only the meshes that had arrived when it was opened, said nothing of the rest and stayed so
+test('review R1-3: the text version says when structures are still loading, and is completed when they arrive', async ({ page }) => {
+  const g = guard(page);
+  // one bone of the cranial floor is held back until released
+  let release!: () => void;
+  const gate = new Promise<void>((r) => { release = r; });
+  await page.route('**/assets/skullbase-v3/sb_ethmoid_bone.glb*', async (route) => { await gate; await route.continue(); });
+  await page.goto('about:blank');
+  await page.goto('./skullbase/#/atlas?g=floor');
+  // (not `settle`: the view is not complete; wait until the rest is drawn and only the held file is on its way)
+  await page.waitForFunction(() => {
+    const v = (window as unknown as { __atlas?: { viewer: { loadingNow(): number; shownIds(): string[] } } }).__atlas?.viewer;
+    return !!v && v.loadingNow() === 1 && v.shownIds().length > 10;
+  }, null, { timeout: 30_000 });
+  await page.locator('.skip-text').evaluate((a) => (a as HTMLElement).click());
+  const dlg = page.locator('dialog.textview');
+  await expect(dlg).toHaveJSProperty('open', true);
+  await expect(dlg.locator('h2')).toBeFocused();
+  const status = dlg.locator('.textview-status');
+  await expect(status).toHaveAttribute('role', 'status');
+  await expect(status).toHaveText('Some structures of this view are still loading: the list is completed when they arrive.');
+  const names = () => dlg.locator('.textview-list > li > strong').allTextContents();
+  const before = await names();
+  expect(before).not.toContain('Ethmoid bone');
+  expect(before.length).toBeGreaterThan(10);
+  // the file arrives: the list is completed in the open dialog, the heading keeps the focus, and the status says so
+  release();
+  await expect(status).toHaveText('The list is now complete.');
+  const after = await names();
+  expect(after).toContain('Ethmoid bone');
+  // (nothing listed before is lost; the list is now grouped as the legend, which is drawn once everything is here)
+  const bare = (n: string) => n.replace(/ \(\d+\)$/, '');
+  for (const n of before) expect(after.map(bare), n).toContain(bare(n));
+  await expect(dlg.locator('h3', { hasText: /^Bones \(\d+\)$/ })).toHaveCount(1);
+  await expect(dlg.locator('h2')).toBeFocused();
+  await expect(dlg.locator('h2')).toHaveCount(1);
+  // opened again with everything here: no status line
+  await page.keyboard.press('Escape');
+  await expect(dlg).toHaveJSProperty('open', false);
+  await page.locator('.skip-text').evaluate((a) => (a as HTMLElement).click());
+  await expect(dlg).toHaveJSProperty('open', true);
+  await expect(status).toBeHidden();
+  expect(await names()).toEqual(after);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+// R1-5: the plan (item 9) asked for the list "grouped as the legend groups it"; it was grouped by look ("Highlighted (40)")
+test('review R1-5: the text version is grouped as the legend groups the view, and by part where the legend lists structures one by one', async ({ page }) => {
+  const g = guard(page);
+  const dlg = page.locator('dialog.textview');
+  const titles = async () => (await dlg.locator('h3').allTextContents()).map((t) => t.replace(/ \(\d+\)$/, ''));
+  const openText = async () => {
+    await page.locator('.skip-text').evaluate((a) => (a as HTMLElement).click());
+    await expect(dlg).toHaveJSProperty('open', true);
+  };
+  // the skull base's legend has a row for each kind (Bones, Nerves, ..., Landmarks): the text version's headings, in its
+  // order (a row switched off with its eye draws nothing and has no heading)
+  await open(page, './skullbase/#/atlas?g=floor');
+  const rows = (await page.locator('.legend3d > li:not(.lg-sub):not(.lg-actions):not(.off) .lg-text').allTextContents()).map((t) => t.replace(/ \(\d+\)$/, ''));
+  expect(rows.length).toBeGreaterThan(2);
+  expect(rows).toContain('Bones');
+  await openText();
+  await expect(dlg.locator('.textview-note:not(.textview-status)')).toContainText('grouped as in the legend');
+  const got = await titles();
+  expect(got.filter((t) => rows.includes(t))).toEqual(rows);
+  expect(got).not.toContain('Highlighted');
+  // every structure under a legend heading is one the legend's row holds: the bones under Bones
+  const bones = await dlg.locator('h3', { hasText: /^Bones \(\d+\)$/ }).locator('xpath=following-sibling::ul[1]/li/strong').allTextContents();
+  expect(bones).toContain('Sphenoid bone');
+  expect(bones).not.toContain('Optic nerve (II)');
+  await page.keyboard.press('Escape');
+  // the spine's legend likewise
+  await open(page, './spine/');
+  const spineRows = (await page.locator('.legend3d > li:not(.lg-actions):not(.off) .lg-text').allTextContents()).map((t) => t.replace(/ \(\d+\)$/, ''));
+  await openText();
+  expect((await titles()).filter((t) => spineRows.includes(t))).toEqual(spineRows);
+  await page.keyboard.press('Escape');
+  // the tracts' legend lists its tracts one by one: grouped by the part each plays, and the line says so
+  await open(page, './tracts/');
+  await openText();
+  await expect(dlg.locator('.textview-note:not(.textview-status)')).toContainText('by the part each plays in the view');
+  for (const t of await titles()) expect(['Highlighted', 'Alternatives', 'Tracts', 'Cortical areas', 'Marked points', 'Drawn by rule', 'Shown for context']).toContain(t);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+// R1-4: `#/atlas?tour=pterional&ts=3` opened the cranial floor under "Step 3 of 6: The Sylvian fissure", and choosing
+// another view kept the step's card over it
+test('review R1-4: a bare tour link opens its step’s own view, and choosing another view leaves the tour', async ({ page }) => {
+  const g = guard(page);
+  const hash = () => new URL(page.url()).hash;
+  await open(page, './skullbase/#/atlas?tour=pterional&ts=3');
+  await expect(page.locator('.tour-card .tour-step')).toHaveText('Step 3 of 6: The Sylvian fissure');
+  await expect.poll(hash).toContain('g=transsylvian');
+  for (const part of ['sel=br_insula', 'op=100', 'tour=pterional&ts=3']) expect(hash()).toContain(part);
+  await expect(page.locator('.grp-chips[aria-label="Surgical views"] .chip[aria-pressed="true"]')).toHaveCount(1);
+  await expect(page.locator('.link-note')).toHaveCount(0);
+  // a link that names the step and another view keeps its view, without the step's card over it
+  await open(page, './skullbase/#/atlas?g=floor&tour=pterional&ts=2');
+  await expect(page.locator('.tour-card')).toHaveCount(0);
+  expect(hash()).toContain('g=floor');
+  expect(hash()).not.toContain('tour=');
+  await expect(page.locator('.link-note')).toHaveCount(0);
+  // the page's own link (the step's view with what the reader changed in it) is kept as it is
+  await open(page, './skullbase/#/atlas?g=transsylvian&op=40&sel=br_insula&tour=pterional&ts=5');
+  await expect(page.locator('.tour-card .tour-step')).toHaveText('Step 5 of 6: Lifting the frontal lobe');
+  expect(hash()).toContain('op=40');
+  // choosing another view leaves the tour: no step card over the other view, no tour in its link
+  await page.locator('.grp-chips .chip', { hasText: 'Cranial floor' }).click();
+  await expect(page.locator('.tour-card')).toHaveCount(0);
+  await expect.poll(hash).toContain('g=floor');
+  expect(hash()).not.toContain('tour=');
+  // the first skull base model has no tours: the link's tour goes, its view stays
+  await open(page, './skullbase-v1/#/atlas?g=floor&tour=pterional&ts=3');
+  await expect(page.locator('.tour-card')).toHaveCount(0);
+  expect(hash()).not.toContain('tour=');
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+// R1-6: after "Take the tour", "Leave the tour" and "Finish" the focus fell to the top of the page (the button pressed
+// is gone when the panel is drawn again), and a step was not said to a screen reader (its live region arrived filled)
+test('review R1-6: the tour keeps the keyboard’s place after Take the tour, Leave, Finish and Escape, and announces each step', async ({ page }) => {
+  const g = guard(page);
+  const card = page.locator('.tour-card');
+  const inPanel = () => page.evaluate(() => !!document.activeElement?.closest('#panel'));
+  await open(page, './skullbase/#/atlas?g=transsylvian');
+  // Take the tour: the focus goes to the tour's Next, and the step is announced
+  await page.locator('.tour-start').focus();
+  await page.keyboard.press('Enter');
+  await expect(card.locator('.tour-step')).toHaveText('Step 1 of 6: The craniotomy');
+  await expect(card.locator('[data-tour="next"]')).toBeFocused();
+  await expect(page.locator('#announcer')).toHaveText('Step 1 of 6: The craniotomy');
+  await page.keyboard.press('Enter');
+  await expect(card.locator('[data-tour="next"]')).toBeFocused();
+  await expect(page.locator('#announcer')).toHaveText('Step 2 of 6: The sphenoid wing');
+  // Leave, with the step's structure selected (the view's card, which holds "Take the tour", is folded): its heading
+  await card.locator('[data-tour="leave"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(card).toHaveCount(0);
+  await expect(page.locator(':focus')).toHaveText(/^About /);
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('SUMMARY');
+  expect(await inPanel()).toBe(true);
+  // Leave, with nothing selected: "Take the tour" itself
+  await open(page, './skullbase/#/atlas?g=transsylvian');
+  await page.locator('.tour-start').click();
+  await page.locator('.card.sel .close').click();
+  await expect(card).toHaveCount(1);
+  await card.locator('[data-tour="leave"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(card).toHaveCount(0);
+  await expect(page.locator('.tour-start')).toBeFocused();
+  // Finish, at the last step
+  await open(page, './skullbase/#/atlas?tour=pterional&ts=6');
+  await expect(card.locator('[data-tour="next"]')).toHaveText('Finish');
+  await card.locator('[data-tour="next"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(card).toHaveCount(0);
+  expect(await inPanel()).toBe(true);
+  // Escape, with the focus in the tour's card
+  await open(page, './skullbase/#/atlas?tour=pterional&ts=4');
+  await card.locator('[data-tour="prev"]').focus();
+  await page.keyboard.press('Escape');
+  await expect(card).toHaveCount(0);
+  expect(await inPanel()).toBe(true);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+// R1-7: "Measure positions from here" drew the panel again and the focus fell to the top of the page
+test('review R1-7: "Measure positions from here" keeps the focus, there and back', async ({ page }) => {
+  const g = guard(page);
+  await open(page, './skullbase/#/atlas?g=floor&sel=lm_foramen_ovale_r');
+  const btn = page.locator('.from-here');
+  await btn.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => page.url()).toContain('fr=lm_foramen_ovale_r');
+  await expect(btn).toHaveAttribute('aria-pressed', 'true');
+  await expect(btn).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => page.url()).not.toContain('fr=');
+  await expect(btn).toHaveAttribute('aria-pressed', 'false');
+  await expect(btn).toBeFocused();
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+// R1-8: the saved image's legend printed each row's whole text, the fold button's arrow with it: "Nerves (12)▸"
+test('review R1-8: the saved image’s legend prints the rows’ names without the disclosure arrows', async ({ page }) => {
+  const g = guard(page);
+  // (what the figure writes on its canvas is noted as it is written)
+  await page.addInitScript(() => {
+    const w = window as unknown as { __written: string[] };
+    w.__written = [];
+    const fill = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (this: CanvasRenderingContext2D, text: string, x: number, y: number, max?: number) {
+      w.__written.push(String(text));
+      if (max === undefined) fill.call(this, text, x, y); else fill.call(this, text, x, y, max);
+    };
+  });
+  await open(page, './skullbase/#/atlas?g=floor');
+  await expect(page.locator('.legend3d .lg-fold').first()).toHaveText('▸');
+  // the folded group's row on screen: its name, then the fold button's arrow
+  const row = page.locator('.legend3d li', { has: page.locator('.lg-fold') }).first();
+  const name = (await row.locator('.lg-text').innerText()).trim();
+  expect(name).toMatch(/^Nerves \(\d+\)$/);
+  expect((await row.textContent()) ?? '').toContain('▸');
+  const btn = page.locator('.tbtn', { hasText: 'Save image' });
+  const panel = page.locator('.fig-panel');
+  await btn.click();
+  await panel.locator('input[data-k="legend"]').check();
+  await panel.locator('input[name="fig-size"][value="1x"]').check();
+  await page.evaluate(() => { (window as unknown as { __written: string[] }).__written.length = 0; });
+  await Promise.all([page.waitForEvent('download'), panel.locator('.fig-save').click()]);
+  const written = await page.evaluate(() => (window as unknown as { __written: string[] }).__written);
+  expect(written).toContain(name);
+  expect(written.filter((t) => /[▸▾]/.test(t))).toEqual([]);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+// R1-10: the ventricles' half of "the position read-out measured from a chosen landmark" looked at the list's value
+// only; no read-out was read
+test('review R1-10: the ventricles’ read-out is measured from the landmark a link names', async ({ page }) => {
+  const g = guard(page);
+  await open(page, './ventricles/#/atlas?g=ventricles&fr=lm_bregma');
+  await expect(page.locator('select[data-k="from"]')).toHaveValue('lm_bregma');
+  const box = (await page.locator('.viewer-host canvas').boundingBox())!;
+  const words = /^From Bregma\s+([\d.]+ mm (right|left)|0 mm across) · ([\d.]+ mm (in front|behind)|0 mm front to back) · ([\d.]+ mm (above|below)|0 mm up or down) · [\d.]+ mm in a straight line$/;
+  const pointed = async () => {
+    for (const [fx, fy] of [[0.5, 0.5], [0.45, 0.55], [0.55, 0.45], [0.5, 0.6], [0.6, 0.5], [0.4, 0.4]]) {
+      await page.mouse.move(box.x + box.width * fx, box.y + box.height * fy);
+      const t = await page.locator('.readout').innerText();
+      if (t.startsWith('From Bregma')) return t;
+    }
+    return '';
+  };
+  await expect.poll(pointed).toMatch(words);
+  // kept over a reload
+  await page.reload();
+  await settle(page);
+  expect(new URL(page.url()).hash).toContain('fr=lm_bregma');
+  await expect.poll(pointed).toMatch(words);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+// R1-10: the plan's measure for the folded notice (item 1) is a stage at least 40 px taller on the skull base; the
+// phone test asks for 25 at the test phone's width. At the plan's own size (375 × 812) the gain was measured as 51 px
+test('review R1-10, phone: at 375 × 812 the skull base’s stage is at least 40 px taller with the notice folded @mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await open(page, './skullbase/');
+  const notice = page.locator('aside.disclaimer[aria-label="Notice"]');
+  const stage = page.locator('.stage');
+  await expect(notice.locator('.disc-short')).toBeVisible();
+  const folded = (await stage.boundingBox())!.height;
+  await notice.getByRole('button', { name: 'More' }).click();
+  await expect(notice.locator('.disc-full')).toBeVisible();
+  await expect.poll(async () => folded - (await stage.boundingBox())!.height).toBeGreaterThanOrEqual(40);
+});
+
+// R1-11 (minor): a link's `fr=` naming a landmark the section does not have was dropped without a word
+test('review R1-11: a landmark a link names for the read-out and the section does not have is said under the header', async ({ page }) => {
+  const g = guard(page);
+  for (const url of ['./skullbase/#/atlas?g=floor&fr=lm_nothing_here', './ventricles/#/atlas?g=ventricles&fr=lm_nothing_here']) {
+    await open(page, url);
+    await expect(page.locator('.link-note'), url).toContainText('the landmark “lm_nothing_here”');
+    expect(new URL(page.url()).hash, url).not.toContain('fr=');
+  }
+  // a landmark the section has: nothing is said
+  await open(page, './ventricles/#/atlas?g=ventricles&fr=lm_bregma');
+  await expect(page.locator('.link-note')).toHaveCount(0);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+// R1-11 (minor): a legend that started closed in a small window, the window since made larger, was opened by any
+// change in View options ("Fade the rest")
+test('review R1-11: changing another setting in View options does not open a closed legend', async ({ page }) => {
+  const g = guard(page);
+  // too low for the legend to start open (it starts open from 900 × 700)
+  await page.setViewportSize({ width: 1100, height: 660 });
+  await open(page, './skullbase/#/atlas?g=floor');
+  const box = page.locator('.stage .legend-box');
+  await expect(box).toHaveJSProperty('open', false);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(box).toHaveJSProperty('open', false);
+  await page.locator('.view-settings-btn').click();
+  await page.locator('#set-fade-others').check();
+  await expect.poll(async () => (await legendPrefs(page)).fadeOthers).toBe(true);
+  await expect(box).toHaveJSProperty('open', false);
+  await page.locator('#set-fade-others').uncheck();
+  await expect(box).toHaveJSProperty('open', false);
+  await page.keyboard.press('Escape');
+  // its own title still opens it, and a legend minimised in View options' sense is still followed: minimised here,
+  // it stays so through another setting's change
+  await box.locator('summary').click();
+  await expect(box).toHaveJSProperty('open', true);
+  await box.locator('summary').click();
+  await expect(box).toHaveJSProperty('open', false);
+  await expect.poll(async () => (await legendPrefs(page)).legendShut).toBe(true);
+  await page.locator('.view-settings-btn').click();
+  await page.locator('#set-fade-others').check();
+  await expect(box).toHaveJSProperty('open', false);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+// R1-11 (minor): a tour's step took its link's labels, layers, side and hidden structures but kept a measurement
+test('review R1-11: a tour’s next step is its whole view: the measurement of the view before does not stay', async ({ page }) => {
+  const g = guard(page);
+  const hash = () => new URL(page.url()).hash;
+  await open(page, './skullbase/#/atlas?g=transsylvian&op=0&lf=0&sr=0&sel=sb_appr_pterional__removed&m=10,20,30,15,25,35&tour=pterional&ts=1');
+  await expect(page.locator('.tour-card .tour-step')).toHaveText('Step 1 of 6: The craniotomy');
+  expect(hash()).toMatch(/[?&]m=/);
+  await page.locator('.tour-card [data-tour="next"]').click();
+  await expect.poll(hash).toContain('ts=2');
+  expect(hash()).not.toMatch(/[?&]m=/);
   expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
 });

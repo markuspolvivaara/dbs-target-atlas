@@ -45,8 +45,9 @@ export function cortexPlan(s: Pick<CortexState, 'view' | 'lobe' | 'colour' | 'in
   const colours = s.colour === 'atlas' ? new Map(LABELS.map((l) => [l.id, l.atlasColour])) : undefined;
   return {
     title: sy ? sy.name : `${v.name} view`, accent: 'ctx', looks, tracts: new Map(), parcels: new Map(), markers: [],
-    // the insular view frames the insula; the others the whole hemisphere
-    camera: v.camera, focusIds: v.id === 'insular' ? v.labels : [...LABEL.keys()], minRadius: v.id === 'insular' ? 75 : 95, colours,
+    // the insular view frames the insula; the others the whole hemisphere (a syndrome opens from its own camera, also
+    // in a link that names none and after Reset view)
+    camera: sy?.camera ?? v.camera, focusIds: v.id === 'insular' ? v.labels : [...LABEL.keys()], minRadius: v.id === 'insular' ? 75 : 95, colours,
     cutOpercula: v.cutOpercula && s.inflate < 0.5, view: v.id,
   };
 }

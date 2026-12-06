@@ -5,13 +5,15 @@ import type { CameraPreset } from '../data/schema';
 import type { Hemi } from '../state';
 import { CTX, CTX_REFS, DBS_PARCEL, DK_NAMES, FN_GROUPS, FUNCTIONS, LABEL, LOBE, LOBES, MEDIAL_WALL, METHOD, shortName, type CtxDefinition, type CtxLabel, type FnGroupId, type LobeId } from '../cortex';
 import { cortexScene, REGION_TOKEN, viewLabels, type CortexPlan } from '../cortex/scene';
-import type { ColourMode, CortexState } from '../cortex/state';
+import { dominanceNote, fixedSide, heldSideTitle, synOpens, type ColourMode, type CortexState } from '../cortex/state';
+import { DOMINANCE_PARAGRAPH, type DominanceKind } from '../cortex/dominance';
 import { VIEW, VIEWS, type ViewId } from '../cortex/views';
 import { REGION, REGION_TRACT, REGIONS, regionTract, type RegionPart, type SurgicalRegion } from '../cortex/regions';
 import { SYN_GROUPS, SYNDROME, SYNDROMES, type Claim, type Syndrome } from '../cortex/syndromes';
 import { Viewer, type PickInfo } from '../viewer/Viewer';
 import { announce, h } from './h';
 import { legendBox } from './legendbox';
+import type { LegendGroup } from './textview';
 import { citationPanel } from './citations';
 import { figureControl } from './figure';
 import { tech } from './fold';
@@ -185,7 +187,16 @@ export class CortexAtlasPage {
     this.s = s;
     this.measure.sync(s.measured);
     this.viewer.apply(s, { animateCamera: opts.camera }).then(() => this.renderLegend()).catch((e: unknown) => viewFailed(this.status, e));
-    this.stage.querySelectorAll<HTMLButtonElement>('[data-hemi]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hemi === s.hemi)));
+    // (a region or syndrome tied to one hemisphere is drawn on that side only, as its card says: the other choices are off)
+    const fixed = fixedSide(s);
+    const held = heldSideTitle(s);
+    this.stage.querySelectorAll<HTMLButtonElement>('[data-hemi]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.hemi === s.hemi));
+      b.disabled = !!fixed && b.dataset.hemi !== fixed;
+      b.title = b.disabled ? held : `${b.getAttribute('aria-label')} (H cycles)`;
+      // (the toolbar's one tab stop is not left on a button that is now off)
+      if (b.disabled && b.tabIndex === 0) { b.tabIndex = -1; this.stage.querySelector<HTMLButtonElement>(`[data-hemi="${fixed}"]`)!.tabIndex = 0; }
+    });
     this.stage.querySelectorAll<HTMLButtonElement>('.toolbar [data-labels]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.labels === s.labels)));
     this.stage.querySelectorAll<HTMLButtonElement>('[data-inflate]').forEach((b) => {
       b.setAttribute('aria-pressed', String(Number(b.dataset.inflate) === s.inflate));
@@ -347,10 +358,33 @@ export class CortexAtlasPage {
       if (st.syn === id) { st.syn = null; return; }
       const sy = SYNDROME.get(id)!;
       st.syn = id; st.fn = null; st.lobe = null; st.region = null; st.sel = null; st.hidden = []; delete st.opacity;
-      st.view = sy.camera === 'medial' ? 'medial' : sy.camera === 'inferior' ? 'basal' : 'lateral';
-      // (the medial camera shows one hemisphere: a syndrome of either side is shown on the left)
-      st.hemi = sy.camera === 'medial' && sy.side === 'both' ? 'L' : sy.side; st.cam = { preset: sy.camera };
+      const o = synOpens(sy);
+      st.view = o.view; st.hemi = o.hemi; st.cam = { preset: sy.camera };
     }, { camera: true });
+  }
+
+  /** A card's line on hemispheric dominance, under its heading (in sight, not in a folded part): on which side the
+   * syndrome or region is shown, which dominance that rests on and how often it holds, each sentence with its sources
+   * (cortex/dominance.ts; sentences that share their sources are followed by them once). Nothing for a syndrome of both
+   * or of either side. */
+  private dominanceLine(item: { dominance?: DominanceKind }): HTMLElement | null {
+    const note = dominanceNote(item);
+    if (!note.length) return null;
+    const same = (a: string[], b: string[] | undefined) => !!b && a.join() === b.join();
+    return h('p', { class: 'aside side-note' }, ...note.map((c, i) => [i ? ' ' : '', c.text,
+      same(c.refIds, note[i + 1]?.refIds) ? '' : [' ', refLinksFrom(CTX_REFS, c.refIds)]]).flat(2));
+  }
+
+  /** The folded part "Hemispheric dominance" of a card that has the line: the figures behind it, one wording for all
+   * cards, each clause with its sources; a figure that a source read reports from a paper that could not be read is
+   * said to be reported there. */
+  private dominancePart(item: { dominance?: DominanceKind }): HTMLElement[] {
+    if (!item.dominance) return [];
+    const links = (ids: string[]) => refLinksFrom(CTX_REFS, ids, false);
+    return tech('dominance', 'Hemispheric dominance', h('dd', {}, h('p', {}, ...DOMINANCE_PARAGRAPH.map((sentence, i) => [i ? ' ' : '',
+      ...sentence.map((c) => [c.text, ' (', c.refIds.length ? links(c.refIds) : '',
+        c.reportedIn ? [c.refIds.length ? '; ' : '', c.what ? `${c.what} ` : '', 'as reported in ', links(c.reportedIn)] : c.what ? ['; ', c.what] : '', ')']),
+      '.']).flat(4))));
   }
 
   private synCard(sy: Syndrome): HTMLElement {
@@ -362,11 +396,13 @@ export class CortexAtlasPage {
     return h('article', { class: 'card syn-card' }, close,
       h('p', { class: 'eyebrow' }, `Syndrome · ${SYN_GROUPS.find((g) => g.id === sy.group)!.name}`),
       h('h2', {}, sy.name),
+      this.dominanceLine(sy),
       h('dl', {},
         h('dt', {}, 'What it is'), h('dd', {}, h('p', {}, ...claims(sy.signs))),
         h('dt', {}, 'Where'), h('dd', {}, h('p', {}, ...claims(sy.areas))),
         sy.firmness.length ? [h('dt', {}, 'How firm the tie is'), h('dd', {}, h('p', {}, ...claims(sy.firmness)))] : null,
         sy.tracts.length ? [h('dt', {}, 'Tracts named'), h('dd', {}, h('p', {}, ...sy.tracts.map((t, i) => [i ? ', ' : '', h('a', { href: `${SITE_ROOT}tracts/#/atlas?sel=${t.id}` }, t.name)]).flat(), ' (white-matter section).'))] : null,
+        ...this.dominancePart(sy),
         ...tech('drawn-here', 'Drawn here', h('dd', {}, h('ul', { class: 'plain syn-labels' },
           ...sy.labels.map((l) => h('li', {}, pick(l.id), ` · ${l.why}`)),
           // the HMAT areas: drawn in their own colours, as in the Function selector (no card of their own)
@@ -396,10 +432,12 @@ export class CortexAtlasPage {
     return h('article', { class: 'card syn-card region-card' }, close,
       h('p', { class: 'eyebrow' }, 'Surgical region · glioma surgery'),
       h('h2', {}, rg.name),
+      this.dominanceLine(rg),
       h('dl', {},
         // (a paragraph a finding: these parts are long)
         ...([['Mapped there', rg.mapped], ['After resection', rg.deficits], ['Transient or lasting', rg.course], ['How firm the evidence is', rg.limits]] as const)
           .map(([dt, cs]) => [h('dt', {}, dt), h('dd', {}, ...cs.map((c) => h('p', {}, c.text, ' ', refLinksFrom(CTX_REFS, c.refIds))))]).flat(),
+        ...this.dominancePart(rg),
         ...tech('drawn-here', 'Drawn here', h('dd', {}, h('ul', { class: 'plain syn-labels' },
           ...rg.labels.map((l) => h('li', {}, pick(l.id, shortName(l.id)), ...why(l))),
           ...rg.fns.map((x) => { const f = FUNCTIONS.find((g) => g.id === x.id)!; return h('li', {}, h('span', { class: 'swatch', style: `--c: var(--c-${f.token})` }), h('strong', {}, f.name), ...why(x)); }),
@@ -460,8 +498,13 @@ export class CortexAtlasPage {
     keepFocus(this.legend, () => this.drawLegend());
   }
 
+  /** the legend's rows that stand for several structures, as drawn last (the text version of the view is grouped by them) */
+  private lgGroups: LegendGroup[] = [];
+  legendGroups(): LegendGroup[] { return this.lgGroups; }
+
   private drawLegend(): void {
     clear(this.legend);
+    this.lgGroups = [];
     const s = this.s;
     const hidden = new Set(s.hidden);
     const row = (style: string, text: string, ids: string[], kind: 'patch' | 'line' | 'line alt' = 'patch') => {
@@ -487,7 +530,13 @@ export class CortexAtlasPage {
       for (const f of FUNCTIONS.filter((x) => x.group === s.fn)) this.legend.append(row(`--c: var(--c-${f.token})`, f.name, [f.id]));
     } else if (s.colour === 'lobe') {
       // a label is coloured by the lobe holding most of it
-      for (const lb of LOBES) this.legend.append(row(`--c: var(--c-${lb.token})`, lb.name, [...LABEL.values()].filter((l) => l.lobe === lb.id).map((l) => l.id)));
+      const coloured = new Set(viewLabels(s));
+      for (const lb of LOBES) {
+        const ids = [...LABEL.values()].filter((l) => l.lobe === lb.id).map((l) => l.id);
+        this.legend.append(row(`--c: var(--c-${lb.token})`, lb.name, ids));
+        // (for the text version: the lobe's labels the view draws in the lobe's colour; the others are grey)
+        this.lgGroups.push({ title: lb.name, ids: ids.filter((id) => coloured.has(id)) });
+      }
     } else if (s.colour === 'atlas') {
       this.legend.append(row('--c: conic-gradient(#dc143c, #ffd700, #3cb371, #4169e1, #9932cc, #dc143c)', 'Destrieux atlas colours (FreeSurfer colour table)', []));
     } else {

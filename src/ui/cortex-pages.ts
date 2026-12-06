@@ -1,6 +1,7 @@
 import { CTX_MANIFEST, CTX_REFS, LABELS, LOBES, METHOD, shortName } from '../cortex';
 import { REGIONS } from '../cortex/regions';
 import { SYN_REFS, SYNDROMES } from '../cortex/syndromes';
+import { DOMINANCE_REFS } from '../cortex/dominance';
 import { abbreviationList, h } from './h';
 import { linkLicences, UPSTREAM_NOTE } from './licences';
 
@@ -51,6 +52,11 @@ export function cortexSourcesPage() {
       h('h2', {}, 'Syndromes'),
       h('p', {}, `The ${SYNDROMES.length} syndrome cards are written for this atlas: every sentence comes from one of the papers below, each read in open full text, and cites it. The areas drawn for a syndrome are the motor template’s areas where the papers name one (the supplementary motor areas), else the Destrieux labels nearest to the regions those papers name; each card lists them with the reason, and says that they approximate a region, not the extent of a lesion.`),
       h('ul', { class: 'refs' }, ...Object.values(SYN_REFS).sort((x, y) => x.citation.localeCompare(y.citation)).map((r) => h('li', {}, r.citation, ' ', a(r.url, linkWord(r.url)))))),
+    // the notes on hemispheric dominance (src/cortex/dominance.ts)
+    h('section', { class: 'card' },
+      h('h2', {}, 'Hemispheric dominance'),
+      h('p', {}, 'A syndrome or surgical region tied to one hemisphere is drawn on that side only. Its card says under its heading which kind of dominance the side rests on (language, spatial attention, face processing or praxis) and how often it holds, and a folded part, “Hemispheric dominance”, gives the figures. Both are written from the papers below, each read in full text; a figure one of them reports from an earlier paper is said to be reported there.'),
+      h('ul', { class: 'refs' }, ...Object.values(DOMINANCE_REFS).sort((x, y) => x.citation.localeCompare(y.citation)).map((r) => h('li', {}, r.citation, ' ', a(r.url, linkWord(r.url)))))),
     // the surgical regions (src/cortex/regions.ts)
     h('section', { class: 'card' },
       h('h2', {}, 'Surgical regions'),
