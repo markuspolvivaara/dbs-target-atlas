@@ -178,11 +178,16 @@ volumes from the 4–14 GB Zenodo zips (HTTP ranges) and pins their hashes.
   brainstem they follow the posterior fossa fit's deformation (in full within 6 mm of the fitted cerebellum and
   brainstem, none beyond 16 mm), so they leave the brainstem where it is drawn. The fitted anterior inferior and
   superior cerebellar arteries are carried the same way and then kept just outside the fitted cerebellum and brainstem.
-- **The trigeminal complex**, drawn by rule (Chaware 2023, 80 sides): each division leaves the ganglion its mean
-  intracranial length before its foramen as located on this CT (V1 27.4 mm to the superior orbital fissure, V2 11.2 mm
-  to the foramen rotundum, V3 4.5 mm to the foramen ovale); the ganglion is the crescent through those origins, as wide
-  as the published mean, kept off bone (Meckel's cave landmark at its middle), and the sensory root runs from the side
-  of the fitted pons to it. The fitted model's own divisions began 18–19 mm away, medial of this skull's foramina.
+- **The trigeminal complex**, drawn by rule (Chaware 2023, 80 sides): the ganglion is a flat crescent of the published
+  mean size (15.39 mm between its horns, 4.39 mm across its middle, 2.54 mm thick; its concave margin 1.5 mm deep, a
+  drawing choice), V3 leaving its lateral horn, V2 the middle of its convex margin and V1 its medial horn. It is seated
+  1 mm off the bone and off the traced petrous carotid, its concave margin towards the porus trigeminus, and placed
+  where the three divisions' straight lengths to their foramina as located on this CT come nearest (least squares) to
+  the published means (V1 27.4 mm to the superior orbital fissure, V2 11.2 mm to the foramen rotundum, V3 4.5 mm to the
+  foramen ovale). A crescent of that size cannot meet all three on this CT: the drawn lengths are right 23.9, 15.2 and
+  6.4 mm, left 25.2, 17.3 and 8.6 mm (stated on the Sources page and on the ganglion's card). The "Meckel's cave"
+  landmark is the middle of the ganglion's centre line, and the sensory root runs from the side of the fitted pons to
+  the middle of its concave margin. The fitted model's own divisions began 17–18 mm away, medial of this skull's foramina.
 - **Arteries**: TopBrain's expert labels for the circle of Willis and its large branches; this patient's carotid
   through the carotid canal and foramen lacerum traced through its contrast-filled lumen (97–100 % of the trace at
   least 1.5 mm inside it, a median 2.1–2.3 mm from the registered specimen's carotid, which only guides it), so the

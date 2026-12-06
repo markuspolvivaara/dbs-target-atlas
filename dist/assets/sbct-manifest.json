@@ -60,7 +60,7 @@
      "boneMm": 24.2,
      "solidMm": 5.2,
      "airMm": 0.0,
-     "apartMm": 1.8
+     "apartMm": 2.3
     }
    }
   },
@@ -1695,13 +1695,13 @@
      "boneMm": 5.0,
      "solidMm": 4.0,
      "airMm": 0.0,
-     "apartMm": 2.2
+     "apartMm": 2.5
     },
     "L": {
      "boneMm": 6.8,
      "solidMm": 2.8,
      "airMm": 0.0,
-     "apartMm": 2.5
+     "apartMm": 3.1
     }
    }
   },
@@ -1803,13 +1803,13 @@
      "boneMm": 7.8,
      "solidMm": 0.0,
      "airMm": 10.8,
-     "apartMm": 1.7
+     "apartMm": 1.9
     },
     "L": {
      "boneMm": 10.8,
      "solidMm": 0.0,
      "airMm": 6.8,
-     "apartMm": 2.7
+     "apartMm": 3.3
     }
    }
   },
@@ -2314,13 +2314,13 @@
      "boneMm": 6.0,
      "solidMm": 1.8,
      "airMm": 0.0,
-     "apartMm": 5.0
+     "apartMm": 4.7
     },
     "L": {
      "boneMm": 7.8,
      "solidMm": 4.0,
      "airMm": 0.0,
-     "apartMm": 4.1
+     "apartMm": 4.0
     }
    }
   },

@@ -8,12 +8,12 @@
     "setBy": "DESCENT_MM",
     "tipMm": 8.0,
     "reachMm": 8.19,
-    "descentAlongCanalMm": 12.2
+    "descentAlongCanalMm": 12.18
    },
    "R": {
     "designMm": 4.25,
     "setBy": "noClearPath",
-    "tipMm": 4.11,
+    "tipMm": 4.1,
     "reachMm": 4.46,
     "descentAlongCanalMm": 10.0
    }
@@ -29,7 +29,7 @@
     "clearMm": 0.58,
     "uncutMm": 10.48,
     "cutBy": "sb_occipital_bone R",
-    "boneGapAtRestMm": 0.63,
+    "boneGapAtRestMm": 0.64,
     "medullaGapAtRestMm": 11.59
    }
   },
@@ -67,7 +67,7 @@
    "full": {
     "L": {
      "point": [
-      -4.88,
+      -4.87,
       -37.61,
       -49.77
      ],
@@ -75,11 +75,11 @@
     },
     "R": {
      "point": [
-      2.78,
+      2.79,
       -35.22,
-      -45.22
+      -45.21
      ],
-     "belowLineMm": 4.11
+     "belowLineMm": 4.1
     }
    }
   },
@@ -89,8 +89,8 @@
    "minAnyT": 0.31
   },
   "medullaGapBelowLineMm": {
-   "L": 0.39,
-   "R": 0.44
+   "L": 0.38,
+   "R": 0.45
   },
   "boneVerticesAnyT": 0,
   "boneMeshGapMinMm": 0.32,
@@ -120,13 +120,13 @@
     "id": "pf_vermis__hn_tonsillar",
     "replaces": "pf_vermis",
     "name": "Vermis",
-    "maxMoveMm": 7.32
+    "maxMoveMm": 7.31
    },
    {
     "id": "tb_posterior_inferior_cerebellar_artery_fitted_course__hn_tonsillar",
     "replaces": "tb_posterior_inferior_cerebellar_artery_fitted_course",
     "name": "Posterior inferior cerebellar artery (fitted course)",
-    "maxMoveMm": 10.52
+    "maxMoveMm": 10.53
    },
    {
     "id": "sb_posterior_inferior_cerebellar_artery__hn_tonsillar",
@@ -165,7 +165,7 @@
    }
   },
   "params": {
-   "descentAlongCanalMm": 11.1,
+   "descentAlongCanalMm": 11.09,
    "reachMm": 20.0,
    "squeeze": 0.5,
    "forwardMm": 3.0,
@@ -208,21 +208,21 @@
     1.0
    ],
    "inBoneAtRest": 6,
-   "stretchMax": 3.2,
+   "stretchMax": 3.19,
    "flippedTriangles": 0,
    "trianglesNearlyTurnedOver": 0,
    "sliverMm": 0.035,
    "flipMarginMm": 0.03,
    "sliverTriangles": 72,
-   "tubeTrianglesTurnedOver": 78,
+   "tubeTrianglesTurnedOver": 83,
    "down": [
     0.0,
     0.24,
     -0.97
    ],
-   "pointsCutShort": 7080,
-   "pointsHeldByChecks": 3596,
-   "wallsChecked": 141,
+   "pointsCutShort": 7075,
+   "pointsHeldByChecks": 3296,
+   "wallsChecked": 138,
    "posteriorElevationDeg": 70,
    "posteriorSees": {
     "opisthion": true,
@@ -258,16 +258,16 @@
     "pf_cerebellar_hemisphere L x pf_vermis L": {
      "rule": "inside",
      "rest": 3216,
-     "full": 3210,
+     "full": 3212,
      "max": 3216,
      "newlyInsideMax": 0,
      "crossingTrianglesRest": 1811,
-     "crossingTrianglesFull": 1817
+     "crossingTrianglesFull": 1815
     },
     "pf_cerebellar_hemisphere L x pf_vermis R": {
      "rule": "inside",
      "rest": 2189,
-     "full": 2183,
+     "full": 2185,
      "max": 2189,
      "newlyInsideMax": 0,
      "crossingTrianglesRest": 162,
@@ -276,11 +276,11 @@
     "pf_cerebellar_hemisphere L x tb_posterior_inferior_cerebellar_artery_fitted_course L": {
      "rule": "inside",
      "rest": 127,
-     "full": 96,
+     "full": 95,
      "max": 122,
      "newlyInsideMax": 0,
      "crossingTrianglesRest": 1660,
-     "crossingTrianglesFull": 1872
+     "crossingTrianglesFull": 1877
     },
     "pf_cerebellar_hemisphere R x pf_vermis L": {
      "rule": "inside",
@@ -298,16 +298,16 @@
      "max": 3116,
      "newlyInsideMax": 0,
      "crossingTrianglesRest": 1868,
-     "crossingTrianglesFull": 1873
+     "crossingTrianglesFull": 1875
     },
     "pf_cerebellar_hemisphere R x tb_posterior_inferior_cerebellar_artery_fitted_course R": {
      "rule": "inside",
      "rest": 220,
-     "full": 177,
+     "full": 178,
      "max": 217,
      "newlyInsideMax": 0,
      "crossingTrianglesRest": 2215,
-     "crossingTrianglesFull": 2378
+     "crossingTrianglesFull": 2376
     },
     "pf_tonsil L x pf_cerebellar_hemisphere L": {
      "rule": "inside",
@@ -339,17 +339,17 @@
     "pf_tonsil R x pf_vermis R": {
      "rule": "inside",
      "rest": 358,
-     "full": 347,
+     "full": 346,
      "max": 358,
      "newlyInsideMax": 0,
      "crossingTrianglesRest": 276,
-     "crossingTrianglesFull": 285
+     "crossingTrianglesFull": 283
     },
     "pf_vermis L x pf_vermis R": {
      "rule": "same part",
      "rest": 180,
-     "full": 233,
-     "max": 233
+     "full": 236,
+     "max": 236
     },
     "tb_posterior_inferior_cerebellar_artery_fitted_course L x sb_posterior_inferior_cerebellar_artery L": {
      "rule": "crossings",

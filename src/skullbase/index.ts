@@ -177,8 +177,22 @@ export const V3_FIT = z.object({
     jugularNervesToBulbMm: z.record(z.string(), z.record(z.string(), z.number())),
   }),
   sinuses: z.record(z.string(), z.object({ lengthMm: z.number(), inLumenShare: z.number(), medianRadiusMm: z.number(), boneCrossedMm: z.number() })),
-  /** the trigeminal ganglion placed on this CT from its foramina (Meckel's cave), per side */
-  trigeminal: z.record(z.string(), z.object({ meckel: z.array(z.number()), spanMm: z.number(), movedFromFittedMm: z.number() })).optional(),
+  /** the trigeminal ganglion drawn on this CT, per side: a crescent of the published size fitted to the three divisions'
+   * published lengths (pipeline/skullbase_v3_base.py, trigeminal()). meckel: the middle of its centre line (the "Meckel's
+   * cave" landmark); spanMm: its horns apart; divisions: each division's straight length from where it leaves the
+   * ganglion to its foramen, drawn against published; under: the share of it with bone, the traced carotid or neither
+   * straight below it first */
+  trigeminal: z.record(z.string(), z.object({
+    meckel: z.array(z.number()), spanMm: z.number(), movedFromFittedMm: z.number(),
+    lengthMm: z.number(), widthMm: z.number(), thickMm: z.number(), hollowMm: z.number(), clearMm: z.number(), tiltMaxDeg: z.number(),
+    tiltDeg: z.number(), medialHornAboveLateralMm: z.number(), offBoneMm: z.number(), offCarotidMm: z.number(),
+    under: z.object({ bone: z.number(), carotid: z.number(), none: z.number() }),
+    divisions: z.record(z.string(), z.object({ foramen: z.string(), publishedMm: z.number(), drawnMm: z.number(), residualMm: z.number() })),
+  })).optional(),
+  /** the points in the cavernous sinus's lateral wall that the cavernous step left out of a nerve's course, per side: no place
+   * off the bone was found for them (pipeline/skullbase_v3_cavernous.py, in_wall) */
+  cavernous: z.object({ wallPointsLeftOut: z.record(z.string(), z.array(z.object({ nerve: z.string(), wallOf: z.string(), y: z.number(),
+    start: z.array(z.number()), lastTried: z.array(z.number()) }))) }).optional(),
   carotids: z.record(z.string(), z.object({ lengthMm: z.number(), inLumenShare: z.number(), medianRadiusMm: z.number(), medianFromSpecimenMm: z.number() })),
   /** the template brain fitted into the CT and its transsylvian opening (pipeline/skullbase_brain.py) */
   brain: z.object({

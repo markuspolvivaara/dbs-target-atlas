@@ -140,48 +140,48 @@
   },
   "Trigeminal nerve (V)": {
    "R": {
-    "lengthMm": 31.4,
+    "lengthMm": 26.6,
     "boneCrossedMm": 0.0,
     "maxFromFittedMm": 6.7
    },
    "L": {
-    "lengthMm": 33.1,
+    "lengthMm": 26.1,
     "boneCrossedMm": 0.0,
     "maxFromFittedMm": 5.8
    }
   },
   "Ophthalmic nerve (V1)": {
    "R": {
-    "lengthMm": 41.9,
+    "lengthMm": 38.1,
     "boneCrossedMm": 0.0,
     "maxFromFittedMm": 0.7
    },
    "L": {
-    "lengthMm": 39.8,
+    "lengthMm": 37.4,
     "boneCrossedMm": 0.0,
     "maxFromFittedMm": 0.8
    }
   },
   "Maxillary nerve (V2)": {
    "R": {
-    "lengthMm": 23.0,
+    "lengthMm": 27.0,
     "boneCrossedMm": 0.0,
     "maxFromFittedMm": 5.0
    },
    "L": {
-    "lengthMm": 23.0,
+    "lengthMm": 29.2,
     "boneCrossedMm": 0.0,
     "maxFromFittedMm": 5.5
    }
   },
   "Mandibular nerve (V3)": {
    "R": {
-    "lengthMm": 35.2,
+    "lengthMm": 37.0,
     "boneCrossedMm": 0.0,
     "maxFromFittedMm": 2.6
    },
    "L": {
-    "lengthMm": 40.5,
+    "lengthMm": 44.4,
     "boneCrossedMm": 0.0,
     "maxFromFittedMm": 4.0
    }
@@ -989,24 +989,292 @@
   "sinusInCerebrumShare": 0.0,
   "sinusInCerebellumShare": 0.0
  },
+ "cavernous": {
+  "wallPointsLeftOut": {
+   "R": [],
+   "L": [
+    {
+     "nerve": "Ophthalmic nerve (V1)",
+     "wallOf": "Ophthalmic nerve (V1)",
+     "y": 8.5,
+     "start": [
+      -16.15,
+      8.5,
+      3.66
+     ],
+     "lastTried": [
+      -12.15,
+      8.5,
+      3.66
+     ]
+    },
+    {
+     "nerve": "Maxillary nerve (V2)",
+     "wallOf": "Maxillary nerve (V2)",
+     "y": 4.75,
+     "start": [
+      -16.09,
+      4.75,
+      0.74
+     ],
+     "lastTried": [
+      -12.09,
+      4.75,
+      0.74
+     ]
+    },
+    {
+     "nerve": "Abducens nerve (VI)",
+     "wallOf": "Ophthalmic nerve (V1)",
+     "y": 8.5,
+     "start": [
+      -16.15,
+      8.5,
+      3.66
+     ],
+     "lastTried": [
+      -12.15,
+      8.5,
+      3.66
+     ]
+    }
+   ]
+  }
+ },
  "trigeminal": {
   "R": {
    "meckel": [
-    17.4,
-    -1.2,
-    -3.6
+    17.2,
+    -2.2,
+    -3.2
    ],
-   "spanMm": 19.0,
-   "movedFromFittedMm": 18.5
+   "spanMm": 15.4,
+   "movedFromFittedMm": 17.4,
+   "lengthMm": 15.39,
+   "widthMm": 4.39,
+   "thickMm": 2.54,
+   "hollowMm": 1.5,
+   "centreLineMm": 17.7,
+   "volumeMm3": 89.4,
+   "clearMm": 1.0,
+   "tiltMaxDeg": 45.0,
+   "centre": [
+    17.2,
+    -2.2,
+    -3.23
+   ],
+   "horns": {
+    "lateral": [
+     21.84,
+     -5.27,
+     -9.71
+    ],
+    "medial": [
+     10.98,
+     -6.04,
+     1.18
+    ]
+   },
+   "rootEnd": [
+    16.73,
+    -4.25,
+    -3.85
+   ],
+   "tiltDeg": 49.5,
+   "pitchDeg": -23.3,
+   "rollDeg": 45.0,
+   "medialHornAboveLateralMm": 10.9,
+   "convexityLateralOfForwardDeg": 12.9,
+   "meanGapToFloorMm": 2.52,
+   "offBoneMm": 1.09,
+   "offCarotidMm": 1.03,
+   "porus": [
+    18.0,
+    -13.47
+   ],
+   "rootEndToPorusMm": 9.3,
+   "fitRmsMm": 3.22,
+   "otherPlace": {
+    "centre": [
+     19.0,
+     -1.5
+    ],
+    "awayMm": 1.9,
+    "rmsMm": 3.65,
+    "residualsMm": {
+     "Ophthalmic nerve (V1)": -5.21,
+     "Maxillary nerve (V2)": 2.97,
+     "Mandibular nerve (V3)": 2.01
+    }
+   },
+   "under": {
+    "bone": 0.8,
+    "carotid": 0.2,
+    "none": 0.0,
+    "boneGapMedianMm": 3.8,
+    "carotidGapMedianMm": 6.2
+   },
+   "divisions": {
+    "Ophthalmic nerve (V1)": {
+     "origin": [
+      10.98,
+      -6.04,
+      1.18
+     ],
+     "foramen": "Superior orbital fissure",
+     "publishedMm": 27.38,
+     "drawnMm": 23.87,
+     "residualMm": -3.51,
+     "alongMm": 23.9,
+     "firstStretchInBoneMm": 0.0,
+     "firstStretchOffCarotidMm": 1.36
+    },
+    "Maxillary nerve (V2)": {
+     "origin": [
+      17.67,
+      -0.15,
+      -2.62
+     ],
+     "foramen": "Foramen rotundum",
+     "publishedMm": 11.23,
+     "drawnMm": 15.15,
+     "residualMm": 3.92,
+     "alongMm": 15.1,
+     "firstStretchInBoneMm": 0.0,
+     "firstStretchOffCarotidMm": 3.74
+    },
+    "Mandibular nerve (V3)": {
+     "origin": [
+      21.84,
+      -5.27,
+      -9.71
+     ],
+     "foramen": "Foramen ovale",
+     "publishedMm": 4.54,
+     "drawnMm": 6.37,
+     "residualMm": 1.83,
+     "alongMm": 6.8,
+     "firstStretchInBoneMm": 0.0,
+     "firstStretchOffCarotidMm": 1.27
+    }
+   }
   },
   "L": {
    "meckel": [
-    -16.7,
-    -1.2,
-    -2.6
+    -16.1,
+    -3.9,
+    -0.8
    ],
-   "spanMm": 18.3,
-   "movedFromFittedMm": 21.2
+   "spanMm": 15.4,
+   "movedFromFittedMm": 18.0,
+   "lengthMm": 15.39,
+   "widthMm": 4.39,
+   "thickMm": 2.54,
+   "hollowMm": 1.5,
+   "centreLineMm": 17.7,
+   "volumeMm3": 89.4,
+   "clearMm": 1.0,
+   "tiltMaxDeg": 45.0,
+   "centre": [
+    -16.1,
+    -3.9,
+    -0.81
+   ],
+   "horns": {
+    "lateral": [
+     -20.3,
+     -7.29,
+     -7.42
+    ],
+    "medial": [
+     -9.42,
+     -7.06,
+     3.46
+    ]
+   },
+   "rootEnd": [
+    -15.36,
+    -5.85,
+    -1.5
+   ],
+   "tiltDeg": 50.8,
+   "pitchDeg": 26.7,
+   "rollDeg": -45.0,
+   "medialHornAboveLateralMm": 10.9,
+   "convexityLateralOfForwardDeg": 20.8,
+   "meanGapToFloorMm": 2.9,
+   "offBoneMm": 1.14,
+   "offCarotidMm": 1.03,
+   "porus": [
+    -15.93,
+    -11.96
+   ],
+   "rootEndToPorusMm": 6.1,
+   "fitRmsMm": 4.4,
+   "otherPlace": {
+    "centre": [
+     -17.0,
+     -2.5
+    ],
+    "awayMm": 1.7,
+    "rmsMm": 4.44,
+    "residualsMm": {
+     "Ophthalmic nerve (V1)": -4.29,
+     "Maxillary nerve (V2)": 4.58,
+     "Mandibular nerve (V3)": 4.44
+    }
+   },
+   "under": {
+    "bone": 0.81,
+    "carotid": 0.19,
+    "none": 0.0,
+    "boneGapMedianMm": 4.2,
+    "carotidGapMedianMm": 6.5
+   },
+   "divisions": {
+    "Ophthalmic nerve (V1)": {
+     "origin": [
+      -9.42,
+      -7.06,
+      3.46
+     ],
+     "foramen": "Superior orbital fissure",
+     "publishedMm": 27.38,
+     "drawnMm": 25.24,
+     "residualMm": -2.14,
+     "alongMm": 25.1,
+     "firstStretchInBoneMm": 0.0,
+     "firstStretchOffCarotidMm": 0.75
+    },
+    "Maxillary nerve (V2)": {
+     "origin": [
+      -16.84,
+      -1.95,
+      -0.11
+     ],
+     "foramen": "Foramen rotundum",
+     "publishedMm": 11.23,
+     "drawnMm": 17.33,
+     "residualMm": 6.1,
+     "alongMm": 17.6,
+     "firstStretchInBoneMm": 0.0,
+     "firstStretchOffCarotidMm": 3.3
+    },
+    "Mandibular nerve (V3)": {
+     "origin": [
+      -20.3,
+      -7.29,
+      -7.42
+     ],
+     "foramen": "Foramen ovale",
+     "publishedMm": 4.54,
+     "drawnMm": 8.57,
+     "residualMm": 4.03,
+     "alongMm": 8.9,
+     "firstStretchInBoneMm": 0.0,
+     "firstStretchOffCarotidMm": 2.31
+    }
+   }
   }
  },
  "skull": {
@@ -1062,22 +1330,22 @@
   "faces": 720000,
   "thinRuleOutOfSinuses": {
    "sinusGrowMm": 1.5,
-   "droppedMl": 0.52,
+   "droppedMl": 0.51,
    "medianHU": 270.0
   },
   "cleared": {
    "tb_maxillary_nerve_v2": {
     "L": {
      "marginMm": 0.5,
-     "insideBefore": 0.701,
-     "carvedMl": 0.03,
+     "insideBefore": 0.54,
+     "carvedMl": 0.027,
      "keptOffAirVoxels": 10,
-     "insideAfter": 0.014
+     "insideAfter": 0.018
     },
     "R": {
      "marginMm": 0.5,
-     "insideBefore": 0.625,
-     "carvedMl": 0.025,
+     "insideBefore": 0.414,
+     "carvedMl": 0.022,
      "keptOffAirVoxels": 0,
      "insideAfter": 0.0
     }
@@ -1085,14 +1353,14 @@
    "tb_abducens_nerve_vi": {
     "L": {
      "marginMm": 0.5,
-     "insideBefore": 0.115,
-     "carvedMl": 0.017,
+     "insideBefore": 0.055,
+     "carvedMl": 0.012,
      "keptOffAirVoxels": 0,
      "insideAfter": 0.0
     },
     "R": {
      "marginMm": 0.5,
-     "insideBefore": 0.085,
+     "insideBefore": 0.088,
      "carvedMl": 0.014,
      "keptOffAirVoxels": 0,
      "insideAfter": 0.0
@@ -1101,7 +1369,7 @@
    "tb_oculomotor_nerve_iii": {
     "L": {
      "marginMm": 0.3,
-     "insideBefore": 0.068,
+     "insideBefore": 0.073,
      "carvedMl": 0.004,
      "keptOffAirVoxels": 0,
      "insideAfter": 0.0
@@ -1377,7 +1645,7 @@
   },
   "Inferior ophthalmic vein": {
    "L": {
-    "share": 0.254,
+    "share": 0.36,
     "deepestMm": 1.6
    },
    "R": {
@@ -1487,7 +1755,7 @@
   },
   "Oculomotor nerve (III)": {
    "L": {
-    "share": 0.007,
+    "share": 0.005,
     "deepestMm": 0.3
    },
    "R": {
@@ -1521,13 +1789,13 @@
     "deepestMm": 0.1
    },
    "R": {
-    "share": 0.01,
+    "share": 0.007,
     "deepestMm": 0.4
    }
   },
   "Maxillary nerve (V2)": {
    "L": {
-    "share": 0.014,
+    "share": 0.012,
     "deepestMm": 0.3
    },
    "R": {
@@ -1537,12 +1805,12 @@
   },
   "Mandibular nerve (V3)": {
    "L": {
-    "share": 0.121,
-    "deepestMm": 0.7
+    "share": 0.1,
+    "deepestMm": 0.8
    },
    "R": {
-    "share": 0.111,
-    "deepestMm": 0.8
+    "share": 0.088,
+    "deepestMm": 0.7
    }
   },
   "Abducens nerve (VI)": {
@@ -1617,12 +1885,12 @@
   },
   "Trigeminal ganglion": {
    "L": {
-    "share": 0.142,
-    "deepestMm": 1.3
+    "share": 0.0,
+    "deepestMm": 0.0
    },
    "R": {
-    "share": 0.179,
-    "deepestMm": 1.3
+    "share": 0.0,
+    "deepestMm": 0.0
    }
   },
   "Sigmoid sinus": {
@@ -1837,11 +2105,11 @@
   },
   "Cavernous sinus": {
    "L": {
-    "share": 0.07,
+    "share": 0.071,
     "deepestMm": 0.9
    },
    "R": {
-    "share": 0.052,
+    "share": 0.053,
     "deepestMm": 0.7
    }
   },
@@ -1851,7 +2119,7 @@
     "deepestMm": 1.1
    },
    "R": {
-    "share": 0.212,
+    "share": 0.219,
     "deepestMm": 1.1
    }
   },

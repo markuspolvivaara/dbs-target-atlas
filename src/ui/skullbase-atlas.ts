@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { CameraPreset, ManifestStructure } from '../data/schema';
 import type { Hemi, LayerKey } from '../state';
 import { APPROACH_GEOM, definitionFor, geomOf, isApproachPart, kindOf, LANDMARKS, LM, NOT_YET_SHOWN, REGIONS, SB, SB_MANIFEST, SB_MODEL, V1_FIT, V3_FIT, type Landmark, type SbModel } from '../skullbase';
-import { NEEDLE_ID, NEEDLE_NAME, TRIGEMINAL } from '../skullbase/trigeminal';
+import { NEEDLE_ID, NEEDLE_NAME, needleRoomText, TRIGEMINAL } from '../skullbase/trigeminal';
 import { PERC_NOT_SHOWN, PERC_SECTIONS } from '../skullbase/trigeminal-text';
 import { HERNIATION, hnMm as mm2, hnPose, type Tonsillar } from '../skullbase/herniation';
 import { TONSILLAR_NOT_SHOWN, TONSILLAR_SECTIONS } from '../skullbase/herniation-text';
@@ -817,7 +817,7 @@ export class SkullbaseAtlasPage {
       h('dl', {},
         ...PERC_SECTIONS.map((x) => [h('dt', {}, x.title), h('dd', {}, this.claims(x.claims), this.tnMeasured(x.measured))]),
         ...tech('how-drawn', 'How the needle is drawn', h('dd', {},
-          `By rule (pipeline/skullbase_trigeminal.py): a straight line from its tip, ${fmtMm(n?.impression.liftMm ?? 0)} mm above the middle of the trigeminal impression, out through the centre of the right foramen ovale and on 40 mm below it. The impression’s middle is placed on this CT’s bone under the trigeminal nerve’s centre line, where the nerve crosses the petrous apex: between the apex’s front edge, where the bone falls away to the carotid canal, and its back edge, where it falls away to the posterior fossa, the point of the bone’s surface below the middle of that run. The tip is lifted off the bone so that the line clears it; the bone as drawn leaves ${n?.clearanceMm ?? 0} mm of room round the line at its tightest, so the needle is drawn that thin here. Drawn over the bone where the bone hides it; the ring marks where it crosses the foramen.`)),
+          `By rule (pipeline/skullbase_trigeminal.py): a straight line from its tip, ${fmtMm(n?.impression.liftMm ?? 0)} mm above the middle of the trigeminal impression, out through the centre of the right foramen ovale and on ${fmtMm(n?.outerBelowCrossingMm ?? 0)} mm below it. The impression’s middle is placed on this CT’s bone under the trigeminal nerve’s centre line, where the nerve crosses the petrous apex: between the apex’s front edge, where the bone falls away to the carotid canal, and its back edge, where it falls away to the posterior fossa, the point of the bone’s surface below the middle of that run. The tip is lifted off the bone so that the line clears it. ${n ? needleRoomText(n) : ''} Drawn over the bone where the bone hides it; the ring marks where it crosses the foramen.`)),
         ...tech('not-shown', 'Not shown', h('dd', {}, PERC_NOT_SHOWN))),
       h('p', { class: 'aside schematic-note' }, 'Illustrative: a needle drawn by rule on one CT’s skull from the published descriptions; not planned for a patient.'),
     ];
@@ -1012,9 +1012,19 @@ export class SkullbaseAtlasPage {
     if (name === 'Facial nerve (VII)') rows = sides.map((sd) => `${SIDE_NAME[sd]}: labyrinthine ${fmtMm(seg[sd].labyrinthine)} mm, tympanic ${fmtMm(seg[sd].tympanic)} mm, mastoid ${fmtMm(seg[sd].mastoid)} mm; second genu ${seg[sd].secondGenuAngle}°`);
     else if (name === 'Geniculate ganglion') rows = sides.map((sd) => `${SIDE_NAME[sd]}: ${fmtMm(rel[sd].geniculateToCochlea)} mm from the cochlea, ${fmtMm(rel[sd].geniculateToSuperiorCanal)} mm from the top of the superior semicircular canal`);
     else if (name === 'Greater petrosal nerve') rows = sides.map((sd) => `${SIDE_NAME[sd]}: drawn ${fmtMm(rel[sd].gspnLength)} mm long; its centre line comes within ${fmtMm(rel[sd].gspnToCarotid)} mm of the carried-over petrous carotid`);
+    let aside = 'Measured on the registered specimen (centre lines and nearest surfaces), so they are this ear’s values, not averages.';
+    const tg = V3_FIT.trigeminal;
+    if (name === 'Trigeminal ganglion' && tg) {
+      // (the ganglion is drawn by rule: what the rule's fit leaves over is stated here, each division's drawn length beside the published mean)
+      const short: Record<string, string> = { 'Ophthalmic nerve (V1)': 'V1', 'Maxillary nerve (V2)': 'V2', 'Mandibular nerve (V3)': 'V3' };
+      rows = sides.map((sd) => `${SIDE_NAME[sd]}: ` + Object.entries(tg[sd].divisions)
+        .map(([n, d]) => `${short[n] ?? n} ${d.drawnMm.toFixed(1)} mm from the ganglion to the ${d.foramen.toLowerCase()} (published mean ${d.publishedMm.toFixed(1)} mm)`).join(', ')
+        + `; it stands ${Math.round(tg[sd].tiltDeg)}° from level`);
+      aside = `Drawn by rule, not traced: a crescent of the published mean size (${tg.R.lengthMm} × ${tg.R.widthMm} × ${tg.R.thickMm} mm), placed where the three divisions’ straight lengths come nearest the published means (Chaware 2023); a crescent of that size cannot meet all three on this CT. As drawn it lies in front of the petrous apex’s upper face, which the root crosses behind it, its hind margin at about the apex’s front edge: on the slope of the sphenoid bone beside the cavernous sinus and partly over the carotid canal, which has no bony roof under it on this CT. The drawing does not show it in a depression of the apex.`;
+    }
     if (!rows.length) return null;
     return tech('measured', 'On this model', h('dd', {}, h('ul', { class: 'evidence' }, ...rows.map((r) => h('li', {}, r))),
-      h('p', { class: 'aside' }, 'Measured on the registered specimen (centre lines and nearest surfaces), so they are this ear’s values, not averages.')));
+      h('p', { class: 'aside' }, aside)));
   }
 
   /** v3: where two other OpenEar ears, registered the same way, put this landmark. */

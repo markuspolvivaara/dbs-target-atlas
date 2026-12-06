@@ -2480,3 +2480,55 @@ test('tonsillar herniation (v3): opens at full with its slider called an illustr
   expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
 });
+
+// The trigeminal ganglion redrawn (December 2026): a crescent of the published size fitted to the three divisions'
+// published lengths (pipeline/skullbase_v3_base.py, trigeminal()), instead of a 28 mm hook through three origins. The fit
+// cannot meet all three lengths on this CT: the page states each drawn length beside the published mean, per side, and
+// says where the drawn ganglion lies. The percutaneous needle is drawn to 30 mm below the foramen (it was 40), and its
+// texts give the room round the line as measured.
+test('skull base v3: the ganglion’s card and the Sources page state the fit’s lengths; the needle’s texts its length and its room', async ({ page }) => {
+  const g = guard(page);
+  type Division = { foramen: string; publishedMm: number; drawnMm: number; residualMm: number };
+  const fit = JSON.parse(readFileSync(new URL('../../src/data/generated/sbv3-fit.json', import.meta.url), 'utf8')) as {
+    trigeminal: Record<'R' | 'L', { tiltDeg: number; divisions: Record<string, Division> }> };
+  const signed = (x: number) => `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(1)}`;
+  await open(page, './skullbase/#/atlas?g=nerves&sel=tb_trigeminal_ganglion');
+  const card = page.locator('.card.sel');
+  await expect(card.locator('h2')).toHaveText('Trigeminal ganglion');
+  // its sourced notes stay (Chaware 2023), and the model's read-out says what is drawn
+  await expect(card).toContainText('It lies in a shallow depression at the apex of the petrous temporal bone');
+  await openFold(card, 'On this model');
+  for (const [sd, name] of [['R', 'right'], ['L', 'left']] as const) {
+    const d = fit.trigeminal[sd].divisions;
+    await expect(card).toContainText(`${name}: V1 ${d['Ophthalmic nerve (V1)'].drawnMm.toFixed(1)} mm from the ganglion to the superior orbital fissure (published mean 27.4 mm), `
+      + `V2 ${d['Maxillary nerve (V2)'].drawnMm.toFixed(1)} mm from the ganglion to the foramen rotundum (published mean 11.2 mm), `
+      + `V3 ${d['Mandibular nerve (V3)'].drawnMm.toFixed(1)} mm from the ganglion to the foramen ovale (published mean 4.5 mm); it stands ${Math.round(fit.trigeminal[sd].tiltDeg)}° from level`);
+  }
+  await expect(card).toContainText('The drawing does not show it in a depression of the apex.');
+  await openFold(card, 'Geometry');
+  await expect(card).toContainText('a flat crescent of the published mean size (15.39 mm between its horns, 4.39 mm across its middle, 2.54 mm thick; Chaware 2023, 80 sides)');
+  await expect(card).toContainText('a drawing choice: no source gives its depth');
+  // the Sources page: the rule, and what the fit leaves over, per side
+  await page.goto('./skullbase/#/sources');
+  const sources = page.locator('main');
+  await expect(sources).toContainText('A crescent of this size cannot meet all three on this CT');
+  for (const [sd, name] of [['R', 'right'], ['L', 'left']] as const) {
+    const d = fit.trigeminal[sd].divisions['Maxillary nerve (V2)'];
+    await expect(sources).toContainText(`${name}: V1 `);
+    await expect(sources).toContainText(`V2 ${d.drawnMm.toFixed(1)} mm drawn against ${d.publishedMm.toFixed(1)} mm published (${signed(d.residualMm)})`);
+  }
+  await expect(sources).not.toContainText('the crescent through those three origins');
+  // the percutaneous view: 30 mm, and the room as measured, not "drawn that thin"
+  const T = tnFile('sbv3') as unknown as { needle: { outerBelowCrossingMm: number; clearanceMm: number } };
+  expect(T.needle.outerBelowCrossingMm).toBe(30);
+  await open(page, './skullbase/#/atlas?g=trigeminal_percutaneous');
+  const perc = page.locator('.pane:not([hidden]) article.card').last();
+  await expect(perc).toContainText(`out through the centre of the right foramen ovale to ${T.needle.outerBelowCrossingMm} mm below it`);
+  await openFold(perc, 'How the needle is drawn');
+  await expect(perc).toContainText(`The bone as drawn leaves ${T.needle.clearanceMm} mm of room round the line at its tightest.`);
+  await expect(perc).toContainText('a little wider than its room in the bone as drawn');
+  await expect(perc).not.toContainText('that thin');
+  await expect(perc.locator('[data-measured="tnNeedle"]')).toContainText(`from there to its outer end: ${T.needle.outerBelowCrossingMm.toFixed(1)} mm`);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});

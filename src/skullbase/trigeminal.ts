@@ -63,6 +63,9 @@ const Needle = z.object({
   lateralAim: z.object({ lineAheadOfMeatusMm: z.number(), eminenceAheadOfMeatusMm: z.number() }),
   views: z.object({ along: Pose, overview: Pose }),
   openingSeenAlongMm2: z.number(),
+  /** the CT itself along the line (bone: above boneHU): the highest value along the drawn needle; where the line, carried on
+   * straight past its outer end, first meets CT bone, and where the CT's data end (mm below the crossing; null: neither) */
+  ct: z.object({ boneHU: z.number(), maxHU: z.number(), carriedOnBoneAtMm: z.number().nullable(), dataEndMm: z.number().nullable() }),
 });
 const Size = z.object({ lengthMm: z.number(), widthMm: z.number(), areaMm2: z.number(), how: z.string().min(1) });
 export const TrigeminalSchema = z.object({
@@ -82,5 +85,18 @@ const PAGE = SB_MODEL === 'v3' ? await import('./data-v3') : SB_MODEL === 'zanat
 export const TRIGEMINAL: Trigeminal | null = PAGE ? TrigeminalSchema.parse(PAGE.default.trigeminal) : null;
 
 /** The needle as the legend, the text version and a link's hid= name it. */
+/** the drawn shaft's radius, mm: a 0.9 mm needle's, or the room the bone as drawn leaves round the line where that is
+ * less, but never under NEEDLE_MIN_RADIUS_MM (thinner it could not be seen): where the room is smaller still, the shaft is
+ * drawn a little wider than its room, and the texts say so (needleRoomText) */
+export const NEEDLE_RADIUS_MM = 0.45;
+export const NEEDLE_MIN_RADIUS_MM = 0.15;
+export const needleRadiusMm = (n: NeedlePath): number => Math.max(NEEDLE_MIN_RADIUS_MM, Math.min(NEEDLE_RADIUS_MM, n.clearanceMm));
+/** the room round the line and how thick the needle is drawn, for the view's texts (a draft: the owner's wording) */
+export function needleRoomText(n: NeedlePath): string {
+  const r = needleRadiusMm(n);
+  return `The bone as drawn leaves ${n.clearanceMm} mm of room round the line at its tightest. `
+    + (r <= n.clearanceMm ? `The needle is drawn that thin (${r} mm in radius).`
+      : `The needle is drawn ${r} mm in radius, the thinnest it is drawn: a little wider than its room in the bone as drawn, which shows only about a third of the CT’s opening.`);
+}
 export const NEEDLE_ID = 'tn_needle';
 export const NEEDLE_NAME = 'Needle path (drawn by rule)';

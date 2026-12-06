@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { NEEDLE_ID, NEEDLE_NAME, type NeedlePath } from '../skullbase/trigeminal';
+import { NEEDLE_ID, NEEDLE_NAME, needleRadiusMm, type NeedlePath } from '../skullbase/trigeminal';
 
 /**
  * Trigeminal neuralgia's percutaneous needle, drawn by rule along Härtel's trigeminal axis (pipeline/
- * skullbase_trigeminal.py; skull base v3 only): a thin shaft from its outer end, 40 mm below the foramen ovale, to its
+ * skullbase_trigeminal.py; skull base v3 only): a thin shaft from its outer end, 30 mm below the foramen ovale, to its
  * tip (just above the middle of the trigeminal impression on the petrous apex); a see-through copy drawn over everything,
  * so that the part in the foramen and above it stays in sight through the bone; and a small ring square to it where it
  * crosses the foramen.
@@ -13,10 +13,10 @@ import { NEEDLE_ID, NEEDLE_NAME, type NeedlePath } from '../skullbase/trigeminal
 // (a slate grey: the instruments' 'electrode' is too close to the cavernous sinus walls' grey in the dark theme,
 // scripts/check-palette.ts)
 export const NEEDLE_TOKEN = 'sbMedialWall';
-/** the shaft's greatest radius, mm (a 0.9 mm needle); no more than the room the bone leaves round the line (on v3's
- * narrow foramen 0.15 mm), and no less than 0.15 mm */
-const RADIUS = 0.45;
-const radiusOf = (n: NeedlePath) => Math.max(0.15, Math.min(RADIUS, n.clearanceMm));
+/** the shaft's radius (skullbase/trigeminal.ts, needleRadiusMm): a 0.9 mm needle's, no more than the room the bone leaves
+ * round the line, and no less than 0.15 mm. On v3's narrow foramen the room is 0.05 mm (since the ganglion was redrawn,
+ * December 2026; 0.15 before), so the shaft is drawn 0.1 mm wider than its room there: the view's texts say so. */
+const radiusOf = needleRadiusMm;
 
 const v = (a: readonly number[]) => new THREE.Vector3(a[0], a[1], a[2]);
 

@@ -24,6 +24,8 @@ model's frame: x right, y forwards, z up, origin at the fitted hypophysial fossa
     IV from 12 and 10 mm before their dural entries, so that each comes to its entry in one bend (ENTRY_LEAD_MM); VI from
     beneath Gruber's ligament at the petrous apex, against the carotid's posterior vertical segment, then forward
     inside the sinus, lateral to the carotid and medial to V1, to the fissure (Wysiadecki 2021, Corvino 2023);
+    a nerve's point in the wall that cannot be brought WALL_OFF_BONE_MM off the bone is left out of its course, and
+    listed (cavernous.json, wallPointsLeftOut; skullbase_v3.py puts the list in the fit report);
   * the ten triangles of Chung 2016 (their vertices and borders as that paper defines them), each a flat patch;
   * the veins: Skull base v2's fitted superior and inferior petrosal sinuses and ophthalmic veins carried over; the
     sphenoparietal sinus (under the lesser wing's free edge) and the basilar plexus (on the clivus) drawn by rule.
@@ -95,6 +97,9 @@ OFF_CAROTID_MM = 0.8                 # a nerve re-routed here keeps its centre l
 ENTRY_OFF_CAROTID_MM = 1.2           # and its entry into the sinus this far (room for its tube to come in beside the artery)
 VI_WAY_MM = 1.0                      # the abducens nerve is led round the artery by way points this far apart
 RING_ROUND = 0.05                    # centre_lines: a tube's rings are round to this share of its radius
+WALL_OFF_BONE_MM = 0.6               # a nerve's point in the lateral wall lies this far off the CT's bone: where the wall's plane
+WALL_PUSH_MM = 0.25                  # puts it nearer, it is moved in towards the sinus in steps of this, at most ...
+WALL_PUSH_STEPS = 16                 # ... this many (4 mm); a point still not clear is left out of the nerve's course (reported)
 CARRIED_VEINS = ["sb_superior_petrosal_sinus", "sb_inferior_petrosal_sinus", "sb_superior_ophthalmic_vein", "sb_inferior_ophthalmic_vein"]
 # what the nerves' descriptions add (skullbase_v3.py and the manifest merge append it)
 REROUTE_NOTE = {
@@ -428,15 +433,29 @@ def reroute(routes: dict, side: str, lm: dict, ica: np.ndarray, ica_r: np.ndarra
     bottom = fr[2]
     ys = np.linspace(pa[1] + 1.0, ica[:, 1].max() - 0.5, 5)
 
-    def in_wall(name: str, y_: float) -> np.ndarray:
+    left_out = []
+
+    def in_wall(name: str, y_: float, for_: str | None = None) -> np.ndarray | None:
+        """The nerve's point in the wall at y_; None where it cannot be brought clear of the bone (`for_`: the nerve the
+        point is wanted for, when another nerve's course is taken from this one's)."""
         top = float(roof_z(lm, y_)) - 0.5
         p = wall_point(wall, ica, ica_r, side, y_, top + NERVE_DEPTH[name] * (bottom - top))
+        p0 = p.copy()
         # off the bone (where the wall's plane meets the greater wing): moved in towards the sinus until clear
-        for _ in range(16):
-            if off_bone(p) > 0.6:
-                break
-            p = p - np.array([s * 0.25, 0.0, 0.0])
-        return p
+        for _ in range(WALL_PUSH_STEPS):
+            if off_bone(p) > WALL_OFF_BONE_MM:
+                return p
+            p = p - np.array([s * WALL_PUSH_MM, 0.0, 0.0])
+        if off_bone(p) > WALL_OFF_BONE_MM:
+            return p
+        # (no clear place that way: the point is left out, and said so. Until December 2026 the last point tried was kept
+        # without a word: when the wall's plane moved 0.1 mm with the ganglion, the left ophthalmic nerve's point at y 8.5
+        # began over the sphenoid body's shoulder instead of beside it, was walked 4 mm further over it, and the nerve ran
+        # 6 mm through the bone as drawn; the abducens nerve's point, taken from it, went with it)
+        rec = {"nerve": for_ or name, "wallOf": name, "y": round(float(y_), 2), "start": p0.round(2).tolist(), "lastTried": p.round(2).tolist()}
+        if rec not in left_out:
+            left_out.append(rec)
+        return None
 
     out = {}
     entry = {}
@@ -452,7 +471,7 @@ def reroute(routes: dict, side: str, lm: dict, ica: np.ndarray, ica_r: np.ndarra
         entry[name] = off_carotid(np.array(entry[name], float), art_sd, ENTRY_OFF_CAROTID_MM)
         i0 = back_along(P, nearest_index(P, entry[name]), ENTRY_LEAD_MM[name])
         i1 = nearest_index(P, sof)
-        mid = [entry[name]] + [in_wall(name, y_) for y_ in ys if y_ > entry[name][1] + ENTRY_GAP_MM.get(name, 1.5)]
+        mid = [entry[name]] + [q for q in (in_wall(name, y_) for y_ in ys if y_ > entry[name][1] + ENTRY_GAP_MM.get(name, 1.5)) if q is not None]
         # (led off the bone, and off the carotid as drawn: the left oculomotor nerve's centre line ran 2.5 mm through the
         # back of the artery's label just before its entry)
         # (a lead-in's ends are held to the curve it began as: a way point left nearer the artery than a nerve may come is
@@ -463,7 +482,7 @@ def reroute(routes: dict, side: str, lm: dict, ica: np.ndarray, ica_r: np.ndarra
     for name, exit_ in (("Ophthalmic nerve (V1)", sof), ("Maxillary nerve (V2)", fr)):
         P = routes[name]
         i1 = nearest_index(P, exit_)
-        mid = [in_wall(name, y_) for y_ in ys if y_ > P[0][1] + 2.0 and y_ < exit_[1] - 2.0]
+        mid = [q for q in (in_wall(name, y_) for y_ in ys if y_ > P[0][1] + 2.0 and y_ < exit_[1] - 2.0) if q is not None]
         out[name] = {"i0": 0, "i1": i1, "middle": mid}
     # VI: beneath Gruber's ligament at the petrous apex (Dorello's canal), against the carotid's posterior vertical
     # segment, then forward inside the sinus, lateral to the carotid and medial to V1, to the fissure
@@ -487,8 +506,10 @@ def reroute(routes: dict, side: str, lm: dict, ica: np.ndarray, ica_r: np.ndarra
     lateral = ica[k_h] + np.array([s * (ica_r[k_h] + 1.6), 0.0, -0.5])
     # ... and no higher there than it then runs under V1 (half a millimetre below the artery's centre line, it climbed
     # to the artery's side and came down 2.5 mm to its place under V1 within 4 mm: a bend of about 50 degrees)
-    under_v1 = lambda y_: in_wall("Ophthalmic nerve (V1)", y_) + np.array([-s * 1.8, 0.0, -0.8])
-    lateral[2] = min(lateral[2], under_v1(lateral[1])[2])
+    # (none where V1 has no clear point in the wall at that y: see in_wall)
+    under_v1 = lambda y_: (lambda q: None if q is None else q + np.array([-s * 1.8, 0.0, -0.8]))(in_wall("Ophthalmic nerve (V1)", y_, "Abducens nerve (VI)"))
+    if under_v1(lateral[1]) is not None:
+        lateral[2] = min(lateral[2], under_v1(lateral[1])[2])
     # (both by the carotid line's radius, which is smaller than the artery as drawn where the traced part and the
     # label meet: moved out until they are off the artery itself)
     for p_, off in ((against, OFF_CAROTID_MM), (lateral, OFF_CAROTID_MM + 0.4)):
@@ -497,13 +518,13 @@ def reroute(routes: dict, side: str, lm: dict, ica: np.ndarray, ica_r: np.ndarra
                 break
             p_ += np.array([s * 0.1, 0.0, 0.0])
     # then on forward medial to V1 (just below and inside it) until near the fissure, where they all converge
-    along_v1 = [under_v1(y_) for y_ in ys if lateral[1] + 1.5 < y_ < sof[1] - 3.0]
+    along_v1 = [q for q in (under_v1(y_) for y_ in ys if lateral[1] + 1.5 < y_ < sof[1] - 3.0) if q is not None]
     mid = [dorello, against, lateral, *along_v1]
     # round the artery's back and side, not through it
     mid = [dorello, *round_carotid(P, i0, i1, mid, art_sd), lateral, *along_v1]
     out["Abducens nerve (VI)"] = {"i0": i0, "i1": i1, "middle": mid, "step": ENTRY_STEP_MM}
     entry["Abducens nerve (VI)"] = dorello
-    return {"splices": out, "entry": entry}
+    return {"splices": out, "entry": entry, "leftOut": left_out}
 
 
 def apply(routes: dict, splices: dict) -> dict:
@@ -696,6 +717,7 @@ def main() -> int:
 
     out_json, splices_all, report = {"landmarks": {}, "carotid": {}, "sinus": {}, "triangles": {}}, {}, {}
     cs_conds, cs_meshes, wall_meshes, nerve_paths, tri_pts, spp = {}, {}, {}, {}, {}, {}
+    left_out_all = {}
     for side in ("R", "L"):
         L = lm[side]
         # the cavernous carotid: the traced part from where it leaves the foramen lacerum (the petrolingual ligament), on
@@ -734,6 +756,10 @@ def main() -> int:
             d, j = low_tree.query(X)
             return np.minimum(ndimage.map_coordinates(lab_sd, nib.affines.apply_affine(np.linalg.inv(a_crop), X).T, order=1, mode="nearest"), d - low_r[j])
         rr = reroute(routes, side, L, ica, ica_r, wall, off_bone, bone_sd, art_sd)
+        left_out_all[side] = rr["leftOut"]
+        for r_ in rr["leftOut"]:
+            print(f"  {side} {r_['nerve']}: its point in the wall at y {r_['y']}" + (f" (taken from the {r_['wallOf']}'s)" if r_["wallOf"] != r_["nerve"] else "")
+                  + f" left out: no place {WALL_OFF_BONE_MM} mm off the bone from {r_['start']} to {r_['lastTried']}")
         new = apply(routes, rr["splices"])
         nerve_paths[side] = new
         splices_all[side] = {n: {"i0": sp["i0"], "i1": sp["i1"], "n": len(routes[n]), "middle": [np.round(m, 3).tolist() for m in sp["middle"]],
@@ -854,7 +880,7 @@ def main() -> int:
     # the sinus's condition on the grid, for the endonasal view (its medial wall opened as a step)
     np.savez_compressed(V3_BUILD / "cavernous_cond.npz", R=cs_conds["R"].astype(np.float16), L=cs_conds["L"].astype(np.float16))
     CAV_ITEMS.write_text(json.dumps(items, indent=1, ensure_ascii=False))
-    CAV_JSON.write_text(json.dumps({"splices": splices_all, "report": report}, indent=1))
+    CAV_JSON.write_text(json.dumps({"splices": splices_all, "report": report, "wallPointsLeftOut": left_out_all}, indent=1))
     OUT_JSON.write_text(json.dumps(out_json, indent=1))
     print("written", len(items), "items;", OUT_JSON.name)
     return 0

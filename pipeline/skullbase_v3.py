@@ -827,8 +827,7 @@ def write_outputs(ct: CT, ears: dict, fits: dict, cross: dict) -> None:
                                       "bone the mask closes" for s_ in ("R", "L"))
                           + ". Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base."
                           + (TRIGEMINAL_NOTE if name == "Trigeminal nerve (V)" else
-                             " It leaves the trigeminal ganglion, drawn in Meckel's cave as placed on this CT (Chaware 2023), and is routed "
-                             "from there to its foramen." if name in BASE.TG_BRANCHES else ""),
+                             division_note(name, {s_: base["trigeminal"][s_]["report"] for s_ in ("R", "L")}) if name in BASE.TG_BRANCHES else ""),
             "centroid": {"L": cent["L"], "R": cent["R"]},
         })
         # (re-routed through the cavernous sinus by skullbase_v3_cavernous.py, if it has been run)
@@ -840,28 +839,20 @@ def write_outputs(ct: CT, ears: dict, fits: dict, cross: dict) -> None:
     # starts from the routes as drawn here. It kept them from its first run, so after a rebuild that moved the nerves at
     # the brainstem it would have spliced the old courses: they are written out every time)
     np.savez_compressed(BUILD / "cavernous_routes.npz", **fresh_routes)
-    # the trigeminal ganglion, in Meckel's cave as placed on this CT
+    # the trigeminal ganglion: a crescent of the published size, fitted to the divisions' published lengths on this CT
     nodes, cent = [], {}
     for s in ("L", "R"):
-        tg = base["trigeminal"][s]
-        v, n_, t = tube_mesh(tg["ganglion"], tg["radius"])
-        nodes.append({"name": s, "positions": v, "normals": n_, "indices": t, "mode": TRIANGLES})
-        cent[s] = tg["ganglion"].mean(0).round(2).tolist()
+        v, t = base["trigeminal"][s]["mesh"]
+        nodes.append({"name": s, "positions": v, "normals": mesh_normals(v, t), "indices": t, "mode": TRIANGLES})
+        cent[s] = base["trigeminal"][s]["meckel"].round(2).tolist()
     write_glb(BUILD / "tb_trigeminal_ganglion.glb", nodes, {"id": "tb_trigeminal_ganglion"})
-    tgr = base["trigeminal"]
+    tgr = {s_: base["trigeminal"][s_]["report"] for s_ in ("R", "L")}
     items.append({
         "id": "tb_trigeminal_ganglion", "name": "Trigeminal ganglion", "aliases": ["Gasserian ganglion", "Semilunar ganglion"], "type": "soft",
         "file": f"assets/{KIND}/tb_trigeminal_ganglion.glb", "bytes": 0, "colour": colour("sbNerve"), "dataset": "rule", "source": "Drawn by rule",
         "licence": "GPL-3.0 (the project's own drawing)", "citation": [], "citationUrls": [], "refIds": ["chaware2023"], "category": "nerve",
         "layer": "tracts", "cranialNerve": 5, "schematic": True,
-        "derivation": "Drawn by rule on this CT: each division leaves the ganglion's convex margin the published mean distance from Meckel’s cave to "
-                      "its foramen (Chaware 2023, 80 sides: the ophthalmic nerve 27.4 mm before the superior orbital fissure, the "
-                      "maxillary 11.2 mm before the foramen rotundum, the mandibular 4.5 mm before the foramen ovale), each found along its "
-                      "route through this CT's own foramen; the ganglion is the crescent through those three points, set back half its "
-                      f"width ({BASE.TG_WIDTH_MM} mm, Chaware 2023) towards the root and kept off bone, the root joining its concave margin. "
-                      "Its span between the ophthalmic and mandibular origins: "
-                      + ", ".join(f"{'right' if s_ == 'R' else 'left'} {tgr[s_]['spanMm']} mm" for s_ in ("R", "L"))
-                      + f" (Chaware 2023: the ganglion {BASE.TG_LENGTH_MM} mm long).",
+        "derivation": ganglion_derivation(tgr),
         "centroid": {"L": cent["L"], "R": cent["R"]},
     })
     # the sigmoid and transverse sinuses, traced through this CT's enhanced lumen
@@ -1062,9 +1053,13 @@ def write_outputs(ct: CT, ears: dict, fits: dict, cross: dict) -> None:
                                                       if (BUILD / "pfossa.json").exists() else {}),
                                                    **({"tentorium": TENT.between()}
                                                       if (BUILD / "brain.json").exists() and (BUILD / "pfossa.json").exists() else {}),
+                                                   # (the wall points skullbase_v3_cavernous.py's last run left out of the nerves' courses)
+                                                   **({"cavernous": {"wallPointsLeftOut": json.loads((BUILD / "cavernous.json").read_text()).get("wallPointsLeftOut", {})}}
+                                                      if (BUILD / "cavernous.json").exists() else {}),
                                                    "trigeminal": {s_: {"meckel": base["trigeminal"][s_]["meckel"].round(1).tolist(),
                                                                        "spanMm": base["trigeminal"][s_]["spanMm"],
-                                                                       "movedFromFittedMm": base["trigeminal"][s_]["movedFromFittedMm"]}
+                                                                       "movedFromFittedMm": base["trigeminal"][s_]["movedFromFittedMm"],
+                                                                       **base["trigeminal"][s_]["report"]}
                                                                   for s_ in ("R", "L")},
                                                    **({"skull": {k: v for k, v in json.loads((BUILD / "skull.json").read_text())["report"].items()
                                                                  if k != "beyondScanShare"}}
@@ -1096,6 +1091,48 @@ def write_outputs(ct: CT, ears: dict, fits: dict, cross: dict) -> None:
     print("v3:", len(items), "structures,", len(landmarks), "landmarks,", len(defs), "definitions; facial segments", seglen)
 
 
+def ganglion_derivation(tgr: dict) -> str:
+    """How the trigeminal ganglion is drawn, for its card (tgr: side -> skullbase_v3_base.trigeminal()'s report, as the fit
+    report holds it): the rule, each division's drawn length beside the published mean, where the drawn ganglion lies
+    and how steeply it stands."""
+    import skullbase_v3_base as BASE
+    short = {"Ophthalmic nerve (V1)": "V1", "Maxillary nerve (V2)": "V2", "Mandibular nerve (V3)": "V3"}
+    signed = lambda x: ("−" if x < 0 else "+") + f"{abs(x):.1f}"
+    side_words = lambda s_: ("right" if s_ == "R" else "left") + ": " + ", ".join(
+        f"{short[n]} {d['drawnMm']:.1f} mm drawn against {d['publishedMm']:.1f} mm ({signed(d['residualMm'])})" for n, d in tgr[s_]["divisions"].items())
+    return (f"Drawn by rule on this CT: a flat crescent of the published mean size ({BASE.TG_LENGTH_MM} mm between its horns, "
+            f"{BASE.TG_WIDTH_MM} mm across its middle, {BASE.TG_THICK_MM} mm thick; Chaware 2023, 80 sides), its concave margin "
+            f"{BASE.TG_HOLLOW_MM} mm deep (a drawing choice: no source gives its depth). The mandibular nerve leaves its lateral horn, the "
+            "maxillary nerve the middle of its convex margin, the ophthalmic nerve its medial horn. It is seated on what lies under "
+            f"it, {BASE.TG_CLEAR_MM:g} mm off the bone and off this patient's petrous carotid as traced, its concave margin towards the "
+            "porus trigeminus, and placed where the three divisions' straight lengths to their foramina as located on this CT come "
+            "nearest (least squares) to the published mean lengths (Chaware 2023). A crescent of this size cannot meet all three on "
+            "this CT; " + "; ".join(side_words(s_) for s_ in ("R", "L")) + ". "
+            "As drawn it lies in front of the petrous apex's upper face, which the root crosses behind it, its hind margin at "
+            "about the apex's front edge: on the slope of the "
+            "sphenoid bone beside the cavernous sinus, whose lateral wall is drawn through its medial margin, and partly over the "
+            "carotid canal, which has no bony roof under it on this CT (the artery lies straight below "
+            f"{round(100 * tgr['R']['under']['carotid'])} % of the right ganglion and {round(100 * tgr['L']['under']['carotid'])} % of the "
+            "left with no bone between). It stands steeply: "
+            f"{tgr['R']['tiltDeg']:.0f}° from level on the right and {tgr['L']['tiltDeg']:.0f}° on the left, its medial horn "
+            f"{tgr['R']['medialHornAboveLateralMm']:.1f} and {tgr['L']['medialHornAboveLateralMm']:.1f} mm higher than its lateral horn. "
+            "The root joins the middle of its concave margin.")
+
+
+def division_note(name: str, tgr: dict) -> str:
+    """What a trigeminal division's card adds: where it leaves the ganglion, and its straight length from there to its
+    foramen beside the published mean."""
+    import skullbase_v3_base as BASE
+    d = {s_: tgr[s_]["divisions"][name] for s_ in ("R", "L")}
+    signed = lambda x: ("−" if x < 0 else "+") + f"{abs(x):.1f}"
+    return (" It leaves the trigeminal ganglion as drawn on this CT (a crescent placed by rule, Chaware 2023: "
+            + {"Ophthalmic nerve (V1)": "its medial horn", "Maxillary nerve (V2)": "the middle of its convex margin",
+               "Mandibular nerve (V3)": "its lateral horn"}[name]
+            + ") and is routed from there through its foramen. Its straight length from the ganglion to the foramen: "
+            f"right {d['R']['drawnMm']:.1f} mm ({signed(d['R']['residualMm'])}), left {d['L']['drawnMm']:.1f} mm ({signed(d['L']['residualMm'])}), "
+            f"against a published mean of {BASE.TG_BRANCHES[name][1]:.1f} mm; the ganglion's place is a fit to all three divisions' lengths.")
+
+
 LEAD_DBS = {
     "licence": "GPL-3.0, non-commercial (the Lead-DBS template surface and the FreeSurfer labels shipped with it; FreeSurfer: "
                "research use); its fit into this CT uses the TopBrain data (non-commercial)",
@@ -1104,9 +1141,9 @@ LEAD_DBS = {
 
 
 TRIGEMINAL_NOTE = (" The fitted model's trigeminal root runs in front of the fitted pons, its ganglion medial of where this skull's "
-                   "foramina put Meckel's cave: so here the nerve starts where the fitted course leaves the pons (that pons as fitted "
-                   "into the posterior fossa: skullbase_pfossa.py) and is routed through this CT to the concave margin of the "
-                   "trigeminal ganglion, drawn in Meckel's cave as placed on this CT (Chaware 2023).")
+                   "foramina put it: so here the nerve starts where the fitted course leaves the pons (that pons as fitted "
+                   "into the posterior fossa: skullbase_pfossa.py) and is routed through this CT to the middle of the concave margin "
+                   "of the trigeminal ganglion as drawn on this CT (a crescent placed by rule, Chaware 2023).")
 
 
 def brain_items(items: list, ex2: dict, v2: dict) -> None:

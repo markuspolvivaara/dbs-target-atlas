@@ -1121,20 +1121,20 @@
    "id": "va_inferior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_inferior_petrosal_sinus.glb",
-   "bytes": 15884,
+   "bytes": 16084,
    "fitted": true,
    "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.1 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). In the angiogram it fills in the venous phase.",
+   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.7 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). In the angiogram it fills in the venous phase.",
    "centroid": {
     "L": [
-     -13.11,
-     -12.94,
-     -10.22
+     -13.03,
+     -12.67,
+     -9.84
     ],
     "R": [
-     13.55,
-     -14.14,
-     -10.79
+     13.18,
+     -14.08,
+     -10.65
     ]
    }
   },
@@ -1211,7 +1211,7 @@
    "id": "va_superior_ophthalmic_vein",
    "type": "tube",
    "file": "assets/vascular/va_superior_ophthalmic_vein.glb",
-   "bytes": 10012,
+   "bytes": 9972,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. In the angiogram it fills in the venous phase.",
@@ -1256,20 +1256,20 @@
    "id": "va_superior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_superior_petrosal_sinus.glb",
-   "bytes": 21052,
+   "bytes": 21408,
    "fitted": true,
    "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 7.5 mm gap; to the cavernous sinus by a drawn segment across a 7.3 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). In the angiogram it fills in the venous phase.",
+   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 8.2 mm gap; to the cavernous sinus by a drawn segment across a 8.1 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). In the angiogram it fills in the venous phase.",
    "centroid": {
     "L": [
-     -26.43,
-     -20.36,
-     -2.71
+     -25.91,
+     -19.91,
+     -2.56
     ],
     "R": [
-     29.74,
-     -24.66,
-     -6.22
+     29.22,
+     -24.22,
+     -6.13
     ]
    }
   },
@@ -2177,20 +2177,20 @@
    "id": "va_cavernous_sinus",
    "type": "tube",
    "file": "assets/vascular/va_cavernous_sinus.glb",
-   "bytes": 74856,
+   "bytes": 73712,
    "schematic": true,
    "layer": "vessels",
-   "derivation": "Modelled on this CT (skullbase_v3_cavernous.py), between the borders Chotai 2018 gives: medially the sella and the sphenoid body (0.4 mm off the bone and the hypophysis modelled in its fossa), laterally its lateral wall (a plane through the superior orbital fissure, the foramen rotundum, the trigeminal ganglion's medial margin and the petrous apex: a drawing choice), under its roof (the plane of the oculomotor triangle: the anterior and posterior clinoids and the petrous apex), from the petrous apex back to the carotid's anterior bend, and within 5.5 mm of the carotid it contains (this CT's own, TopBrain's label). A CT does not show its walls: its shape is drawn by rule round what the CT does show. Right 966 mm³, left 993 mm³. In the angiogram it fills in the venous phase.",
+   "derivation": "Modelled on this CT (skullbase_v3_cavernous.py), between the borders Chotai 2018 gives: medially the sella and the sphenoid body (0.4 mm off the bone and the hypophysis modelled in its fossa), laterally its lateral wall (a plane through the superior orbital fissure, the foramen rotundum, the trigeminal ganglion's medial margin and the petrous apex: a drawing choice), under its roof (the plane of the oculomotor triangle: the anterior and posterior clinoids and the petrous apex), from the petrous apex back to the carotid's anterior bend, and within 5.5 mm of the carotid it contains (this CT's own, TopBrain's label). A CT does not show its walls: its shape is drawn by rule round what the CT does show. Right 901 mm³, left 930 mm³. In the angiogram it fills in the venous phase.",
    "centroid": {
     "L": [
-     -11.33,
-     1.61,
-     3.63
+     -11.27,
+     1.75,
+     3.62
     ],
     "R": [
-     11.8,
-     2.28,
-     3.46
+     11.72,
+     2.49,
+     3.47
     ]
    }
   },
@@ -2214,7 +2214,7 @@
    "id": "va_sphenoparietal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_sphenoparietal_sinus.glb",
-   "bytes": 7460,
+   "bytes": 7452,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Drawn by rule on this CT: under the free (back) edge of the lesser wing of the sphenoid, from the anterior clinoid's base outwards (the edge's furthest-back bone, a millimetre below it), 1.8 mm across, into the cavernous sinus's front. In the angiogram it fills in the venous phase.",
@@ -2251,7 +2251,7 @@
    "id": "va_basilar_venous_plexus",
    "type": "tube",
    "file": "assets/vascular/va_basilar_venous_plexus.glb",
-   "bytes": 13544,
+   "bytes": 13488,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Drawn by rule on this CT: a sheet on the back of the clivus (its bone surface), from just below the dorsum 14 mm down and 8 mm either side of the midline, 1 mm thick: the plexus joins both cavernous sinuses and inferior petrosal sinuses (Tanoue 2020); its channels are not drawn. Joined to the cavernous sinus by a drawn segment across a 1.1 mm gap; to the cavernous sinus by a drawn segment across a 3.1 mm gap; to the inferior petrosal sinus by a drawn segment across a 1.9 mm gap; to the inferior petrosal sinus by a drawn segment across a 1.7 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). In the angiogram it fills in the venous phase.",
@@ -2771,20 +2771,20 @@
    "id": "va_avm1__inferior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_avm1__inferior_petrosal_sinus.glb",
-   "bytes": 15920,
+   "bytes": 16116,
    "fitted": true,
    "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.1 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
+   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.7 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
    "centroid": {
     "L": [
-     -13.11,
-     -12.94,
-     -10.22
+     -13.03,
+     -12.67,
+     -9.84
     ],
     "R": [
-     13.55,
-     -14.14,
-     -10.79
+     13.18,
+     -14.08,
+     -10.65
     ]
    },
    "lesion": "avm1",
@@ -2900,20 +2900,20 @@
    "id": "va_avm1__superior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_avm1__superior_petrosal_sinus.glb",
-   "bytes": 21116,
+   "bytes": 21472,
    "fitted": true,
    "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 7.5 mm gap; to the cavernous sinus by a drawn segment across a 7.3 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
+   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 8.2 mm gap; to the cavernous sinus by a drawn segment across a 8.1 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
    "centroid": {
     "L": [
-     -26.43,
-     -20.36,
-     -2.71
+     -25.91,
+     -19.91,
+     -2.56
     ],
     "R": [
-     29.74,
-     -24.66,
-     -6.22
+     29.22,
+     -24.22,
+     -6.13
     ]
    },
    "lesion": "avm1",
@@ -3222,20 +3222,20 @@
    "id": "va_avm3__inferior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_avm3__inferior_petrosal_sinus.glb",
-   "bytes": 15924,
+   "bytes": 16116,
    "fitted": true,
    "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.1 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
+   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.7 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
    "centroid": {
     "L": [
-     -13.11,
-     -12.94,
-     -10.22
+     -13.03,
+     -12.67,
+     -9.84
     ],
     "R": [
-     13.55,
-     -14.14,
-     -10.79
+     13.18,
+     -14.08,
+     -10.65
     ]
    },
    "lesion": "avm3",
@@ -3351,20 +3351,20 @@
    "id": "va_avm3__superior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_avm3__superior_petrosal_sinus.glb",
-   "bytes": 21096,
+   "bytes": 21456,
    "fitted": true,
    "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 7.5 mm gap; to the cavernous sinus by a drawn segment across a 7.3 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
+   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 8.2 mm gap; to the cavernous sinus by a drawn segment across a 8.1 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
    "centroid": {
     "L": [
-     -26.43,
-     -20.36,
-     -2.71
+     -25.91,
+     -19.91,
+     -2.56
     ],
     "R": [
-     29.74,
-     -24.66,
-     -6.22
+     29.22,
+     -24.22,
+     -6.13
     ]
    },
    "lesion": "avm3",
@@ -3719,20 +3719,20 @@
    "id": "va_avm5__inferior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_avm5__inferior_petrosal_sinus.glb",
-   "bytes": 15924,
+   "bytes": 16120,
    "fitted": true,
    "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.1 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
+   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.7 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
    "centroid": {
     "L": [
-     -13.11,
-     -12.94,
-     -10.22
+     -13.03,
+     -12.67,
+     -9.84
     ],
     "R": [
-     13.55,
-     -14.14,
-     -10.79
+     13.18,
+     -14.08,
+     -10.65
     ]
    },
    "lesion": "avm5",
@@ -3894,20 +3894,20 @@
    "id": "va_avm5__superior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_avm5__superior_petrosal_sinus.glb",
-   "bytes": 21104,
+   "bytes": 21468,
    "fitted": true,
    "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 7.5 mm gap; to the cavernous sinus by a drawn segment across a 7.3 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
+   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 8.2 mm gap; to the cavernous sinus by a drawn segment across a 8.1 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
    "centroid": {
     "L": [
-     -26.43,
-     -20.36,
-     -2.71
+     -25.91,
+     -19.91,
+     -2.56
     ],
     "R": [
-     29.74,
-     -24.66,
-     -6.22
+     29.22,
+     -24.22,
+     -6.13
     ]
    },
    "lesion": "avm5",
@@ -4300,7 +4300,7 @@
    "id": "va_ccfa__anterior_intercavernous_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__anterior_intercavernous_sinus.glb",
-   "bytes": 10260,
+   "bytes": 10252,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. Joined to the cavernous sinus by a drawn segment across a 2.8 mm gap; to the cavernous sinus by a drawn segment across a 3.7 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
@@ -4339,7 +4339,7 @@
    "id": "va_ccfa__basilar_venous_plexus",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__basilar_venous_plexus.glb",
-   "bytes": 13580,
+   "bytes": 13584,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Drawn by rule on this CT: a sheet on the back of the clivus (its bone surface), from just below the dorsum 14 mm down and 8 mm either side of the midline, 1 mm thick: the plexus joins both cavernous sinuses and inferior petrosal sinuses (Tanoue 2020); its channels are not drawn. Joined to the cavernous sinus by a drawn segment across a 1.1 mm gap; to the cavernous sinus by a drawn segment across a 3.1 mm gap; to the inferior petrosal sinus by a drawn segment across a 1.9 mm gap; to the inferior petrosal sinus by a drawn segment across a 1.7 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
@@ -4378,20 +4378,20 @@
    "id": "va_ccfa__cavernous_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__cavernous_sinus.glb",
-   "bytes": 75636,
+   "bytes": 74360,
    "schematic": true,
    "layer": "vessels",
-   "derivation": "Modelled on this CT (skullbase_v3_cavernous.py), between the borders Chotai 2018 gives: medially the sella and the sphenoid body (0.4 mm off the bone and the hypophysis modelled in its fossa), laterally its lateral wall (a plane through the superior orbital fissure, the foramen rotundum, the trigeminal ganglion's medial margin and the petrous apex: a drawing choice), under its roof (the plane of the oculomotor triangle: the anterior and posterior clinoids and the petrous apex), from the petrous apex back to the carotid's anterior bend, and within 5.5 mm of the carotid it contains (this CT's own, TopBrain's label). A CT does not show its walls: its shape is drawn by rule round what the CT does show. Right 966 mm³, left 993 mm³. Here filled early by the lesion's shunt.",
+   "derivation": "Modelled on this CT (skullbase_v3_cavernous.py), between the borders Chotai 2018 gives: medially the sella and the sphenoid body (0.4 mm off the bone and the hypophysis modelled in its fossa), laterally its lateral wall (a plane through the superior orbital fissure, the foramen rotundum, the trigeminal ganglion's medial margin and the petrous apex: a drawing choice), under its roof (the plane of the oculomotor triangle: the anterior and posterior clinoids and the petrous apex), from the petrous apex back to the carotid's anterior bend, and within 5.5 mm of the carotid it contains (this CT's own, TopBrain's label). A CT does not show its walls: its shape is drawn by rule round what the CT does show. Right 901 mm³, left 930 mm³. Here filled early by the lesion's shunt.",
    "centroid": {
     "L": [
-     -11.33,
-     1.61,
-     3.63
+     -11.27,
+     1.75,
+     3.62
     ],
     "R": [
-     11.8,
-     2.28,
-     3.46
+     11.72,
+     2.49,
+     3.47
     ]
    },
    "lesion": "ccfa",
@@ -4425,7 +4425,7 @@
    "id": "va_ccfa__inferior_ophthalmic_vein",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__inferior_ophthalmic_vein.glb",
-   "bytes": 8488,
+   "bytes": 8480,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. Here filled early by the lesion's shunt, drawn 0.8 mm wider (dilated, illustrative).",
@@ -4472,20 +4472,20 @@
    "id": "va_ccfa__inferior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__inferior_petrosal_sinus.glb",
-   "bytes": 16036,
+   "bytes": 16308,
    "fitted": true,
    "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.1 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
+   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.7 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
    "centroid": {
     "L": [
-     -13.11,
-     -12.94,
-     -10.22
+     -13.03,
+     -12.67,
+     -9.84
     ],
     "R": [
-     13.55,
-     -14.14,
-     -10.79
+     13.18,
+     -14.08,
+     -10.65
     ]
    },
    "lesion": "ccfa",
@@ -4513,7 +4513,7 @@
    "id": "va_ccfa__internal_jugular_vein",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__internal_jugular_vein.glb",
-   "bytes": 36504,
+   "bytes": 36512,
    "layer": "vessels",
    "derivation": "Segmented in this CT by TotalSegmentator's headneck_bones_vessels task, up to the skull base. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -4559,7 +4559,7 @@
    "id": "va_ccfa__posterior_intercavernous_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__posterior_intercavernous_sinus.glb",
-   "bytes": 10564,
+   "bytes": 10576,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. Joined to the cavernous sinus by a drawn segment across a 1.5 mm gap; to the cavernous sinus by a drawn segment across a 2.5 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
@@ -4640,7 +4640,7 @@
    "id": "va_ccfa__sphenoparietal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__sphenoparietal_sinus.glb",
-   "bytes": 7508,
+   "bytes": 7496,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Drawn by rule on this CT: under the free (back) edge of the lesser wing of the sphenoid, from the anterior clinoid's base outwards (the edge's furthest-back bone, a millimetre below it), 1.8 mm across, into the cavernous sinus's front. Here filled early by the lesion's shunt.",
@@ -4679,7 +4679,7 @@
    "id": "va_ccfa__superficial_middle_cerebral_vein",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__superficial_middle_cerebral_vein.glb",
-   "bytes": 17640,
+   "bytes": 17648,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Drawn by rule (this angiogram labels no vein near the fissure), on the fitted template brain, not traced: one trunk along the fissure's edge on the temporal lip, from its back end forwards and down, then on to the outer end of the sphenoparietal sinus (itself drawn by rule) under the lesser wing, 2 mm across (illustrative). Its pattern varies (five types in Imada 2021, some with two trunks); here the fissure opens on its frontal side and it stays with the temporal lobe. It moves with the brain in the surgical shapes (with the temporal lobe), carried by cross-sections along its line. Here filled early by the lesion's shunt.",
@@ -4726,7 +4726,7 @@
    "id": "va_ccfa__superior_ophthalmic_vein",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__superior_ophthalmic_vein.glb",
-   "bytes": 10224,
+   "bytes": 10208,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. Here filled early by the lesion's shunt, drawn 1.2 mm wider (dilated, illustrative).",
@@ -4773,20 +4773,20 @@
    "id": "va_ccfa__superior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__superior_petrosal_sinus.glb",
-   "bytes": 20952,
+   "bytes": 21432,
    "fitted": true,
    "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 7.5 mm gap; to the cavernous sinus by a drawn segment across a 7.3 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
+   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 8.2 mm gap; to the cavernous sinus by a drawn segment across a 8.1 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
    "centroid": {
     "L": [
-     -26.43,
-     -20.36,
-     -2.71
+     -25.91,
+     -19.91,
+     -2.56
     ],
     "R": [
-     29.74,
-     -24.66,
-     -6.22
+     29.22,
+     -24.22,
+     -6.13
     ]
    },
    "lesion": "ccfa",
@@ -4817,12 +4817,12 @@
    "centroid": {
     "L": [
      18.96,
-     -1.96,
+     -1.98,
      -9.76
     ],
     "R": [
      18.96,
-     -1.96,
+     -1.98,
      -9.76
     ]
    },
@@ -4895,7 +4895,7 @@
    "id": "va_ccfd__basilar_venous_plexus",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__basilar_venous_plexus.glb",
-   "bytes": 13852,
+   "bytes": 13844,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Drawn by rule on this CT: a sheet on the back of the clivus (its bone surface), from just below the dorsum 14 mm down and 8 mm either side of the midline, 1 mm thick: the plexus joins both cavernous sinuses and inferior petrosal sinuses (Tanoue 2020); its channels are not drawn. Joined to the cavernous sinus by a drawn segment across a 1.1 mm gap; to the cavernous sinus by a drawn segment across a 3.1 mm gap; to the inferior petrosal sinus by a drawn segment across a 1.9 mm gap; to the inferior petrosal sinus by a drawn segment across a 1.7 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
@@ -4934,20 +4934,20 @@
    "id": "va_ccfd__cavernous_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__cavernous_sinus.glb",
-   "bytes": 76956,
+   "bytes": 75640,
    "schematic": true,
    "layer": "vessels",
-   "derivation": "Modelled on this CT (skullbase_v3_cavernous.py), between the borders Chotai 2018 gives: medially the sella and the sphenoid body (0.4 mm off the bone and the hypophysis modelled in its fossa), laterally its lateral wall (a plane through the superior orbital fissure, the foramen rotundum, the trigeminal ganglion's medial margin and the petrous apex: a drawing choice), under its roof (the plane of the oculomotor triangle: the anterior and posterior clinoids and the petrous apex), from the petrous apex back to the carotid's anterior bend, and within 5.5 mm of the carotid it contains (this CT's own, TopBrain's label). A CT does not show its walls: its shape is drawn by rule round what the CT does show. Right 966 mm³, left 993 mm³. Here filled early by the lesion's shunt.",
+   "derivation": "Modelled on this CT (skullbase_v3_cavernous.py), between the borders Chotai 2018 gives: medially the sella and the sphenoid body (0.4 mm off the bone and the hypophysis modelled in its fossa), laterally its lateral wall (a plane through the superior orbital fissure, the foramen rotundum, the trigeminal ganglion's medial margin and the petrous apex: a drawing choice), under its roof (the plane of the oculomotor triangle: the anterior and posterior clinoids and the petrous apex), from the petrous apex back to the carotid's anterior bend, and within 5.5 mm of the carotid it contains (this CT's own, TopBrain's label). A CT does not show its walls: its shape is drawn by rule round what the CT does show. Right 901 mm³, left 930 mm³. Here filled early by the lesion's shunt.",
    "centroid": {
     "L": [
-     -11.33,
-     1.61,
-     3.63
+     -11.27,
+     1.75,
+     3.62
     ],
     "R": [
-     11.8,
-     2.28,
-     3.46
+     11.72,
+     2.49,
+     3.47
     ]
    },
    "lesion": "ccfd",
@@ -4981,7 +4981,7 @@
    "id": "va_ccfd__inferior_ophthalmic_vein",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__inferior_ophthalmic_vein.glb",
-   "bytes": 8224,
+   "bytes": 8228,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. Here filled early by the lesion's shunt.",
@@ -5028,20 +5028,20 @@
    "id": "va_ccfd__inferior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__inferior_petrosal_sinus.glb",
-   "bytes": 16428,
+   "bytes": 16704,
    "fitted": true,
    "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.1 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
+   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.7 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
    "centroid": {
     "L": [
-     -13.11,
-     -12.94,
-     -10.22
+     -13.03,
+     -12.67,
+     -9.84
     ],
     "R": [
-     13.55,
-     -14.14,
-     -10.79
+     13.18,
+     -14.08,
+     -10.65
     ]
    },
    "lesion": "ccfd",
@@ -5069,7 +5069,7 @@
    "id": "va_ccfd__internal_jugular_vein",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__internal_jugular_vein.glb",
-   "bytes": 36544,
+   "bytes": 36536,
    "layer": "vessels",
    "derivation": "Segmented in this CT by TotalSegmentator's headneck_bones_vessels task, up to the skull base. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -5158,7 +5158,7 @@
    "id": "va_ccfd__sigmoid_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__sigmoid_sinus.glb",
-   "bytes": 8928,
+   "bytes": 8932,
    "layer": "vessels",
    "derivation": "Traced through this CT's own contrast-filled lumen, from the jugular bulb (the top of TotalSegmentator's internal jugular vein) to the transverse sinus near the midline, near the fitted Z-Anatomy course and along the middle of the enhanced channel; drawn as thick as the lumen is deep. right: 92 % of the trace at least 1.5 mm inside the lumen, median radius 2.1 mm; left: 84 % of the trace at least 1.5 mm inside the lumen, median radius 1.9 mm. Split from the transverse sinus at the fitted junction of the two. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -5196,7 +5196,7 @@
    "id": "va_ccfd__sphenoparietal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__sphenoparietal_sinus.glb",
-   "bytes": 7564,
+   "bytes": 7568,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Drawn by rule on this CT: under the free (back) edge of the lesser wing of the sphenoid, from the anterior clinoid's base outwards (the edge's furthest-back bone, a millimetre below it), 1.8 mm across, into the cavernous sinus's front. Here filled early by the lesion's shunt.",
@@ -5243,7 +5243,7 @@
    "id": "va_ccfd__superior_ophthalmic_vein",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__superior_ophthalmic_vein.glb",
-   "bytes": 10124,
+   "bytes": 10120,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. Here filled early by the lesion's shunt.",
@@ -5290,20 +5290,20 @@
    "id": "va_ccfd__superior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__superior_petrosal_sinus.glb",
-   "bytes": 21252,
+   "bytes": 21776,
    "fitted": true,
    "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 7.5 mm gap; to the cavernous sinus by a drawn segment across a 7.3 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
+   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 8.2 mm gap; to the cavernous sinus by a drawn segment across a 8.1 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
    "centroid": {
     "L": [
-     -26.43,
-     -20.36,
-     -2.71
+     -25.91,
+     -19.91,
+     -2.56
     ],
     "R": [
-     29.74,
-     -24.66,
-     -6.22
+     29.22,
+     -24.22,
+     -6.13
     ]
    },
    "lesion": "ccfd",
@@ -5706,20 +5706,20 @@
    "name": "Ethmoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_ethmoid_bone.glb",
-   "bytes": 124948,
+   "bytes": 125108,
    "refIds": [],
    "category": "bone",
    "derivation": "Cut at the midline (x = 0) into left and right halves. The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 19 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -7.0,
-     21.82,
-     -7.77
+     -7.04,
+     21.8,
+     -7.73
     ],
     "R": [
-     7.75,
-     22.22,
-     -8.24
+     7.76,
+     22.21,
+     -8.27
     ]
    },
    "layer": "nuclei"
@@ -5750,19 +5750,19 @@
    "name": "Frontal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_frontal_bone.glb",
-   "bytes": 511892,
+   "bytes": 513156,
    "refIds": [],
    "category": "bone",
    "derivation": "Cut at the midline (x = 0) into left and right halves. The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 47 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -24.22,
-     32.48,
-     42.01
+     -24.16,
+     32.54,
+     41.95
     ],
     "R": [
-     24.33,
-     35.87,
+     24.34,
+     35.83,
      40.94
     ]
    },
@@ -5794,20 +5794,20 @@
    "name": "Inferior nasal concha bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_inferior_nasal_concha_bone.glb",
-   "bytes": 41960,
+   "bytes": 41764,
    "refIds": [],
    "category": "bone",
    "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
      -6.57,
-     30.06,
+     30.04,
      -24.89
     ],
     "R": [
-     8.81,
-     30.3,
-     -26.85
+     8.8,
+     30.27,
+     -26.86
     ]
    },
    "layer": "nuclei"
@@ -5838,20 +5838,20 @@
    "name": "Lacrimal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_lacrimal_bone.glb",
-   "bytes": 25120,
+   "bytes": 25116,
    "refIds": [],
    "category": "bone",
    "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -8.15,
-     32.39,
-     -9.61
+     -8.07,
+     32.44,
+     -9.73
     ],
     "R": [
      9.16,
-     30.83,
-     -5.9
+     30.8,
+     -5.95
     ]
    },
    "layer": "nuclei"
@@ -5882,20 +5882,20 @@
    "name": "Maxilla",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_maxilla.glb",
-   "bytes": 250084,
+   "bytes": 250504,
    "refIds": [],
    "category": "bone",
    "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -14.44,
-     36.8,
-     -27.92
+     -14.42,
+     36.86,
+     -27.98
     ],
     "R": [
-     15.64,
-     36.46,
-     -29.54
+     15.59,
+     36.48,
+     -29.5
     ]
    },
    "layer": "nuclei"
@@ -5926,20 +5926,20 @@
    "name": "Nasal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_nasal_bone.glb",
-   "bytes": 41032,
+   "bytes": 40932,
    "refIds": [],
    "category": "bone",
    "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -2.49,
-     48.66,
-     -5.75
+     -2.5,
+     48.65,
+     -5.74
     ],
     "R": [
-     2.96,
-     47.38,
-     -6.86
+     2.97,
+     47.36,
+     -6.87
     ]
    },
    "layer": "nuclei"
@@ -5970,20 +5970,20 @@
    "name": "Occipital bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_occipital_bone.glb",
-   "bytes": 497620,
+   "bytes": 496284,
    "refIds": [],
    "category": "bone",
    "derivation": "Cut at the midline (x = 0) into left and right halves. The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 21 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -23.71,
-     -61.13,
+     -23.73,
+     -61.17,
      -20.68
     ],
     "R": [
-     22.31,
-     -58.14,
-     -21.45
+     22.27,
+     -58.25,
+     -21.39
     ]
    },
    "layer": "nuclei"
@@ -6014,20 +6014,20 @@
    "name": "Palatine bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_palatine_bone.glb",
-   "bytes": 80840,
+   "bytes": 80732,
    "refIds": [],
    "category": "bone",
    "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
      -10.74,
-     18.31,
-     -25.69
+     18.34,
+     -25.73
     ],
     "R": [
      11.53,
-     17.92,
-     -24.31
+     17.96,
+     -24.33
     ]
    },
    "layer": "nuclei"
@@ -6058,20 +6058,20 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_parietal_bone.glb",
-   "bytes": 585360,
+   "bytes": 585396,
    "refIds": [],
    "category": "bone",
    "derivation": "The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 25 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -41.63,
-     -43.66,
-     53.7
+     -41.71,
+     -43.67,
+     53.63
     ],
     "R": [
-     40.36,
-     -42.5,
-     58.2
+     40.28,
+     -42.44,
+     58.32
     ]
    },
    "layer": "nuclei"
@@ -6102,19 +6102,19 @@
    "name": "Sphenoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_sphenoid_bone.glb",
-   "bytes": 422932,
+   "bytes": 420880,
    "refIds": [],
    "category": "bone",
    "derivation": "Cut at the midline (x = 0) into left and right halves. The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 4 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -18.4,
+     -18.44,
      7.14,
-     -5.63
+     -5.66
     ],
     "R": [
-     20.46,
-     9.08,
+     20.43,
+     9.09,
      -5.03
     ]
    },
@@ -6146,20 +6146,20 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_temporal_bone.glb",
-   "bytes": 717588,
+   "bytes": 717528,
    "refIds": [],
    "category": "bone",
    "derivation": "The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 31 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -49.0,
-     -23.27,
-     -12.59
+     -48.98,
+     -23.26,
+     -12.6
     ],
     "R": [
-     47.33,
-     -22.24,
-     -16.11
+     47.35,
+     -22.29,
+     -16.12
     ]
    },
    "layer": "nuclei"
@@ -6190,20 +6190,20 @@
    "name": "Vomer",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_vomer.glb",
-   "bytes": 71068,
+   "bytes": 71428,
    "refIds": [],
    "category": "bone",
    "derivation": "Cut at the midline (x = 0) into left and right halves. The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -2.08,
-     17.32,
-     -21.44
+     -2.07,
+     17.15,
+     -21.4
     ],
     "R": [
      2.66,
-     19.39,
-     -20.95
+     19.36,
+     -20.96
     ]
    },
    "layer": "nuclei"
@@ -6234,20 +6234,20 @@
    "name": "Zygomatic bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_zygomatic_bone.glb",
-   "bytes": 103588,
+   "bytes": 103736,
    "refIds": [],
    "category": "bone",
    "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -42.2,
-     23.05,
-     -6.53
+     -42.17,
+     23.08,
+     -6.55
     ],
     "R": [
-     44.75,
-     28.75,
-     -8.01
+     44.74,
+     28.78,
+     -8.0
     ]
    },
    "layer": "nuclei"

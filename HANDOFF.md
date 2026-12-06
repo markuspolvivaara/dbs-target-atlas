@@ -289,6 +289,171 @@ starts at the lateral geniculate body, but its loop reaches only 4 to 5 mm furth
 loading per view, side effects, geometry checks and browser tests in CI, a linter, figure export, isolate and
 per-structure opacity, slices under the cortex, the citation panel, keyboard control of the 3D view.
 
+## Skull base v3: the trigeminal ganglion as a crescent of the published size, the needle drawn to 30 mm (desktop, 2026-12-02 to 06) — built, not committed
+
+Branch `fix/ganglion-shape` (off the junction branch at f974da3), nothing committed. The checker of 1–2 December
+(`.claude/ganglion-check/`: `SOURCES.md`, `logs/geom.log`) found the ganglion drawn as a 28 mm hook: each division's route
+was cut back from its foramen by Chaware 2023's mean length and the ganglion drawn THROUGH the three origins, which lie
+18–19 mm apart on this CT (27.4 mm is V1's length, not the ganglion's). Scratch (scripts, logs, the snapshot before,
+screenshots, the drafts of every changed sentence): `.claude/ganglion-fix/` in the main checkout; read its `PROGRESS.md`.
+
+- **The rule** (`pipeline/skullbase_v3_base.py`: `crescent()`, `_Seat`, `seat()`, `join_division()`, `trigeminal()`; every
+  number a named constant). The ganglion is a flat crescent of Chaware's mean size: 15.39 mm between its horns, 4.39 mm
+  across its middle, 2.54 mm thick; its two margins are arcs through the horns. V3 leaves its lateral horn, V2 the middle
+  of its convex margin, V1 its medial horn (`TG_ORIGIN_AT`). Its concave margin's middle faces the porus trigeminus
+  (`skullbase_v3_tentorium.PORUS`, seen from above). Its seat (`seat()`): the floor under it is the height map, going down
+  from z +4, of the lowest place 1 mm (`TG_CLEAR_MM`) off the bone mask and off this patient's petrous carotid as traced
+  (`trace_carotids` now runs before the trigeminal complex); the flat body takes, of all tilts up to 45° about its long
+  axis and about its symmetry axis, the one that leaves the least mean gap to that floor. Its place (the middle of its
+  centre line seen from above: two numbers, searched every 0.5 mm, then 0.1 mm) is the least-squares fit of the three
+  straight distances from the divisions' origins to the foramen ovale, foramen rotundum and superior orbital fissure
+  landmarks against Chaware's means 4.54, 11.23, 27.38 mm (he measured with a calliper: straight). Each division is then
+  routed anew from its origin through its foramen to 5 mm past it (the traced carotid counted as a vessel) and rounded
+  into its old route by one cubic curve; the root is routed from the pons to the middle of the concave margin. The
+  ganglion's mesh is the crescent itself (470 vertices a side), no longer a tube. The "Meckel's cave" landmark is the
+  middle of the ganglion's centre line.
+- **The owner's decisions** (relayed by the coordinator): 2 December: a crescent of the published size fitted to the
+  three lengths, the residuals reported; after the first stop (no 15 mm crescent meets all three within 3 mm on this CT,
+  because the superior orbital fissure and the foramen rotundum lie 8.8 / 7.1 mm apart while V1 − V2 is 16.2 mm): all
+  three lengths by least squares with the origins at the horns and the middle, the residuals accepted and stated on the
+  page. 5 December: the guard in the cavernous step (below); the needle drawn to 30 mm (below); its medial angle's change
+  accepted.
+- **Choices made without the owner (the coordinator's defaults or mine; each a constant or a few lines, to confirm):**
+  the seat rule and its 45° bound (`TG_TILT_MAX_DEG`; both sides end with the roll AT the bound: the ganglion stands 49.5°
+  (right) and 50.8° (left) from level, its medial horn 10.9 mm above its lateral horn, so from the side it reads as a
+  sickle standing on the slope between the carotid canal and the sphenoid body, not lying on a floor); the concave margin
+  1.5 mm deep (`TG_HOLLOW_MM`: no source gives it); the landmark's definition; the 1 mm clearance applied to the carotid as
+  to bone; the divisions' new first stretch (`TG_JOIN_PAST_MM` 5, the rounding); a "next best place" read-out in the fit
+  report (`otherPlace`); a new failure in `skullbase_trigeminal.py` when a needle clear of the drawn bone runs through CT
+  bone above 300 HU; the vascular noise rule extended to the meshes' times (below); four card texts tidied after the
+  chain and set in the manifest by script (below).
+- **The fit as built** (`sbv3-fit.json` `trigeminal`; drawn straight length, its difference from the mean): right V1
+  23.87 mm (−3.51), V2 15.15 (+3.92), V3 6.37 (+1.83), rms 3.22; left V1 25.24 (−2.14), **V2 17.33 (+6.10; the owner's
+  limit was 6.5)**, V3 8.57 (+4.03), rms 4.40. The left choice is not sharp: the best place at least 1.5 mm away (1.7 mm)
+  has an rms of 4.44 (V1 −4.29, V2 +4.58, V3 +4.44); on the right the next best (1.9 mm away) has 3.65 against 3.22. An
+  offline run with the carotid read back from its tube and rounded landmarks landed 1.6 mm away on the left (V2 +4.75), so
+  a rebuild on the MacBook may move the left ganglion by that much. Centre right (17.2, −2.2, −3.23), left (−16.1, −3.9,
+  −0.81); horns right (21.84, −5.27, −9.71) and (10.98, −6.04, 1.18), left (−20.30, −7.29, −7.42) and (−9.42, −7.06, 3.46).
+- **Before → after** (the shipped hook measured by `.claude/ganglion-check/scripts/geom.py`; the same script on the new
+  shipped model, `.claude/ganglion-fix/logs/45-geom-after.log`; right / left):
+
+  | | before | after |
+  |---|---|---|
+  | ganglion between its ends, straight | 19.0 / 18.1 mm | 15.39 / 15.39 (horn to horn) |
+  | along its centre line | 27.9 / 27.9 mm | 17.7 by construction (16.0 by the checker's tube method) |
+  | width, thickness | a tube of 1.5 mm radius | 4.39 × 2.54 mm at its middle |
+  | V1, V2, V3 straight length (mean 27.38, 11.23, 4.54) | 26.96, 10.64, 3.76 / 26.98, 10.73, 4.24 | 23.87, 15.15, 6.37 / 25.24, 17.33, 8.57 |
+  | landmark | (17.40, −1.22, −3.56) / (−16.72, −1.15, −2.61) | (17.20, −2.20, −3.23) / (−16.10, −3.90, −0.81) |
+  | landmark to the centre line | 2.63 / 2.71 mm | 0.20 / 0.17 (0 by rule; the checker's line) |
+  | foramen's centre → V3's origin, along V3 | 4.0 / 6.0 mm | 6.0 / 10.0 |
+  | V3's origin → where the root joins, straight | 7.1 / 6.5 mm | 8.0 / 8.2 (from a horn to the concave margin's middle) |
+  | root's join → porus, along the root | 13.5 / 11.0 mm | 7.5 / 4.0 |
+  | the three together | 24.6 / 23.5 mm | 21.5 / 22.2 (published about 20; Tan 15.9–23.8) |
+  | root's join → the apex's front edge under the root | 7.6 / 8.0 mm | 1.3 / 0 (left: the join lies over the apex's front margin) |
+  | nearest petrous carotid | 0.53 / 0.06 mm | 1.06 / 1.08 |
+  | vertices inside the drawn cavernous sinus | 7 / 8 % | 10 / 3 % (at most 0.49 mm deep) |
+  | vertices in the bone as drawn (over 0.25 mm; both against the present skull) | 19 / 15 of 106 | 0 / 0 of 470 |
+  | vertices inside the temporal lobe | 2 / 13 of 106 (up to 1.8 mm) | 0 / 13 of 470 (up to 0.46 mm) |
+  | straight below it first | the sphenoid, the carotid canal, the occipital and temporal bone at the V1 end | the sphenoid bone as drawn 81 / 80 %, the petrous carotid with no bone between 19 / 20 % |
+  | IV, VI, V1 centre lines inside it | IV 0.6 / 2.0, VI 0 / 2.9, V1 9.1 / 7.5 mm | none (IV and VI touch its surface) |
+  | foramen spinosum, VI, IV, III from its surface (Chaware: 6.4, 2.5, 4.9, 6.3 from the cave) | 9.5, 0.07, 0.05, 3.3 / 9.9, 0.13, 0.12, 3.0 | 11.0, 0, 0.01, 4.1 / 11.7, 0.01, 0, 2.8 |
+
+- **Where it lies, and the card's sourced sentence.** The card's sentence from Chaware ("in a shallow depression at the
+  apex of the petrous temporal bone") is not true of the drawing, before or after: as drawn the ganglion lies in front of
+  the petrous apex's upper face, which the root crosses behind it, on the sphenoid bone's slope beside the cavernous
+  sinus and partly over the carotid canal, which has no bony roof under it on this CT (a trench 13–14 mm deep at y −1 to
+  −6). No vertex has the temporal bone as drawn below it. Its hind margin is at about the apex's front edge: on the right
+  the root leaves it 1.2 mm in front of that edge, on the left the root's join already lies over the apex's front margin.
+  The card says so in a new "On this model" read-out and in "Geometry"; the sourced notes are unchanged.
+- **The cavernous step's guard** (`pipeline/skullbase_v3_cavernous.py`, `reroute()` → `in_wall()`; the coordinator's
+  choice of 5 December on the builder's recommendation, reported to the owner with the result). The sinus's lateral wall is a plane through, among others, the ganglion's most medial fifth, so it moved
+  (left 12.97 + 0.305 y + 0.023 z → 12.83 + 0.375 y − 0.128 z; the sinus 966 → 901 and 993 → 930 mm³). A nerve's point in the
+  wall that lies within 0.6 mm of bone was "moved in towards the sinus until clear" in 16 steps of 0.25 mm, and where no
+  clear place was found the last one tried was kept without a word: the left V1's point at y 8.5 began 0.1 mm more medial,
+  over the sphenoid body's shoulder instead of beside it, and V1 then ran 6 mm through the bone as drawn (up to 0.84 mm
+  under the surface), with VI's point taken from it. Now such a point is left out of the nerve's course and listed
+  (`cavernous.json` and `sbv3-fit.json` `cavernous.wallPointsLeftOut`, and the step's log): three points, all left: V1 at
+  y 8.5 (no place from (−16.15, 8.5, 3.66) to (−12.15, 8.5, 3.66)), V2 at y 4.75 (from (−16.09, 4.75, 0.74) to (−12.09, 4.75,
+  0.74)), VI at y 8.5 (taken from V1's). The left V1 is 0 % under the drawn bone (deepest 0.06 mm).
+- **The needle** (`pipeline/skullbase_trigeminal.py`; the rule unchanged; the owner's decision of 5 December: drawn to
+  30 mm). The root now runs lower and more medially over the apex, so the impression's middle moved: tip (18.20, −11.78,
+  −3.25) → (16.70, −10.57, −2.99) (1.95 mm); backward seen from the side 51.7° → 47.9°, medial seen from the front 33.2° →
+  38.1° (accepted), from the vertical 54.9° → 53.6°; tip to crossing 16.75 → 16.75 mm, still through the foramen's centre;
+  bone crossed 0; the room round the line in the foramen 0.15 → 0.05 mm (tightest 3 mm above the crossing); the
+  impression's middle on the bone (18.20, −11.78, −4.75) → (16.70, −10.57, −4.49), its run 10.3 → 10.7 mm; tip from the porus
+  2.10 → 1.33 mm, from the cave landmark 10.59 → 8.39 mm; the axis from the bone point 56.3° / 37.8° → 52.6° / 42.8°, still
+  4.4° from the needle. With the turn its outer end moved 3.6 mm laterally, and at 40 mm the line touched the inner edge
+  of the mandible on the CT, which the model does not draw (33.2 mm below the foramen, 0.45 mm above 300 HU, the plate
+  behind it up to 1687 HU; before, the outer part kept 1.3 mm off any CT bone). `NEEDLE_OUT_MM` 40 → 30: outer end (38.46,
+  20.15, −30.71), needle 46.75 mm; along it the CT's highest value is 113 HU, none above 300, least distance to CT bone
+  0.69 mm (above 300 HU; 0.86 above 400), in the foramen 2.8 mm above the crossing, and at least 0.94 mm below the foramen;
+  the CT's data end 34.5 mm below the foramen. The step writes `needle.ct` (highest HU; where the line carried on meets CT
+  bone, 33.2 mm; where the data end) and fails if a needle clear of the drawn bone meets CT bone. The shaft's least radius
+  stays 0.15 mm (`src/skullbase/trigeminal.ts` `needleRadiusMm`), so it is drawn 0.1 mm wider than its room; the texts say
+  so (`needleRoomText`). Overview camera: elevation −35°, 13.2° off square, 44 % of the needle's middle seen past bone (−25°,
+  7.3°, 59 %).
+- **The MVD read-outs**: root entry zone (17.63, −19.80, 0.47) → (16.94, −19.16, −0.07), left (−12.73, −23.88, 6.73) → (−12.69,
+  −23.08, 5.95); porus (18.08, −12.55, −1.30) → (16.76, −11.45, −2.00); cisternal length 7.5 → 8.0 mm; camera to root 34.5 →
+  35.0 mm; root visible 56 → 55 %; craniotomy below the root 30.61 → 30.05 mm; SCA 6.95 → 6.77, its fitted course 3.65 →
+  4.35, AICA 17.03 → 16.51 mm; VII 17.61 → 17.25 mm (13.72 → 13.19 below), VIII 20.64 → 20.30 (15.63 → 15.09).
+- **The tentorium's porus** (frozen from the shipped root): the root now crosses the ridge 1.47 mm (right) and 2.10 mm
+  (left) from it (0.05 and 0.70; the check's limit 3.0), nothing above the sheet; the gap under the sheet there 0.91 and
+  3.11 mm (1.34, 1.45). Not refrozen.
+- **The chain** (`.claude/ganglion-fix/scripts/chain.sh`, each step under `MemoryMax=6G`, one at a time). Editing
+  `skullbase_v3_base.py` changes the tentorium cache's source key: `scripts/tent_hash.py` rebuilt it (20 s, 3.1 GB) and
+  showed its content hash and every array unchanged, so the brain and hindbrain fits were not rerun. Then v3 (172–179 s,
+  6.17 GB, at the cap as before) → cavernous (8 s) → skull (273 s, 4.6 GB) → approaches (187 s, 5.9 GB) → v3 → cavernous →
+  endonasal with clearance, junctions, roots (205 s, 4.8 GB) → chiasm (26 s) → tumours (72 s, 5.3 GB), twice (before and
+  after the guard). The herniation's inputs: the hindbrain, the PICA, McRae's line and the bone field where anything moves
+  are identical, but its walls are the drawn bone meshes, which were re-meshed (a quarter of the occipital bone's vertices
+  near its paths lie more than 0.005 mm off the old surface, some up to 1 mm), so it was rerun (5198 s, 1.3 GB): right tip
+  4.10 mm (4.11), design depth 4.25 as before, descent 12.18 (12.2), points cut short 7075 (7080). (`skullbase_v3.py`
+  deletes the herniation's PICA copy, as known: put back before the rerun.) Compress: the 212 named files (explicit list).
+- **Noise**: 131 shipped v3 files differed from HEAD; 43 lie within 0.06 mm in every vertex and target and were put back
+  from HEAD with one manifest entry (`.claude/ganglion-fix/logs/22-noise-sbv3.txt`); 88 are real: every bone and approach
+  copy (re-meshed after the thin-bone rule and the carve), nerves III, IV, V, VI, V1–V3, the ganglion, the sinus, its
+  walls, six triangles, the petrosal sinuses' joined files, Knosp 3a/3b/4, the petroclival meningioma and four of its
+  copies, Koos 4's V, Kawase's lifted temporal lobe, four herniation copies. Vascular: 67 build files changed, 16 in
+  geometry (the cavernous sinus ×3, the petrosal sinuses ×12, the indirect fistula's feeders). `cmp_shipped.py` compares
+  geometry only, but the vascular meshes carry each vertex's arrival and dwell time: `scripts/vasc_noise.py` also compares
+  those against the build before: 18 more files have times changed by more than 0.01 s and are kept (the two fistula
+  views' draining veins by up to 4.8 s: in the direct fistula the whole left internal jugular vein now fills early, 1.08–
+  1.23 s, where before only its part at the junction did), 33 were put back.
+- **Finalizers**: `skullbase_v3.py finalize` 1321/1321; `skullbase_trigeminal.py`; `skullbase_ct_openings.py` and
+  `skullbase_build.py ct finalize` 228/228 (seven "apart at the opening" values of the CT model's nerves moved by 0.1–0.6
+  mm); `vascular_build.py`, its compress and finalize OK; `ventricles_build.py refresh` 215/215; `manifest.py`.
+- **Other measured values that moved**: the petrous apex landmark (snapped onto the re-meshed bone) (10.73, −7.42, −2.83) →
+  (10.70, −7.50, −2.34) and (−9.65, −6.94, −2.10) → (−10.10, −7.57, −1.72), with Kawase's corner; six cavernous triangles'
+  corners (V1[0], V2[0], V3[0] are the new origins); the endonasal view's opened pieces (1340 → 1309 and 1456 → 1417 mm³);
+  Knosp 3A/3B/4 1.19 → 1.17, 1.34 → 1.32, 1.41 → 1.38 ml; Koos 4 pushes V by 1.1 mm (1.7); the approaches' measured areas
+  by at most 11 mm², Kawase's drilled volume 2.58 → 2.59 ml; V3 still runs under the drawn bone through the foramen ovale
+  (8.8 / 10 % of its surface, was 11.1 / 12.1 %); the drawn V3 passes 0.4 mm (right) and 1.3 mm (left) from the foramen
+  ovale's landmark, which was placed on its earlier route.
+- **Texts** (all drafts, old and new in `.claude/ganglion-fix/text-drafts.md`): the ganglion's, the three divisions' and
+  the root's "Geometry" (`skullbase_v3.py`: `ganglion_derivation()`, `division_note()`, `TRIGEMINAL_NOTE`; the four were
+  tidied after the chain and set in the manifest by `scripts/patch_texts.py` from those functions, not by another v3
+  run); the landmark's "how"; a new "On this model" read-out on the ganglion's card (`src/ui/skullbase-atlas.ts`
+  `measured()`); the Sources paragraph (`src/ui/skullbase-pages.ts` `trigeminalRule()`, from the fit report); the
+  percutaneous view's summary, "Not shown", "How the needle is drawn" and Sources paragraph; README.
+- **Tests**: `npx tsc --noEmit -p .` clean; eslint 0 errors (799 warnings, none new); vitest 644 of 644 (one new:
+  `tests/unit/trigeminal.test.ts` ties the percutaneous texts' numbers to the build and checks the needle against the
+  CT; `tests/unit/skullbase.test.ts`'s trigeminal test follows the new rule: size, horns, clearances, residuals ≤ 6.5,
+  the landmark); Playwright 249 of 249 with `CI=1` (one new in `tests/e2e/audit-fixes.spec.ts`: the ganglion's card, the
+  Sources page, the needle's texts). No assertion was weakened; `expect(n3.outerBelowCrossingMm).toBe(40)` became 30.
+- **Seen**: `.claude/ganglion-fix/shots/before/` and `shots/after/` (the same 15 views, and after only: each ganglion
+  level from behind and from the side, in the cavernous view from the side, the percutaneous view from the side and from
+  the front). From above the ganglion reads as a short crescent with the three divisions leaving its margin and the
+  root running back; from the side and from behind it stands steeply.
+- **MacBook baselines to retake**: the skullv3 views that show the nerves, the bones near the sinus or the cavernous
+  sinus (floor, nerves, temporal, cavernous, endonasal, Kawase, subtemporal, pterional and the other approaches' bone
+  copies), both trigeminal views (the percutaneous one has no baseline yet), the tonsillar herniation view, and the
+  vascular section's venous and fistula views.
+- **Left open**: the seat (the bound, the steep stand); the left fit's shallow minimum and V2's +6.1 mm; the shaft drawn
+  wider than its room; the left root's join over the apex's front margin, 4 mm from the porus; IV and VI touching the
+  ganglion's medial horn; the foramen ovale's landmark off the drawn V3 by up to 1.3 mm; the tentorium's porus not
+  refrozen (left gap 3.11 mm); the fistula views' timing changes, which follow from the sinuses and were not examined
+  further.
+
 ## The C1 and C2 nerve roots in the craniocervical junction view (desktop, 2026-12-02)
 
 Branch `feat/spine-ccj-roots` (off `feat/spine-c1-c2-roots` at d666bc7), **nothing committed, not pushed**. The second
