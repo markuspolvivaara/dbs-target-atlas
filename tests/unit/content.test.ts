@@ -5,8 +5,8 @@ import { CONTENT_REFERENCE_IDS } from '../../src/data/references';
 import { IMAGING_ASIDE } from '../../src/data/imaging';
 import { rows, words, signed, validate, fmt, CALC_NOTE, CALC_LEDE } from '../../src/data/calculator';
 import { loadSource } from './source';
-import { EPILEPSY_INDICATION, EPILEPSY_REFERENCES } from '../../src/data/epilepsy';
-import { ADDITION_REFERENCES } from '../../src/data/additions';
+import { EPILEPSY_DESCRIPTIONS, EPILEPSY_INDICATION, EPILEPSY_REFERENCES } from '../../src/data/epilepsy';
+import { ADDITION_DESCRIPTIONS, ADDITION_REFERENCES } from '../../src/data/additions';
 import { SIDE_EFFECTS } from '../../src/data/sideeffects';
 import { boxHeight, CIRCUITS, CIRCUITS_FOR } from '../../src/data/circuits';
 import { REGULATORY, REGULATORY_CHECKED } from '../../src/data/regulatory';
@@ -27,21 +27,33 @@ describe('schema', () => {
 
 describe('references resolve', () => {
   const ids = new Set(CONTENT.references.map((r) => r.id));
+  // every place the section cites a reference by its id
+  const used = () => [
+    ...CONTENT.indications.flatMap((i) => [...i.evidence.flatMap((e) => e.refIds), ...i.caveatRefIds]),
+    ...CONTENT.symptoms.flatMap((s) => [...s.evidence.flatMap((e) => e.refIds), ...s.noteRefIds]),
+    ...CONTENT.targets.flatMap((t) => [t.refId, ...t.moreRefIds]),
+    ...CONTENT.structures.flatMap((s) => s.refIds),
+    ...CONTENT.imaging.flatMap((m) => m.refIds),
+    ...IMAGING_ASIDE.flatMap((a) => a.refIds),
+    ...CALC_NOTE.preRefs, ...CALC_NOTE.midRefs,
+    ...MANIFEST.structures.flatMap((s) => s.refIds),
+    ...Object.values(SIDE_EFFECTS).flatMap((t) => [...t.items.flatMap((x) => x.refIds), ...(t.note?.refIds ?? [])]),
+    ...Object.values(CIRCUITS).flatMap((c) => c.text.flatMap((t) => t.refIds)),
+    ...Object.values(REGULATORY).flatMap((r) => [...r.rows.flatMap((x) => [...x.usRefIds, ...x.euRefIds]), ...(r.note?.refIds ?? [])]),
+    ...Object.values(ADDITION_DESCRIPTIONS).flatMap((d) => d.refIds),
+    ...Object.values(EPILEPSY_DESCRIPTIONS).flatMap((d) => d.refIds),
+  ];
   it('every refId used anywhere resolves', () => {
-    const used = [
-      ...CONTENT.indications.flatMap((i) => [...i.evidence.flatMap((e) => e.refIds), ...i.caveatRefIds]),
-      ...CONTENT.symptoms.flatMap((s) => [...s.evidence.flatMap((e) => e.refIds), ...s.noteRefIds]),
-      ...CONTENT.targets.flatMap((t) => [t.refId, ...t.moreRefIds]),
-      ...CONTENT.structures.flatMap((s) => s.refIds),
-      ...CONTENT.imaging.flatMap((m) => m.refIds),
-      ...IMAGING_ASIDE.flatMap((a) => a.refIds),
-      ...CALC_NOTE.preRefs, ...CALC_NOTE.midRefs,
-      ...MANIFEST.structures.flatMap((s) => s.refIds),
-      ...Object.values(SIDE_EFFECTS).flatMap((t) => [...t.items.flatMap((x) => x.refIds), ...(t.note?.refIds ?? [])]),
-      ...Object.values(CIRCUITS).flatMap((c) => c.text.flatMap((t) => t.refIds)),
-      ...Object.values(REGULATORY).flatMap((r) => [...r.rows.flatMap((x) => [...x.usRefIds, ...x.euRefIds]), ...(r.note?.refIds ?? [])]),
-    ];
-    expect(used.filter((r) => !ids.has(r))).toEqual([]);
+    expect(used().filter((r) => !ids.has(r))).toEqual([]);
+  });
+  // The Sources page lists only references something cites: on 6 December 2026 the owner removed five that the
+  // original teaching page had listed and nothing on the site cited (review of 30 November, R1 point 10). The one
+  // kind listed without a citation is "Atlases and datasets": the sources the section's geometry is built from
+  // (audit A-016), named by the manifest's datasets, not by a card.
+  it('every reference is cited by something, apart from the atlases and datasets the geometry is built from', () => {
+    const cited = new Set(used());
+    const uncited = CONTENT.references.filter((r) => r.topic !== 'atlas' && !cited.has(r.id)).map((r) => r.id);
+    expect(uncited).toEqual([]);
   });
 });
 
@@ -170,10 +182,13 @@ describe('stimulation side effects', () => {
 describe('ported verbatim from the attached dbs-targets.html', () => {
   it('keeps every reference and its topic; each citation rebuilt from its record, linked by DOI (audit A-015)', () => {
     const keys = Object.keys(src.R);
-    expect(CONTENT_REFERENCE_IDS.sort()).toEqual([...keys].sort());
+    // (all of them, less the five nothing on the site cited, removed by the owner on 6 December 2026)
+    const REMOVED_UNCITED = ['meta2014', 'williams2014', 'brainsci2025', 'fmri2026', 'bmjno'];
+    expect(REMOVED_UNCITED.every((k) => keys.includes(k))).toBe(true);
+    expect(CONTENT_REFERENCE_IDS.sort()).toEqual(keys.filter((k) => !REMOVED_UNCITED.includes(k)).sort());
     // (no record with a DOI: meeting abstracts on the congress site, the FDA approval, the trial registration, slides)
     const NO_DOI = new Set(['mds2024', 'sid', 'fda2025', 'nct', 'calgary']);
-    for (const k of keys) {
+    for (const k of keys.filter((k) => !REMOVED_UNCITED.includes(k))) {
       const r = CONTENT.references.find((x) => x.id === k)!;
       expect(r.topic, k).toBe(src.R[k].g);
       if (NO_DOI.has(k)) { expect(r.citation, k).not.toMatch(/doi:/); continue; }
@@ -184,10 +199,10 @@ describe('ported verbatim from the attached dbs-targets.html', () => {
       expect(r.citation, k).toMatch(/^[A-ZÀ-ža-z' -]+ [A-Z]{1,3}[,.]/);
       expect(r.citation, k).toMatch(/(19|20)\d\d/);
     }
-    // the two that had pointed to other papers, and the meeting abstract a claim had rested on (A-004)
+    // the two that had pointed to other papers (the meeting abstract a claim had rested on, A-004, was removed on
+    // 6 December 2026 with four other references nothing cited)
     expect(CONTENT.references.find((x) => x.id === 'barbe2018')!.citation).toMatch(/^Barbe MT.*randomized, double-blind, crossover trial/);
     expect(CONTENT.references.find((x) => x.id === 'barrow')!.citation).toMatch(/^Wakim AA/);
-    expect(CONTENT.references.find((x) => x.id === 'meta2014')!.citation).toMatch(/Meeting abstract/);
   });
   it('lists only the datasets this section is built from (audit A-016)', () => {
     const atlas = CONTENT.references.filter((r) => r.topic === 'atlas').map((r) => r.id);
