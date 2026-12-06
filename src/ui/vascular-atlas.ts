@@ -10,6 +10,7 @@ import type { VaState } from '../vascular/state';
 import { Viewer, type PickInfo } from '../viewer/Viewer';
 import { announce, h, pointAt } from './h';
 import { legendBox } from './legendbox';
+import type { LegendGroup } from './textview';
 import { citationPanel } from './citations';
 import { figureControl } from './figure';
 import { tech } from './fold';
@@ -386,9 +387,14 @@ export class VascularAtlasPage {
     keepFocus(this.legend, () => this.drawLegend());
   }
 
+  /** the legend's rows that stand for several structures, as drawn last (the text version of the view is grouped by them) */
+  private lgGroups: LegendGroup[] = [];
+  legendGroups(): LegendGroup[] { return this.lgGroups; }
+
   private drawLegend(): void {
     const p = this.viewer.currentPlan();
     clear(this.legend);
+    this.lgGroups = [];
     if (!p) return;
     const hidden = new Set(this.s.hidden);
     const row = (cls: string, token: string, text: string, ids: string[]) => {
@@ -408,6 +414,7 @@ export class VascularAtlasPage {
     if (ven.length) this.legend.append(row('solid', 'sbVein', `Veins and sinuses (${ven.length})`, ven));
     if (brain.length) this.legend.append(row('patch', 'sbBrain', `Brain, fitted (${brain.length}, see-through)`, brain));
     if (bone.length) this.legend.append(row('patch', 'sbBone', `Bones (${bone.length})`, bone));
+    for (const [title, ids] of [['Arteries', art], ['Veins and sinuses', ven], ['Brain, fitted (see-through)', brain], ['Bones', bone]] as const) if (ids.length) this.lgGroups.push({ title, ids });
   }
 
   private placeLabels(): void {

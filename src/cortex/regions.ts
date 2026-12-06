@@ -2,6 +2,7 @@ import wmManifestJson from '../data/generated/wm-manifest.json';
 import { WmManifestSchema, type CameraPreset, type ManifestStructure } from '../data/schema';
 import type { Hemi } from '../state';
 import type { Claim } from './syndromes';
+import type { DominanceKind } from './dominance';
 
 /**
  * Surgical regions (module plan, Part A, addition 2: glioma surgery and eloquent cortex): for a region where gliomas
@@ -20,6 +21,9 @@ export interface SurgicalRegion {
   name: string;
   /** the hemisphere drawn (the dominant-side regions: the left) */
   side: Hemi;
+  /** the kind of hemispheric dominance its side rests on (cortex/dominance.ts): every region is drawn on the left as
+   * the language-dominant hemisphere, and its card says so under its heading, with how often that holds */
+  dominance?: DominanceKind;
   /** the cortex view it belongs to ('insular' cuts the opercula away) */
   view: 'lateral' | 'medial' | 'basal' | 'insular';
   camera: CameraPreset;
@@ -103,7 +107,7 @@ export const REG_REFS: Record<string, { citation: string; url: string; short?: s
 
 export const REGIONS: SurgicalRegion[] = [
   {
-    id: 'sma', name: 'Supplementary motor area', side: 'L', view: 'medial', camera: 'medial',
+    id: 'sma', name: 'Supplementary motor area', side: 'L', dominance: 'language', view: 'medial', camera: 'medial',
     labels: [],
     fns: [
       { id: 'ctx_fn_sma', why: 'the SMA proper, at the back of the superior frontal gyrus; its resection can give the SMA syndrome, akinesia of the opposite side with possible mutism on the language-dominant side', refIds: ['potgieser2014', 'rech2023'] },
@@ -149,7 +153,7 @@ export const REGIONS: SurgicalRegion[] = [
     ],
   },
   {
-    id: 'insula', name: 'Insula', side: 'L', view: 'insular', camera: 'lateral',
+    id: 'insula', name: 'Insula', side: 'L', dominance: 'language', view: 'insular', camera: 'lateral',
     labels: [
       { id: 'ctx_g_insular_short', why: 'the anterior insula, made of three short gyri in front of the central insular sulcus; in five epilepsy patients, depth-electrode stimulation gave no reproducible response from its front part, ahead of the precentral insular sulcus (0 of 10 contacts)', refIds: ['przybylowski2021', 'stephani2011'] },
       { id: 'ctx_g_ins_lg_and_s_cent_ins', why: 'the posterior insula, two long gyri behind the central insular sulcus; in five epilepsy patients, depth-electrode stimulation gave somatosensory responses only from its hindmost part, behind the postcentral insular sulcus, and its deep part is described as very close to the posterior limb of the internal capsule', refIds: ['przybylowski2021', 'stephani2011', 'duffau2021'] },
@@ -196,7 +200,7 @@ export const REGIONS: SurgicalRegion[] = [
     ],
   },
   {
-    id: 'operculum', name: 'Dominant frontal operculum', side: 'L', view: 'lateral', camera: 'lateral',
+    id: 'operculum', name: 'Dominant frontal operculum', side: 'L', dominance: 'language', view: 'lateral', camera: 'lateral',
     labels: [],
     fns: [
       { id: 'ctx_fn_broca', why: 'Broca’s area, the pars opercularis and pars triangularis: the largest speech arrest cluster in a pooled stimulation map reached into its pars opercularis, and frontal naming (anomia) sites peaked in its pars triangularis; in one opercular glioma series, 15 of the 37 patients whose tumour involved the pars opercularis (40.5%) had a language deficit straight after surgery', refIds: ['andrews2023', 'lu2021', 'rolston2015'] },
@@ -243,7 +247,7 @@ export const REGIONS: SurgicalRegion[] = [
     ],
   },
   {
-    id: 'temporal', name: 'Dominant temporal lobe', side: 'L', view: 'lateral', camera: 'lateral',
+    id: 'temporal', name: 'Dominant temporal lobe', side: 'L', dominance: 'language', view: 'lateral', camera: 'lateral',
     labels: [
       { id: 'ctx_pole_temporal', why: 'the temporal pole: a glioblastoma trial protocol’s dominant-side lobectomy reaches 4.0 cm from it, measured dorsally along the Sylvian fissure; in left temporal epilepsy surgery, removing the first ~4 cm was not tied to decline in naming pictures of common objects, and naming of people was not tested', refIds: ['schneider2025', 'binder2020'] },
       { id: 'ctx_g_temp_sup_lateral', why: 'the posterior superior temporal gyrus, where the left-hemisphere map of stimulation-induced anomia peaked; on the dominant side, Spencer’s modified lobectomy for epilepsy limited removal of this gyrus to 3 cm, as part of a smaller temporal pole resection', refIds: ['lu2021', 'winston2013'] },
@@ -291,7 +295,7 @@ export const REGIONS: SurgicalRegion[] = [
     ],
   },
   {
-    id: 'parietal', name: 'Parietal lobe', side: 'L', view: 'lateral', camera: 'lateral',
+    id: 'parietal', name: 'Parietal lobe', side: 'L', dominance: 'language', view: 'lateral', camera: 'lateral',
     labels: [
       { id: 'ctx_g_pariet_inf_supramar', why: 'the supramarginal gyrus (zone 1): on the dominant side mapped with naming and reading, and an anatomy study ties tumours here closely to permanent language deficits; on the right, pooled stimulation sites for spatial perception include it and the white matter beneath', refIds: ['dziedzic2021', 'alexandratou2025'] },
       { id: 'ctx_g_pariet_inf_angular', why: 'the angular gyrus (zone 3): an anatomy study ties tumours here closely to permanent visual deficits and describes testing finger recognition, writing and calculation in the posterior inferior parietal lobule to avoid a Gerstmann syndrome, typically tied to this gyrus; on the right, stimulating it caused a rightward line-bisection error, a sign of left neglect, in one of five patients', refIds: ['dziedzic2021', 'vallar2014'] },

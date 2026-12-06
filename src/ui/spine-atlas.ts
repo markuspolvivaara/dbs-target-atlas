@@ -20,6 +20,7 @@ import type { SpineState } from '../spine/state';
 import { Viewer, type PickInfo } from '../viewer/Viewer';
 import { announce, h, pointAt } from './h';
 import { legendBox } from './legendbox';
+import type { LegendGroup } from './textview';
 import { citationPanel } from './citations';
 import { figureControl } from './figure';
 import { tech } from './fold';
@@ -931,15 +932,21 @@ export class SpineAtlasPage {
     keepFocus(this.legend, () => this.drawLegend());
   }
 
+  /** the legend's rows that stand for several structures, as drawn last (the text version of the view is grouped by them) */
+  private lgGroups: LegendGroup[] = [];
+  legendGroups(): LegendGroup[] { return this.lgGroups; }
+
   private drawLegend(): void {
     const p = this.viewer.currentPlan();
     clear(this.legend);
+    this.lgGroups = [];
     if (!p) return;
     const isOff = offTest(this.s);
     const shown = [...p.looks].filter(([, l]) => l !== 'hidden' && l !== 'ghost').map(([id]) => id);
     for (const [, label, cats] of GROUPS) {
       const ids = shown.filter((id) => cats.includes(SP.get(id)?.category ?? ''));
       if (!ids.length) continue;
+      this.lgGroups.push({ title: label, ids });
       const off = ids.every(isOff);
       this.legend.append(h('li', { class: off ? 'off' : '' },
         h('button', {

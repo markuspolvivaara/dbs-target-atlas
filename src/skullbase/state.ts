@@ -4,6 +4,8 @@ import type { ViewState } from '../viewer/scene';
 import { decodeOpacity, encodeOpacity } from '../viewer/scene';
 import { decodeCamera, decodeMeasure, encodeMeasure, decodeHemi, decodeHidden, decodeLayers, encodeCamera, encodeHemi, encodeHidden, encodeLayers, hashOf, r1, readHash } from '../viewlink';
 import { combinedCut, DEFAULT_GROUP, SB_GROUP, selIn, viewGroup } from './groups';
+import { SB_MODEL } from './model';
+import { TOUR, type Tour, type TourStep } from './tours';
 import { defaultLabels, labelsFrom, labelsParam } from '../labels';
 
 export type SkullPage = 'atlas' | 'grading' | 'sources' | 'credits';
@@ -99,6 +101,25 @@ export function encodeSkull(s: SkullState): string {
   return hashOf(s.page, p);
 }
 
+/** The view a tour's step is shown in: its link's (the default view for a link that names none). */
+const stepGroup = (step: TourStep): string => SB_GROUP.get(new URLSearchParams(step.link).get('g') ?? '')?.id ?? DEFAULT_GROUP;
+
+/** A tour's step n (1 = the first) as a view: the whole view its link holds, as the link opens it, with the tour kept.
+ * Nothing of the view before it stays (a measurement, a structure's own opacity: a link without them has none). */
+export function stepState(tour: Tour, n: number): SkullState | null {
+  const step = tour.steps[n - 1];
+  return step ? { ...decodeSkull(`#/atlas?${step.link}`), page: 'atlas', tour: tour.id, ts: n } : null;
+}
+
+/** The tour and step a view may keep: a tour this model has (its views are the default model's), at one of its steps,
+ * and shown in that step's own view. Choosing another view leaves the tour: its step's card stood over the other view
+ * (the review of 2026-11-30, R1-4). */
+export function settleTour(s: SkullState): void {
+  const tour = s.tour ? TOUR.get(s.tour) : undefined;
+  const n = tour ? Math.min(Math.max(1, Math.round(s.ts)), tour.steps.length) : 1;
+  if (!tour || tour.model !== SB_MODEL || stepGroup(tour.steps[n - 1]) !== s.grp) { s.tour = null; s.ts = 1; } else s.ts = n;
+}
+
 /** Decode a hash; settings a link leaves out come from its group's defaults. */
 export function decodeSkull(hash: string): SkullState {
   const s = defaultSkullState();
@@ -114,6 +135,11 @@ export function decodeSkull(hash: string): SkullState {
   { const fr = p.get('fr'); s.from = fr && /^[a-z0-9_]+$/.test(fr) ? fr : null; }
   { const t = p.get('tour'); s.tour = t && /^[a-z0-9_-]+$/.test(t) ? t : null; }
   { const n = parseInt(p.get('ts') ?? '', 10); s.ts = Number.isFinite(n) && n >= 1 ? n : 1; }
+  // a tour's step is shown in its own view (settleTour): a link that names a step and no view of its own opens the
+  // step's (a bare `tour=pterional&ts=3` opened the default view under the third step's card). A link's own view is
+  // kept: the step's with what the reader changed in it, or another view, which leaves the tour
+  const tour = s.tour ? TOUR.get(s.tour) : undefined;
+  if (tour && tour.model === SB_MODEL && !p.has('g')) return { ...stepState(tour, Math.min(s.ts, tour.steps.length))!, page };
   decodeHemi(p, s);
   decodeCamera(p, s, SKULL_PRESETS);
   decodeLayers(p, s.layers, LAYER_CODES);

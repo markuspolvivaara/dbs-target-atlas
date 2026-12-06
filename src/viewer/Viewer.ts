@@ -1573,6 +1573,10 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   /** The structures and markers this viewer can draw (names, for the text version of the view). */
   catalogue(): Catalog { return this.cat; }
 
+  /** How many structures are on their way now (the text version of the view says so, and is completed once preload()
+   * resolves). */
+  loadingNow(): number { return this.loadingCount; }
+
   /** The structures drawn now (any of their halves visible): what "Show only this" hides but one of. */
   shownIds(): string[] {
     const items = [...this.items.values()].filter((it) => Object.values(it.nodes).some((n) => n?.visible)).map((it) => it.meta.id);

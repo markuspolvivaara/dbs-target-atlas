@@ -7,7 +7,7 @@ import { bindHelp, viewHelp } from './help';
 import { lostFromLink, showLinkNote } from './linknote';
 import { disclaimerNote, siteHeader } from './shell';
 import { bootFailed } from './stage';
-import { textGroups, textViewContent } from './textview';
+import { TEXT_COMPLETE, TEXT_LOADING, textGroups, textViewContent, type LegendGroup } from './textview';
 import { applyTheme, injectPaletteCss, paletteFor, storeTheme, storedTheme, VIEWER, type ThemePref } from './theme';
 
 /**
@@ -37,9 +37,12 @@ export interface SectionPage<S> {
 /** What the frame uses of a section's atlas page. */
 export interface SectionAtlas<S> {
   el: HTMLElement;
-  viewer: Pick<Viewer, 'renderer' | 'setTheme' | 'handleKey' | 'preload' | 'currentPlan' | 'catalogue' | 'shownIds'>;
+  viewer: Pick<Viewer, 'renderer' | 'setTheme' | 'handleKey' | 'preload' | 'currentPlan' | 'catalogue' | 'shownIds' | 'loadingNow'>;
   render(s: S, opts: { camera: boolean }): void;
   onShow(): void;
+  /** the legend's rows that stand for several structures, as drawn last: the text version of the view is grouped by
+   * them (left out: a legend that lists its structures one by one) */
+  legendGroups?(): LegendGroup[];
   /** the section's own keys; true when the key was used */
   handleKey(e: KeyboardEvent): boolean;
 }
@@ -113,12 +116,33 @@ export function bootSection<P extends string, S extends ViewState & { page: P },
   new ResizeObserver(() => document.documentElement.style.setProperty('--disc-h', `${disclaimer.offsetHeight}px`)).observe(disclaimer);
   // the text version of the 3D view (the audit's UI-20): filled from the view each time it is opened
   const textBody = h('div', { class: 'textview-body' });
+  // (said while structures are still on their way and when the list has been completed: a live region inside the dialog,
+  // as what lies outside an open one is not read out)
+  const textStatus = h('p', { class: 'textview-note textview-status', role: 'status', hidden: true });
   const textDialog = h('dialog', { class: 'textview', 'aria-labelledby': 'textview-title' },
     textBody, h('form', { method: 'dialog' }, h('button', { class: 'btn' }, 'Close'))) as HTMLDialogElement;
-  const openText = () => {
+  let textFill = 0;
+  /** Fill the dialog from the view. `again`: the same opening's list completed, its heading (which has the focus) and
+   * its status line kept. The list held only what had arrived when it was opened, and stayed so (the review's R1-3). */
+  const fillText = (again = false): void => {
     const v = atlas.viewer, p = v.currentPlan();
-    textBody.replaceChildren(...textViewContent(p?.title ?? cfg.section.name,
-      p ? textGroups(p, v.catalogue(), new Set(v.shownIds()), cfg.define?.bind(cfg)) : []));
+    const legend = atlas.legendGroups?.() ?? [];
+    const groups = p ? textGroups(p, v.catalogue(), new Set(v.shownIds()), cfg.define?.bind(cfg), legend) : [];
+    // (grouped as the legend when one of its groups holds something of the view)
+    const [heading, ...rest] = textViewContent(p?.title ?? cfg.section.name, groups, groups.some((x) => legend.some((l) => l.title === x.title)));
+    if (again) { while (textStatus.nextSibling) textStatus.nextSibling.remove(); textBody.append(...rest); }
+    else textBody.replaceChildren(heading, textStatus, ...rest);
+    const loading = v.loadingNow() > 0;
+    textStatus.textContent = loading ? TEXT_LOADING : again ? TEXT_COMPLETE : '';
+    textStatus.hidden = !textStatus.textContent;
+    if (!loading) return;
+    // (after the page's own work on the arrival: the legend, whose groups the list follows, is drawn then)
+    const fill = ++textFill;
+    void v.preload().then(() => setTimeout(() => { if (textDialog.open && fill === textFill) fillText(true); }, 0));
+  };
+  const openText = () => {
+    textFill++;
+    fillText();
     if (!textDialog.open) textDialog.showModal();
     textDialog.querySelector<HTMLElement>('h2')?.focus();
   };
@@ -199,7 +223,9 @@ export function bootSection<P extends string, S extends ViewState & { page: P },
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (t.closest('input, select, textarea, [contenteditable]')) return;
     if (e.key === '?') { help.open ? help.close() : help.showModal(); e.preventDefault(); return; }
-    if (state.page !== 'atlas' || help.open) return;
+    // (a dialog over the page takes the keys: with the text version open the arrows, Escape and the section's letters
+    // acted on the view behind it)
+    if (state.page !== 'atlas' || help.open || textDialog.open) return;
     // the section's own keys first; then, with the 3D view in focus, the viewer's (arrows turn it, + and - zoom)
     if (atlas.handleKey(e) || (document.activeElement === atlas.viewer.renderer.domElement && atlas.viewer.handleKey(e))) e.preventDefault();
   });

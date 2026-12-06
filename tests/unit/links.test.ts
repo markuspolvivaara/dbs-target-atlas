@@ -116,4 +116,12 @@ describe('what a link named that the section does not have (P1-24)', async () =>
     expect(lostFromLink('#/atlas?g=pterional&sel=sb_vomer', { page: 'atlas', grp: 'pterional', sel: 'sb_vomer' }, { g: 'grp', sel: 'sel' })).toEqual([]);
     expect(lostFromLink('', { page: 'atlas' }, { g: 'grp' })).toEqual([]);
   });
+  // the review of 2026-11-30, R1-11: a link's landmark for the read-out (`fr=`) that the section does not have was
+  // dropped without a word
+  it('names the landmark a link wanted the read-out measured from, when the section does not have it', () => {
+    const fields = { g: 'grp', sel: 'sel', fr: 'from' };
+    expect(lostFromLink('#/atlas?g=floor&fr=lm_nothing_here', { page: 'atlas', grp: 'floor', sel: null, from: null }, fields)).toEqual(['the landmark “lm_nothing_here”']);
+    expect(lostFromLink('#/atlas?g=floor&fr=lm_bregma', { page: 'atlas', grp: 'floor', sel: null, from: 'lm_bregma' }, fields)).toEqual([]);
+    expect(lostFromLink('#/atlas?g=floor', { page: 'atlas', grp: 'floor', sel: null, from: null }, fields)).toEqual([]);
+  });
 });

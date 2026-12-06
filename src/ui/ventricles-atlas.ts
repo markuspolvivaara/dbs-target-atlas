@@ -11,6 +11,7 @@ import { Viewer, type EndoscopeConfig, type PickInfo } from '../viewer/Viewer';
 import { ENDO_FOV_DEG, FLOOR_LAMBDA_MM } from '../viewer/endoscope';
 import { announce, h, pointAt } from './h';
 import { legendBox } from './legendbox';
+import type { LegendGroup } from './textview';
 import { citationPanel } from './citations';
 import { figureControl } from './figure';
 import { tech } from './fold';
@@ -697,9 +698,14 @@ export class VentriclesAtlasPage {
     keepFocus(this.legend, () => this.drawLegend());
   }
 
+  /** the legend's rows that stand for several structures, as drawn last (the text version of the view is grouped by them) */
+  private lgGroups: LegendGroup[] = [];
+  legendGroups(): LegendGroup[] { return this.lgGroups; }
+
   private drawLegend(): void {
     const p = this.viewer.currentPlan();
     clear(this.legend);
+    this.lgGroups = [];
     if (!p) return;
     const hidden = new Set(this.s.hidden);
     const row = (cls: string, token: string, text: string, ids: string[]) => {
@@ -713,11 +719,11 @@ export class VentriclesAtlasPage {
     };
     for (const [id, l] of p.looks) if (l === 'primary') this.legend.append(row('solid', tokenOf(id), nameOf(id), [id]));
     const bones = [...p.looks].filter(([id, l]) => l !== 'hidden' && kindOf(id) === 'bone').map(([id]) => id);
-    if (bones.length) this.legend.append(row('patch', 'sbBone', `Bones (${bones.length})`, bones));
+    if (bones.length) { this.legend.append(row('patch', 'sbBone', `Bones (${bones.length})`, bones)); this.lgGroups.push({ title: 'Bones', ids: bones }); }
     if (VE_GROUP.get(this.s.grp)?.catheter) this.legend.append(row('solid', 'electrode', 'Catheter', []));
     if (VE_GROUP.get(this.s.grp)?.endoscope) this.legend.append(row('solid', 'electrode', 'Endoscope', []));
     const ctx = [...p.looks].filter(([, l]) => l === 'context').map(([id]) => id);
-    if (ctx.length) this.legend.append(row('patch', 'sbCsf', `Ventricles (${ctx.length}, see-through)`, ctx));
+    if (ctx.length) { this.legend.append(row('patch', 'sbCsf', `Ventricles (${ctx.length}, see-through)`, ctx)); this.lgGroups.push({ title: 'Ventricles (see-through)', ids: ctx }); }
   }
 
   private placeLabels(): void {

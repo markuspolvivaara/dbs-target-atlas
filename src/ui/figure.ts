@@ -208,6 +208,13 @@ export function captionText(credits: { items: { source: string; licence: string 
   return { title, lines };
 }
 
+/** A legend row's words for the saved image: its name, without its controls' text. The row's whole text was printed,
+ * and a group's fold button (the skull base's nerves and arteries) put its arrow after the name: "Nerves (12)▸" (the
+ * review of 2026-11-30, R1-8). A row without a name element (a note) is its own text. */
+export function legendRowText(li: { querySelector(sel: string): { textContent: string | null } | null; textContent: string | null }): string {
+  return ((li.querySelector('.lg-text, .lg-item') ?? li).textContent ?? '').replace(/\s+/g, ' ').trim();
+}
+
 /** The figure: the view drawn at the chosen size, with what the reader chose on it, beside it and under it. */
 export function composeFigure(parts: FigureParts, prefs: FigurePrefs): HTMLCanvasElement | null {
   const viewCanvas = parts.stage.querySelector('canvas')!;
@@ -225,7 +232,7 @@ export function composeFigure(parts: FigureParts, prefs: FigurePrefs): HTMLCanva
   const legFont = `${Math.round(12.5 * k)}px ${FONT}`;
   probe.font = legFont;
   const rowText = rows.map((li) => {
-    const lines = wrap(probe, (li.textContent ?? '').replace(/\s+/g, ' ').trim(), legendW - pad * 2 - 30 * k);
+    const lines = wrap(probe, legendRowText(li), legendW - pad * 2 - 30 * k);
     return lines.length > 2 ? [lines[0], `${lines[1]}…`] : lines;
   });
   const lineL = Math.round(16 * k), rowGap = Math.round(6 * k);

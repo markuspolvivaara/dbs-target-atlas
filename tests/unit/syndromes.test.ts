@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { crossCheckCtx, CTX_REFS, FUNCTIONS, LABEL, LABELS } from '../../src/cortex';
 import { cortexPlan, viewLabels } from '../../src/cortex/scene';
-import { decodeCortex, defaultCortexState, encodeCortex } from '../../src/cortex/state';
+import { decodeCortex, defaultCortexState, encodeCortex, fixedSide, synOpens } from '../../src/cortex/state';
 import { SYN_GROUPS, SYN_REFS, SYNDROME, SYNDROMES } from '../../src/cortex/syndromes';
 import { TOPICS } from '../../src/tracts/content';
 
@@ -74,5 +74,38 @@ describe('cortex syndromes', () => {
     expect(decodeCortex('#/atlas?v=lateral&syn=nonsense').syn).toBeNull();
     const both = decodeCortex(`#/atlas?v=lateral&f=language&syn=${id}`);
     expect([both.syn, both.fn]).toEqual([id, null]);
+  });
+
+  // the review of 2026-11-30, F2: `syn=neglect` alone opened both hemispheres from the left, and Right or Both coloured a
+  // left-sided syndrome's labels on the right under a card saying "On the left hemisphere"
+  it('a bare link opens a syndrome as its chip does: its view, side and camera; a one-sided syndrome holds its side', () => {
+    expect(decodeCortex('#/atlas?syn=neglect')).toMatchObject({ syn: 'neglect', hemi: 'R', view: 'lateral' });
+    expect(decodeCortex('#/atlas?syn=broca')).toMatchObject({ syn: 'broca', hemi: 'L', view: 'lateral' });
+    for (const sy of SYNDROMES) {
+      const s = decodeCortex(`#/atlas?syn=${sy.id}`);
+      const o = synOpens(sy);
+      expect([s.view, s.hemi], sy.id).toEqual([o.view, o.hemi]);
+      expect(o.view, sy.id).toBe(sy.camera === 'medial' ? 'medial' : sy.camera === 'inferior' ? 'basal' : 'lateral');
+      // (a link without a camera, and Reset view, use the plan's: the syndrome's own)
+      expect(s.cam.preset, sy.id).toBeNull();
+      expect(cortexPlan(s).camera, sy.id).toBe(sy.camera);
+      if (sy.side === 'both') {
+        // both or either side: the side is free (from the medial camera, which shows one hemisphere, the left opens)
+        expect(o.hemi, sy.id).toBe(sy.camera === 'medial' ? 'L' : 'both');
+        expect(fixedSide(s), sy.id).toBeNull();
+        expect(decodeCortex(`#/atlas?syn=${sy.id}&h=R`).hemi, sy.id).toBe('R');
+      } else {
+        expect([o.hemi, fixedSide(s)], sy.id).toEqual([sy.side, sy.side]);
+        for (const hm of ['L', 'R', 'B']) expect(decodeCortex(`#/atlas?syn=${sy.id}&h=${hm}`).hemi, `${sy.id} h=${hm}`).toBe(sy.side);
+      }
+      // a link's own view is kept
+      expect(decodeCortex(`#/atlas?v=basal&syn=${sy.id}`).view, sy.id).toBe('basal');
+    }
+    // both kinds of side are in the set, and nothing is held without a syndrome or region
+    expect(new Set(SYNDROMES.map((x) => x.side))).toEqual(new Set(['L', 'R', 'both']));
+    expect(fixedSide(defaultCortexState())).toBeNull();
+    expect(decodeCortex('#/atlas?v=lateral&h=R').hemi).toBe('R');
+    // (a region, which wins over a syndrome in a link, gives the side)
+    expect(decodeCortex('#/atlas?syn=neglect&r=operculum')).toMatchObject({ syn: null, region: 'operculum', hemi: 'L' });
   });
 });

@@ -56,6 +56,31 @@ export function doiOf(r: Pick<AnyReference, 'url' | 'citation'>): string | null 
   return m ? m[0].replace(/[.,;)]+$/, '').toLowerCase() : null;
 }
 
+/** A reference's PMID: its own field, else the one in a PubMed address (https://pubmed.ncbi.nlm.nih.gov/10815670/). */
+export function pmidOf(r: Pick<AnyReference, 'url' | 'pmid'>): string | null {
+  return r.pmid ?? /pubmed\.ncbi\.nlm\.nih\.gov\/(\d+)/i.exec(r.url)?.[1] ?? null;
+}
+
+/** A reference's PMCID ("PMC5089633"): its own field, else the one in a PMC or Europe PMC address. */
+export function pmcidOf(r: Pick<AnyReference, 'url' | 'pmcid'>): string | null {
+  return r.pmcid ?? /(?:pmc\.ncbi\.nlm\.nih\.gov|ncbi\.nlm\.nih\.gov\/pmc|europepmc\.org)\/.*?(PMC\d+)/i.exec(r.url)?.[1].toUpperCase() ?? null;
+}
+
+/**
+ * How the reference check looks a reference up (scripts/check-references.ts): by its PMID, else its DOI, else its
+ * PMCID, wherever the reference holds it (a field, its address or its citation); null for a reference with no
+ * identifier (guidelines, regulatory records, web pages), which is not looked up. `key` is the same for the same paper
+ * in several lists, so it is looked up once; `query` is the Europe PMC search. A PMID that stood only in a PubMed
+ * address was not seen, and the paper never looked up (Reich 2000: the review of 2026-11-30, R1-9).
+ */
+export function lookupOf(r: Pick<AnyReference, 'url' | 'citation' | 'pmid' | 'pmcid'>): { key: string; by: 'PMID' | 'DOI' | 'PMCID'; id: string; query: string } | null {
+  const pmid = pmidOf(r), doi = doiOf(r), pmcid = pmcidOf(r);
+  if (pmid) return { key: `pmid:${pmid}`, by: 'PMID', id: pmid, query: `EXT_ID:${pmid} AND SRC:MED` };
+  if (doi) return { key: `doi:${doi}`, by: 'DOI', id: doi, query: `DOI:"${doi}"` };
+  if (pmcid) return { key: `pmcid:${pmcid}`, by: 'PMCID', id: pmcid, query: `PMCID:${pmcid}` };
+  return null;
+}
+
 /**
  * The year a citation gives: the year that follows the journal's name ("… Neurosurg Rev. 2013;36(2)…"), else the first
  * four-digit year in it (19xx or 20xx). Not simply the first: a title can hold one ("… Revised 2019."), and so can a

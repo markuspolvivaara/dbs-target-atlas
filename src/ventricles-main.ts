@@ -24,7 +24,8 @@ bootSection({
   pageOf: (hash) => decodeVe(hash).page,
   encode: encodeVe,
   sanitize,
-  linkFields: { g: 'grp', sel: 'sel' },
+  // (fr: the landmark the read-out measures from)
+  linkFields: { g: 'grp', sel: 'sel', fr: 'from' },
   atlas: (update) => new VentriclesAtlasPage(update),
   pages: () => ({ sources: veSourcesPage(), credits: veCreditsPage() }),
   atlasTitle: (s) => (s.sel ? (VE.get(s.sel)?.name ?? LM.get(s.sel)?.name ?? '') : VE_GROUP.get(s.grp)!.name),

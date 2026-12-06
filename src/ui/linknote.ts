@@ -7,7 +7,7 @@ import { h } from './h';
  * or follows another link.
  */
 
-const WHAT: Record<string, string> = { i: 'indication', s: 'symptom', g: 'view', v: 'view', r: 'region', lv: 'level', sel: 'structure' };
+const WHAT: Record<string, string> = { i: 'indication', s: 'symptom', g: 'view', v: 'view', r: 'region', lv: 'level', sel: 'structure', fr: 'landmark' };
 
 /** What the link `hash` named that the state does not hold: its page, then each of `fields` (link key → state field). */
 export function lostFromLink(hash: string, state: object, fields: Record<string, string>): string[] {

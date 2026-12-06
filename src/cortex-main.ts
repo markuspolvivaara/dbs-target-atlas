@@ -4,7 +4,7 @@ import './styles.css';
 import { SECTIONS } from './brand';
 import { CTX, LABEL, shortName } from './cortex';
 import { VIEW, VIEWS } from './cortex/views';
-import { decodeCortex, encodeCortex, type CortexState } from './cortex/state';
+import { decodeCortex, encodeCortex, fixedSide, type CortexState } from './cortex/state';
 import { REGION, regionTract } from './cortex/regions';
 import { SYNDROME } from './cortex/syndromes';
 import { CortexAtlasPage } from './ui/cortex-atlas';
@@ -16,6 +16,8 @@ function sanitize(s: CortexState): CortexState {
   // (a selection is a label, or a tract the surgical region draws)
   if (s.sel && !CTX.has(s.sel) && !regionTract(s.region, s.sel)) s.sel = null;
   if (s.region) s.inflate = 0;
+  // (a one-sided region or syndrome is drawn on its side only: the review of 2026-11-30, F2)
+  s.hemi = fixedSide(s) ?? s.hemi;
   // (distances are measured on the pial surface: the inflated one has no Measure tool, so a link's measurement goes)
   if (s.inflate) delete s.measured;
   return s;

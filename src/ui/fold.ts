@@ -54,6 +54,8 @@ export const FOLD_KINDS = {
   'pedicles-measured': 'Pedicles (measured) and published values',
   'lateral-masses-measured': 'Lateral masses (measured)',
   'high-riding-measured': 'High-riding vertebral artery? (measured)',
+  // the figures behind a card's line (the cortex's syndrome and surgical-region cards)
+  dominance: 'Hemispheric dominance',
 } as const;
 export type FoldKind = keyof typeof FOLD_KINDS;
 

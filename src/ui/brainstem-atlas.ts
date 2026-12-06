@@ -11,6 +11,7 @@ import { SITE_ROOT } from '../brand';
 import { Viewer, type PickInfo } from '../viewer/Viewer';
 import { announce, h, pointAt } from './h';
 import { legendBox } from './legendbox';
+import type { LegendGroup } from './textview';
 import { citationPanel } from './citations';
 import { figureControl } from './figure';
 import { tech } from './fold';
@@ -391,9 +392,14 @@ export class BrainstemAtlasPage {
     keepFocus(this.legend, () => this.drawLegend());
   }
 
+  /** the legend's rows that stand for several structures, as drawn last (the text version of the view is grouped by them) */
+  private lgGroups: LegendGroup[] = [];
+  legendGroups(): LegendGroup[] { return this.lgGroups; }
+
   private drawLegend(): void {
     const p = this.viewer.currentPlan();
     clear(this.legend);
+    this.lgGroups = [];
     if (!p) return;
     const hidden = new Set(this.s.hidden);
     const shown = new Map<Kind, string[]>();
@@ -410,12 +416,13 @@ export class BrainstemAtlasPage {
         h('span', { class: `sw ${cls}` , style: `--c: var(--c-${token})` }), h('span', { class: 'lg-text' }, text));
     };
     const surf = [...p.looks].filter(([id, l]) => l !== 'hidden' && kindOf(id) === 'surface').map(([id]) => id);
-    if (surf.length && this.s.layers.cortex.on) this.legend.append(row('patch', 'bsSurface', 'Brainstem', surf));
+    if (surf.length && this.s.layers.cortex.on) { this.legend.append(row('patch', 'bsSurface', 'Brainstem', surf)); this.lgGroups.push({ title: 'Brainstem', ids: surf }); }
     for (const k of LIST_ORDER) {
       const ids = shown.get(k);
       if (!ids?.length) continue;
       if (k === 'tract' || k === 'dbs') { for (const id of ids) this.legend.append(row(k === 'tract' ? 'line' : 'solid', tokenOf(id), nameOf(id), [id])); continue; }
       this.legend.append(row(k === 'sez' || k === 'feature' || k === 'csf' ? 'patch' : 'solid', tokenOf(ids[0]), `${LIST_LABEL[k]} (${ids.length})`, ids));
+      this.lgGroups.push({ title: LIST_LABEL[k], ids });
     }
     if (this.s.hidden.length) this.legend.append(h('li', { class: 'lg-actions' }, h('button', { type: 'button', class: 'linklike', onclick: () => this.update((s) => { s.hidden = []; }) }, `Show all (${this.s.hidden.length} hidden)`)));
   }

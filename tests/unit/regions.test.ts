@@ -3,7 +3,7 @@ import wmManifestJson from '../../src/data/generated/wm-manifest.json';
 import { crossCheckCtx, CTX_REFS, FUNCTIONS, LABEL, LABELS, MEDIAL_WALL, shortName } from '../../src/cortex';
 import { REG_REFS, REGION, REGIONS, regionTract } from '../../src/cortex/regions';
 import { cortexPlan, cortexScene, REGION_SURFACE_OPACITY, REGION_TOKEN, viewLabels } from '../../src/cortex/scene';
-import { decodeCortex, defaultCortexState, encodeCortex } from '../../src/cortex/state';
+import { decodeCortex, defaultCortexState, encodeCortex, fixedSide } from '../../src/cortex/state';
 import { SYN_REFS, SYNDROMES } from '../../src/cortex/syndromes';
 
 // the module plan's addition 2: surgical regions for glioma surgery (src/cortex/regions.ts)
@@ -88,8 +88,12 @@ describe('cortex surgical regions', () => {
     expect(decodeCortex('#/atlas?v=lateral&r=nonsense').region).toBeNull();
     const both = decodeCortex(`#/atlas?f=language&syn=neglect&lobe=frontal&inf=1&r=${r.id}`);
     expect([both.region, both.syn, both.fn, both.lobe, both.inflate, both.view, both.hemi]).toEqual([r.id, null, null, null, 0, r.view, r.side]);
-    // a link's own view and side are kept
-    expect(decodeCortex(`#/atlas?v=lateral&h=R&r=${r.id}`)).toMatchObject({ view: 'lateral', hemi: 'R' });
+    // a link's own view is kept; its side is not (the review of 2026-11-30, F2: with `h=R` or `h=B` the same labels were
+    // coloured on the right under a card that says "On the left hemisphere")
+    for (const rg of REGIONS) {
+      expect(fixedSide({ syn: null, region: rg.id }), rg.id).toBe(rg.side);
+      for (const hm of ['L', 'R', 'B']) expect(decodeCortex(`#/atlas?v=lateral&h=${hm}&r=${rg.id}`), `${rg.id} h=${hm}`).toMatchObject({ view: 'lateral', hemi: rg.side });
+    }
     // a selected tract is the region's
     expect(regionTract(r.id, r.tracts[0].id)).toBe(true);
     expect(regionTract(r.id, 'wm_fx')).toBe(false);
