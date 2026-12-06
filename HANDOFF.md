@@ -289,6 +289,26 @@ starts at the lateral geniculate body, but its loop reaches only 4 to 5 mm furth
 loading per view, side effects, geometry checks and browser tests in CI, a linter, figure export, isolate and
 per-structure opacity, slices under the cortex, the citation panel, keyboard control of the 3D view.
 
+## The "What changed" page (desktop, 2026-12-06)
+
+Item 5 of `.claude/opus-plan-2026-11-24.md`; the owner asked for it on 6 December, before the MacBook baselines.
+- **The page** `changes/index.html` (`src/changes-main.ts`, in `vite.config.ts`'s inputs), linked from the home page's
+  About card and from the end of every section's Credits page (`src/ui/section.ts` appends it to whichever page is
+  called `credits`). No 3D code.
+- **The entries** are data, `src/data/changelog.ts`: date, section, kind (`correction`, `addition`, `site`), one or two
+  sentences, the pull requests. Drafted from the merged pull requests' own descriptions (1 to 69) and this file, and
+  read by the owner before the pull request. In each month: corrections, then additions, then one line on the site;
+  each newest first.
+- **Tests:** `tests/unit/changelog.test.ts` holds the merged pull requests with their merge days; it checks each
+  entry's shape, that every pull request an entry names was merged and that the entry carries the day of its last
+  one, that every merged pull request is in some entry, and the order. `tests/e2e/changes.spec.ts` opens the page
+  from the home page and from the ventricles' Credits page.
+- **Adding an entry:** add the pull request and its merge day to `MERGED` in the test, then the entry. The test fails
+  until every merged pull request is in an entry.
+- **Left out on purpose:** pull request 61's description says that before it the cerebrum and cerebellum shared 32 ml
+  along the tentorium; that was fixed by pull request 5 (12 November), so the tentorium entry of 1 December does not
+  repeat it.
+
 ## The DBS references nothing cited, removed (desktop, 2026-12-06)
 
 The review of 30 November (R1 point 10) found five references in the DBS list that no card, table or page cites:

@@ -64,7 +64,8 @@ const main = h('main', { id: 'main', class: 'home wrap' },
     h('h2', {}, 'About'),
     h('p', {}, 'All 3D anatomy comes from published atlases, converted by an open pipeline and checked against its sources. Every clinical statement links to its reference.'),
     h('p', {}, 'The code is open source under GPL-3.0. The anatomical data carry their sources’ own licences (GPL-3.0 with a non-commercial request, CC BY-SA 4.0, CC BY 4.0, non-commercial data terms): see each section’s Credits. ', h('a', { href: BRAND.repo, target: '_blank', rel: 'noopener' }, 'Source code'), '.'),
-    h('p', {}, 'Data, licences and credits: ', ...SECTIONS.flatMap((s, i) => [i ? ' · ' : '', h('a', { href: `${SITE_ROOT}${s.path}#/credits` }, s.name)]), '.')),
+    h('p', {}, 'Data, licences and credits: ', ...SECTIONS.flatMap((s, i) => [i ? ' · ' : '', h('a', { href: `${SITE_ROOT}${s.path}#/credits` }, s.name)]), '.'),
+    h('p', {}, 'What was corrected or added, and when: ', h('a', { href: `${SITE_ROOT}changes/` }, 'What changed'), '.')),
 );
 
 // who made it, and how to reach him

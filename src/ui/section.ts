@@ -1,4 +1,4 @@
-import { BRAND, type Section } from '../brand';
+import { BRAND, SITE_ROOT, type Section } from '../brand';
 import type { Viewer } from '../viewer/Viewer';
 import type { ViewState } from '../viewer/scene';
 import { addressSync } from './address';
@@ -110,6 +110,8 @@ export function bootSection<P extends string, S extends ViewState & { page: P },
   const atlas = cfg.atlas(update);
   const atlasPage: SectionPage<S> = { el: atlas.el, render: (s) => atlas.render(s, { camera: pendingCamera }) };
   const pages = { atlas: atlasPage, ...cfg.pages(update, { get: () => theme, set: (t) => setThemePref(t) }) } as Record<P, SectionPage<S>>;
+  // every section's Credits page ends with the site's "What changed" page (changes/index.html)
+  (pages as Record<string, SectionPage<S>>).credits?.el.append(h('p', { class: 'aside changes-link' }, 'What was corrected or added on the site, and when: ', h('a', { href: `${SITE_ROOT}changes/` }, 'What changed'), '.'));
 
   const main = h('main', { id: 'main' }, ...Object.values<SectionPage<S>>(pages).map((p) => p.el));
   // the stage height depends on the (wrapping) disclaimer height
