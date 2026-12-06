@@ -59,7 +59,7 @@ export const TOURS: Tour[] = [{
     {
       title: 'Lifting the frontal lobe',
       link: 'g=transsylvian&op=100&lf=100&sr=100&sel=tb_optic_nerve_ii',
-      text: 'After the fissure is dissected, retracting the frontal and temporal lobes exposes the optic nerve, the vessels and the anterior and middle cranial fossae.',
+      text: 'Dissection between the frontal and temporal lobes exposes the middle cerebral artery and its branches; once the fissure is dissected, retractors give access to the anterior and middle skull base.',
       refIds: ['yilmaz2025'],
     },
     {

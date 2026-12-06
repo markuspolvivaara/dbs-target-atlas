@@ -158,7 +158,7 @@ export const SYNDROMES: Syndrome[] = [
       { text: 'Repeated attempts may come closer to the target with each try (conduite d’approche).', refIds: ['buchsbaum2011', 'osullivan2019'] },
     ],
     areas: [
-      { text: 'Most often caused by damage to the left superior temporal and/or supramarginal gyrus, around the posterior Sylvian fissure; across studies the lesions overlap most in the posterior planum temporale (area Spt).', refIds: ['buchsbaum2011', 'binder2015'] },
+      { text: 'Most often caused by damage to the left superior temporal and/or supramarginal gyrus, around the posterior Sylvian fissure; in 14 patients the place where the lesions overlapped most matched area Spt in the posterior planum temporale, as an fMRI analysis of 105 people from five studies defines it.', refIds: ['buchsbaum2011', 'binder2015'] },
       { text: 'Neurological tradition attributed it to damage to the arcuate fasciculus, the tract connecting Wernicke’s and Broca’s areas.', refIds: ['buchsbaum2011'] },
     ],
     firmness: [
@@ -180,7 +180,7 @@ export const SYNDROMES: Syndrome[] = [
     areas: [
       { text: 'The lesions are often anterior or superior to Broca’s area, though in many cases part of Broca’s area is involved.', refIds: ['osullivan2019'] },
       { text: 'Lesions of the supplementary motor area of the dominant hemisphere can give varying degrees of it too, typically after their resection.', refIds: ['canas2018', 'lacorte2021'] },
-      { text: 'In 307 left-hemisphere resections, a deficit of self-generated but not externally cued speech was tied to damage in the left medial prefrontal cortex; among the 18 patients with resections there, only damage to the pre-SMA set apart those with the deficit. The authors liken it to transcortical motor aphasia; it came without the hemiparesis or akinetic mutism of the SMA syndrome that damage to the SMA proper gives.', refIds: ['levy2025'] },
+      { text: 'In 307 left-hemisphere resections, a deficit of self-generated but not externally cued speech was tied to damage in the left medial prefrontal cortex; among the 18 patients with resections there, a further test suggested more pre-SMA damage in those with the deficit. The authors liken it to transcortical motor aphasia; it came without the hemiparesis or akinetic mutism of the SMA syndrome that damage to the SMA proper gives.', refIds: ['levy2025'] },
       { text: 'An anterior part of the frontal aslant tract has been described joining the pre-SMA to area 44, and a posterior part joining the SMA to area 6; disorders of self-initiated speech, hesitancy and pauses have been reported straight after surgery involving it.', refIds: ['lacorte2021'] },
     ],
     firmness: [
