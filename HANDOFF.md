@@ -289,6 +289,21 @@ starts at the lateral geniculate body, but its loop reaches only 4 to 5 mm furth
 loading per view, side effects, geometry checks and browser tests in CI, a linter, figure export, isolate and
 per-structure opacity, slices under the cortex, the citation panel, keyboard control of the 3D view.
 
+## The DBS references nothing cited, removed (desktop, 2026-12-06)
+
+The review of 30 November (R1 point 10) found five references in the DBS list that no card, table or page cites:
+Tagliati 2014 (a meeting abstract), Williams 2014, Perez Rodriguez Garcia 2025, Santyr 2026 and Maamary 2023 (a
+trial protocol). They came from the original teaching page, and the References page listed them only for that. **The
+owner chose on 6 December to remove all five** (`src/data/references.ts`). The test that the port keeps every
+reference of the original page now names the five as removed, and a new test (`tests/unit/content.test.ts`, "every
+reference is cited by something…") fails if a reference other than an atlas or dataset is cited by nothing. Atlases
+and datasets (topic `atlas`, 19 uncited by a card) are listed on purpose: they are the sources the section's geometry
+is built from (audit A-016).
+- **For the owner, not changed:** three references show their id as their label. `hansen2021` and `warrington2020`
+  in the DBS list's "Atlases and datasets" (they are not in `DATASET_LABELS`), and `aosurgeryrefpedicle` in the spine
+  list (not in `REF_LABELS`). Proposed labels: "Hansen 2021 (Pandora atlases)", "Warrington 2020 (XTRACT)" and "AO
+  Surgery Reference" (as `aosurgeryref`).
+
 ## The review of 30 November: the cortex's held side and the web findings fixed (F2, R1) (desktop, 2026-12-05 and 06)
 
 Branch `fix/review-2026-11-30` (off `main` at db4722d, `main` merged in after PR 66), **not pushed**. The findings are in
