@@ -319,7 +319,7 @@ export const APPROACHES: ApproachContent[] = [
     ]), sec('Lifting the frontal lobe', [
       c('In the transsylvian transinsular approach, retraction is applied to the lateral fronto-orbital area to show the carotid cistern, which is opened between the optic nerve and the internal carotid artery.', 'wang2011'),
       CISTERN,
-      c('After the fissure is dissected, retracting the frontal and temporal lobes exposes the optic nerve, the vessels and the anterior and middle cranial fossae.', 'yilmaz2025'),
+      c('Dissection between the frontal and temporal lobes exposes the middle cerebral artery and its branches; once the fissure is dissected, retractors give access to the anterior and middle skull base.', 'yilmaz2025'),
     ]), sec('Middle cerebral artery', ARTERY, 'm1'), sec('Sylvian veins', SYLVIAN_VEINS), sec('Insula', INSULA), sec('Care points', [
       VEINS,
       c('The superficial Sylvian veins are preserved, especially those draining into the temporal lobe; frontal draining veins may be sacrificed if necessary.', 'yilmaz2025'),

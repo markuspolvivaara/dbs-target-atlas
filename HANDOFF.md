@@ -304,6 +304,26 @@ is built from (audit A-016).
   list (not in `REF_LABELS`). Proposed labels: "Hansen 2021 (Pandora atlases)", "Warrington 2020 (XTRACT)" and "AO
   Surgery Reference" (as `aosurgeryref`).
 
+## The review of 30 November: its three wording points reworded (desktop, 2026-12-06)
+
+The review's R2 points (`.claude/review-opus-2026-11-30/FINDINGS.md`, "Evening, CONFIRMED wording points"), each
+source re-read in its open full text, two alternatives each put to the owner (`.claude/wording-points/DRAFTS.md`,
+quotes checked against `fulltext/`). **The owner's choices of 6 December**, applied:
+- **Conduction aphasia** (`src/cortex/syndromes.ts`, "Where"; Buchsbaum 2011): "across studies the lesions overlap
+  most in … area Spt" became "in 14 patients the place where the lesions overlapped most matched area Spt in the
+  posterior planum temporale, as an fMRI analysis of 105 people from five studies defines it" (the lesion overlap is
+  one sample of 14; the five studies are the fMRI). Binder 2015, the sentence's other reference, is in PMC but not
+  open access and could not be read.
+- **Pterional approach** (`src/skullbase/approaches.ts`, "Lifting the frontal lobe", and the pterional tour's step in
+  `src/skullbase/tours.ts`; Yilmaz 2025): the sentence had been the caption of the paper's orbitozygomatic figure
+  (Figure 22, which also lists the orbit); both places now follow the pterional section: "Dissection between the
+  frontal and temporal lobes exposes the middle cerebral artery and its branches; once the fissure is dissected,
+  retractors give access to the anterior and middle skull base."
+- **Transcortical motor aphasia** (`src/cortex/syndromes.ts`; Levy 2025): "only damage to the pre-SMA set apart those
+  with the deficit" became "a further test suggested more pre-SMA damage in those with the deficit", as the SMA
+  region's card (`src/cortex/regions.ts`) already says. The paper's Results say rank-sum tests "suggested" it (p =
+  0.03, one of nine variables; the aslant tract p = 0.06); its Discussion says "only". 
+
 ## The review of 30 November: the cortex's held side and the web findings fixed (F2, R1) (desktop, 2026-12-05 and 06)
 
 Branch `fix/review-2026-11-30` (off `main` at db4722d, `main` merged in after PR 66), **not pushed**. The findings are in
