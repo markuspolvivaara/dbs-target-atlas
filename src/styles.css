@@ -473,6 +473,10 @@ legend { font-weight: 700; padding: 0 4px; }
 .refs li { padding: 12px 0; border-top: 1px solid var(--line); font-size: 0.95rem; }
 .refs li:first-child { border-top: 0; }
 .refs .tag { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+/* the "What changed" page (src/changes-main.ts) */
+.changes-list .change-meta { margin: 0 0 4px; font-size: 0.88rem; color: var(--muted); }
+.changes-list .change-text { margin: 0 0 4px; }
+.changes-list .change-prs { margin: 0; font-size: 0.88rem; }
 .count { color: var(--muted); font-size: 0.9rem; margin: 0 0 4px; }
 .cite { font-size: 0.95rem; }
 .ack { margin: 10px 0; padding: 8px 12px; border-left: 3px solid var(--line); color: var(--ink); font-size: 0.95rem; }
