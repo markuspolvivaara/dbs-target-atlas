@@ -3,6 +3,30 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Skull base v3: the temporal-bone views label the ear's points only (desktop, 2026-12-07)
+
+Fault 2 of the retake check (the next section). The temporal-bone view and the two ear views took every landmark but
+the foramina (`earLms` in `temporalGroups`, `src/skullbase/groups.ts`), a rule written when the model's landmarks were
+the ear's and the foramina. The floor's points (26–29 October, `7be43c7`, `c7db237`), Meckel's caves and the fourth
+ventricle's floor were added later and slipped in: 51 points in the temporal-bone view where it had 16, 20 in each
+ear's where it had 8, scattered over the sella, the clinoids, the petrous apices and the foramen magnum.
+- **The fix:** the ear's eight points by name (`EAR_POINTS`), as v1's ear views already name theirs (`EAR_LMS`): the
+  internal acoustic meatus and its fundus, the geniculate ganglion, the second genu, the specimen's
+  facial nerve's distal end, the oval and round windows, the bone over the superior semicircular canal. The same set
+  as the October pictures. Not added: the arcuate eminence and the tegmen tympani, temporal-bone points of the floor
+  (the owner's choice, if wanted).
+- **Test:** `tests/unit/skullbase.test.ts`, "the temporal-bone views label the ear's points only…": 16 points in the
+  temporal-bone view, the eight on its own side in each ear's; it fails without the fix.
+- **Checked in the browser** (dev server, 1280 × 800): "Landmarks (16)" and no dots on the floor; each ear "(8)".
+- **MacBook baselines to retake** (the three of 7 December hold the fault): `skullv3-temporal`, `skullv3-ear-r`,
+  `skullv3-ear-l`. Expect the dots of the October pictures (the ear's only) and the changes their rows in
+  `.claude/baselines/EXPECTED.md` list.
+- **"What changed":** PR 73's entry (the v1 floor and bone views, the owner's approved draft) and its `MERGED` row
+  (merged 7 December) are added here.
+- **"What changed"** entry for this one, after the merge (draft, approved): "The temporal-bone views labelled points that are not the ear's,
+  from the cranial floor and the fourth ventricle's floor (51 in all for 16); they now label the ear's eight on each
+  side." (skull base, correction).
+
 ## Skull base v1: the floor and bone views without the craniotomies' cut bones (desktop, 2026-12-07)
 
 **The retaken baselines, checked.** While the MacBook retook the 103 baselines (next section), the desktop wrote a
