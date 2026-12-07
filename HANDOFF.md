@@ -121,6 +121,51 @@ held one (checked), and v2's manifest has none.
   craniotomies' cut copies of the bones over the whole bones, so the floor counted 42 bones; they now draw the 15
   whole bones." (skull base v1, correction).
 
+## Vascular: a carotid-cavernous fistula drains to both jugular veins (desktop, 2026-12-07)
+
+The follow-up left open on 6 December (the ganglion fix's check of the vascular timing): in the indirect fistula view
+the left inferior petrosal sinus filled early but the left internal jugular vein below it filled with the normal venous
+phase (5.89 / 5.93 / 6.00 s, minimum / median / maximum).
+
+- **The drawing was not at fault.** The left inferior petrosal sinus reaches the left jugular vein (0.57 mm, 139
+  edges of the venous graph).
+- **The cause** is the rule that says which veins a shunt fills early (`early_veins`, `pipeline/vascular_lesions.py`):
+  a vein counts as downstream if it lies on a way to the jugular veins at most 20 mm longer than the shortest, and the
+  shortest was measured to the **nearer** jugular vein only. Both fistulas open into the right cavernous sinus, so
+  the nearer one is the right (136–140 mm) and the left (158–161 mm) fell 1.8 mm outside the slack: the whole left
+  side counted as upstream, and filled only as far back as `retro_mm` reaches. The direct fistula's 160 mm covered the
+  left jugular vein with 1.6 mm to spare (which is why it changed from partly to wholly early on 6 December, when the
+  ganglion's rebuild moved the fistula's point a little); the indirect one's 120 mm did not (122–162 mm).
+- **The fix:** `both=True` in the two `early_veins` calls of `build_ccfs`, the setting the arteriovenous
+  malformations already use: the way down to either jugular vein counts as downstream. Nothing else in the rule
+  changed (not `retro_mm`, the slack or the speeds).
+- **What changed in the model:** three files, the indirect view's copies of the inferior petrosal sinus, the sigmoid
+  sinus and the internal jugular vein (`va_ccfd__*`), and two `bytes` in `va-manifest.json`. Left jugular vein
+  2.90 / 3.17 / 3.51 s (the right: 2.59 / 2.87 / 3.19); the left inferior petrosal sinus's jugular end 5.90 → 2.92 s;
+  a little more of the left sigmoid sinus early (share 0.11 → 0.26). Every other vein of that view, and the whole
+  direct view, is identical vertex for vertex. The rebuild made no platform noise (nothing restored).
+- **A check in the build** (`ccf_drainage_fails`, called by `vascular_build.py finalize`): in each
+  carotid-cavernous fistula view and on each side, the jugular vein's median arrival is at least 0.3 s earlier than
+  normally, and it does not start to fill before that side's inferior petrosal sinus. On the build before the fix it
+  fails ("ccfd: its L jugular vein fills at 5.93 s (median), not early").
+- **Texts:** none changed. The indirect fistula's card ("drains through the petrosal sinuses and the ophthalmic
+  veins") and the cavernous sinus's ("and across to the other side") agree with the drawing.
+- **Baselines:** none. No picture test shows a fistula view.
+- **Runs:** tsc, lint (0 errors), vitest 682, build; browser tests 267 (CI=1).
+- **"What changed":** this pull request adds pull request 76's entry (the owner's approved wording) and its
+  `MERGED` row. Its own entry goes in after the merge; the draft shown to the owner (vascular, correction): "In the indirect
+  carotid-cavernous fistula view the left internal jugular vein filled with the normal venous phase, although the left
+  inferior petrosal sinus above it filled early; it now fills early, as the right one does."
+- **Found on the way, not fixed (the owner to decide):** the venous graph does not join a mesh's own touching pieces
+  (`vascular_build.py`, `pairs = pairs[part[a] != part[b]]`, about line 141): a vein drawn as several tube pieces
+  0.1 mm apart is joined only through other vessels. The graph is in 11 pieces, the right superior petrosal sinus's
+  lateral piece (432 vertices) is cut off, and in both fistula views the superior petrosal sinus is early on only
+  37–43 % of its vertices. Joining them (by connected piece, so that a tortuous tube's own folds are not short-cut)
+  would move every vein's normal arrival by up to 0.45 s in every vascular view and make part of the transverse sinus
+  early in the fistula views; the arteriovenous malformation and dural fistula views are not simulated yet.
+- Work files on the desktop: `.claude/fable-jobs-2026-12-07/fistula/` (the helper's report, the tables, the pictures
+  before and after at 2, 3.6 and 6 s).
+
 ## Ventricles: the endoscope's A and P badges only in the endoscope's view (desktop, 2026-12-07)
 
 Fault 5 of the retake check (in the v1 section above). The badges that mark forwards and backwards on the endoscope's round
