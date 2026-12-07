@@ -613,13 +613,14 @@ for (const id of SB_V3_GROUPS) {
   });
 }
 
-// the newer views (no visual baselines yet: run with -u on the Mac to add them)
+// the newer views (their macOS baselines taken on the MacBook, 2026-12-07)
 for (const id of ['orbitozygomatic', 'far_lateral', 'kawase', 'knosp_3b', 'koos_iv', 'meningioma_petroclival', 'trigeminal_mvd', 'trigeminal_percutaneous', 'herniation_tonsillar']) {
-  test(`skull base (temporal bone) ${id}: renders`, async ({ page }) => {
+  test(`skull base (temporal bone) ${id}: renders and matches the visual baseline`, async ({ page }) => {
     const gd = guard(page);
     await page.goto(`./skullbase/#/atlas?g=${id}`);
     await settle(page);
     expect(await canvasColours(page)).toBeGreaterThan(40);
+    await expect(page.locator('.stage')).toHaveScreenshot(`skullv3-${id}.png`);
     expect(gd.external).toEqual([]);
     expect(gd.errors).toEqual([]);
   });
