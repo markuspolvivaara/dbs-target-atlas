@@ -4031,7 +4031,7 @@
   },
   {
    "aliases": [],
-   "bytes": 15568,
+   "bytes": 15312,
    "dataset": "verse",
    "source": "VerSe whole-spine CT (sub-verse823) with TotalSegmentator segmentations",
    "licence": "CC BY-SA 4.0 (VerSe); segmentations made here with TotalSegmentator (Apache-2.0 models) from the same CT",
@@ -4067,17 +4067,17 @@
    "level": "C2",
    "region": "cervical",
    "schematic": true,
-   "derivation": "Schematic: leaves the lateral wall of the dural sac between the posterior arch of the atlas and the lamina of the axis; its dorsal root ganglion behind the lateral atlantoaxial joint, at its measured size (5.47 mm long, 4.54 mm wide, drawn round in cross-section) with its inner end 3.65 mm from the sac (Li 2025), where the space behind the joint has room for it; then its dorsal ramus back and down over the axis to where the greater occipital nerve turns round the inferior oblique muscle (Lian 2024: 11.5 mm from the canal, 21.3 mm below the upper edge of the atlas's arch). Kept out of the bone as it is drawn and off the schematic vertebral artery; drawn 3 mm thick (not to scale). Its ventral ramus and the muscle are not drawn.",
+   "derivation": "Schematic: leaves the lateral wall of the dural sac between the posterior arch of the atlas and the lamina of the axis; its dorsal root ganglion behind the lateral atlantoaxial joint, at its measured size (5.47 mm long, 4.54 mm wide, drawn round in cross-section) with its inner end 3.65 mm from the sac (Li C 2025), where the space behind the joint has room for it; then its dorsal ramus back and down over the axis to where the greater occipital nerve turns round the inferior oblique muscle (Lian 2024: 11.5 mm from the canal, 21.3 mm below the upper edge of the atlas's arch). Kept out of the bone as it is drawn and off the schematic vertebral artery; drawn 3 mm thick (not to scale). Its ventral ramus and the muscle are not drawn.",
    "centroid": {
     "L": [
-     -27.36,
-     49.29,
-     516.15
+     -27.38,
+     49.25,
+     516.08
     ],
     "R": [
-     7.74,
-     47.16,
-     516.57
+     7.68,
+     47.11,
+     516.49
     ]
    }
   },
@@ -5447,7 +5447,7 @@
   },
   {
    "aliases": [],
-   "bytes": 15804,
+   "bytes": 15412,
    "dataset": "verse",
    "source": "VerSe cervical CT (sub-gl090) with TotalSegmentator segmentations",
    "licence": "CC BY-SA 4.0 (VerSe); segmentations made here with TotalSegmentator (Apache-2.0 models) from the same CT",
@@ -5482,17 +5482,17 @@
    "category": "root",
    "region": "ccj",
    "schematic": true,
-   "derivation": "Schematic: leaves the lateral wall of the dural sac between the posterior arch of the atlas and the lamina of the axis; its dorsal root ganglion behind the lateral atlantoaxial joint, at its measured size (5.47 mm long, 4.54 mm wide, drawn round in cross-section) with its inner end 3.65 mm from the sac (Li 2025), where the space behind the joint has room for it; then its dorsal ramus back and down over the axis to where the greater occipital nerve turns round the inferior oblique muscle (Lian 2024: 11.5 mm from the canal, 21.3 mm below the upper edge of the atlas's arch). Kept out of the bone as it is drawn; drawn 3 mm thick (not to scale). Its ventral ramus, the muscle and the vertebral artery are not drawn.",
+   "derivation": "Schematic: leaves the lateral wall of the dural sac between the posterior arch of the atlas and the lamina of the axis; its dorsal root ganglion behind the lateral atlantoaxial joint, at its measured size (5.47 mm long, 4.54 mm wide, drawn round in cross-section) with its inner end 3.65 mm from the sac (Li C 2025), where the space behind the joint has room for it; then its dorsal ramus back and down over the axis to where the greater occipital nerve turns round the inferior oblique muscle (Lian 2024: 11.5 mm from the canal, 21.3 mm below the upper edge of the atlas's arch). Kept out of the bone as it is drawn; drawn 3 mm thick (not to scale). Its ventral ramus, the muscle and the vertebral artery are not drawn.",
    "centroid": {
     "L": [
-     -20.06,
-     -13.1,
-     -20.65
+     -19.97,
+     -13.14,
+     -20.72
     ],
     "R": [
-     19.04,
-     -15.9,
-     -20.63
+     18.92,
+     -15.98,
+     -20.74
     ]
    }
   }

@@ -94,10 +94,10 @@ function c2Measured(u: { L: C2Side; R: C2Side }): string {
   return 'As drawn, left and right: the ganglion is '
     + (u.L.ganglionScale >= 1 && u.R.ganglionScale >= 1 ? `${u.L.ganglionSizeMm[0]} × ${u.L.ganglionSizeMm[1]} mm on both sides (its measured size)`
       : `${u.L.ganglionSizeMm[0]} × ${u.L.ganglionSizeMm[1]} mm and ${u.R.ganglionSizeMm[0]} × ${u.R.ganglionSizeMm[1]} mm (${pct(u.L.ganglionScale)} and ${pct(u.R.ganglionScale)} of its measured size, to fit the space as drawn)`)
-    + `. Its inner end lies ${lr(u.L.innerEndToSacMm, u.R.innerEndToSacMm)} from the nearest point of the dural sac’s segmentation (Li 2025: 3.65 mm, `
+    + `. Its inner end lies ${lr(u.L.innerEndToSacMm, u.R.innerEndToSacMm)} from the nearest point of the dural sac’s segmentation (Li C 2025: 3.65 mm, `
     + '1.9–5.8)'
-    + (al !== undefined && ar !== undefined ? ` and its outer end ${lr(al, ar)} from the schematic artery (Li 2025: 8.41 mm, 6.1–12.2)` : '')
-    + `; its centre lies ${lr(u.L.ganglionBehindJointMm, u.R.ganglionBehindJointMm)} behind the joint’s posterior margin. From where it turns back, the dorsal ramus is drawn `
+    + (al !== undefined && ar !== undefined ? ` and its outer end ${lr(al, ar)} from the schematic artery (Li C 2025: 8.41 mm, 6.1–12.2)` : '')
+    + `; its centre lies ${lr(u.L.ganglionBehindJointMm, u.R.ganglionBehindJointMm)} behind the joint’s posterior margin. From the ganglion’s outer end, the dorsal ramus is drawn `
     + `${lr(u.L.dorsalRamusMm, u.R.dorsalRamusMm)} long.`
     + (al !== undefined && ar !== undefined ? '' : ' No vertebral artery is drawn in this view, so the ganglion’s distance from one is not measured here.');
 }

@@ -37,6 +37,8 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-07', section: 'vascular', kind: 'correction', prs: [77],
+    text: 'In the indirect carotid-cavernous fistula view the left internal jugular vein filled with the normal venous phase, although the left inferior petrosal sinus above it filled early; it now fills early, as the right one does.' },
   { date: '2026-12-07', section: 'spine', kind: 'correction', prs: [76],
     text: 'A chosen level’s see-through vertebra was drawn as a dark shape that hid the screw inside it; it is see-through again, with an outline. The same held for any selected structure made see-through, and for the cut face of a selected structure.' },
   { date: '2026-12-07', section: 'ventricles', kind: 'correction', prs: [75],

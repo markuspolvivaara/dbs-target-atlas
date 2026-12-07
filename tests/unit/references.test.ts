@@ -60,6 +60,11 @@ describe('reference details in every list', () => {
     const idLike = all.filter((r) => r.shortLabel === r.id || /^[a-z0-9]+$/.test(r.shortLabel) || !r.shortLabel.trim()).map(key);
     expect(idLike).toEqual([]);
   });
+  it('no two works in one list share a label', () => {
+    // (the spine list labelled two papers of 2025 "Li 2025", Li G et al. and Li C et al., until 7 December 2026: now
+    // "Li G 2025" and "Li C 2025"; a work cited twice in one list under two ids would also show here)
+    for (const [list, refs] of Object.entries(REFERENCE_LISTS)) expect(dupes(refs.map((r) => r.shortLabel)), list).toEqual([]);
+  });
   it('the DOI in a reference’s address is the one in its citation', () => {
     for (const r of all) {
       const inUrl = doiOf({ url: r.url, citation: '' }), inCitation = doiOf({ url: '', citation: r.citation });

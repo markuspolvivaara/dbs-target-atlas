@@ -60,7 +60,7 @@ const UpperC1 = z.object({
   arteryAboveMm: z.number(), behindArchMm: z.number(), endToGrooveEndMm: z.number(),
 });
 /** the C2 root as drawn, one side: where it leaves the sac, its ganglion's centre and the joint's posterior margin it
- * sits behind; the ganglion's length and width as drawn and its scale (1: Li 2025's measured size); its inner end from
+ * sits behind; the ganglion's length and width as drawn and its scale (1: Li C 2025's measured size); its inner end from
  * the sac (the nearest voxel of its segmentation) and its outer end from the schematic artery, the two distances Li
  * 2025 measured; its centre sideways from the sac's wall and behind the joint's margin; its surface's and the root's
  * least distance to the artery; the greater occipital nerve's turn (the dorsal ramus's end) and how far that lay off
@@ -205,7 +205,7 @@ export interface Statement { text: string; refIds: string[] }
 
 /** how the C2 root is drawn, in the cervical view and in the junction's (the two end differently: STATEMENTS.c2Drawn,
  * ccjC2Drawn) */
-const C2_DRAWN = 'Here the C2 root is drawn from the sac’s wall between the atlas’s arch and the axis’s lamina to its ganglion behind the joint. The ganglion is drawn at its measured size, 5.5 mm long and 4.5 mm wide (round in cross-section, a drawing choice), with its inner end 3.65 mm from the sac, the measured mean, at the nearest place behind the joint’s posterior margin with room for it. Its dorsal ramus is drawn back and down over the axis to the point where the greater occipital nerve turns round the lower border of the inferior oblique muscle: in ten cadavers 11.5 mm from the spinal canal and 21.3 mm from the upper edge of the atlas’s posterior arch, taken here as sideways from the canal’s edge and down from the arch’s top at the artery’s groove. The place where the dorsal ramus turns back (5 mm beyond the ganglion’s centre) is a drawing choice;';
+const C2_DRAWN = 'Here the C2 root is drawn from the sac’s wall between the atlas’s arch and the axis’s lamina to its ganglion behind the joint. The ganglion is drawn at its measured size, 5.5 mm long and 4.5 mm wide (round in cross-section, a drawing choice), with its inner end 3.65 mm from the sac, the measured mean, at the nearest place behind the joint’s posterior margin with room for it. Its dorsal ramus is drawn back and down over the axis to the point where the greater occipital nerve turns round the lower border of the inferior oblique muscle: in ten cadavers 11.5 mm from the spinal canal and 21.3 mm from the upper edge of the atlas’s posterior arch, taken here as sideways from the canal’s edge and down from the arch’s top at the artery’s groove. The dorsal ramus is drawn leaving the ganglion’s outer end and curving back and down in one sweep; its course between the ganglion and that point is a drawing choice;';
 
 export const STATEMENTS = {
   rootRule: {

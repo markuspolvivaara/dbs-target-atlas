@@ -1572,8 +1572,8 @@
        -29.94
       ],
       "gonTurnOffBoneMm": 0.0,
-      "dorsalRamusMm": 12.5,
-      "lengthMm": 26.0
+      "dorsalRamusMm": 13.7,
+      "lengthMm": 24.6
      },
      "R": {
       "leavesSac": [
@@ -1599,15 +1599,15 @@
       "innerEndToSacMm": 3.7,
       "ganglionLateralOfSacMm": 6.3,
       "ganglionBehindJointMm": 5.5,
-      "rootToBoneMm": 0.73,
+      "rootToBoneMm": 0.72,
       "gonTurn": [
        21.19,
        -22.09,
        -32.32
       ],
       "gonTurnOffBoneMm": 0.0,
-      "dorsalRamusMm": 16.7,
-      "lengthMm": 30.4
+      "dorsalRamusMm": 17.6,
+      "lengthMm": 28.3
      }
     }
    }
@@ -2148,16 +2148,16 @@
      "ganglionLateralOfSacMm": 6.4,
      "ganglionBehindJointMm": 5.0,
      "ganglionToArteryMm": 10.91,
-     "rootToArteryMm": 8.7,
-     "rootToBoneMm": 0.4,
+     "rootToArteryMm": 9.29,
+     "rootToBoneMm": 0.65,
      "gonTurn": [
       -33.58,
       44.09,
       504.97
      ],
      "gonTurnOffBoneMm": 0.0,
-     "dorsalRamusMm": 14.9,
-     "lengthMm": 28.6
+     "dorsalRamusMm": 16.8,
+     "lengthMm": 27.6
     },
     "R": {
      "leavesSac": [
@@ -2185,16 +2185,16 @@
      "ganglionLateralOfSacMm": 6.4,
      "ganglionBehindJointMm": 4.0,
      "ganglionToArteryMm": 9.13,
-     "rootToArteryMm": 7.09,
-     "rootToBoneMm": 0.62,
+     "rootToArteryMm": 7.64,
+     "rootToBoneMm": 0.78,
      "gonTurn": [
       13.9,
       43.36,
       506.53
      ],
      "gonTurnOffBoneMm": 0.0,
-     "dorsalRamusMm": 12.9,
-     "lengthMm": 26.7
+     "dorsalRamusMm": 14.6,
+     "lengthMm": 25.4
     }
    }
   }
