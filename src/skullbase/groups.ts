@@ -216,7 +216,12 @@ function temporalGroups(): SbGroup[] {
   // so the arteries (TopBrain's trunks, the traced carotid, the anchored small branches) are drawn together in their view
   const ear = OWN.filter((s) => s.dataset === 'openear' || s.name === 'Greater petrosal nerve').map((s) => s.id);
   const earWithCarotid = [...ear, ...byName('Internal carotid artery (petrous and lacerum parts)')];
-  const earLms = OWN_LMS.filter((l) => !FORAMINA.includes(l.name) || l.name === 'Internal acoustic meatus');
+  // the ear's points, named (as v1EarGroups' EAR_LMS): the rule "every landmark but the foramina" was written when the
+  // model had no others, and from 26 to 29 October let in the floor's points, Meckel's caves and the fourth ventricle's
+  // floor as they were added (51 points in the temporal-bone view for 16, 20 in each ear's for 8, until 7 December)
+  const EAR_POINTS = ['Fundus of internal acoustic meatus', 'Geniculate ganglion', 'Second genu of facial nerve',
+    "Distal end of the specimen's facial nerve", 'Oval window', 'Round window', 'Bone over the superior semicircular canal', 'Internal acoustic meatus'];
+  const earLms = OWN_LMS.filter((l) => EAR_POINTS.includes(l.name));
   const lm = (...names: string[]) => OWN_LMS.filter((l) => names.includes(l.name)).map((l) => l.id);
   const gen = (side: 'L' | 'R') => OWN_LMS.find((l) => l.name === 'Geniculate ganglion' && l.side === side)?.ras as V3 | undefined;
   const FACIAL = ['Facial nerve (VII)', 'Chorda tympani', 'Greater petrosal nerve', 'Nerves in the internal acoustic meatus (VII, VIII)'];

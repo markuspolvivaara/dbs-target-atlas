@@ -675,6 +675,21 @@ describe('v3 cranial floor landmarks', async () => {
       if (l.placed !== undefined) expect(l.placed.length, l.id).toBeGreaterThan(20);
     }
   });
+  it('the temporal-bone views label the ear’s points only, not the floor’s or the fourth ventricle’s', () => {
+    // (their rule took every landmark but the foramina, and let in each kind of point the model gained after it: 51
+    // points in the temporal-bone view and 20 in each ear's, Meckel's caves and the obex among them, until 7 December)
+    const ear = ['Fundus of internal acoustic meatus', 'Geniculate ganglion', 'Second genu of facial nerve',
+      "Distal end of the specimen's facial nerve", 'Oval window', 'Round window', 'Bone over the superior semicircular canal',
+      'Internal acoustic meatus'];
+    const of = (g: string) => G3.SB_GROUP.get(g)!.landmarks.map((id) => lms.find((l) => l.id === id)!);
+    expect(of('temporal').map((l) => l.name).sort()).toEqual([...ear, ...ear].sort());
+    for (const [g, side] of [['ear_r', 'R'], ['ear_l', 'L']] as const) {
+      expect(of(g).map((l) => l.name).sort(), g).toEqual([...ear].sort());
+      expect(of(g).every((l) => l.side === side), g).toBe(true);
+    }
+    // and the model has the points that slipped in, so the test would see them
+    for (const n of ["Meckel's cave", 'Obex', 'Tegmen tympani', 'Apex of petrous part']) expect(lms.some((l) => l.name === n), n).toBe(true);
+  });
 });
 
 describe('v3 floor of the fourth ventricle (telovelar view)', async () => {
