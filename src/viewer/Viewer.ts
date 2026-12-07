@@ -6,7 +6,7 @@ import type { CameraPreset, ManifestStructure } from '../data/schema';
 import type { Axis, ExtraLayerKey, Hemi, LayerKey } from '../state';
 import { loadStructure, type LineAsset, type MeshAsset } from './assets';
 import { Lead, contactCentres, trajectoryDir } from './lead';
-import { applyLook, lineMaterial, outlineMaterial, rimMaterial, solidMaterial, xrayMaterial, type Look, type MeshMaterials, type OutlineUniforms } from './materials';
+import { applyLook, lineMaterial, outlineMaskBit, outlineMaskMaterial, outlineMaterial, rimMaterial, solidMaterial, xrayMaterial, type Look, type MeshMaterials, type OutlineUniforms } from './materials';
 import { onViewPrefs, viewPrefs } from './viewprefs';
 import { geometryOf, RayGridCache, type RayHit } from './endoray';
 import { fastRaycast } from './pickbvh';
@@ -135,7 +135,8 @@ function disposeTree(root: THREE.Object3D): void {
 function makeRenderer(host: HTMLElement): THREE.WebGLRenderer {
   if (webglAvailable()) {
     try {
-      return new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+      // (a stencil buffer: the outline of a see-through selected structure is masked by its silhouette, see showSelection)
+      return new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true, stencil: true });
     } catch { /* fall through to the stand-in */ }
   }
   const el = document.createElement('canvas');
@@ -220,6 +221,9 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     ring: outlineMaterial(new THREE.Color('#0b1620'), this.outlineU, 1),
     xray: xrayMaterial(),
   };
+  /** the outlines drawn, one set per stencil bit (made when first needed): the masks (a see-through structure's
+   * silhouette, a cut solid one's visible back faces) and the halo and ring drawn only outside them */
+  private selMasked: { all: THREE.MeshBasicMaterial; back: THREE.MeshBasicMaterial; halo: THREE.MeshBasicMaterial; ring: THREE.MeshBasicMaterial }[] = [];
   private selOverlays: THREE.Mesh[] = [];
   /** the x-rays of outlined structures after the first, each in its structure's own colour */
   private selXrays: THREE.MeshBasicMaterial[] = [];
@@ -753,15 +757,36 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     for (const m of this.selXrays) m.dispose();
     this.selXrays = [];
     for (const m of Object.values(this.selMats)) m.clippingPlanes = this.clipPlanes;
+    let masked = 0;
     for (const id of ids) {
       const it = this.items.get(id);
       if (!it || it.kind !== 'mesh') continue;
       let xray = this.selMats.xray;
       if (id !== ids[0]) { xray = xray.clone(); xray.clippingPlanes = this.clipPlanes; this.selXrays.push(xray); }
       xray.color.copy(this.colour(it.meta));
+      // the outline's far side shows wherever nothing of the structure stands in front of it: over the whole silhouette
+      // of a see-through structure (it writes no depth), and in the opening of a solid one that a cut (a clipping plane)
+      // opens. There the outline is drawn only outside a mask in the stencil buffer, marked first (order 6): the
+      // see-through structure's silhouette, or where the cut solid's own back faces are what is seen. An uncut solid
+      // keeps the plain outline: its back faces are hidden but for stray edge samples at its silhouette and the seams
+      // of its halves, which a mask would also take out of the outline, changing its rim by a few pixels.
+      const see = Object.values(it.nodes).some((n) => n && [n.material].flat().some((m) => m.transparent));
+      let set: { mask: THREE.MeshBasicMaterial | null; halo: THREE.MeshBasicMaterial; ring: THREE.MeshBasicMaterial } = { mask: null, halo: this.selMats.halo, ring: this.selMats.ring };
+      if (see || this.clipPlanes.length) {
+        const i = masked++ % 8, bit = outlineMaskBit(i);
+        const sets = (this.selMasked[i] ??= {
+          all: outlineMaskMaterial(bit, 'all'),
+          back: outlineMaskMaterial(bit, 'back'),
+          halo: outlineMaterial(this.selMats.halo.color, this.outlineU, 2.4, bit),
+          ring: outlineMaterial(this.selMats.ring.color, this.outlineU, 1, bit),
+        });
+        for (const m of Object.values(sets)) m.clippingPlanes = this.clipPlanes;
+        set = { mask: see ? sets.all : sets.back, halo: sets.halo, ring: sets.ring };
+      }
       for (const node of Object.values(it.nodes)) {
         if (!node) continue;
-        for (const [mat, order] of [[this.selMats.halo, 7], [this.selMats.ring, 8], [xray, 9]] as const) {
+        const layers: [THREE.Material, number][] = [...(set.mask ? [[set.mask, 6] as [THREE.Material, number]] : []), [set.halo, 7], [set.ring, 8], [xray, 9]];
+        for (const [mat, order] of layers) {
           const o = new THREE.Mesh(node.geometry, mat);
           o.morphTargetInfluences = node.morphTargetInfluences;
           o.morphTargetDictionary = node.morphTargetDictionary;
