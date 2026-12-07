@@ -5028,7 +5028,7 @@
    "id": "va_ccfd__inferior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__inferior_petrosal_sinus.glb",
-   "bytes": 16704,
+   "bytes": 16700,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.7 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
@@ -5069,7 +5069,7 @@
    "id": "va_ccfd__internal_jugular_vein",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__internal_jugular_vein.glb",
-   "bytes": 36536,
+   "bytes": 36864,
    "layer": "vessels",
    "derivation": "Segmented in this CT by TotalSegmentator's headneck_bones_vessels task, up to the skull base. Here filled early by the lesion's shunt.",
    "centroid": {
