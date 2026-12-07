@@ -37,6 +37,10 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-07', section: 'ventricles', kind: 'correction', prs: [75],
+    text: 'The endoscope’s direction badges stood at the top-left corner of the views that have no endoscope; they now show only on the endoscope’s image.' },
+  { date: '2026-12-07', section: 'skullbase', kind: 'correction', prs: [74],
+    text: 'The temporal-bone views labelled points that are not the ear’s, from the cranial floor and the fourth ventricle’s floor (51 in all for 16); they now label the ear’s eight on each side.' },
   { date: '2026-12-07', section: 'skullbase-v1', kind: 'correction', prs: [73],
     text: 'The cranial floor and bone views drew the craniotomies’ cut copies of the bones over the whole bones, so the floor counted 42 bones; they now draw the 15 whole bones.' },
   { date: '2026-12-06', section: 'dbs', kind: 'correction', prs: [68],

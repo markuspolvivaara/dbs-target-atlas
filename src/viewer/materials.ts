@@ -93,9 +93,22 @@ export interface OutlineUniforms { uOutlinePx: { value: number }; uResolution: {
  * The selected structure's outline: its back faces pushed out a few pixels round its silhouette (an inverted hull),
  * in one flat colour, depth-tested so that what lies in front of the structure also covers its outline. Clipped like
  * the anatomy; follows morph targets (the normals are the unmorphed ones, enough for a few pixels).
+ *
+ * With `maskBit` (see `outlineMaskMaterial`) the outline is drawn only where that stencil bit is not set. A see-through
+ * structure writes no depth, and a cut opens a solid one, so without the mask the hull's far side would fill the
+ * see-through silhouette, or the cut opening, in the outline's colour.
  */
-export function outlineMaterial(colour: THREE.Color, u: OutlineUniforms, widthScale: number): THREE.MeshBasicMaterial {
+export function outlineMaterial(colour: THREE.Color, u: OutlineUniforms, widthScale: number, maskBit?: number): THREE.MeshBasicMaterial {
   const m = new THREE.MeshBasicMaterial({ color: colour.clone(), side: THREE.BackSide, depthWrite: false });
+  if (maskBit) {
+    // pass where (stencil & bit) != bit, i.e. the bit is not set; write nothing (keep)
+    m.stencilWrite = true;
+    m.stencilFunc = THREE.NotEqualStencilFunc;
+    m.stencilRef = maskBit;
+    m.stencilFuncMask = maskBit;
+    m.stencilWriteMask = 0;
+    m.stencilFail = m.stencilZFail = m.stencilZPass = THREE.KeepStencilOp;
+  }
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uOutlinePx = u.uOutlinePx;
     sh.uniforms.uResolution = u.uResolution;
@@ -110,6 +123,35 @@ export function outlineMaterial(colour: THREE.Color, u: OutlineUniforms, widthSc
   }`);
   };
   m.customProgramCacheKey = () => `selection-outline-${widthScale}`;
+  return m;
+}
+
+/** The stencil bit of the `i`-th see-through outlined structure: eight bits, shared round after the eighth (a later
+ * structure then also masks an earlier one's outline inside its own silhouette, nothing worse). */
+export function outlineMaskBit(i: number): number {
+  return 1 << (i % 8);
+}
+
+/**
+ * Marks in the stencil buffer (sets its bit) where an outlined structure's outline must not be drawn, before the outline:
+ * - `'all'`, a see-through structure: its whole silhouette, with no depth tested, so nothing inside or behind it is
+ *   hidden;
+ * - `'back'`, a solid structure: where its own back faces are the visible surface (depth-tested against what is drawn,
+ *   strictly nearer), i.e. a cut opening or an open edge looked into. On a closed uncut solid its back faces always lie
+ *   behind its front faces, so nothing is marked and the outline is as without a mask.
+ * Never colour or depth written. Clipped and morphed like the structure (the caller gives it the clipping planes and the
+ * morph influences).
+ */
+export function outlineMaskMaterial(maskBit: number, what: 'all' | 'back' = 'all'): THREE.MeshBasicMaterial {
+  const m = what === 'all'
+    ? new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false, side: THREE.DoubleSide })
+    : new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: true, depthFunc: THREE.LessDepth, side: THREE.BackSide });
+  m.stencilWrite = true;
+  m.stencilFunc = THREE.AlwaysStencilFunc;
+  m.stencilRef = 0xff;
+  m.stencilWriteMask = maskBit;
+  m.stencilFail = m.stencilZFail = THREE.KeepStencilOp;
+  m.stencilZPass = THREE.ReplaceStencilOp;
   return m;
 }
 

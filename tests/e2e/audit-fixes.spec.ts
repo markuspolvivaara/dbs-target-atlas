@@ -3081,3 +3081,67 @@ test('review R1-11: a tour’s next step is its whole view: the measurement of t
   expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
 });
+
+/** The selection outline's own contribution to the picture: the view drawn as it is and again without the outline's
+ * halo and ring (the selection overlays at render orders 7 and 8; the x-ray, 9, stays), compared pixel by pixel. Returns
+ * how many pixels the outline changes, how many of those lie deep inside a changed area (every pixel within `r` px also
+ * changed: a filled area, not a band round a silhouette), and how many hull overlays there were. */
+async function outlineFootprint(page: Page, r: number): Promise<{ changed: number; filled: number; hulls: number }> {
+  return page.evaluate((r) => {
+    type O = { renderOrder: number; visible: boolean };
+    const v = (window as unknown as { __atlas: { viewer: { renderer: { render(s: unknown, c: unknown): void; domElement: HTMLCanvasElement }; scene: unknown; camera: unknown; selOverlays: O[] } } }).__atlas.viewer;
+    const cv = v.renderer.domElement;
+    const grab = () => {
+      v.renderer.render(v.scene, v.camera);
+      const c = document.createElement('canvas');
+      c.width = cv.width; c.height = cv.height;
+      const g = c.getContext('2d')!;
+      g.drawImage(cv, 0, 0);
+      return g.getImageData(0, 0, c.width, c.height).data;
+    };
+    const hulls = v.selOverlays.filter((o) => o.renderOrder === 7 || o.renderOrder === 8);
+    const a = grab();
+    for (const o of hulls) o.visible = false;
+    const b = grab();
+    for (const o of hulls) o.visible = true;
+    v.renderer.render(v.scene, v.camera);
+    const w = cv.width, h = cv.height;
+    const diff = new Uint8Array(w * h);
+    let changed = 0;
+    for (let i = 0; i < w * h; i++) {
+      const d = Math.max(Math.abs(a[4 * i] - b[4 * i]), Math.abs(a[4 * i + 1] - b[4 * i + 1]), Math.abs(a[4 * i + 2] - b[4 * i + 2]));
+      if (d > 40) { diff[i] = 1; changed++; }
+    }
+    let filled = 0;
+    for (let y = r; y < h - r; y++) {
+      for (let x = r; x < w - r; x++) {
+        if (!diff[y * w + x]) continue;
+        let all = true;
+        for (let dy = -r; dy <= r && all; dy += 1) for (let dx = -r; dx <= r; dx += 1) if (!diff[(y + dy) * w + x + dx]) { all = false; break; }
+        if (all) filled++;
+      }
+    }
+    return { changed, filled, hulls: hulls.length };
+  }, r);
+}
+
+// Fault 4 (7 December 2026): a see-through outlined structure (the spine's chosen vertebra with a screw, an approach or
+// a see-through bone layer) came out charcoal over its whole silhouette: the outline's far side, which nothing of a
+// see-through structure hides, filled it; the same in the opening of a solid one that the left/right cut opens. The
+// outline must stay a band round the silhouette, as on a closed solid structure.
+test('fault 4: the outline of a see-through or cut-open chosen vertebra is a band round its silhouette, not a filled dark area', async ({ page }) => {
+  const g = guard(page);
+  // (the last: the chosen L4 and its disc solid, opened by the left/right cut: the outline must not fill the openings)
+  for (const hash of ['r=lumbar&lv=L4&scr=tt~L~15.8~0~45~6.5~0~0&c=lateral', 'r=cervical&lv=C5&c=coronal&ly=b1:0.30,d1,n1,v1,o0', 'r=lumbar&lv=L4&c=lateral', 'r=lumbar&lv=L4&c=posteriorOblique&cut=R']) {
+    await open(page, `./spine/#/atlas?${hash}`);
+    const f = await outlineFootprint(page, 6);
+    // (the outline is drawn: the vertebra and the disc below it, each in two halves)
+    expect(f.hulls, hash).toBeGreaterThan(0);
+    expect(f.changed, `${hash}: pixels the outline changes`).toBeGreaterThan(500);
+    // a band a few pixels wide has (almost) no pixel with all of a 13 × 13 square round it changed; the filled
+    // silhouette had tens of thousands
+    expect(f.filled, `${hash}: pixels deep inside what the outline changes`).toBeLessThan(Math.max(200, f.changed * 0.02));
+  }
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});

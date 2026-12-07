@@ -3,6 +3,56 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## The selection outline on see-through and cut structures (desktop, 2026-12-07)
+
+Fault 4 of the retake check (the v1 section below lists the five). In the spine, a chosen level's vertebra is outlined
+(the viewer's selection outline, `ca44317` and `f15e1c7`, 26 October). Where that vertebra is drawn see-through (a
+screw, an approach, a see-through bone layer) it came out charcoal over its whole silhouette, and the screw barely
+showed. The outline is an inverted hull: the structure's back faces, pushed a few pixels out, in the outline's colour.
+A solid structure hides all of the hull but the rim with its own depth; a see-through one writes no depth, so the
+hull's far side filled the silhouette. Proven by experiment (hull hidden: the vertebra is clear again; hull coloured
+red: the whole vertebra red).
+
+- **The fix, in the shared viewer** (`src/viewer/materials.ts`; `showSelection` in `src/viewer/Viewer.ts`): the
+  renderer now has a stencil buffer (`stencil: true`). Before its outline is drawn, a structure marks in the stencil
+  where the outline must stay out (`outlineMaskMaterial`, render order 6; one bit per structure, eight bits shared
+  round), and its halo and ring are drawn only where that bit is not set:
+  - **a see-through structure** marks its whole silhouette, with no depth written or tested, so nothing inside or
+    behind it is hidden (the screw, the cord, the roots);
+  - **a solid structure, only while a cut is on** (left/right, or a view's own cutting plane), marks where its own
+    back faces are what one sees: the cut opening. Before, the opening filled with the outline's colour (the L4–L5
+    disc and the dural sac with a chosen level and a left or right cut): an older fault of the same family, found on
+    the way.
+- **A solid structure without a cut keeps the plain outline.** Marking its back faces always was tried and was not
+  byte-identical (7 to 416 pixels a view, along silhouettes and the seams of left/right half meshes), and a polygon
+  offset on the mask let the dark back into the cut openings. So the pictures of solid selections do not change: the
+  three right spine views and solid selections in DBS and the default skull base are byte-identical before and after
+  (software WebGL on the desktop).
+- **The same fault outside the spine:** a selected structure made see-through with its own opacity slider (seen in
+  DBS and in the default skull base) filled dark too; the same change fixes it.
+- **Not seen on a Mac GPU:** asking for a stencil buffer changes the drawing buffer's format. If a macOS picture of a
+  view without a selection changes, look there first. Read from the code and not run: a morphing outlined structure,
+  and a both-sided surface (the cortex) in a cut opening, which would keep the old look.
+- **One pixel in the vascular dural fistula view** differed by 2–4 levels in the first build of the fix only (the
+  final build is identical to the build without the fix, three runs each). Not explained.
+- **Tests:** `tests/e2e/audit-fixes.spec.ts`, "fault 4: the outline of a see-through chosen vertebra is a band round
+  its silhouette, not a filled dark area": the view is drawn with and without the outline, and the outline may change
+  a band, not an area (a screw view, a see-through bone layer, a solid level, and a level with the right half cut
+  away). Without the fix 57,954 filled pixels against a limit of 1,991; the cut case without its part 30,425 against
+  1,215. `tests/unit/outline-mask.test.ts`: the materials' settings (5 tests). vitest 682, browser tests 267 (CI=1).
+- **MacBook baselines to retake** (the seven of 7 December hold the fault): `spine-lumbar-screw`,
+  `spine-thoracic-approach`, `spine-cervical-c5`, `spine-thoracic-screw`, `spine-cervical-screw`,
+  `spine-cervical-acdf`, `spine-cervical-transarticular`. Expect the chosen vertebra as see-through as in October,
+  with a white and dark rim round its silhouette, and the screw or the approach clear inside it. No other picture
+  test has a selection or a cut with one.
+- **"What changed":** this pull request adds the entries for pull requests 74 and 75 (the owner's approved wording)
+  and their `MERGED` rows. Its own entry goes in after the merge; a draft for the owner (spine, correction): "A chosen
+  level's see-through vertebra was drawn as a dark shape that hid the screw inside it; it is see-through again, with
+  an outline. The same held for any selected structure made see-through, and for the cut face of a selected
+  structure."
+- Also here: two stray lines (a repeated heading) that the merges of 74 and 75 left in this file are removed.
+- Work files on the desktop: `.claude/fable-jobs-2026-12-07/fault4/` (the helper's report, pictures, logs).
+
 ## Skull base v3: the temporal-bone views label the ear's points only (desktop, 2026-12-07)
 
 Fault 2 of the retake check (the next section). The temporal-bone view and the two ear views took every landmark but
@@ -86,9 +136,6 @@ the endoscope's image as before.
   Expect no dark badge at the top-left, and otherwise the changes their rows in `.claude/baselines/EXPECTED.md` list.
 - **"What changed"** entry, after the merge (draft, approved): "The endoscope's direction badges stood at the top-left corner of
   the views that have no endoscope; they now show only on the endoscope's image." (ventricles, correction).
-
- ## Skull base v3: the temporal-bone views label the ear's points only (desktop, 2026-12-07)
- 
 
 ## MacBook: the macOS picture baselines retaken (MacBook, 2026-12-07)
 
