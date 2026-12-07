@@ -289,6 +289,19 @@ starts at the lateral geniculate body, but its loop reaches only 4 to 5 mm furth
 loading per view, side effects, geometry checks and browser tests in CI, a linter, figure export, isolate and
 per-structure opacity, slices under the cortex, the citation panel, keyboard control of the 3D view.
 
+## Linux picture baselines taken out of git (desktop, 2026-12-07)
+
+103 `*-linux.png` pictures in `tests/e2e/smoke.spec.ts-snapshots/` had been tracked since commit `af85359`
+(15 November, the white-matter tracts' audit B4): added in one go, by mistake, and never updated. Nothing used
+them: CI skips picture comparison (`ignoreSnapshots` in `playwright.config.ts`), and the baselines that count are
+the macOS ones (`*-darwin.png`, 103 files, untouched). **The owner said on 7 December to remove them.** They are
+removed, and `.gitignore` now ignores `tests/e2e/*-snapshots/*-linux.png` so they cannot be added again by
+accident. On the desktop, run the browser tests with `CI=1` as before; a run without it writes local Linux
+pictures, which git now ignores.
+- **Owed to the "What changed" page:** this pull request needs its entry and its row in `MERGED`
+  (`tests/unit/changelog.test.ts`) once its number and merge day are known; it can join December's line on the
+  site itself.
+
 ## The "What changed" page (desktop, 2026-12-06)
 
 Item 5 of `.claude/opus-plan-2026-11-24.md`; the owner asked for it on 6 December, before the MacBook baselines.
@@ -3370,7 +3383,7 @@ The audit's AP-15, AP-11 and MC-16; MC-13 and MC-15 are not done (below).
   - `pipeline/winding_check.py`
   - each section's `finalize` validation
 - **Playwright baselines** are macOS ones (`*-desktop-darwin.png`). On Linux, Playwright looks for `*-linux.png` and
-  reports them as missing. Don't commit Linux baselines without asking.
+  reports them as missing. Don't commit Linux baselines without asking (`.gitignore` ignores them since 7 December).
 - **Refreshing a stale baseline.** After geometry changes, `-u` won't rewrite a baseline that still matches within
   1 %. Delete the old PNG, run the test with `-u`, and look at the new image.
 
