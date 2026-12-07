@@ -54,6 +54,12 @@ describe('reference details in every list', () => {
     // the labels without a year, by name: a trial and three web pages
     expect(noYear.sort()).toEqual(['dbs/calgary', 'dbs/nct', 'spine/aosurgeryref', 'spine/aosurgeryrefpedicle']);
   });
+  it('no reference shows its id as its label', () => {
+    // (the label falls back to the id where a section's label table has no row: hansen2021 and warrington2020 in the DBS
+    // list's atlases and datasets, aosurgeryrefpedicle in the spine's, until 7 December 2026)
+    const idLike = all.filter((r) => r.shortLabel === r.id || /^[a-z0-9]+$/.test(r.shortLabel) || !r.shortLabel.trim()).map(key);
+    expect(idLike).toEqual([]);
+  });
   it('the DOI in a reference’s address is the one in its citation', () => {
     for (const r of all) {
       const inUrl = doiOf({ url: r.url, citation: '' }), inCitation = doiOf({ url: '', citation: r.citation });

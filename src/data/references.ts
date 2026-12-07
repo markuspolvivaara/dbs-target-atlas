@@ -91,6 +91,8 @@ const DATASET_LABELS: Record<string, string> = {
   sotiropoulos2013: 'Sotiropoulos 2013 (HCP diffusion MRI)',
   yeh2018: 'Yeh 2018 (HCP-842 tractography atlas)',
   yeh2022: 'Yeh 2022 (HCP-1065 tractography atlas)',
+  hansen2021: 'Hansen 2021 (Pandora atlases)',
+  warrington2020: 'Warrington 2020 (XTRACT)',
 };
 
 // (a dataset cited by a paper the content already lists, as the Hollunder 2024 and Horn 2022 atlases, keeps that entry)
