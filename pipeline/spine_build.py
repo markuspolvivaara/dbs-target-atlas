@@ -1366,8 +1366,8 @@ def vertebral_artery(report: dict) -> tuple[list[dict], dict, dict]:
 # artery drawn: there the same rules run without one, and the groove is found on the bone (atlas_groove).
 # Published figures used (each with its source):
 C2_DRG_GAP_MM = 3.65          # the C2 ganglion: its inner end this far from the dural sac, its length and its width,
-C2_DRG_LENGTH_MM = 5.47       # means of 30 ganglia in 15 cadavers (Li 2025). It is drawn at that size, round in
-C2_DRG_WIDTH_MM = 4.54        # cross-section (its third dimension, which Li 2025 does not give, taken as its width: a
+C2_DRG_LENGTH_MM = 5.47       # means of 30 ganglia in 15 cadavers (Li C 2025). It is drawn at that size, round in
+C2_DRG_WIDTH_MM = 4.54        # cross-section (its third dimension, which Li C 2025 does not give, taken as its width: a
                               # drawing choice), not at the other ganglia's schematic size (DRG_RADII)
 C2_DRG_RADII = (C2_DRG_WIDTH_MM / 2, C2_DRG_WIDTH_MM / 2, C2_DRG_LENGTH_MM / 2)
 C2_GON_FROM_CANAL_MM = 11.5   # where the greater occipital nerve turns round the inferior oblique's lower border: its
@@ -1378,9 +1378,17 @@ JOINT_NEAR_MM = 2.5           # the lateral atlantoaxial joint: the atlas's bone
 JOINT_MEDIAL_MM = 8.0         # more than this far from the midline (the dens's joint left out)
 C2_SEAT_BEHIND_MM = 10.0      # the C2 ganglion's seat is sought up to this far behind the joint's posterior margin,
 C2_SEAT_DOWN_MM, C2_SEAT_UP_MM = 5.0, 6.0   # and this far below and above it
-C2_RAMI_PART_MM = 5.0         # the C2 nerve runs on outwards this far beyond its ganglion's centre before its dorsal
-                              # ramus turns back (the rami part "distal to the ganglion": Janjua 2017, no distance
-                              # given; the ventral ramus is not drawn)
+C2_RAMUS_REACH_MM = 4.0       # the C2 dorsal ramus leaves its ganglion's outer end outwards, along the ganglion, and sweeps
+                              # to the greater occipital nerve's turn in one quadratic curve, its control point on the
+                              # same line this far beyond the outer end (or as far out as the turn lies, if that
+                              # is further). A drawing choice: no source gives the ramus's course between the ganglion
+                              # and the turn (the rami part "distal to the ganglion": Janjua 2017, no distance given;
+                              # the ventral ramus is not drawn). Until 7 December 2026 the nerve ran on 5 mm straight
+                              # out beyond the ganglion's centre and the ramus turned there, a near right-angled kink
+C2_RAMUS_POINTS = 21          # the curve is given to the path as this many points
+C2_GANGLION_LINE_MM = 5.0     # the C2 ganglion is placed (place_ganglion) on the line from the sac through its seat and on
+                              # outwards this far before turning to O: the root's line as drawn until 7 December 2026,
+                              # kept so that the ganglion's place and axis stay as they were (only the ramus changed)
 ARCH_BEHIND = -12.0           # the atlas's posterior arch: its bone further back than this in its frame (mm from its
                               # centre; as vertebral_artery() reads the arch for the groove)
 SAC_BAND_MM = 1.5             # the sac's wall is read within this of a plane (its segmentation ends 10 mm below the
@@ -1504,11 +1512,11 @@ def upper_roots(sc: UpperScene, what: str = "") -> dict:
     implementation for the cervical region (upper_cervical_roots) and the craniocervical junction (spine_ccj.py).
 
     C2: from the sac's lateral wall between the atlas's posterior arch and the axis's lamina (Janjua 2017, Vigo 2020)
-    to its ganglion behind the lateral atlantoaxial joint (Li 2025, Goel 2015), the ganglion at its measured size
-    with its inner end C2_DRG_GAP_MM from the sac (Li 2025), at the nearest place behind the joint's posterior margin
-    where it has room; outwards C2_RAMI_PART_MM beyond the ganglion's centre, then its dorsal ramus back and down
-    over the axis to where the greater occipital nerve turns round the inferior oblique (Lian 2024). The ventral
-    ramus is not drawn.
+    to its ganglion behind the lateral atlantoaxial joint (Li C 2025, Goel 2015), the ganglion at its measured size
+    with its inner end C2_DRG_GAP_MM from the sac (Li C 2025), at the nearest place behind the joint's posterior margin
+    where it has room; then its dorsal ramus from the ganglion's outer end, leaving it outwards along the ganglion,
+    back and down over the axis in one sweep (a quadratic curve: C2_RAMUS_REACH_MM) to where the greater occipital
+    nerve turns round the inferior oblique (Lian 2024). The ventral ramus is not drawn.
     C1: sideways along the top of the atlas's posterior arch in the artery's groove (Janjua 2017, Lake 2018, Jhawar
     2016). With an artery drawn: between the arch below and the artery above, straight below the artery's centre line
     (in the atlas's frame), on the arch, from the groove's medial end (the last place medially where the arch lies
@@ -1614,7 +1622,6 @@ def upper_roots(sc: UpperScene, what: str = "") -> dict:
         fits = room[order] >= C2_DRG_RADII[0] + ROOT_CLEAR_MM
         seat = cand[order[int(np.argmax(fits))] if fits.any() else int(np.argmax(room))]
         wall, p0 = leaves_sac(seat, F2[2], f"C2 root {sd}{what}")
-        p2 = seat + sg * C2_RAMI_PART_MM * F2[0]
         # O, the greater occipital nerve's turn (Lian 2024), on the axis's dorsal surface: sideways from the canal's
         # edge, down from the top of the atlas's arch at the artery's groove; where no bone of the axis lies there,
         # the nearest point of its dorsal surface
@@ -1623,22 +1630,34 @@ def upper_roots(sc: UpperScene, what: str = "") -> dict:
         on = np.hypot(r2[:, 0] - u_o, r2[:, 2] - w_o)       # (the nerve lies on the surface: the hindmost bone within
         moved = max(float(on.min()) - ROOT_RADIUS, 0.0)     # a root's radius of that place, sideways and in height)
         O = c2 + np.array([u_o, r2[on <= ROOT_RADIUS + moved + 1e-6][:, 1].min(), w_o]) @ F2
-        curve, left = led([p0, seat, p2, O - clearance * F2[1]], clearance)
-        parts["C2"][sd] = G.tube(curve - o, ROOT_RADIUS)
-        drg[sd], scale[f"C2{sd}"] = place_ganglion(bone, o, curve, seat, F2[2], C2_DRG_RADII)
+        out, end = sg * F2[0], O - clearance * F2[1]        # (outwards in the axis's frame; O moved back by the clearance)
+        # the ganglion, placed as before 7 December 2026 (so its place, axis and size do not move): on the line from the
+        # sac through its seat, on outwards C2_GANGLION_LINE_MM, to O, led round the bone as the root is
+        line, _ = led([p0, seat, seat + C2_GANGLION_LINE_MM * out, end], clearance)
+        drg[sd], scale[f"C2{sd}"] = place_ganglion(bone, o, line, seat, F2[2], C2_DRG_RADII)
         gc = drg[sd][0].mean(0) + o
         # the ganglion's two ends on its long axis (the direction its vertices spread most along): the inner one
         # towards the sac, the outer one towards the artery
         along = np.linalg.svd(drg[sd][0] + o - gc, full_matrices=False)[2][0]
         along *= sg * np.sign(along @ F2[0]) * scale[f"C2{sd}"] * C2_DRG_RADII[2]
         inner, outer = gc - along, gc + along
+        # the root: from the sac through the ganglion's seat to its outer end E, outwards (the ganglion lies along that
+        # line: its own axis, from the line it was placed on, is within about 8 degrees of it); then the dorsal ramus,
+        # leaving E outwards, to O in one quadratic curve whose control point lies on that line C2_RAMUS_REACH_MM beyond
+        # E, or as far out as O lies if that is further (so the curve does not run out past O and back)
+        E = seat + C2_DRG_RADII[2] * out
+        ctrl = E + max(float((end - E) @ out), C2_RAMUS_REACH_MM) * out
+        ts = np.linspace(0.0, 1.0, C2_RAMUS_POINTS)[:, None]
+        ramus = (1 - ts) ** 2 * E + 2 * (1 - ts) * ts * ctrl + ts ** 2 * end
+        curve, left = led([p0, seat] + list(ramus), clearance)
+        parts["C2"][sd] = G.tube(curve - o, ROOT_RADIUS)
         intrusion[f"C2{sd}"] = round(left, 2)
         depth[f"C2{sd}"] = {"root": bone.deepest(parts["C2"][sd][0] + o), "ganglion": bone.deepest(drg[sd][0] + o)}
         measured["C2"][sd] = {
             "leavesSac": (wall - o).round(2).tolist(), "ganglionCentre": (gc - o).round(2).tolist(),
             "jointMargin": (c2 + jp @ F2 - o).round(2).tolist(),
             # the ganglion as drawn: its length and width; its inner end from the sac (the nearest voxel of its
-            # segmentation) and its outer end from the schematic artery's surface, as Li 2025 measured them; its
+            # segmentation) and its outer end from the schematic artery's surface, as Li C 2025 measured them; its
             # centre sideways from the sac's wall and behind the joint's posterior margin
             "ganglionSizeMm": [round(2 * scale[f"C2{sd}"] * C2_DRG_RADII[2], 2), round(2 * scale[f"C2{sd}"] * C2_DRG_RADII[0], 2)],
             "ganglionScale": scale[f"C2{sd}"],
@@ -1650,7 +1669,8 @@ def upper_roots(sc: UpperScene, what: str = "") -> dict:
             **({"ganglionToArteryMm": off_artery(drg[sd][0] + o, sd), "rootToArteryMm": off_artery(parts["C2"][sd][0] + o, sd)} if art else {}),
             "rootToBoneMm": round(float(bone.dist(curve[3:]).min()) - ROOT_RADIUS, 2),
             "gonTurn": (O - o).round(2).tolist(), "gonTurnOffBoneMm": round(moved, 1),
-            "dorsalRamusMm": length(curve[int(np.argmin(np.linalg.norm(curve - p2, axis=1))):]),
+            # (the dorsal ramus from the ganglion's outer end as drawn on)
+            "dorsalRamusMm": length(curve[int(np.argmin(np.linalg.norm(curve - outer, axis=1))):]),
             "lengthMm": length(curve)}
         # ------------------------------------------------ C1
         clearance = C1_ROOT_RADIUS + ROOT_CLEAR_MM
@@ -1846,7 +1866,7 @@ def c2_root_source(scale: dict, end: str) -> str:
     return ("Schematic: leaves the lateral wall of the dural sac between the posterior arch of the atlas and the lamina of "
             "the axis; its dorsal root ganglion behind the lateral atlantoaxial joint, at its measured size "
             f"({C2_DRG_LENGTH_MM:g} mm long, {C2_DRG_WIDTH_MM:g} mm wide, drawn round in cross-section) with its inner end "
-            f"{C2_DRG_GAP_MM:g} mm from the sac (Li 2025){small}, where the space behind the joint has room for it; then its "
+            f"{C2_DRG_GAP_MM:g} mm from the sac (Li C 2025){small}, where the space behind the joint has room for it; then its "
             "dorsal ramus back and down over the axis to where the greater occipital nerve turns round the inferior "
             f"oblique muscle (Lian 2024: {C2_GON_FROM_CANAL_MM:g} mm from the canal, {C2_GON_BELOW_ARCH_MM:g} mm below the upper "
             "edge of the atlas's arch)" + end)
@@ -2011,7 +2031,7 @@ def validate() -> int:
         # the C1 and C2 roots (upper_cervical_roots): also off the schematic artery. The C1 root lies in the artery's
         # groove: on the arch, beneath the artery (which is lifted over it and leaves it its room), ending at the
         # groove's lateral end, with nothing of it behind the arch. The C2 ganglion sits behind the joint, at its
-        # measured size or smaller. Its two distances that Li 2025 measured are set beside his ranges and reported,
+        # measured size or smaller. Its two distances that Li C 2025 measured are set beside his ranges and reported,
         # not forced: the artery is schematic too
         def upper_checks(up: dict, where: str, artery: bool) -> None:
             """The C1 and C2 roots of one CT as drawn (upper_roots), each side; `artery`: a schematic artery is
@@ -2045,10 +2065,10 @@ def validate() -> int:
                               f"{where}root C1{sd}: not clear of the occipital bone ({u1['rootToOcciputMm']} mm) or not between it and the atlas at the sac")
                 check(u2["ganglionBehindJointMm"] > 0, f"{where}root C2{sd}: its ganglion {-u2['ganglionBehindJointMm']} mm in front of the joint's posterior margin")
                 near, far = u2["innerEndToSacMm"], u2.get("outerEndToArteryMm")
-                print(f"{where}C2 ganglion {sd}: drawn {u2['ganglionSizeMm'][0]} x {u2['ganglionSizeMm'][1]} mm (Li 2025: {C2_DRG_LENGTH_MM} x {C2_DRG_WIDTH_MM}); "
-                      f"its inner end {near} mm from the sac (Li 2025: {C2_DRG_GAP_MM} mm, 1.9 to 5.8)"
+                print(f"{where}C2 ganglion {sd}: drawn {u2['ganglionSizeMm'][0]} x {u2['ganglionSizeMm'][1]} mm (Li C 2025: {C2_DRG_LENGTH_MM} x {C2_DRG_WIDTH_MM}); "
+                      f"its inner end {near} mm from the sac (Li C 2025: {C2_DRG_GAP_MM} mm, 1.9 to 5.8)"
                       + ("; no artery drawn" if far is None else f"; its outer end {far} mm from the "
-                         f"schematic artery (Li 2025: 8.41 mm, 6.1 to 12.2; Singla 2023: 5 to 14.5)")
+                         f"schematic artery (Li C 2025: 8.41 mm, 6.1 to 12.2; Singla 2023: 5 to 14.5)")
                       + ("" if 1.9 <= near <= 5.8 and (far is None or 5.0 <= far <= 14.5) else " NOTE: outside the published ranges"))
         up = placed.get("upperCervicalRoots")
         check(up is not None, "C1 and C2 roots: not measured")

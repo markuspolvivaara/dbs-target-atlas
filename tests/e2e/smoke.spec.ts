@@ -1301,7 +1301,7 @@ test('spine: craniocervical junction — its C1 and C2 roots: listed, their card
   await expect(card.locator('h2')).toHaveText('C2 nerve root (junction CT)');
   await expect(card).toContainText('behind the lateral atlantoaxial joint');
   await expect(card).toContainText('Janjua 2017');
-  await expect(card).toContainText('Li 2025');
+  await expect(card).toContainText('Li C 2025');
   await expect(card).not.toContainText('the screw tool does not measure the distance to them');
   await openFold(card, 'How it is drawn here');
   await expect(card.locator('[data-fold-body="how-drawn"]')).toContainText('Lian 2024');
@@ -1402,7 +1402,7 @@ test('spine: the C1 and C2 roots — the C1 level card lists both, each root’s
   await expect(card.locator('.schematic-note')).toBeVisible();
   await expect(card).toContainText('behind the lateral atlantoaxial joint');
   await expect(card).toContainText('Janjua 2017');
-  await expect(card).toContainText('Li 2025');
+  await expect(card).toContainText('Li C 2025');
   await expect(card).toContainText('the screw tool does not measure the distance to them');
   await expect(card).not.toContainText('Moreno 2021');
   await openFold(card, 'How it is drawn here');

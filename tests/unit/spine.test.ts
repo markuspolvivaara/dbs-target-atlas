@@ -20,7 +20,7 @@ describe('spine data (VerSe CT + TotalSegmentator)', () => {
   it('generated files agree with each other; every statement reference resolves', () => {
     expect(crossCheckSpine()).toEqual([]);
     expect(crossCheckContent()).toEqual([]);
-    for (const st of Object.values(STATEMENTS)) for (const r of st.refIds) expect(SP_REFS.get(r)?.shortLabel, r).toMatch(/^[A-Z][A-Za-z-]+ \d{4}$/);
+    for (const st of Object.values(STATEMENTS)) for (const r of st.refIds) expect(SP_REFS.get(r)?.shortLabel, r).toMatch(/^[A-Z][A-Za-z-]+(?: [A-Z])? \d{4}$/);
   });
   it('has every vertebra C1-L5, the sacrum, and the discs of the lumbar region', () => {
     for (const lv of ['C1', 'C7', 'T1', 'T12', 'L1', 'L5', 'S1']) expect(vertebraOf(lv), lv).toBeTruthy();
@@ -489,8 +489,8 @@ describe('cervical region (phase 2a)', () => {
       expect(c1.roomUnderArteryMm, sd).toBeGreaterThanOrEqual(c1.roomNeededMm);
       expect(va.liftMm, sd).toBeCloseTo(2.5, 5);
       expect(va.overGrooveMm, sd).toBeGreaterThanOrEqual(2.8);
-      // the C2 ganglion at Li 2025's measured size, behind the joint's posterior margin, its inner end and its outer
-      // end within the ranges Li 2025 measured (1.9-5.8 mm from the sac, 6.1-12.2 mm from the artery); the dorsal
+      // the C2 ganglion at Li C 2025's measured size, behind the joint's posterior margin, its inner end and its outer
+      // end within the ranges Li C 2025 measured (1.9-5.8 mm from the sac, 6.1-12.2 mm from the artery); the dorsal
       // ramus ends on the bone; no ventral stub is drawn
       expect(c2.ganglionSizeMm, sd).toEqual([5.47, 4.54]);
       expect(c2.ganglionScale, sd).toBe(PLACED.ganglionScale[`C2${sd}`]);
@@ -648,7 +648,7 @@ describe('spine craniocervical junction (its own CT)', () => {
       expect(c1.exitToAtlasMm, sd).toBeGreaterThan(0);
       expect(c1.rootToOcciputMm, sd).toBeGreaterThan(0.4);
       expect(c1.leavesSac[2], sd).toBeLessThan(CCJ.landmarks.opisthion[2]);
-      // the C2 ganglion at Li 2025's measured size behind the joint, its inner end within Li's range from the sac
+      // the C2 ganglion at Li C 2025's measured size behind the joint, its inner end within Li's range from the sac
       expect(c2.ganglionSizeMm, sd).toEqual([5.47, 4.54]);
       expect(c2.ganglionScale, sd).toBe(CCJ.placed.ganglionScale[`C2${sd}`]);
       expect(c2.ganglionBehindJointMm, sd).toBeGreaterThan(0);
