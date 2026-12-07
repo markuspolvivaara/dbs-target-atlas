@@ -343,6 +343,55 @@ def main() -> int:
     return 0
 
 
+def read_arrival(path: Path) -> dict:
+    """{node name: arrival (s) per vertex} of an uncompressed GLB of this section (its _ARRIVAL, a share of T_MAX_S)."""
+    from pygltflib import GLTF2
+    g = GLTF2().load(str(path))
+    blob = g.binary_blob()
+    out = {}
+    for node in g.nodes:
+        if node.mesh is None:
+            continue
+        i = getattr(g.meshes[node.mesh].primitives[0].attributes, "_ARRIVAL", None)
+        if i is not None:
+            a = g.accessors[i]
+            bv = g.bufferViews[a.bufferView]
+            out[node.name] = np.frombuffer(blob, np.float32, a.count, (bv.byteOffset or 0) + (a.byteOffset or 0)) * T_MAX_S
+    return out
+
+
+CCF_EARLIER_S = 0.3     # a fistula's jugular veins fill at least this much earlier (median) than in the normal venous phase
+
+
+def ccf_drainage_fails(lesions: list[dict]) -> list[str]:
+    """A carotid-cavernous fistula drains to both jugular veins: on each side the internal jugular vein's copy fills
+    (median) at least CCF_EARLIER_S before the normal one, and not before that side's inferior petrosal sinus starts to.
+    Checked on the build's own files, where they are."""
+    fails = []
+    for l in lesions:
+        if l["kind"] != "ccf":
+            continue
+        ijv, ips, normal = (BUILD / f"va_{l['id']}__internal_jugular_vein.glb", BUILD / f"va_{l['id']}__inferior_petrosal_sinus.glb",
+                            BUILD / "va_internal_jugular_vein.glb")
+        if not normal.exists():
+            continue
+        if not ijv.exists() or not ips.exists():
+            fails.append(f"{l['id']}: its jugular veins or inferior petrosal sinuses do not fill early")
+            continue
+        a, b, n = read_arrival(ijv), read_arrival(ips), read_arrival(normal)
+        for side in ("L", "R"):
+            if side not in a or side not in b or side not in n:
+                fails.append(f"{l['id']}: no {side} jugular vein or inferior petrosal sinus")
+                continue
+            if np.median(a[side]) > np.median(n[side]) - CCF_EARLIER_S:
+                fails.append(f"{l['id']}: its {side} jugular vein fills at {np.median(a[side]):.2f} s (median), not early "
+                             f"(normally {np.median(n[side]):.2f} s)")
+            if a[side].min() < b[side].min():
+                fails.append(f"{l['id']}: its {side} jugular vein starts to fill ({a[side].min():.2f} s) before its inferior "
+                             f"petrosal sinus ({b[side].min():.2f} s)")
+    return fails
+
+
 def finalize() -> int:
     """The compressed files' sizes into the manifest (after node pipeline/compress.mjs vascular), and checks."""
     p = GEN / "va-manifest.json"
@@ -391,6 +440,7 @@ def finalize() -> int:
             for need in ("transverse_sinus", "sigmoid_sinus", "internal_jugular_vein", "inferior_anastomotic_vein_of_labbe"):
                 if f"va_davf__{need}" not in l["parts"]:
                     fails.append(f"davf: its {need.replace('_', ' ')} does not fill early")
+    fails += ccf_drainage_fails(les)
     p.write_text(json.dumps(m, indent=1, ensure_ascii=False))
     print("vascular:", len(m["structures"]), "structures,", len(les), "lesions;", "OK" if not fails else fails)
     return 1 if fails else 0

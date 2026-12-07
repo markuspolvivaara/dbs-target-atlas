@@ -870,7 +870,10 @@ def build_ccfs(o: Out) -> None:
     sph_v, sph_f = implicit_mesh(lambda Q: np.linalg.norm(Q - F, axis=1) - 1.8, F - 3, F + 3, 0.15)
     ids = [o.part("ccfa", "fistula", "Direct carotid-cavernous fistula: the tear", "fistula", "vaNidus", [(sph_v, sph_f, np.full(len(sph_v), tF))],
                   VB.DWELL_ART_S + 0.6, "Drawn by rule: where the right cavernous carotid (this CT's) opens straight into the sinus.")]
-    early = early_veins(o.net, tflat, [(F, tF)], EARLY_SPEED, CS_NET, retro_mm=160.0)
+    # (both=True: the cavernous sinuses drain to both sides, across the intercavernous sinuses and the basilar plexus, so
+    # the way down to either jugular vein counts as downstream; measured only to the nearer, the right, one, the far side's
+    # petrosal sinus and jugular vein filled only within retro_mm of the fistula, with about 2 mm to spare)
+    early = early_veins(o.net, tflat, [(F, tF)], EARLY_SPEED, CS_NET, retro_mm=160.0, both=True)
     ids += o.vein_copies("ccfa", early, {"Superior ophthalmic vein": 1.2, "Inferior ophthalmic vein": 0.8})
     o.info.append({"id": "ccfa", "kind": "ccf", "barrow": "A", "name": "Direct carotid-cavernous fistula (Barrow type A)", "parts": ids,
                    "fistulaMm": np.round(F, 1).tolist()})
@@ -891,7 +894,9 @@ def build_ccfs(o: Out) -> None:
                   "Drawn by rule: a small dural branch of this CT's right cavernous carotid (as the meningohypophyseal trunk runs), and "
                   "external carotid branches through the foramen ovale and spinosum (this angiogram does not show them), to the "
                   "sinus's wall.")]
-    early = early_veins(o.net, tflat, [(e, t + 0.3) for e, t in ends], 60.0, CS_NET - {"Superficial middle cerebral vein"}, retro_mm=120.0)
+    # (both=True, as for the direct fistula: without it the left jugular vein was beyond retro_mm and filled late)
+    early = early_veins(o.net, tflat, [(e, t + 0.3) for e, t in ends], 60.0, CS_NET - {"Superficial middle cerebral vein"}, retro_mm=120.0,
+                        both=True)
     ids += o.vein_copies("ccfd", early)
     o.info.append({"id": "ccfd", "kind": "ccf", "barrow": "D", "name": "Indirect carotid-cavernous fistula (Barrow type D)", "parts": ids})
 
