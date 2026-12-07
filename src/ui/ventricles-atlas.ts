@@ -228,8 +228,10 @@ export class VentriclesAtlasPage {
   private steer: { x: number; y: number; ap: number; ml: number } | null = null;
   /** the endoscope panel's sliders, updated in place as the scope moves (not rebuilt, so a drag is not lost) */
   private scopeInputs: Partial<Record<ScopeKey, { input: HTMLInputElement; out: HTMLElement; unit: string }>> = {};
-  /** forwards and backwards marked on the endoscope's round image */
-  private endoCompass = { a: h('span', { class: 'endo-dir', 'aria-hidden': 'true' }, 'A'), p: h('span', { class: 'endo-dir', 'aria-hidden': 'true' }, 'P') };
+  /** forwards and backwards marked on the endoscope's round image: hidden until placeCompass shows them on that image
+   * (they started shown, and the scope's block in update, which hides them, never runs for a view without an
+   * endoscope: until 7 December a dark badge sat at the stage's top-left corner in the anatomy and EVD views) */
+  private endoCompass = { a: h('span', { class: 'endo-dir', 'aria-hidden': 'true', hidden: true }, 'A'), p: h('span', { class: 'endo-dir', 'aria-hidden': 'true', hidden: true }, 'P') };
 
   constructor(private update: Update) {
     this.stage = h('section', { class: 'stage', 'aria-label': '3D viewer' });
