@@ -11,3 +11,5 @@ playwright-report/
 dist-test/
 pipeline/.venv-seg/
 scripts/.cache/
+# Linux picture baselines: the tracked ones are macOS (*-darwin.png); CI skips picture comparison (HANDOFF.md)
+tests/e2e/*-snapshots/*-linux.png
