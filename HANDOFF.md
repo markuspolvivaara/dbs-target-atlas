@@ -3,6 +3,27 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## MacBook: the macOS picture baselines retaken (MacBook, 2026-12-07)
+
+The "MacBook baselines to retake" notes in the sections below are done, as of `main` at `9072ff6` (PR 72).
+- **Dependencies:** the MacBook had Playwright 1.48 and older Vite, Vitest and zod. `npm ci` installed the lockfile's
+  versions, and `npx playwright install chromium` installed Playwright 1.65's Chromium. tsc, the build and the 674 unit
+  tests passed.
+- **Before:** 101 picture comparisons failed on the old baselines (the toolbar's new buttons, the legend's Minimise and
+  groups, the shorter phone notice, the refitted models).
+- **Retaken:** all 103 macOS baselines, with `--update-snapshots=all`.
+- **New:** the nine newer skull base views now compare their pictures (`tests/e2e/smoke.spec.ts`), with first macOS
+  baselines: orbitozygomatic, far lateral, Kawase, Knosp 3B, Koos IV, petroclival meningioma, trigeminal MVD,
+  trigeminal percutaneous, tonsillar herniation. The desktop has no Linux baselines for these nine yet; its next run
+  writes them.
+- **Checked:** a full run against the new baselines passed 265 of 265.
+- **Not done:** the vascular section has no picture tests, so it has no baselines to retake.
+- **On the MacBook:** the settings test and the transsylvian slider test each timed out once with two workers on its
+  8 GB of RAM (about 39 s of their 60 s alone) and pass when run on their own.
+- **Pushing:** the 39 MB of pictures in one push got HTTP 408 from GitHub. Pushed as five commits of about 23 pictures,
+  one commit at a time (`ebacbfd`..`12718a4`).
+- **Pipeline data:** not copied back from the desktop.
+
 ## The site audit: what is left (checked 2026-11-19)
 
 The audit of 10–11 November (branch `audit/2026-11-10`, commit `bcb8038`: `audit/README.md`, the findings as data in
