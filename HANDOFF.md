@@ -71,6 +71,25 @@ held one (checked), and v2's manifest has none.
   craniotomies' cut copies of the bones over the whole bones, so the floor counted 42 bones; they now draw the 15
   whole bones." (skull base v1, correction).
 
+## Ventricles: the endoscope's A and P badges only in the endoscope's view (desktop, 2026-12-07)
+
+Fault 5 of the retake check (in the v1 section above). The badges that mark forwards and backwards on the endoscope's round
+image (`endoCompass` in `src/ui/ventricles-atlas.ts`) were made shown, and only the endoscope's block in `update` hid
+them; that block runs when the scope's state changes, and for a view without an endoscope it never does (`lastScope`
+starts as `''`, the value such a view gives). So in the anatomy and EVD views both badges sat, unplaced, at the stage's
+top-left corner, half cut off (since `c850e4c`, 26 October). They are now made hidden; `placeCompass` shows them on
+the endoscope's image as before.
+- **Test:** `tests/e2e/audit-fixes.spec.ts`, "ventricles: the endoscope's A and P badges show in no view without an
+  endoscope": the anatomy and EVD views opened afresh, and the anatomy view reached from the ETV view by its chip. It
+  fails on a build without the fix (2 shown).
+- **MacBook baselines to retake** (the two of 7 December hold the badge): `ventricles-ventricles`, `ventricles-evd`.
+  Expect no dark badge at the top-left, and otherwise the changes their rows in `.claude/baselines/EXPECTED.md` list.
+- **"What changed"** entry, after the merge (draft, approved): "The endoscope's direction badges stood at the top-left corner of
+  the views that have no endoscope; they now show only on the endoscope's image." (ventricles, correction).
+
+ ## Skull base v3: the temporal-bone views label the ear's points only (desktop, 2026-12-07)
+ 
+
 ## MacBook: the macOS picture baselines retaken (MacBook, 2026-12-07)
 
 The "MacBook baselines to retake" notes in the sections below are done, as of `main` at `9072ff6` (PR 72).

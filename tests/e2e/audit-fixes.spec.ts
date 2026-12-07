@@ -336,6 +336,27 @@ test('ventricles: the ETV Success Score table, Frazier’s point, the third vent
   expect(g.errors).toEqual([]);
 });
 
+// the endoscope's A and P badges started shown, and only the endoscope's own block in the page's update hid them: in
+// the views without an endoscope they sat at the stage's top-left corner (found in the MacBook's retaken baselines of
+// 7 December, ventricles-ventricles and ventricles-evd)
+test('ventricles: the endoscope’s A and P badges show in no view without an endoscope', async ({ page }) => {
+  const g = guard(page);
+  const shown = () => page.locator('.stage .endo-dir:not([hidden])');
+  for (const id of ['ventricles', 'evd']) {
+    await open(page, `./ventricles/#/atlas?g=${id}`);
+    await expect(page.locator('.stage .endo-dir')).toHaveCount(2);
+    await expect(shown(), id).toHaveCount(0);
+  }
+  // and from the endoscope's view to one without, by its chip: hidden again
+  await open(page, './ventricles/#/atlas?g=etv');
+  await page.locator('.grp-chips .chip[data-v="ventricles"]').first().click();
+  await settle(page);
+  await expect.poll(() => new URL(page.url()).hash).toContain('g=ventricles');
+  await expect(shown()).toHaveCount(0);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
 // D-010 (the owner's choices of 16 November 2026): what is known of aneurysms and AVMs that have not bled, on the
 // Grading page; the supplementary grade's own paper beside the later series
 test('vascular: the Grading page gives ISUIA and PHASES for unruptured aneurysms, ARUBA and the natural history for unruptured AVMs', async ({ page }) => {
