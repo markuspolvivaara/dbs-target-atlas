@@ -3,6 +3,58 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Spine: the C2 root's dorsal ramus in one sweep; "Li G 2025" and "Li C 2025" (desktop, 2026-12-07)
+
+The owner saw "a weird kink" on the C2 root in a picture of the transarticular view. It was real, on both sides and
+in both models (the cervical region and the junction view): just beyond the ganglion's outer end the tube turned
+93° over 3 mm (cervical), 99° and 108° (junction), after a rise of 0.7–1 mm, so that from the side it read as a
+hairpin.
+
+- **The cause** (`upper_roots()` in `pipeline/spine_build.py`): the root ran on 5 mm straight out beyond the
+  ganglion's centre (`C2_RAMI_PART_MM`, a drawing choice) and a Catmull-Rom spline went on from that knot to O, the
+  greater occipital nerve's turn on the lamina (Lian 2024). O lies 12–17 mm down and back but only 1–5 mm further out,
+  so the outward run had to turn about a right angle in its last 2 mm.
+- **What the sources give** (`.claude/spine-c1c2/SOURCES.md`, no new source read): the ganglion's place and size
+  (Li C 2025), the rami parting "distal to the ganglion" with no distance (Janjua 2017), O (Lian 2024). None gives the
+  dorsal ramus's course between the ganglion and O: that curve is a drawing choice either way.
+- **The new rule (the owner's choice, "option A2"):** the dorsal ramus leaves the ganglion's outer end outwards, along
+  the ganglion, and sweeps to O in one quadratic curve whose control point lies on that line `C2_RAMUS_REACH_MM`
+  (4 mm, a named drawing choice) beyond the outer end, or as far out as O if that is further. Sharpest turn over
+  3 mm now 58° / 65° (cervical L / R) and 72° / 79° (junction), no rise.
+- **Unchanged, shown byte for byte or vertex for vertex:** the ganglion (it is still placed on the old line, kept as
+  `C2_GANGLION_LINE_MM`, so its place, axis and size do not move; its own axis is within about 8° of the line the
+  ramus leaves along), the exit from the sac, O, both C1 roots, the vertebral artery, and the other 98 spine files.
+- **Numbers that moved:** root to bone 0.40 / 0.62 → 0.65 / 0.78 mm (cervical); root to artery 8.7 / 7.09 →
+  9.29 / 7.64 mm; `dorsalRamusMm`, now measured from the ganglion's outer end, 14.9 / 12.9 → 16.8 / 14.6 mm (cervical)
+  and 12.5 / 16.7 → 13.7 / 17.6 mm (junction). The screw read-outs leave the C2 root out (the owner's decision of
+  1 December) and do not change. The C2–C3 drilling pair's root field was rebuilt (nearest root to C2's bone 0.4 →
+  0.6 mm).
+- **Three sentences changed, drafts for the owner** (shown before the push):
+  - the C2 card (`C2_DRAWN`, `src/spine/content.ts`): "The dorsal ramus is drawn leaving the ganglion’s outer end
+    and curving back and down in one sweep; its course between the ganglion and that point is a drawing choice;"
+  - the read-out (`src/ui/spine-atlas.ts`): "From the ganglion’s outer end, the dorsal ramus is drawn … long."
+  - the Methods page (`src/ui/spine-pages.ts`): "From the ganglion’s outer end its dorsal ramus is drawn curving
+    back and down over the axis in one sweep (a drawing choice), to where…"
+- **The two Li 2025 references** (left for "the next spine rebuild" on 7 December, section "Three reference labels"
+  below): `li2025` now shows as "Li G 2025" (atlantoaxial dislocation) and `lic2025` as "Li C 2025" (the C2
+  ganglion), in the labels (`REF_LABELS`, `src/spine/index.ts`), the read-outs, the Methods page and the generated C2
+  text. New test in `tests/unit/references.test.ts`: no two works in one list share a label.
+- **Rebuild:** `spine_build.py` (with the junction), `spine_drill.py C2-C3`, compress of the two changed root files
+  only, `spine_build.py finalize` (686 of 686). Files: `sp_root_c2.glb`, `sp_ccj_root_c2.glb`, `drill_c2_c3.bin.gz`,
+  the spine's manifests, `spine-levels.json`, `spine-drill.json`.
+- **MacBook baselines:** the six cervical and junction pictures differ by at most 0.07 % of pixels (the tolerance is
+  1 %), so none should fail; four of them are among the seven spine pictures already due for the outline fix.
+- **Open, not checked:** the code reads Lian's "11.53 mm to the spinal canal" as a sideways distance. If it is a
+  straight-line distance, O lies further in.
+- **Runs:** tsc, lint (0 errors), vitest 683, build; browser tests 267 (CI=1).
+- **"What changed":** this pull request adds pull request 77's entry and its `MERGED` row. Its own entries go in after
+  the merge; drafts for the owner: (spine, correction) "The C2 nerve root made a sharp corner just beyond its
+  ganglion, where its dorsal ramus turned back; the ramus now leaves the ganglion’s outer end and curves back and
+  down in one sweep." and (spine, correction) "Two works of 2025 whose first authors are both named Li showed the
+  same label, Li 2025; they now show as Li G 2025 and Li C 2025."
+- Work files on the desktop: `.claude/fable-jobs-2026-12-07/c2root/` (the reports, the prototypes, the pictures
+  before and after).
+
 ## The selection outline on see-through and cut structures (desktop, 2026-12-07)
 
 Fault 4 of the retake check (the v1 section below lists the five). In the spine, a chosen level's vertebra is outlined
