@@ -55,10 +55,12 @@ export const CHANGELOG: ChangeEntry[] = [
     text: 'The percutaneous route of the trigeminal neuralgia views is taken off this model: its trigeminal nerve runs about 12.6 mm above the petrous apex, and no straight line from the apex through the foramen ovale clears the bone. The default model shows the route.' },
   { date: '2026-12-01', section: 'skullbase', kind: 'correction', prs: [61],
     text: 'The default model’s tentorium has its free edge drawn round the midbrain, and the cerebrum and the cerebellum are fitted again on either side of it; no temporal cortex lies below the edge.' },
+  { date: '2026-12-06', section: 'site', kind: 'addition', prs: [70],
+    text: 'This page: what was corrected or added on the site, and when, each entry with its pull request. The home page and every section’s Credits page link to it.' },
   { date: '2026-12-02', section: 'spine', kind: 'addition', prs: [64, 65],
     text: 'The C1 and C2 nerve roots are drawn, schematic as the other roots are, in the cervical view and in the craniocervical junction view, the C2 ganglion at its measured size. In the cervical view the vertebral artery is drawn 2.5 mm higher over its groove on the atlas, so that the C1 root lies beneath it.' },
-  { date: '2026-12-06', section: 'site', kind: 'site', prs: [63, 67],
-    text: 'The cards’ technical parts (how a structure is drawn, its geometry, what a view leaves out, the measurements) fold, closed at first; the text version of a view is grouped as the legend groups it, the open legend no longer pushes the model off the stage on laptop screens, and a link to a tour step opens that step’s view.' },
+  { date: '2026-12-07', section: 'site', kind: 'site', prs: [63, 67, 71],
+    text: 'The cards’ technical parts (how a structure is drawn, its geometry, what a view leaves out, the measurements) fold, closed at first; the text version of a view is grouped as the legend groups it, the open legend no longer pushes the model off the stage on laptop screens, and a link to a tour step opens that step’s view. Test pictures that nothing used were taken out of the project’s repository.' },
 
   // ---------------------------------------------------------------- November 2026
   { date: '2026-11-24', section: 'cortex', kind: 'correction', prs: [53],

@@ -289,6 +289,32 @@ starts at the lateral geniculate body, but its loop reaches only 4 to 5 mm furth
 loading per view, side effects, geometry checks and browser tests in CI, a linter, figure export, isolate and
 per-structure opacity, slices under the cortex, the citation panel, keyboard control of the 3D view.
 
+## Three reference labels that showed their id (desktop, 2026-12-07)
+
+Task O1 of `.claude/opus-tasks-2026-12-07.md`. Where a section's label table has no row, a reference's label falls back
+to its id, and three did: `hansen2021` and `warrington2020` in the DBS list's "Atlases and datasets"
+(`DATASET_LABELS`, `src/data/references.ts`) and `aosurgeryrefpedicle` in the spine's (`REF_LABELS`,
+`src/spine/index.ts`). **The owner's choices of 7 December:** "Hansen 2021 (Pandora atlases)" and "Warrington 2020
+(XTRACT)", in the style of the list's other datasets; the two AO Surgery Reference pages told apart, "AO Surgery
+Reference (C2 pars screw)" and "AO Surgery Reference (C2 pedicle screw)" (the pars page's label was plain "AO
+Surgery Reference").
+- **Test:** `tests/unit/references.test.ts`, "no reference shows its id as its label", over every section's list
+  (`src/data/all-references.ts`). Only these three were found.
+- **Also found, waiting for the next spine rebuild:** the spine list labels two different papers "Li 2025" (`li2025`,
+  Li G et al., atlantoaxial dislocation; `lic2025`, Li C et al., C2 ganglionectomy). The owner chose "Li G 2025"
+  and "Li C 2025", to be done **together with the next spine rebuild**, because the C2 ganglion's "how it is drawn"
+  text in the generated data says "(Li 2025)" (`pipeline/spine_build.py:1849`, and its comments). Then also: the
+  labels in `REF_LABELS` (`src/spine/index.ts`); "Li 2025" in `src/ui/spine-atlas.ts` (the C2 measurements, twice)
+  and `src/ui/spine-pages.ts` (the Methods page's C2 note, twice); the two browser assertions on the C2 root's
+  card (`tests/e2e/smoke.spec.ts`, `toContainText('Li 2025')`); the spine's label rule
+  (`tests/unit/spine.test.ts`, `/^[A-Z][A-Za-z-]+ \d{4}$/`) widened to allow an initial; and a test that no two works
+  in one list share a label (only this pair does today).
+- **Not run:** `npm run check:references`. It compares each citation's author, year and title with the record, over
+  the network; only labels changed, no citation.
+- **The "What changed" page:** entries for pull request 70 (the page itself, a site addition of 6 December) and 71
+  (joined to December's line on the site), with their rows in `MERGED`. This pull request's own entry follows in the
+  next one, once its number and day are known.
+
 ## Linux picture baselines taken out of git (desktop, 2026-12-07)
 
 103 `*-linux.png` pictures in `tests/e2e/smoke.spec.ts-snapshots/` had been tracked since commit `af85359`
@@ -298,9 +324,8 @@ the macOS ones (`*-darwin.png`, 103 files, untouched). **The owner said on 7 Dec
 removed, and `.gitignore` now ignores `tests/e2e/*-snapshots/*-linux.png` so they cannot be added again by
 accident. On the desktop, run the browser tests with `CI=1` as before; a run without it writes local Linux
 pictures, which git now ignores.
-- **Owed to the "What changed" page:** this pull request needs its entry and its row in `MERGED`
-  (`tests/unit/changelog.test.ts`) once its number and merge day are known; it can join December's line on the
-  site itself.
+- **The "What changed" page:** pull request 71 merged on 7 December; its entry joined December's line on the site
+  itself in the reference-labels pull request.
 
 ## The "What changed" page (desktop, 2026-12-06)
 
