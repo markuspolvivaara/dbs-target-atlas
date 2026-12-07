@@ -385,7 +385,24 @@ describe('e2e group list stays in step with the groups module', () => {
     expect(tn.has('lm_foramen_ovale_r')).toBe(true);
     expect(all.landmarks.length).toBe(LANDMARKS.length - tn.size);
     expect(SB_GROUPS.filter((g) => g.landmarks.some((id) => tn.has(id))).map((g) => g.id)).toEqual([]);
-    expect(all.structures.length).toBe(SB_MANIFEST.structures.filter((s) => s.type === 'bone').length);
+    expect(all.structures.length).toBe(SB_MANIFEST.structures.filter((s) => s.type === 'bone' && !s.approach).length);
+  });
+  it('the floor and the bone views draw the whole bones, not a craniotomy’s cut copies of them', () => {
+    // (since the surgical views of 3 November v1's manifest holds 34 cut bones, each drawn in its approach's view; the
+    // floor and bone views took every bone of the manifest and drew those copies over the whole bones until
+    // 7 December: "Bones (42)" on the floor, moiré where the copies lay on the bone, the camera framing them too)
+    const whole = SB_MANIFEST.structures.filter((s) => s.type === 'bone' && !s.approach);
+    const parts = new Set(SB_MANIFEST.structures.filter((s) => s.approach).map((s) => s.id));
+    expect(whole.length).toBe(15);
+    expect(parts.size).toBeGreaterThan(30);
+    const views = SB_GROUPS.filter((g) => ['floor', 'nerves', 'arteries', 'veins'].includes(g.id) || /^(near|bone)_/.test(g.id));
+    expect(views.length).toBe(15);
+    for (const g of views) expect(g.structures.filter((id) => parts.has(id)), g.id).toEqual([]);
+    expect([...SB_GROUP.get('floor')!.structures].sort()).toEqual(whole.map((s) => s.id).sort());
+    const bone = (id: string) => SB_GROUP.get(id)!.structures.map((s) => SB_MANIFEST.structures.find((x) => x.id === s)!.name);
+    expect(bone('bone_sphenoid_bone')).toEqual(['Sphenoid bone']);
+    expect(bone('bone_frontal_and_ethmoid_bones').sort()).toEqual(['Ethmoid bone', 'Frontal bone']);
+    expect(bone('bone_all_bones')).not.toContain('Sphenoid ridge (drilled)');
   });
 });
 

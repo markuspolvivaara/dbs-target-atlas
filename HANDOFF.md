@@ -3,6 +3,50 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Skull base v1: the floor and bone views without the craniotomies' cut bones (desktop, 2026-12-07)
+
+**The retaken baselines, checked.** While the MacBook retook the 103 baselines (next section), the desktop wrote a
+list of what each picture should show (`.claude/baselines/EXPECTED.md`, main checkout, not in git: a row per picture,
+from git, this file and the "What changed" data) and compared every retaken picture with its old one and its row.
+81 are as listed; six differ only where the list was wrong (corrected there); five faults show, each on the live
+site too, and are now in the baselines as if right:
+1. v1's floor and bone views draw every craniotomy's cut copy of the bones (7 pictures): **fixed here**;
+2. v3's temporal-bone views show landmarks that are not the ear's, 51 dots for 16 (`skullv3-temporal`, `-ear-r`,
+   `-ear-l`): the next fix;
+3. v3's fitted cerebellar arteries carry flat, blade-like pieces (`skullv3-arteries`, `-far-lateral`): geometry, for
+   the stronger model;
+4. the spine's chosen see-through vertebra is drawn as a dark silhouette (7 pictures; the selection outline,
+   `ca44317`, with the spine's fade setting, `f15e1c7`): shared viewer code, for the stronger model;
+5. the ventricles' endoscope A/P badge is left at the stage's top-left in views without an endoscope (2 pictures):
+   a later fix.
+Maybe: the brainstem refit (`0974d74`, PR 5) widened the top of the midbrain by about 12 mm (4 pictures). The list's
+summary has the rest.
+
+**The fix.** `bones` in `src/skullbase/groups.ts` (the bones of the floor and of the bone views, for v1 and v2)
+took every bone of the manifest. Since the surgical views of 3 November (`6a0d876`) v1's manifest holds 34 cut bones
+(`sb_appr_*`, each with `approach`) beside its 15 whole ones, so the floor and the six bone views drew those copies
+over the whole bones: "Bones (42)" on the floor, moiré on the occipital squama where a copy lay on the bone, the
+camera framing the copies too. It now leaves out approach parts, as v3's `bonesV3` does. No region view or system view
+held one (checked), and v2's manifest has none.
+- **Test:** `tests/unit/skullbase.test.ts`, "the floor and the bone views draw the whole bones, not a craniotomy's cut
+  copies of them": the 15 views the picture tests take hold no approach part, the floor holds the 15 whole bones. It
+  fails without the fix. The all-bones view's count in the test above it had counted the cut bones too (it held the
+  fault in place); it now counts the whole bones.
+- **Checked in the browser** (dev server, 1280 × 800): the floor "Bones (15)", framed as in October; the sphenoid view
+  "Bones (15)" (19 before); the pterional view still draws its cut bones ("Bones (17)").
+- **MacBook baselines to retake** (the seven baselines of 7 December hold the fault): `skull-floor`,
+  `skull-bone-all-bones`, `-sphenoid-bone`, `-temporal-bone`, `-occipital-bone`, `-frontal-and-ethmoid-bones`,
+  `-parietal-bone`. Expect the October pictures' framing and "Bones (15)", plus the changes common to every picture
+  (`EXPECTED.md`). Delete each old PNG first, then run its test with `-u` and look at the new one.
+- **"What changed" page** (`src/data/changelog.ts`, the owner's approved wording, 7 December): PR 72 joins December's
+  site line (`MERGED` row added); PR 25's brainstem entry no longer says the trigeminal nuclei were added (they are
+  described on the trigeminal nerve's card, not drawn); new entries for changes no entry named: the brainstem refit
+  (PR 5, `0974d74`), the calcified T10–T11 disc (PR 11, `a6b5798`), the DBS markers moved to published targets and
+  the Tourette map withdrawn (PR 12, `42e1178`, `ea47ac1`), and the STN drawn whole by default (PR 12, `9f89dc9`).
+  This pull request's own entry comes in the next one; drafted: "The cranial floor and bone views drew the
+  craniotomies' cut copies of the bones over the whole bones, so the floor counted 42 bones; they now draw the 15
+  whole bones." (skull base v1, correction).
+
 ## MacBook: the macOS picture baselines retaken (MacBook, 2026-12-07)
 
 The "MacBook baselines to retake" notes in the sections below are done, as of `main` at `9072ff6` (PR 72).
