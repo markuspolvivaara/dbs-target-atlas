@@ -37,6 +37,8 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-07', section: 'skullbase-v1', kind: 'correction', prs: [73],
+    text: 'The cranial floor and bone views drew the craniotomies’ cut copies of the bones over the whole bones, so the floor counted 42 bones; they now draw the 15 whole bones.' },
   { date: '2026-12-06', section: 'dbs', kind: 'correction', prs: [68],
     text: 'The References page listed five works that no card, table or page cites: Tagliati 2014 (a meeting abstract), Williams 2014, Perez Rodriguez Garcia 2025, Santyr 2026 and Maamary 2023 (a trial protocol). They are removed.' },
   { date: '2026-12-06', section: 'cortex', kind: 'correction', prs: [69],
