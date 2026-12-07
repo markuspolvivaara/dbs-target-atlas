@@ -67,7 +67,10 @@ export interface SbGroup {
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-const bones = SB_MANIFEST.structures.filter((s) => s.type === 'bone');
+// the model's whole bones, not a craniotomy's cut copies of them: those are drawn in their approach's view only (v1 has
+// held them since its surgical views of 3 November; its floor and bone views drew them over the whole bones until
+// 7 December, with the legend at "Bones (42)" on the floor; v3 leaves them out the same way, temporalGroups' bonesV3)
+const bones = SB_MANIFEST.structures.filter((s) => s.type === 'bone' && !isApproachPart(s));
 const ofKind = (k: string) => SB_MANIFEST.structures.filter((s) => kindOf(s) === k && !s.pushedFrom).map((s) => s.id);   // (not a tumour view's copy)
 /** default lid: removes the calvaria so the cranial floor is seen from above */
 export const FLOOR_CUT_MM = 22;
