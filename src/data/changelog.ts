@@ -37,6 +37,10 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-08', section: 'skullbase', kind: 'correction', prs: [79],
+    text: 'The cerebellar arteries’ fitted courses (the PICA, the anterior inferior and the superior cerebellar artery) were drawn in places as flat, blade-like pieces on the cerebellum, also in the tumour and herniation views; they are round tubes again, lying on the cerebellum’s surface. In the tonsillar herniation view the right tonsil’s drawn depth changed with them, from 4.25 to 4.5 mm.' },
+  { date: '2026-12-08', section: 'vascular', kind: 'correction', prs: [79],
+    text: 'The cerebellar arteries showed the same flat pieces in the angiogram; they are redrawn there too, and arterial filling times shifted by less than a tenth of a second.' },
   { date: '2026-12-07', section: 'spine', kind: 'correction', prs: [78],
     text: 'The C2 nerve root made a sharp corner just beyond its ganglion, where its dorsal ramus turned back; the ramus now leaves the ganglion’s outer end and curves back and down in one sweep.' },
   { date: '2026-12-07', section: 'spine', kind: 'correction', prs: [78],

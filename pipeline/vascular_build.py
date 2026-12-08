@@ -19,8 +19,10 @@ for a while (DWELL_*), then washes out. A lesion's shunt has no capillary bed be
 malformation is a conglomeration of arteriovenous shunts without one: Naranbhai 2023), so its veins fill as soon as its
 nidus or fistula does, in the arterial phase, and the sinuses they drain into fill from there on, before the normal
 venous phase. The veins are one flow graph: the gaps the labels leave where vessels meet are bridged (BRIDGE_MM; sinuses
-up to BRIDGE_MAX_MM, as at the torcular), and the way out to the jugular veins counts small veins SMALL_VEIN_COST times
-their length, so that it runs through the sinuses.
+up to BRIDGE_MAX_MM, as at the torcular), a vein's own touching pieces are joined where an end of one meets the other
+(PIECE_END_MM), and each vein and sinus has a stated direction of flow (vascular_flow.FLOW). A vein fills in the normal
+venous phase by its distance to the way out along those directions (small veins count SMALL_VEIN_COST times their
+length), never before a vein that flows into it.
 
 Writes pipeline/data/build/vascular/*.glb (per vertex: _ARRIVAL and _DWELL, as shares of T_MAX_S) and
 src/data/generated/va-manifest.json.
@@ -34,7 +36,7 @@ from pathlib import Path
 
 import numpy as np
 import scipy.sparse as sp
-from scipy.sparse.csgraph import dijkstra
+from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parent
@@ -58,6 +60,8 @@ DWELL_VEN_S = 3.0
 LINK_MM = 1.2          # vessels whose surfaces come this close are joined in the flow graph
 BRIDGE_MM = 3.0        # veins: two vessels whose surfaces come this close are joined at their closest point (the labels
 BRIDGE_MAX_MM = 12.0   # stop short where sinuses meet); pieces still apart are joined closest first, up to this gap
+PIECE_END_MM = 4.0     # veins: a vein's own pieces (its mesh in several parts) are joined where they touch within this far
+                       # (along the piece) of a piece's end: an end meeting the other, not two pieces lying side by side
 SMALL_VEIN_COST = 3.0  # veins (not sinuses or the jugular veins) count this many times their length on the way out: the
                        # way out runs through the sinuses, not backwards through small veins (illustrative)
 SHUNT_SPEED = 120.0    # mm/s: how fast contrast runs on from a shunt through its veins (illustrative)
@@ -122,7 +126,8 @@ def normal_vessels() -> list[dict]:
 
 class Network:
     """One system's vessels (all their nodes) as one graph: the mesh edges, and links between vessels whose vertices come
-    within LINK_MM. Vertices are indexed in the order of (vessel, node)."""
+    within LINK_MM. With `bridge` (the veins) also the bridges across the labels' gaps, and links between a vessel's own
+    pieces where an end of one meets the other (PIECE_END_MM). Vertices are indexed in the order of (vessel, node)."""
 
     def __init__(self, parts: list[tuple[str, str, np.ndarray, np.ndarray]], bridge: bool = False, cost=None):
         self.keys, self.cut = [], [0]
@@ -138,7 +143,10 @@ class Network:
         part = np.repeat(np.arange(len(parts)), np.diff(self.cut))
         n_mesh = len(E)
         pairs = cKDTree(self.P).query_pairs(LINK_MM, output_type="ndarray")
-        pairs = pairs[part[pairs[:, 0]] != part[pairs[:, 1]]]
+        if bridge:
+            pairs = pairs[self.across_or_end(part, E, pairs)]
+        else:
+            pairs = pairs[part[pairs[:, 0]] != part[pairs[:, 1]]]
         big = np.array([cost(name) <= 1.0 if cost else True for name, *_ in parts])
         E = np.vstack([E, pairs] + ([self.bridges(part, E, pairs, big)] if bridge else []))
         w = np.linalg.norm(self.P[E[:, 0]] - self.P[E[:, 1]], axis=1) + 1e-3
@@ -150,11 +158,35 @@ class Network:
         n = len(self.P)
         self.G = sp.coo_matrix((np.r_[w, w], (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), shape=(n, n)).tocsr()
 
+    def across_or_end(self, part: np.ndarray, E: np.ndarray, pairs: np.ndarray) -> np.ndarray:
+        """Which close pairs to keep as links: between two vessels; or inside one vessel, between two of its own pieces
+        (the parts of its triangle graph) where one point lies within PIECE_END_MM of its piece's end (the farthest-apart
+        points along the piece), so that a piece's end meeting another joins them but two pieces lying alongside do not."""
+        n = len(self.P)
+        M = sp.coo_matrix((np.linalg.norm(self.P[E[:, 0]] - self.P[E[:, 1]], axis=1) + 1e-3, (E[:, 0], E[:, 1])), shape=(n, n)).tocsr()
+        M = M.maximum(M.T)
+        _, piece = connected_components(M, directed=False)
+        end = np.zeros(n, bool)
+        for pc in np.unique(piece):
+            vs = np.nonzero(piece == pc)[0]
+            if len(vs) < 3:
+                end[vs] = True
+                continue
+            sub = M[vs][:, vs]
+            d0 = dijkstra(sub, indices=0)
+            a = int(np.argmax(np.where(np.isfinite(d0), d0, -1)))
+            da = dijkstra(sub, indices=a)
+            b = int(np.argmax(np.where(np.isfinite(da), da, -1)))
+            db = dijkstra(sub, indices=b)
+            end[vs[(da <= PIECE_END_MM) | (db <= PIECE_END_MM)]] = True
+        i, j = pairs[:, 0], pairs[:, 1]
+        own = (part[i] == part[j]) & (piece[i] != piece[j])
+        return (part[i] != part[j]) | (own & (end[i] | end[j]))
+
     def bridges(self, part: np.ndarray, E: np.ndarray, pairs: np.ndarray, big: np.ndarray) -> np.ndarray:
         """Links across the gaps the labels leave where vessels meet: each pair of vessels within BRIDGE_MM at their
         closest point; then the pieces still apart, closest first, up to BRIDGE_MAX_MM, between sinuses only (where the
         labels stop short of a confluence: not a short cut between small veins)."""
-        from scipy.sparse.csgraph import connected_components
         trees = [cKDTree(self.P[part == k]) for k in range(len(self.keys))]
         idx = [np.nonzero(part == k)[0] for k in range(len(self.keys))]
         close = []
@@ -228,21 +260,21 @@ def timing(vessels: list[dict]) -> tuple[dict, dict, dict]:
                 d = sub.distance([int(np.argmin(np.linalg.norm(P - fs, axis=1)))], [0.0])
                 t_art[sl] = ECA_DELAY_S + d / span * ART_SPAN_S
     t_art = np.minimum(t_art, ART_SPAN_S * 1.15)
+    V, flow = venous(ven)
+    dout, _ = flow.way_out()
+    far = float(np.percentile(dout, 99))
+    t_ven = flow.in_order(VEN_START_S + np.clip(far - dout, 0, None) / far * VEN_SPAN_S)
+    return A.split(t_art), V.split(t_ven), {"art": A, "ven": V, "flow": flow, "far": far, "span": span,
+                                            "roots": roots, "t_art_flat": t_art}
+
+
+def venous(ven: list[dict]):
+    """The veins' network and their flow (vascular_flow.Flow): the way out runs through the sinuses (SMALL_VEIN_COST)."""
+    import vascular_flow as VF
     big = lambda name: any(w in name.lower() for w in ("sinus", "jugular", "plexus"))
     V = Network([(v["name"], n, P, T) for v in ven for n, (P, T) in v["nodes"].items()], bridge=True,
                 cost=lambda name: 1.0 if big(name) else SMALL_VEIN_COST)
-    outlets = []
-    for v in ven:
-        if v["name"] == "Internal jugular vein":
-            for n, (P, T) in v["nodes"].items():
-                k = V.keys.index((v["name"], n))
-                outlets.append(V.cut[k] + int(np.argmin(P[:, 2])))
-    douts = [V.distance([o], [0.0]) for o in outlets]       # (to each jugular vein: a shunt may drain to both)
-    dout = np.min(douts, axis=0)
-    far = float(np.percentile(dout, 99))
-    t_ven = VEN_START_S + np.clip(far - dout, 0, None) / far * VEN_SPAN_S
-    return A.split(t_art), V.split(t_ven), {"art": A, "ven": V, "dout": dout, "douts": douts, "far": far, "span": span,
-                                            "roots": roots, "t_art_flat": t_art}
+    return V, VF.Flow(V)
 
 
 # ---------------------------------------------------------------- outputs
@@ -392,6 +424,35 @@ def ccf_drainage_fails(lesions: list[dict]) -> list[str]:
     return fails
 
 
+def flow_fails() -> list[str]:
+    """The veins' stated flow against this build: no touch between veins outside the flow table and its APART list; every
+    vertex with a way out along the directed graph (but NO_WAY_OUT's); every directed vein's pieces reaching its outlets;
+    and in the normal filling no vein (median, a side) before one it drains into. Checked on the build's own files."""
+    import vascular_flow as VF
+    fails = []
+    _, flow = venous([v for v in normal_vessels() if v["category"] == "vein"])
+    fails += [f"veins touch outside the flow table: {x}" for x in flow.stray_links()]
+    fails += [f"no outlet inside the vein: {x}" for x in flow.pieces_without_outlet()]
+    _, none = flow.way_out()
+    for (vein, side) in sorted({(flow.vname[i], flow.side[i]) for i in np.nonzero(none)[0]}):
+        k = int((none & (flow.vname == vein) & (flow.side == side)).sum())
+        allowed = VF.NO_WAY_OUT.get((vein, side), (0, ""))[0]
+        if k > allowed:
+            fails.append(f"{vein} {side}: {k} vertices with no way out along the stated flow")
+    for vein, (kind, into) in VF.FLOW.items():
+        if kind == VF.CONNECTOR or not (BUILD / f"va_{slug(vein)}.glb").exists():
+            continue
+        a = read_arrival(BUILD / f"va_{slug(vein)}.glb")
+        for sink in into:
+            if VF.FLOW[sink][0] == VF.CONNECTOR or (vein, sink) in VF.ORDER_FREE or not (BUILD / f"va_{slug(sink)}.glb").exists():
+                continue
+            b = read_arrival(BUILD / f"va_{slug(sink)}.glb")
+            for side in ("L", "R"):
+                if side in a and side in b and np.median(a[side]) > np.median(b[side]) + 1e-6:
+                    fails.append(f"{vein} {side} fills (median {np.median(a[side]):.2f} s) after {sink} ({np.median(b[side]):.2f} s)")
+    return fails
+
+
 def finalize() -> int:
     """The compressed files' sizes into the manifest (after node pipeline/compress.mjs vascular), and checks."""
     p = GEN / "va-manifest.json"
@@ -441,6 +502,7 @@ def finalize() -> int:
                 if f"va_davf__{need}" not in l["parts"]:
                     fails.append(f"davf: its {need.replace('_', ' ')} does not fill early")
     fails += ccf_drainage_fails(les)
+    fails += flow_fails()
     p.write_text(json.dumps(m, indent=1, ensure_ascii=False))
     print("vascular:", len(m["structures"]), "structures,", len(les), "lesions;", "OK" if not fails else fails)
     return 1 if fails else 0

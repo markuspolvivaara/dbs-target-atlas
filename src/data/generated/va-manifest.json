@@ -181,7 +181,7 @@
    "id": "va_basal_vein_of_rosenthal",
    "type": "tube",
    "file": "assets/vascular/va_basal_vein_of_rosenthal.glb",
-   "bytes": 60804,
+   "bytes": 60608,
    "layer": "vessels",
    "derivation": "Surface of TopBrain's expert label of this vessel on the CT angiogram. In the angiogram it fills in the venous phase.",
    "centroid": {
@@ -270,7 +270,7 @@
    "id": "va_great_cerebral_vein_of_galen",
    "type": "tube",
    "file": "assets/vascular/va_great_cerebral_vein_of_galen.glb",
-   "bytes": 38728,
+   "bytes": 37660,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Surface of TopBrain's expert label of this vessel on the CT angiogram. In the angiogram it fills in the venous phase.",
    "centroid": {
@@ -359,7 +359,7 @@
    "id": "va_internal_cerebral_veins",
    "type": "tube",
    "file": "assets/vascular/va_internal_cerebral_veins.glb",
-   "bytes": 65376,
+   "bytes": 64576,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Surface of TopBrain's expert label of this vessel on the CT angiogram. In the angiogram it fills in the venous phase.",
    "centroid": {
@@ -763,7 +763,7 @@
    "id": "va_straight_sinus",
    "type": "tube",
    "file": "assets/vascular/va_straight_sinus.glb",
-   "bytes": 63592,
+   "bytes": 63312,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Surface of TopBrain's expert label of this vessel on the CT angiogram. In the angiogram it fills in the venous phase.",
    "centroid": {
@@ -852,7 +852,7 @@
    "id": "va_superior_sagittal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_superior_sagittal_sinus.glb",
-   "bytes": 67624,
+   "bytes": 67316,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Surface of TopBrain's expert label of this vessel on the CT angiogram. In the angiogram it fills in the venous phase.",
    "centroid": {
@@ -1031,7 +1031,7 @@
    "id": "va_anterior_intercavernous_sinus",
    "type": "tube",
    "file": "assets/vascular/va_anterior_intercavernous_sinus.glb",
-   "bytes": 10224,
+   "bytes": 10144,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. Joined to the cavernous sinus by a drawn segment across a 2.8 mm gap; to the cavernous sinus by a drawn segment across a 3.7 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). In the angiogram it fills in the venous phase.",
@@ -1076,7 +1076,7 @@
    "id": "va_inferior_ophthalmic_vein",
    "type": "tube",
    "file": "assets/vascular/va_inferior_ophthalmic_vein.glb",
-   "bytes": 8144,
+   "bytes": 8116,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. In the angiogram it fills in the venous phase.",
@@ -1121,7 +1121,7 @@
    "id": "va_inferior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_inferior_petrosal_sinus.glb",
-   "bytes": 16084,
+   "bytes": 16024,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.7 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). In the angiogram it fills in the venous phase.",
@@ -1166,7 +1166,7 @@
    "id": "va_posterior_intercavernous_sinus",
    "type": "tube",
    "file": "assets/vascular/va_posterior_intercavernous_sinus.glb",
-   "bytes": 10520,
+   "bytes": 10404,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. Joined to the cavernous sinus by a drawn segment across a 1.5 mm gap; to the cavernous sinus by a drawn segment across a 2.5 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). In the angiogram it fills in the venous phase.",
@@ -1211,7 +1211,7 @@
    "id": "va_superior_ophthalmic_vein",
    "type": "tube",
    "file": "assets/vascular/va_superior_ophthalmic_vein.glb",
-   "bytes": 9972,
+   "bytes": 9980,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. In the angiogram it fills in the venous phase.",
@@ -1256,7 +1256,7 @@
    "id": "va_superior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_superior_petrosal_sinus.glb",
-   "bytes": 21408,
+   "bytes": 20380,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 8.2 mm gap; to the cavernous sinus by a drawn segment across a 8.1 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). In the angiogram it fills in the venous phase.",
@@ -1338,7 +1338,7 @@
    "id": "va_sigmoid_sinus",
    "type": "tube",
    "file": "assets/vascular/va_sigmoid_sinus.glb",
-   "bytes": 8904,
+   "bytes": 8868,
    "layer": "vessels",
    "derivation": "Traced through this CT's own contrast-filled lumen, from the jugular bulb (the top of TotalSegmentator's internal jugular vein) to the transverse sinus near the midline, near the fitted Z-Anatomy course and along the middle of the enhanced channel; drawn as thick as the lumen is deep. right: 92 % of the trace at least 1.5 mm inside the lumen, median radius 2.1 mm; left: 84 % of the trace at least 1.5 mm inside the lumen, median radius 1.9 mm. Split from the transverse sinus at the fitted junction of the two. In the angiogram it fills in the venous phase.",
    "centroid": {
@@ -1375,7 +1375,7 @@
    "id": "va_confluence_of_sinuses",
    "type": "tube",
    "file": "assets/vascular/va_confluence_of_sinuses.glb",
-   "bytes": 97624,
+   "bytes": 97276,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Drawn by rule on this CT: where its traced transverse sinuses meet, a swelling 6.9 mm across (1.25 times the widest sinus joining it), with the superior sagittal and straight sinuses' back ends (TopBrain's labels end 10.2 and 12.8 mm from its centre) run on into it, all joined smoothly (an implicit surface). In the angiogram it fills in the venous phase.",
@@ -1416,7 +1416,7 @@
    "id": "va_transverse_sinus",
    "type": "tube",
    "file": "assets/vascular/va_transverse_sinus.glb",
-   "bytes": 9796,
+   "bytes": 9668,
    "layer": "vessels",
    "derivation": "Traced through this CT's own contrast-filled lumen, from the jugular bulb (the top of TotalSegmentator's internal jugular vein) to the transverse sinus near the midline, near the fitted Z-Anatomy course and along the middle of the enhanced channel; drawn as thick as the lumen is deep. right: 92 % of the trace at least 1.5 mm inside the lumen, median radius 2.1 mm; left: 84 % of the trace at least 1.5 mm inside the lumen, median radius 1.9 mm. Split from the transverse sinus at the fitted junction of the two. In the angiogram it fills in the venous phase.",
    "centroid": {
@@ -1956,7 +1956,7 @@
    "id": "va_internal_jugular_vein",
    "type": "tube",
    "file": "assets/vascular/va_internal_jugular_vein.glb",
-   "bytes": 36304,
+   "bytes": 36036,
    "layer": "vessels",
    "derivation": "Segmented in this CT by TotalSegmentator's headneck_bones_vessels task, up to the skull base. In the angiogram it fills in the venous phase.",
    "centroid": {
@@ -1992,7 +1992,7 @@
    "id": "va_superficial_middle_cerebral_vein",
    "type": "tube",
    "file": "assets/vascular/va_superficial_middle_cerebral_vein.glb",
-   "bytes": 17700,
+   "bytes": 16976,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Drawn by rule (this angiogram labels no vein near the fissure), on the fitted template brain, not traced: one trunk along the fissure's edge on the temporal lip, from its back end forwards and down, then on to the outer end of the sphenoparietal sinus (itself drawn by rule) under the lesser wing, 2 mm across (illustrative). Its pattern varies (five types in Imada 2021, some with two trunks); here the fissure opens on its frontal side and it stays with the temporal lobe. It moves with the brain in the surgical shapes (with the temporal lobe), carried by cross-sections along its line. In the angiogram it fills in the venous phase.",
@@ -2029,7 +2029,7 @@
    "id": "va_insular_veins",
    "type": "tube",
    "file": "assets/vascular/va_insular_veins.glb",
-   "bytes": 33020,
+   "bytes": 32956,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Drawn by rule on the fitted template's insula, not traced: from the insula's edge in to its pole (taken where this patient's M1 meets its M2, TopBrain's labels); the central vein along the boundary of the template's short and long gyri, the precentral and posterior veins fanned in front of and behind it (illustrative), each 1 mm across. It moves with the brain in the surgical shapes (with the insula), carried by cross-sections along its line. In the angiogram it fills in the venous phase.",
@@ -2066,7 +2066,7 @@
    "id": "va_deep_middle_cerebral_vein",
    "type": "tube",
    "file": "assets/vascular/va_deep_middle_cerebral_vein.glb",
-   "bytes": 10020,
+   "bytes": 10016,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Drawn by rule, not traced: from the insula's pole, where the insular veins meet, under the brain to the front end of this patient's basal vein (TopBrain's label), kept off the fitted template's cortex, 1.8 mm across (illustrative). It moves with the brain in the surgical shapes (with the insula), carried by cross-sections along its line. In the angiogram it fills in the venous phase.",
@@ -2103,7 +2103,7 @@
    "id": "va_superior_anastomotic_vein_of_trolard",
    "type": "tube",
    "file": "assets/vascular/va_superior_anastomotic_vein_of_trolard.glb",
-   "bytes": 20208,
+   "bytes": 20176,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Drawn by rule on the fitted template brain, not traced (this angiogram labels no cortical vein): from the superficial Sylvian vein's back end up over the gyral crowns (the shortest way over them, bridging the sulci) to this CT's superior sagittal sinus, where the template's frontal lobe meets its parietal at the top: the central sulcus, near which the vein joins the sinus (Tomasi 2021); 2 mm across (illustrative). Which of the anastomotic veins dominates varies. It moves with the brain in the surgical shapes (with the frontal and parietal cortex it lies on), carried by cross-sections along its line. In the angiogram it fills in the venous phase.",
@@ -2140,7 +2140,7 @@
    "id": "va_inferior_anastomotic_vein_of_labbe",
    "type": "tube",
    "file": "assets/vascular/va_inferior_anastomotic_vein_of_labbe.glb",
-   "bytes": 15168,
+   "bytes": 15184,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Drawn by rule on the fitted template brain, not traced: from the superficial Sylvian vein's back end back and down over the temporal lobe's gyral crowns to this CT's traced transverse sinus, where it lies about 9.8 cm over the cortex from the temporal pole (the mean distance Tomasi 2021 measured: 9.9 and 9.7 cm); 2 mm across (illustrative). Which of the anastomotic veins dominates varies. It moves with the brain in the surgical shapes (with the temporal and occipital cortex it lies on), carried by cross-sections along its line. In the angiogram it fills in the venous phase.",
@@ -2177,7 +2177,7 @@
    "id": "va_cavernous_sinus",
    "type": "tube",
    "file": "assets/vascular/va_cavernous_sinus.glb",
-   "bytes": 73712,
+   "bytes": 73584,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Modelled on this CT (skullbase_v3_cavernous.py), between the borders Chotai 2018 gives: medially the sella and the sphenoid body (0.4 mm off the bone and the hypophysis modelled in its fossa), laterally its lateral wall (a plane through the superior orbital fissure, the foramen rotundum, the trigeminal ganglion's medial margin and the petrous apex: a drawing choice), under its roof (the plane of the oculomotor triangle: the anterior and posterior clinoids and the petrous apex), from the petrous apex back to the carotid's anterior bend, and within 5.5 mm of the carotid it contains (this CT's own, TopBrain's label). A CT does not show its walls: its shape is drawn by rule round what the CT does show. Right 901 mm³, left 930 mm³. In the angiogram it fills in the venous phase.",
@@ -2214,7 +2214,7 @@
    "id": "va_sphenoparietal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_sphenoparietal_sinus.glb",
-   "bytes": 7452,
+   "bytes": 7432,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Drawn by rule on this CT: under the free (back) edge of the lesser wing of the sphenoid, from the anterior clinoid's base outwards (the edge's furthest-back bone, a millimetre below it), 1.8 mm across, into the cavernous sinus's front. In the angiogram it fills in the venous phase.",
@@ -2251,7 +2251,7 @@
    "id": "va_basilar_venous_plexus",
    "type": "tube",
    "file": "assets/vascular/va_basilar_venous_plexus.glb",
-   "bytes": 13488,
+   "bytes": 13376,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Drawn by rule on this CT: a sheet on the back of the clivus (its bone surface), from just below the dorsum 14 mm down and 8 mm either side of the midline, 1 mm thick: the plexus joins both cavernous sinuses and inferior petrosal sinuses (Tanoue 2020); its channels are not drawn. Joined to the cavernous sinus by a drawn segment across a 1.1 mm gap; to the cavernous sinus by a drawn segment across a 3.1 mm gap; to the inferior petrosal sinus by a drawn segment across a 1.9 mm gap; to the inferior petrosal sinus by a drawn segment across a 1.7 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). In the angiogram it fills in the venous phase.",
@@ -2685,7 +2685,7 @@
    "id": "va_avm1__confluence_of_sinuses",
    "type": "tube",
    "file": "assets/vascular/va_avm1__confluence_of_sinuses.glb",
-   "bytes": 98272,
+   "bytes": 99332,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Drawn by rule on this CT: where its traced transverse sinuses meet, a swelling 6.9 mm across (1.25 times the widest sinus joining it), with the superior sagittal and straight sinuses' back ends (TopBrain's labels end 10.2 and 12.8 mm from its centre) run on into it, all joined smoothly (an implicit surface). Here filled early by the lesion's shunt.",
@@ -2703,92 +2703,6 @@
    },
    "lesion": "avm1",
    "replaces": "va_confluence_of_sinuses"
-  },
-  {
-   "name": "Inferior anastomotic vein (of Labbé)",
-   "aliases": [
-    "Vein of Labbé"
-   ],
-   "colour": {
-    "token": "sbVein",
-    "light": "#2E5FB0",
-    "dark": "#7FA6F0"
-   },
-   "dataset": "rule",
-   "source": "Drawn by rule on the template brain fitted into this CT",
-   "licence": "GPL-3.0, non-commercial (the Lead-DBS template surface and the FreeSurfer labels shipped with it; FreeSurfer: research use); its fit into this CT uses the TopBrain data (non-commercial)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "vein",
-   "id": "va_avm1__inferior_anastomotic_vein_of_labbe",
-   "type": "tube",
-   "file": "assets/vascular/va_avm1__inferior_anastomotic_vein_of_labbe.glb",
-   "bytes": 15196,
-   "schematic": true,
-   "layer": "vessels",
-   "derivation": "Drawn by rule on the fitted template brain, not traced: from the superficial Sylvian vein's back end back and down over the temporal lobe's gyral crowns to this CT's traced transverse sinus, where it lies about 9.8 cm over the cortex from the temporal pole (the mean distance Tomasi 2021 measured: 9.9 and 9.7 cm); 2 mm across (illustrative). Which of the anastomotic veins dominates varies. It moves with the brain in the surgical shapes (with the temporal and occipital cortex it lies on), carried by cross-sections along its line. Here filled early by the lesion's shunt.",
-   "centroid": {
-    "L": [
-     -58.14,
-     -38.12,
-     7.85
-    ],
-    "R": [
-     56.2,
-     -55.1,
-     17.48
-    ]
-   },
-   "lesion": "avm1",
-   "replaces": "va_inferior_anastomotic_vein_of_labbe"
-  },
-  {
-   "name": "Inferior petrosal sinus",
-   "aliases": [],
-   "colour": {
-    "token": "sbVein",
-    "light": "#2E5FB0",
-    "dark": "#7FA6F0"
-   },
-   "dataset": "zanatomy",
-   "source": "TopBrain 2025 CT angiogram (case 011) with the Z-Anatomy model fitted onto it",
-   "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
-   "citation": [
-    "Yang K, Shi P, Huang H, Musio F, Baazaoui H, Aydin OU, et al. TopBrain segmentation challenge for whole brain vessel anatomy. medRxiv. 2026. doi:10.64898/2026.05.28.26354312. Data: TopBrain 2025 challenge release, University Hospital Zurich, https://zenodo.org/records/16878417.",
-    "Yang K, Musio F, Ma Y, Juchler N, Paetzold JC, Al-Maskari R, et al. The TopCoW challenge: topology-aware Circle of Willis segmentation for CT and MR angiography. NEJM AI. 2026;3(8). doi:10.1056/AIdbp2500994 (preprint arXiv:2312.17670).",
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613.",
-    "Wasserthal J, Breit HC, Meyer MT, Pradella M, Hinck D, Sauter AW, et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiol Artif Intell. 2023;5(5):e230024. doi:10.1148/ryai.230024."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.64898/2026.05.28.26354312",
-    "https://doi.org/10.1056/AIdbp2500994",
-    "https://doi.org/10.1093/nar/gkn613",
-    "https://doi.org/10.1148/ryai.230024"
-   ],
-   "refIds": [],
-   "category": "vein",
-   "id": "va_avm1__inferior_petrosal_sinus",
-   "type": "tube",
-   "file": "assets/vascular/va_avm1__inferior_petrosal_sinus.glb",
-   "bytes": 16120,
-   "fitted": true,
-   "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.7 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
-   "centroid": {
-    "L": [
-     -13.03,
-     -12.67,
-     -9.84
-    ],
-    "R": [
-     13.18,
-     -14.08,
-     -10.65
-    ]
-   },
-   "lesion": "avm1",
-   "replaces": "va_inferior_petrosal_sinus"
   },
   {
    "name": "Internal jugular vein",
@@ -2854,7 +2768,7 @@
    "id": "va_avm1__sigmoid_sinus",
    "type": "tube",
    "file": "assets/vascular/va_avm1__sigmoid_sinus.glb",
-   "bytes": 8928,
+   "bytes": 8920,
    "layer": "vessels",
    "derivation": "Traced through this CT's own contrast-filled lumen, from the jugular bulb (the top of TotalSegmentator's internal jugular vein) to the transverse sinus near the midline, near the fitted Z-Anatomy course and along the middle of the enhanced channel; drawn as thick as the lumen is deep. right: 92 % of the trace at least 1.5 mm inside the lumen, median radius 2.1 mm; left: 84 % of the trace at least 1.5 mm inside the lumen, median radius 1.9 mm. Split from the transverse sinus at the fitted junction of the two. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -2871,53 +2785,6 @@
    },
    "lesion": "avm1",
    "replaces": "va_sigmoid_sinus"
-  },
-  {
-   "name": "Superior petrosal sinus",
-   "aliases": [],
-   "colour": {
-    "token": "sbVein",
-    "light": "#2E5FB0",
-    "dark": "#7FA6F0"
-   },
-   "dataset": "zanatomy",
-   "source": "TopBrain 2025 CT angiogram (case 011) with the Z-Anatomy model fitted onto it",
-   "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
-   "citation": [
-    "Yang K, Shi P, Huang H, Musio F, Baazaoui H, Aydin OU, et al. TopBrain segmentation challenge for whole brain vessel anatomy. medRxiv. 2026. doi:10.64898/2026.05.28.26354312. Data: TopBrain 2025 challenge release, University Hospital Zurich, https://zenodo.org/records/16878417.",
-    "Yang K, Musio F, Ma Y, Juchler N, Paetzold JC, Al-Maskari R, et al. The TopCoW challenge: topology-aware Circle of Willis segmentation for CT and MR angiography. NEJM AI. 2026;3(8). doi:10.1056/AIdbp2500994 (preprint arXiv:2312.17670).",
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613.",
-    "Wasserthal J, Breit HC, Meyer MT, Pradella M, Hinck D, Sauter AW, et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiol Artif Intell. 2023;5(5):e230024. doi:10.1148/ryai.230024."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.64898/2026.05.28.26354312",
-    "https://doi.org/10.1056/AIdbp2500994",
-    "https://doi.org/10.1093/nar/gkn613",
-    "https://doi.org/10.1148/ryai.230024"
-   ],
-   "refIds": [],
-   "category": "vein",
-   "id": "va_avm1__superior_petrosal_sinus",
-   "type": "tube",
-   "file": "assets/vascular/va_avm1__superior_petrosal_sinus.glb",
-   "bytes": 21464,
-   "fitted": true,
-   "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 8.2 mm gap; to the cavernous sinus by a drawn segment across a 8.1 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
-   "centroid": {
-    "L": [
-     -25.91,
-     -19.91,
-     -2.56
-    ],
-    "R": [
-     29.22,
-     -24.22,
-     -6.13
-    ]
-   },
-   "lesion": "avm1",
-   "replaces": "va_superior_petrosal_sinus"
   },
   {
    "name": "Superior sagittal sinus",
@@ -2947,7 +2814,7 @@
    "id": "va_avm1__superior_sagittal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_avm1__superior_sagittal_sinus.glb",
-   "bytes": 68060,
+   "bytes": 68088,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Surface of TopBrain's expert label of this vessel on the CT angiogram. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -2989,7 +2856,7 @@
    "id": "va_avm1__transverse_sinus",
    "type": "tube",
    "file": "assets/vascular/va_avm1__transverse_sinus.glb",
-   "bytes": 9808,
+   "bytes": 9828,
    "layer": "vessels",
    "derivation": "Traced through this CT's own contrast-filled lumen, from the jugular bulb (the top of TotalSegmentator's internal jugular vein) to the transverse sinus near the midline, near the fitted Z-Anatomy course and along the middle of the enhanced channel; drawn as thick as the lumen is deep. right: 92 % of the trace at least 1.5 mm inside the lumen, median radius 2.1 mm; left: 84 % of the trace at least 1.5 mm inside the lumen, median radius 1.9 mm. Split from the transverse sinus at the fitted junction of the two. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -3136,7 +3003,7 @@
    "id": "va_avm3__confluence_of_sinuses",
    "type": "tube",
    "file": "assets/vascular/va_avm3__confluence_of_sinuses.glb",
-   "bytes": 98320,
+   "bytes": 99236,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Drawn by rule on this CT: where its traced transverse sinuses meet, a swelling 6.9 mm across (1.25 times the widest sinus joining it), with the superior sagittal and straight sinuses' back ends (TopBrain's labels end 10.2 and 12.8 mm from its centre) run on into it, all joined smoothly (an implicit surface). Here filled early by the lesion's shunt.",
@@ -3154,92 +3021,6 @@
    },
    "lesion": "avm3",
    "replaces": "va_confluence_of_sinuses"
-  },
-  {
-   "name": "Inferior anastomotic vein (of Labbé)",
-   "aliases": [
-    "Vein of Labbé"
-   ],
-   "colour": {
-    "token": "sbVein",
-    "light": "#2E5FB0",
-    "dark": "#7FA6F0"
-   },
-   "dataset": "rule",
-   "source": "Drawn by rule on the template brain fitted into this CT",
-   "licence": "GPL-3.0, non-commercial (the Lead-DBS template surface and the FreeSurfer labels shipped with it; FreeSurfer: research use); its fit into this CT uses the TopBrain data (non-commercial)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "vein",
-   "id": "va_avm3__inferior_anastomotic_vein_of_labbe",
-   "type": "tube",
-   "file": "assets/vascular/va_avm3__inferior_anastomotic_vein_of_labbe.glb",
-   "bytes": 15188,
-   "schematic": true,
-   "layer": "vessels",
-   "derivation": "Drawn by rule on the fitted template brain, not traced: from the superficial Sylvian vein's back end back and down over the temporal lobe's gyral crowns to this CT's traced transverse sinus, where it lies about 9.8 cm over the cortex from the temporal pole (the mean distance Tomasi 2021 measured: 9.9 and 9.7 cm); 2 mm across (illustrative). Which of the anastomotic veins dominates varies. It moves with the brain in the surgical shapes (with the temporal and occipital cortex it lies on), carried by cross-sections along its line. Here filled early by the lesion's shunt.",
-   "centroid": {
-    "L": [
-     -58.14,
-     -38.12,
-     7.85
-    ],
-    "R": [
-     56.2,
-     -55.1,
-     17.48
-    ]
-   },
-   "lesion": "avm3",
-   "replaces": "va_inferior_anastomotic_vein_of_labbe"
-  },
-  {
-   "name": "Inferior petrosal sinus",
-   "aliases": [],
-   "colour": {
-    "token": "sbVein",
-    "light": "#2E5FB0",
-    "dark": "#7FA6F0"
-   },
-   "dataset": "zanatomy",
-   "source": "TopBrain 2025 CT angiogram (case 011) with the Z-Anatomy model fitted onto it",
-   "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
-   "citation": [
-    "Yang K, Shi P, Huang H, Musio F, Baazaoui H, Aydin OU, et al. TopBrain segmentation challenge for whole brain vessel anatomy. medRxiv. 2026. doi:10.64898/2026.05.28.26354312. Data: TopBrain 2025 challenge release, University Hospital Zurich, https://zenodo.org/records/16878417.",
-    "Yang K, Musio F, Ma Y, Juchler N, Paetzold JC, Al-Maskari R, et al. The TopCoW challenge: topology-aware Circle of Willis segmentation for CT and MR angiography. NEJM AI. 2026;3(8). doi:10.1056/AIdbp2500994 (preprint arXiv:2312.17670).",
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613.",
-    "Wasserthal J, Breit HC, Meyer MT, Pradella M, Hinck D, Sauter AW, et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiol Artif Intell. 2023;5(5):e230024. doi:10.1148/ryai.230024."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.64898/2026.05.28.26354312",
-    "https://doi.org/10.1056/AIdbp2500994",
-    "https://doi.org/10.1093/nar/gkn613",
-    "https://doi.org/10.1148/ryai.230024"
-   ],
-   "refIds": [],
-   "category": "vein",
-   "id": "va_avm3__inferior_petrosal_sinus",
-   "type": "tube",
-   "file": "assets/vascular/va_avm3__inferior_petrosal_sinus.glb",
-   "bytes": 16116,
-   "fitted": true,
-   "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.7 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
-   "centroid": {
-    "L": [
-     -13.03,
-     -12.67,
-     -9.84
-    ],
-    "R": [
-     13.18,
-     -14.08,
-     -10.65
-    ]
-   },
-   "lesion": "avm3",
-   "replaces": "va_inferior_petrosal_sinus"
   },
   {
    "name": "Internal jugular vein",
@@ -3263,7 +3044,7 @@
    "id": "va_avm3__internal_jugular_vein",
    "type": "tube",
    "file": "assets/vascular/va_avm3__internal_jugular_vein.glb",
-   "bytes": 36488,
+   "bytes": 36452,
    "layer": "vessels",
    "derivation": "Segmented in this CT by TotalSegmentator's headneck_bones_vessels task, up to the skull base. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -3305,7 +3086,7 @@
    "id": "va_avm3__sigmoid_sinus",
    "type": "tube",
    "file": "assets/vascular/va_avm3__sigmoid_sinus.glb",
-   "bytes": 8920,
+   "bytes": 8924,
    "layer": "vessels",
    "derivation": "Traced through this CT's own contrast-filled lumen, from the jugular bulb (the top of TotalSegmentator's internal jugular vein) to the transverse sinus near the midline, near the fitted Z-Anatomy course and along the middle of the enhanced channel; drawn as thick as the lumen is deep. right: 92 % of the trace at least 1.5 mm inside the lumen, median radius 2.1 mm; left: 84 % of the trace at least 1.5 mm inside the lumen, median radius 1.9 mm. Split from the transverse sinus at the fitted junction of the two. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -3322,53 +3103,6 @@
    },
    "lesion": "avm3",
    "replaces": "va_sigmoid_sinus"
-  },
-  {
-   "name": "Superior petrosal sinus",
-   "aliases": [],
-   "colour": {
-    "token": "sbVein",
-    "light": "#2E5FB0",
-    "dark": "#7FA6F0"
-   },
-   "dataset": "zanatomy",
-   "source": "TopBrain 2025 CT angiogram (case 011) with the Z-Anatomy model fitted onto it",
-   "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
-   "citation": [
-    "Yang K, Shi P, Huang H, Musio F, Baazaoui H, Aydin OU, et al. TopBrain segmentation challenge for whole brain vessel anatomy. medRxiv. 2026. doi:10.64898/2026.05.28.26354312. Data: TopBrain 2025 challenge release, University Hospital Zurich, https://zenodo.org/records/16878417.",
-    "Yang K, Musio F, Ma Y, Juchler N, Paetzold JC, Al-Maskari R, et al. The TopCoW challenge: topology-aware Circle of Willis segmentation for CT and MR angiography. NEJM AI. 2026;3(8). doi:10.1056/AIdbp2500994 (preprint arXiv:2312.17670).",
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613.",
-    "Wasserthal J, Breit HC, Meyer MT, Pradella M, Hinck D, Sauter AW, et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiol Artif Intell. 2023;5(5):e230024. doi:10.1148/ryai.230024."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.64898/2026.05.28.26354312",
-    "https://doi.org/10.1056/AIdbp2500994",
-    "https://doi.org/10.1093/nar/gkn613",
-    "https://doi.org/10.1148/ryai.230024"
-   ],
-   "refIds": [],
-   "category": "vein",
-   "id": "va_avm3__superior_petrosal_sinus",
-   "type": "tube",
-   "file": "assets/vascular/va_avm3__superior_petrosal_sinus.glb",
-   "bytes": 21472,
-   "fitted": true,
-   "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 8.2 mm gap; to the cavernous sinus by a drawn segment across a 8.1 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
-   "centroid": {
-    "L": [
-     -25.91,
-     -19.91,
-     -2.56
-    ],
-    "R": [
-     29.22,
-     -24.22,
-     -6.13
-    ]
-   },
-   "lesion": "avm3",
-   "replaces": "va_superior_petrosal_sinus"
   },
   {
    "name": "Superior sagittal sinus",
@@ -3398,7 +3132,7 @@
    "id": "va_avm3__superior_sagittal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_avm3__superior_sagittal_sinus.glb",
-   "bytes": 67988,
+   "bytes": 68024,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Surface of TopBrain's expert label of this vessel on the CT angiogram. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -3440,7 +3174,7 @@
    "id": "va_avm3__transverse_sinus",
    "type": "tube",
    "file": "assets/vascular/va_avm3__transverse_sinus.glb",
-   "bytes": 9808,
+   "bytes": 9836,
    "layer": "vessels",
    "derivation": "Traced through this CT's own contrast-filled lumen, from the jugular bulb (the top of TotalSegmentator's internal jugular vein) to the transverse sinus near the midline, near the fitted Z-Anatomy course and along the middle of the enhanced channel; drawn as thick as the lumen is deep. right: 92 % of the trace at least 1.5 mm inside the lumen, median radius 2.1 mm; left: 84 % of the trace at least 1.5 mm inside the lumen, median radius 1.9 mm. Split from the transverse sinus at the fitted junction of the two. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -3587,7 +3321,7 @@
    "id": "va_avm5__confluence_of_sinuses",
    "type": "tube",
    "file": "assets/vascular/va_avm5__confluence_of_sinuses.glb",
-   "bytes": 98548,
+   "bytes": 99380,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Drawn by rule on this CT: where its traced transverse sinuses meet, a swelling 6.9 mm across (1.25 times the widest sinus joining it), with the superior sagittal and straight sinuses' back ends (TopBrain's labels end 10.2 and 12.8 mm from its centre) run on into it, all joined smoothly (an implicit surface). Here filled early by the lesion's shunt.",
@@ -3634,7 +3368,7 @@
    "id": "va_avm5__great_cerebral_vein_of_galen",
    "type": "tube",
    "file": "assets/vascular/va_avm5__great_cerebral_vein_of_galen.glb",
-   "bytes": 38796,
+   "bytes": 37944,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Surface of TopBrain's expert label of this vessel on the CT angiogram. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -3651,92 +3385,6 @@
    },
    "lesion": "avm5",
    "replaces": "va_great_cerebral_vein_of_galen"
-  },
-  {
-   "name": "Inferior anastomotic vein (of Labbé)",
-   "aliases": [
-    "Vein of Labbé"
-   ],
-   "colour": {
-    "token": "sbVein",
-    "light": "#2E5FB0",
-    "dark": "#7FA6F0"
-   },
-   "dataset": "rule",
-   "source": "Drawn by rule on the template brain fitted into this CT",
-   "licence": "GPL-3.0, non-commercial (the Lead-DBS template surface and the FreeSurfer labels shipped with it; FreeSurfer: research use); its fit into this CT uses the TopBrain data (non-commercial)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "vein",
-   "id": "va_avm5__inferior_anastomotic_vein_of_labbe",
-   "type": "tube",
-   "file": "assets/vascular/va_avm5__inferior_anastomotic_vein_of_labbe.glb",
-   "bytes": 15192,
-   "schematic": true,
-   "layer": "vessels",
-   "derivation": "Drawn by rule on the fitted template brain, not traced: from the superficial Sylvian vein's back end back and down over the temporal lobe's gyral crowns to this CT's traced transverse sinus, where it lies about 9.8 cm over the cortex from the temporal pole (the mean distance Tomasi 2021 measured: 9.9 and 9.7 cm); 2 mm across (illustrative). Which of the anastomotic veins dominates varies. It moves with the brain in the surgical shapes (with the temporal and occipital cortex it lies on), carried by cross-sections along its line. Here filled early by the lesion's shunt.",
-   "centroid": {
-    "L": [
-     -58.14,
-     -38.12,
-     7.85
-    ],
-    "R": [
-     56.2,
-     -55.1,
-     17.48
-    ]
-   },
-   "lesion": "avm5",
-   "replaces": "va_inferior_anastomotic_vein_of_labbe"
-  },
-  {
-   "name": "Inferior petrosal sinus",
-   "aliases": [],
-   "colour": {
-    "token": "sbVein",
-    "light": "#2E5FB0",
-    "dark": "#7FA6F0"
-   },
-   "dataset": "zanatomy",
-   "source": "TopBrain 2025 CT angiogram (case 011) with the Z-Anatomy model fitted onto it",
-   "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
-   "citation": [
-    "Yang K, Shi P, Huang H, Musio F, Baazaoui H, Aydin OU, et al. TopBrain segmentation challenge for whole brain vessel anatomy. medRxiv. 2026. doi:10.64898/2026.05.28.26354312. Data: TopBrain 2025 challenge release, University Hospital Zurich, https://zenodo.org/records/16878417.",
-    "Yang K, Musio F, Ma Y, Juchler N, Paetzold JC, Al-Maskari R, et al. The TopCoW challenge: topology-aware Circle of Willis segmentation for CT and MR angiography. NEJM AI. 2026;3(8). doi:10.1056/AIdbp2500994 (preprint arXiv:2312.17670).",
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613.",
-    "Wasserthal J, Breit HC, Meyer MT, Pradella M, Hinck D, Sauter AW, et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiol Artif Intell. 2023;5(5):e230024. doi:10.1148/ryai.230024."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.64898/2026.05.28.26354312",
-    "https://doi.org/10.1056/AIdbp2500994",
-    "https://doi.org/10.1093/nar/gkn613",
-    "https://doi.org/10.1148/ryai.230024"
-   ],
-   "refIds": [],
-   "category": "vein",
-   "id": "va_avm5__inferior_petrosal_sinus",
-   "type": "tube",
-   "file": "assets/vascular/va_avm5__inferior_petrosal_sinus.glb",
-   "bytes": 16120,
-   "fitted": true,
-   "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.7 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
-   "centroid": {
-    "L": [
-     -13.03,
-     -12.67,
-     -9.84
-    ],
-    "R": [
-     13.18,
-     -14.08,
-     -10.65
-    ]
-   },
-   "lesion": "avm5",
-   "replaces": "va_inferior_petrosal_sinus"
   },
   {
    "name": "Internal jugular vein",
@@ -3760,7 +3408,7 @@
    "id": "va_avm5__internal_jugular_vein",
    "type": "tube",
    "file": "assets/vascular/va_avm5__internal_jugular_vein.glb",
-   "bytes": 36452,
+   "bytes": 36432,
    "layer": "vessels",
    "derivation": "Segmented in this CT by TotalSegmentator's headneck_bones_vessels task, up to the skull base. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -3848,7 +3496,7 @@
    "id": "va_avm5__straight_sinus",
    "type": "tube",
    "file": "assets/vascular/va_avm5__straight_sinus.glb",
-   "bytes": 64112,
+   "bytes": 64708,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Surface of TopBrain's expert label of this vessel on the CT angiogram. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -3865,53 +3513,6 @@
    },
    "lesion": "avm5",
    "replaces": "va_straight_sinus"
-  },
-  {
-   "name": "Superior petrosal sinus",
-   "aliases": [],
-   "colour": {
-    "token": "sbVein",
-    "light": "#2E5FB0",
-    "dark": "#7FA6F0"
-   },
-   "dataset": "zanatomy",
-   "source": "TopBrain 2025 CT angiogram (case 011) with the Z-Anatomy model fitted onto it",
-   "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
-   "citation": [
-    "Yang K, Shi P, Huang H, Musio F, Baazaoui H, Aydin OU, et al. TopBrain segmentation challenge for whole brain vessel anatomy. medRxiv. 2026. doi:10.64898/2026.05.28.26354312. Data: TopBrain 2025 challenge release, University Hospital Zurich, https://zenodo.org/records/16878417.",
-    "Yang K, Musio F, Ma Y, Juchler N, Paetzold JC, Al-Maskari R, et al. The TopCoW challenge: topology-aware Circle of Willis segmentation for CT and MR angiography. NEJM AI. 2026;3(8). doi:10.1056/AIdbp2500994 (preprint arXiv:2312.17670).",
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613.",
-    "Wasserthal J, Breit HC, Meyer MT, Pradella M, Hinck D, Sauter AW, et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiol Artif Intell. 2023;5(5):e230024. doi:10.1148/ryai.230024."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.64898/2026.05.28.26354312",
-    "https://doi.org/10.1056/AIdbp2500994",
-    "https://doi.org/10.1093/nar/gkn613",
-    "https://doi.org/10.1148/ryai.230024"
-   ],
-   "refIds": [],
-   "category": "vein",
-   "id": "va_avm5__superior_petrosal_sinus",
-   "type": "tube",
-   "file": "assets/vascular/va_avm5__superior_petrosal_sinus.glb",
-   "bytes": 21460,
-   "fitted": true,
-   "layer": "vessels",
-   "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 8.2 mm gap; to the cavernous sinus by a drawn segment across a 8.1 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
-   "centroid": {
-    "L": [
-     -25.91,
-     -19.91,
-     -2.56
-    ],
-    "R": [
-     29.22,
-     -24.22,
-     -6.13
-    ]
-   },
-   "lesion": "avm5",
-   "replaces": "va_superior_petrosal_sinus"
   },
   {
    "name": "Superior sagittal sinus",
@@ -3941,7 +3542,7 @@
    "id": "va_avm5__superior_sagittal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_avm5__superior_sagittal_sinus.glb",
-   "bytes": 67704,
+   "bytes": 67508,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Surface of TopBrain's expert label of this vessel on the CT angiogram. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -3983,7 +3584,7 @@
    "id": "va_avm5__transverse_sinus",
    "type": "tube",
    "file": "assets/vascular/va_avm5__transverse_sinus.glb",
-   "bytes": 9820,
+   "bytes": 9832,
    "layer": "vessels",
    "derivation": "Traced through this CT's own contrast-filled lumen, from the jugular bulb (the top of TotalSegmentator's internal jugular vein) to the transverse sinus near the midline, near the fitted Z-Anatomy course and along the middle of the enhanced channel; drawn as thick as the lumen is deep. right: 92 % of the trace at least 1.5 mm inside the lumen, median radius 2.1 mm; left: 84 % of the trace at least 1.5 mm inside the lumen, median radius 1.9 mm. Split from the transverse sinus at the fitted junction of the two. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -4093,7 +3694,7 @@
    "id": "va_davf__inferior_anastomotic_vein_of_labbe",
    "type": "tube",
    "file": "assets/vascular/va_davf__inferior_anastomotic_vein_of_labbe.glb",
-   "bytes": 15128,
+   "bytes": 15136,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Drawn by rule on the fitted template brain, not traced: from the superficial Sylvian vein's back end back and down over the temporal lobe's gyral crowns to this CT's traced transverse sinus, where it lies about 9.8 cm over the cortex from the temporal pole (the mean distance Tomasi 2021 measured: 9.9 and 9.7 cm); 2 mm across (illustrative). Which of the anastomotic veins dominates varies. It moves with the brain in the surgical shapes (with the temporal and occipital cortex it lies on), carried by cross-sections along its line. Here filled early by the lesion's shunt. Here it fills backwards from the transverse sinus, in the arterial phase: the fistula's cortical venous reflux (Borden type II).",
@@ -4134,7 +3735,7 @@
    "id": "va_davf__internal_jugular_vein",
    "type": "tube",
    "file": "assets/vascular/va_davf__internal_jugular_vein.glb",
-   "bytes": 36388,
+   "bytes": 36272,
    "layer": "vessels",
    "derivation": "Segmented in this CT by TotalSegmentator's headneck_bones_vessels task, up to the skull base. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -4176,7 +3777,7 @@
    "id": "va_davf__sigmoid_sinus",
    "type": "tube",
    "file": "assets/vascular/va_davf__sigmoid_sinus.glb",
-   "bytes": 8908,
+   "bytes": 8892,
    "layer": "vessels",
    "derivation": "Traced through this CT's own contrast-filled lumen, from the jugular bulb (the top of TotalSegmentator's internal jugular vein) to the transverse sinus near the midline, near the fitted Z-Anatomy course and along the middle of the enhanced channel; drawn as thick as the lumen is deep. right: 92 % of the trace at least 1.5 mm inside the lumen, median radius 2.1 mm; left: 84 % of the trace at least 1.5 mm inside the lumen, median radius 1.9 mm. Split from the transverse sinus at the fitted junction of the two. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -4218,7 +3819,7 @@
    "id": "va_davf__transverse_sinus",
    "type": "tube",
    "file": "assets/vascular/va_davf__transverse_sinus.glb",
-   "bytes": 9816,
+   "bytes": 9680,
    "layer": "vessels",
    "derivation": "Traced through this CT's own contrast-filled lumen, from the jugular bulb (the top of TotalSegmentator's internal jugular vein) to the transverse sinus near the midline, near the fitted Z-Anatomy course and along the middle of the enhanced channel; drawn as thick as the lumen is deep. right: 92 % of the trace at least 1.5 mm inside the lumen, median radius 2.1 mm; left: 84 % of the trace at least 1.5 mm inside the lumen, median radius 1.9 mm. Split from the transverse sinus at the fitted junction of the two. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -4300,7 +3901,7 @@
    "id": "va_ccfa__anterior_intercavernous_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__anterior_intercavernous_sinus.glb",
-   "bytes": 10288,
+   "bytes": 10196,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. Joined to the cavernous sinus by a drawn segment across a 2.8 mm gap; to the cavernous sinus by a drawn segment across a 3.7 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
@@ -4339,7 +3940,7 @@
    "id": "va_ccfa__basilar_venous_plexus",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__basilar_venous_plexus.glb",
-   "bytes": 13612,
+   "bytes": 13504,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Drawn by rule on this CT: a sheet on the back of the clivus (its bone surface), from just below the dorsum 14 mm down and 8 mm either side of the midline, 1 mm thick: the plexus joins both cavernous sinuses and inferior petrosal sinuses (Tanoue 2020); its channels are not drawn. Joined to the cavernous sinus by a drawn segment across a 1.1 mm gap; to the cavernous sinus by a drawn segment across a 3.1 mm gap; to the inferior petrosal sinus by a drawn segment across a 1.9 mm gap; to the inferior petrosal sinus by a drawn segment across a 1.7 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
@@ -4378,7 +3979,7 @@
    "id": "va_ccfa__cavernous_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__cavernous_sinus.glb",
-   "bytes": 74476,
+   "bytes": 74724,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Modelled on this CT (skullbase_v3_cavernous.py), between the borders Chotai 2018 gives: medially the sella and the sphenoid body (0.4 mm off the bone and the hypophysis modelled in its fossa), laterally its lateral wall (a plane through the superior orbital fissure, the foramen rotundum, the trigeminal ganglion's medial margin and the petrous apex: a drawing choice), under its roof (the plane of the oculomotor triangle: the anterior and posterior clinoids and the petrous apex), from the petrous apex back to the carotid's anterior bend, and within 5.5 mm of the carotid it contains (this CT's own, TopBrain's label). A CT does not show its walls: its shape is drawn by rule round what the CT does show. Right 901 mm³, left 930 mm³. Here filled early by the lesion's shunt.",
@@ -4425,7 +4026,7 @@
    "id": "va_ccfa__inferior_ophthalmic_vein",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__inferior_ophthalmic_vein.glb",
-   "bytes": 8480,
+   "bytes": 8508,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. Here filled early by the lesion's shunt, drawn 0.8 mm wider (dilated, illustrative).",
@@ -4472,7 +4073,7 @@
    "id": "va_ccfa__inferior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__inferior_petrosal_sinus.glb",
-   "bytes": 16316,
+   "bytes": 16340,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.7 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
@@ -4513,7 +4114,7 @@
    "id": "va_ccfa__internal_jugular_vein",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__internal_jugular_vein.glb",
-   "bytes": 36472,
+   "bytes": 36520,
    "layer": "vessels",
    "derivation": "Segmented in this CT by TotalSegmentator's headneck_bones_vessels task, up to the skull base. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -4559,7 +4160,7 @@
    "id": "va_ccfa__posterior_intercavernous_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__posterior_intercavernous_sinus.glb",
-   "bytes": 10576,
+   "bytes": 10528,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. Joined to the cavernous sinus by a drawn segment across a 1.5 mm gap; to the cavernous sinus by a drawn segment across a 2.5 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
@@ -4602,7 +4203,7 @@
    "id": "va_ccfa__sigmoid_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__sigmoid_sinus.glb",
-   "bytes": 8928,
+   "bytes": 8932,
    "layer": "vessels",
    "derivation": "Traced through this CT's own contrast-filled lumen, from the jugular bulb (the top of TotalSegmentator's internal jugular vein) to the transverse sinus near the midline, near the fitted Z-Anatomy course and along the middle of the enhanced channel; drawn as thick as the lumen is deep. right: 92 % of the trace at least 1.5 mm inside the lumen, median radius 2.1 mm; left: 84 % of the trace at least 1.5 mm inside the lumen, median radius 1.9 mm. Split from the transverse sinus at the fitted junction of the two. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -4640,7 +4241,7 @@
    "id": "va_ccfa__sphenoparietal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__sphenoparietal_sinus.glb",
-   "bytes": 7492,
+   "bytes": 7528,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Drawn by rule on this CT: under the free (back) edge of the lesser wing of the sphenoid, from the anterior clinoid's base outwards (the edge's furthest-back bone, a millimetre below it), 1.8 mm across, into the cavernous sinus's front. Here filled early by the lesion's shunt.",
@@ -4679,7 +4280,7 @@
    "id": "va_ccfa__superficial_middle_cerebral_vein",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__superficial_middle_cerebral_vein.glb",
-   "bytes": 17648,
+   "bytes": 17640,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Drawn by rule (this angiogram labels no vein near the fissure), on the fitted template brain, not traced: one trunk along the fissure's edge on the temporal lip, from its back end forwards and down, then on to the outer end of the sphenoparietal sinus (itself drawn by rule) under the lesser wing, 2 mm across (illustrative). Its pattern varies (five types in Imada 2021, some with two trunks); here the fissure opens on its frontal side and it stays with the temporal lobe. It moves with the brain in the surgical shapes (with the temporal lobe), carried by cross-sections along its line. Here filled early by the lesion's shunt.",
@@ -4726,7 +4327,7 @@
    "id": "va_ccfa__superior_ophthalmic_vein",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__superior_ophthalmic_vein.glb",
-   "bytes": 10208,
+   "bytes": 10196,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. Here filled early by the lesion's shunt, drawn 1.2 mm wider (dilated, illustrative).",
@@ -4773,7 +4374,7 @@
    "id": "va_ccfa__superior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfa__superior_petrosal_sinus.glb",
-   "bytes": 21456,
+   "bytes": 21512,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 8.2 mm gap; to the cavernous sinus by a drawn segment across a 8.1 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
@@ -4856,7 +4457,7 @@
    "id": "va_ccfd__anterior_intercavernous_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__anterior_intercavernous_sinus.glb",
-   "bytes": 10512,
+   "bytes": 10472,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. Joined to the cavernous sinus by a drawn segment across a 2.8 mm gap; to the cavernous sinus by a drawn segment across a 3.7 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
@@ -4895,7 +4496,7 @@
    "id": "va_ccfd__basilar_venous_plexus",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__basilar_venous_plexus.glb",
-   "bytes": 13848,
+   "bytes": 13812,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Drawn by rule on this CT: a sheet on the back of the clivus (its bone surface), from just below the dorsum 14 mm down and 8 mm either side of the midline, 1 mm thick: the plexus joins both cavernous sinuses and inferior petrosal sinuses (Tanoue 2020); its channels are not drawn. Joined to the cavernous sinus by a drawn segment across a 1.1 mm gap; to the cavernous sinus by a drawn segment across a 3.1 mm gap; to the inferior petrosal sinus by a drawn segment across a 1.9 mm gap; to the inferior petrosal sinus by a drawn segment across a 1.7 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
@@ -4934,7 +4535,7 @@
    "id": "va_ccfd__cavernous_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__cavernous_sinus.glb",
-   "bytes": 75620,
+   "bytes": 75636,
    "schematic": true,
    "layer": "vessels",
    "derivation": "Modelled on this CT (skullbase_v3_cavernous.py), between the borders Chotai 2018 gives: medially the sella and the sphenoid body (0.4 mm off the bone and the hypophysis modelled in its fossa), laterally its lateral wall (a plane through the superior orbital fissure, the foramen rotundum, the trigeminal ganglion's medial margin and the petrous apex: a drawing choice), under its roof (the plane of the oculomotor triangle: the anterior and posterior clinoids and the petrous apex), from the petrous apex back to the carotid's anterior bend, and within 5.5 mm of the carotid it contains (this CT's own, TopBrain's label). A CT does not show its walls: its shape is drawn by rule round what the CT does show. Right 901 mm³, left 930 mm³. Here filled early by the lesion's shunt.",
@@ -5028,7 +4629,7 @@
    "id": "va_ccfd__inferior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__inferior_petrosal_sinus.glb",
-   "bytes": 16692,
+   "bytes": 16728,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then moved onto the bone's intracranial surface along the fitted course (the petroclival fissure's side of the cranial cavity), and from there on to this CT's jugular bulb by the shortest way out of the bone (the jugular foramen), its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 28.3 mm (right) and 24.7 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 3 % of its surface on each side lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the cavernous sinus by a drawn segment across a 6.7 mm gap; to the cavernous sinus by a drawn segment across a 5.9 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
@@ -5069,7 +4670,7 @@
    "id": "va_ccfd__internal_jugular_vein",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__internal_jugular_vein.glb",
-   "bytes": 36864,
+   "bytes": 36876,
    "layer": "vessels",
    "derivation": "Segmented in this CT by TotalSegmentator's headneck_bones_vessels task, up to the skull base. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -5115,7 +4716,7 @@
    "id": "va_ccfd__posterior_intercavernous_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__posterior_intercavernous_sinus.glb",
-   "bytes": 10740,
+   "bytes": 10736,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Cut at the midline (x = 0) into left and right halves. Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. Joined to the cavernous sinus by a drawn segment across a 1.5 mm gap; to the cavernous sinus by a drawn segment across a 2.5 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
@@ -5158,7 +4759,7 @@
    "id": "va_ccfd__sigmoid_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__sigmoid_sinus.glb",
-   "bytes": 8932,
+   "bytes": 8984,
    "layer": "vessels",
    "derivation": "Traced through this CT's own contrast-filled lumen, from the jugular bulb (the top of TotalSegmentator's internal jugular vein) to the transverse sinus near the midline, near the fitted Z-Anatomy course and along the middle of the enhanced channel; drawn as thick as the lumen is deep. right: 92 % of the trace at least 1.5 mm inside the lumen, median radius 2.1 mm; left: 84 % of the trace at least 1.5 mm inside the lumen, median radius 1.9 mm. Split from the transverse sinus at the fitted junction of the two. Here filled early by the lesion's shunt.",
    "centroid": {
@@ -5175,45 +4776,6 @@
    },
    "lesion": "ccfd",
    "replaces": "va_sigmoid_sinus"
-  },
-  {
-   "name": "Sphenoparietal sinus",
-   "aliases": [
-    "Sinus of Breschet"
-   ],
-   "colour": {
-    "token": "sbVein",
-    "light": "#2E5FB0",
-    "dark": "#7FA6F0"
-   },
-   "dataset": "rule",
-   "source": "Modelled on the TopBrain CT",
-   "licence": "GPL-3.0 (the project's own drawing, on the TopBrain CT)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "vein",
-   "id": "va_ccfd__sphenoparietal_sinus",
-   "type": "tube",
-   "file": "assets/vascular/va_ccfd__sphenoparietal_sinus.glb",
-   "bytes": 7568,
-   "schematic": true,
-   "layer": "vessels",
-   "derivation": "Drawn by rule on this CT: under the free (back) edge of the lesser wing of the sphenoid, from the anterior clinoid's base outwards (the edge's furthest-back bone, a millimetre below it), 1.8 mm across, into the cavernous sinus's front. Here filled early by the lesion's shunt.",
-   "centroid": {
-    "L": [
-     -19.53,
-     10.56,
-     12.59
-    ],
-    "R": [
-     18.41,
-     8.09,
-     9.55
-    ]
-   },
-   "lesion": "ccfd",
-   "replaces": "va_sphenoparietal_sinus"
   },
   {
    "name": "Superior ophthalmic vein",
@@ -5243,7 +4805,7 @@
    "id": "va_ccfd__superior_ophthalmic_vein",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__superior_ophthalmic_vein.glb",
-   "bytes": 10116,
+   "bytes": 10140,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Fitted from the Z-Anatomy model onto this CT's skull (approximate position): a tube around its curve, with the radius Z-Anatomy models, at least 0.3 mm. Here filled early by the lesion's shunt.",
@@ -5290,7 +4852,7 @@
    "id": "va_ccfd__superior_petrosal_sinus",
    "type": "tube",
    "file": "assets/vascular/va_ccfd__superior_petrosal_sinus.glb",
-   "bytes": 21768,
+   "bytes": 22252,
    "fitted": true,
    "layer": "vessels",
    "derivation": "Z-Anatomy's, fitted onto this CT's skull (Skull base v2), then laid along the crest of this CT's petrous ridge (the summit of the cranial floor near the fitted course), in the tentorium's attached margin, and on over the bone to this CT's sigmoid-transverse junction, its surface 0.3 mm off the bone (skullbase_v3_petrosal.py): a CT angiogram does not show it, and as fitted 35.6 mm (right) and 33 mm (left) of it lay inside the bone the model draws (now 0 and 0 mm). A tube with the radius Z-Anatomy models, at least 0.3 mm. Its position is approximate: the bone is this patient's, the course along it a model's. The skull is carved round it (0.3 mm beyond its surface; skullbase_v3_skull.py): before it was carved, 6 % of its surface on the right and 8 % on the left lay under the bone shown; now none of it does. It lies on the bone, in a shallow groove of it. Joined to the sigmoid sinus by a drawn segment across a 1.4 mm gap; to the cavernous sinus by a drawn segment across a 8.2 mm gap; to the cavernous sinus by a drawn segment across a 8.1 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). Here filled early by the lesion's shunt.",
