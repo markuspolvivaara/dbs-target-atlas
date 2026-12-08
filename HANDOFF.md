@@ -3,6 +3,63 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Skull base: the tumour views' legends count each structure once; sources for the flow table (desktop, 2026-12-08)
+
+A "maybe fault" of the retake check of 7 December: in the tumour views the legend counted a displaced structure
+twice ("Cerebellum and brainstem (fitted model) (14)" in Koos IV, where seven structures are drawn).
+
+- **The cause:** a tumour view draws a displaced structure as a moved copy, which holds the right half only, and
+  draws the original beside it, left half only (`keepLeft` in `skullPlan`, `src/skullbase/scene.ts`). `drawLegend`
+  (`src/ui/skullbase-atlas.ts`) counted every id drawn in full colour, so a part and its copy counted, and were
+  listed in the fold-out rows, twice. The same in "Show all (N hidden)" and in the text version of the view.
+- **The fix:** `legendRows`, `oneEach` and `withParts` (new, pure, in `src/skullbase/scene.ts`): a row counts and
+  lists a part and its copy as one structure; its eye still shows and hides both halves. `LegendGroup` in
+  `src/ui/textview.ts` has an optional `also` (ids drawn as one of the listed structures). Nothing that is drawn
+  changes (every pixel that differs lies in the legend box).
+- **Rows that were wrong:** default model: Koos II (nerves 12 → 11), Koos III (arteries 9 → 7, nerves 15 → 11,
+  cerebellum and brainstem 11 → 7), Koos IV (arteries 9 → 7, nerves 13 → 11, cerebellum and brainstem 14 → 7,
+  ventricle 2 → 1), the olfactory groove and tuberculum meningiomas (brain 10 → 7, 11 → 7), the petroclival
+  meningioma (arteries 8 → 7, cerebellum and brainstem 12 → 7, ventricle 2 → 1). v1: Koos II, III and IV and its four
+  meningioma views in the same way. Koos I, the Knosp views, the default model's foramen magnum meningioma and the
+  tonsillar herniation view were right.
+- **Tests:** `tests/unit/skullbase.test.ts`, "the legend of the tumour and herniation views, on both models > each
+  row counts the structures drawn in it, a part and its moved copy once": every such view on v1 and v3. It fails
+  without the fix ("v1 koos_ii nerve: expected 10 to be 9"). `tests/unit/textview.test.ts`: a row's `also`.
+- **MacBook baselines to retake** (their legend text changes, nothing else): `skullv3-koos-iv` (Arteries (7), Nerves
+  (11), Cerebellum and brainstem (7), Ventricle (1)) and `skullv3-meningioma-petroclival` (Arteries (7), Cerebellum
+  and brainstem (7), Ventricle (1)). If the retake of 8 December has taken them already, they are taken once more.
+- **Possible follow-up, read from the code and not tried:** in the side panel's structure list a displaced
+  structure's own eye hides only the moved copy; the original's left half stays (Side = Both).
+- **Sources for the venous flow table** (`pipeline/vascular_flow.py`, comments only): the six points that were
+  marked `TODO(verify)` on 8 December now carry quotes from open full texts, each checked word for word by script:
+  the superior sagittal sinus at the confluence (Kamaşak Arpaçay 2026, PMC13219247), Trolard's vein to the superior
+  sagittal sinus (Tomasi 2021, PMC8784509), Labbé's vein to the transverse sinus (Delgado 2026, PMC13588991; a
+  population study, Chin 2026, PMC13139258, found that ending in 61.3 % of hemispheres), the insular veins to the
+  deep middle cerebral vein (Isolan 2022, PMC9388914, "predominantly"), the basilar plexus with the cavernous sinus
+  (Tanoue 2020, PMC10370663, "interconnects": no direction, which is why it is a connector).
+- **Found while reading sources, not changed:** Lian 2024 (PMC10984822) gives the greater occipital nerve's turning
+  point by two distances, 11.53 mm "to the spinal canal" and 21.29 mm to the upper edge of the C1 posterior arch,
+  with no direction, plane or canal landmark. `upper_roots()` in `pipeline/spine_build.py` reads the first as a
+  sideways distance and the second as a vertical one: that is the build's reading, not the paper's statement. For the
+  owner: whether the code's comment and the Methods text should say so.
+- **Also investigated on 8 December, nothing changed** (reports on the desktop under
+  `.claude/fable-jobs-2026-12-07/small/`):
+  - **Brainstem, cerebral peduncles too wide** (53–54 mm at mid-height; 43–45 before the refit of 12 November; the
+    template's midbrain there is about 36–40 mm): `brainstem_fit.py` fits six halves and leaves the crus out; the
+    midbrain's side face, hidden under the crus, is pulled out to the template's surface and the crus is carried
+    5.7 mm outward. The fit's width check measures only the six halves. A trial with the crus fitted gives 40 mm.
+  - **Brainstem, floor entry zones in pieces:** `Surface.outer` in `brainstem_build.py` drops near-midline faces
+    that face sideways (meant for the halves' meeting faces) and with them the median sulcus's walls; rays near the
+    midline pass through the floor and land 13–15 mm forward. Older than the refit, worse since.
+  - **Skull base v1's PICA, SCA and AICA:** long straight bars and kinks since `c269048` (15 November):
+    `onto_surface` in `skullbase_v1_pfossa.py` pushes each centre-line point on its own. Mild; visible zoomed in.
+    `pipeline/vessel_route.py` could replace it.
+- **Runs:** tsc, lint (0 errors), vitest 685, build; browser tests 267 (CI=1).
+- **"What changed":** this pull request adds pull request 80's entry and its `MERGED` row. Its own entries go in
+  after the merge; drafts for the owner: (skull base, correction) "In the tumour views the legend counted a
+  displaced structure twice, once for its moved copy and once for its original (Koos IV showed 14 for the seven
+  structures of the cerebellum and brainstem); each row now counts what is drawn." and the same for skull base v1.
+
 ## Vascular: the veins' stated directions of flow (desktop, 2026-12-08)
 
 The larger fault found on 7 December behind the fistula views' drainage (the section "a carotid-cavernous fistula
