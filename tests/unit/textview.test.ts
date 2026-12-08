@@ -32,6 +32,13 @@ describe('the text version of the 3D view', () => {
       ['Marked points', ['A point']], ['Shown for context', ['Beta']],
     ]);
   });
+  it('a legend row\u2019s `also` is drawn as one of its listed structures: neither listed again nor left to another group', () => {
+    const p = plan([['a', 'primary'], ['b', 'primary'], ['c', 'primary']]);
+    const legend: LegendGroup[] = [{ title: 'Row', ids: ['b'], also: ['a', 'b'] }];
+    expect(textGroups(p, cat, null, undefined, legend).map((x) => [x.title, x.items.map((i) => i.name)])).toEqual([
+      ['Highlighted', ['Gamma']], ['Row', ['Beta']],
+    ]);
+  });
   it('lists only what is drawn when told what is, and a definition’s first sentence where there is one', () => {
     const p = plan([['a', 'primary'], ['b', 'primary'], ['c', 'ghost']]);
     const g = textGroups(p, cat, new Set(['a', 'c']), (id) => (id === 'a' ? 'The alpha. It is small.' : null));

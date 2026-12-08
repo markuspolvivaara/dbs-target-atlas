@@ -1,7 +1,7 @@
 import type { Look } from '../viewer/materials';
 import { makeCatalog, type MarkerDef, type SceneSource, type ScenePlan, type TractRole } from '../viewer/scene';
-import { DEFAULT_GROUP, ownedElsewhere, SB_GROUP, viewGroup } from './groups';
-import { isApproachPart, LANDMARKS, SB, SB_MANIFEST } from './index';
+import { DEFAULT_GROUP, ownedElsewhere, SB_GROUP, viewGroup, type SbGroup } from './groups';
+import { isApproachPart, kindOf, LANDMARKS, SB, SB_MANIFEST, type Kind } from './index';
 import { NEEDLE_ID, NEEDLE_NAME } from './trigeminal';
 import type { SkullState } from './state';
 
@@ -60,6 +60,40 @@ export function skullPlan(grpId: string, sel: string | null, also: readonly stri
     ...(g.aim ? { aim: g.aim } : {}),
     ...(g.needle ? { drawn: [{ id: NEEDLE_ID, name: NEEDLE_NAME }] } : {}),
   };
+}
+
+/** A row of the legend (a kind of structure, as drawn): `listed`, the structures it counts and opens onto, one each; `ids`,
+ * all it draws, which its eye shows and hides. */
+export interface LegendRow { kind: Kind; listed: string[]; ids: string[] }
+
+/** The ids with each of a tumour view's parts and its moved copy as one structure (SbGroup.keepLeft: the copy holds the
+ * right half, the part's own left half is drawn beside it): the copy, in the part's place. */
+export function oneEach(ids: readonly string[], g: SbGroup | undefined): string[] {
+  const copyOf = new Map(g?.keepLeft ?? []);
+  const has = new Set(ids);
+  return [...new Set(ids.map((id) => (copyOf.has(id) && has.has(copyOf.get(id)!) ? copyOf.get(id)! : id)))];
+}
+
+/** The ids with the part each moved copy among them stands for (its left half drawn beside the copy): what an eye shows
+ * and hides for them. */
+export function withParts(ids: readonly string[], g: SbGroup | undefined): string[] {
+  const partOf = new Map((g?.keepLeft ?? []).map(([part, copy]) => [copy, part]));
+  return [...new Set(ids.flatMap((id) => (partOf.has(id) ? [id, partOf.get(id)!] : [id])))];
+}
+
+/** The legend's rows of vessels, nerves and soft tissue for a plan of the view g, in the order they are first drawn: what
+ * is drawn in full colour, a surgical view's parts drawn see-through, and the view's sinus and its walls round what they
+ * hold. Each row counts a part and its moved copy once (the legend said "(14)" for Koos IV's seven structures of the
+ * cerebellum and brainstem until 8 December 2026). */
+export function legendRows(p: Pick<ScenePlan, 'looks'>, g: SbGroup | undefined): LegendRow[] {
+  const kinds = new Map<Kind, string[]>();
+  for (const [id, l] of p.looks) {
+    const s = SB.get(id);
+    if (!s || !['soft', 'tube'].includes(s.type)) continue;
+    if (!(l === 'primary' || (l === 'ghost' && s.approach) || (l === 'context' && (g?.ghost?.includes(id) || g?.shell?.includes(id))))) continue;
+    kinds.set(kindOf(s), [...(kinds.get(kindOf(s)) ?? []), id]);
+  }
+  return [...kinds].map(([kind, ids]) => ({ kind, listed: oneEach(ids, g), ids }));
 }
 
 export const skullScene: SceneSource<SkullState, SkullPlan> = {

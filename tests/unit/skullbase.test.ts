@@ -1408,6 +1408,38 @@ describe('v1 tumours: the same rules on the Z-Anatomy model, as far as it has ro
   });
 });
 
+describe('the legend of the tumour and herniation views, on both models', async () => {
+  vi.resetModules();   // (v1, the default model: not the v3 modules an earlier block left loaded)
+  const v1 = { index: await import('../../src/skullbase'), groups: await import('../../src/skullbase/groups'), scene: await import('../../src/skullbase/scene') };
+  const models = { v1, v3: await v3Modules() };
+  it('each row counts the structures drawn in it, a part and its moved copy once (Koos IV said "(14)" for seven)', () => {
+    expect([models.v1.index.SB_MODEL, models.v3.index.SB_MODEL]).toEqual(['zanatomy', 'v3']);
+    let views = 0, folded = 0;
+    for (const [model, { index, groups, scene }] of Object.entries(models)) {
+      for (const g of groups.SB_GROUPS.filter((x) => x.kind === 'tumour' || x.kind === 'herniation')) {
+        views++;
+        const p = scene.skullPlan(g.id, null);
+        for (const r of scene.legendRows(p, g)) {
+          const at = `${model} ${g.id} ${r.kind}`;
+          // a structure drawn: a part, or the copy that stands in for it (its left half drawn beside it in the view)
+          const structures = new Set(r.ids.map((id) => { const s = index.SB.get(id)!; return s.pushedFrom ? s.replaces! : id; }));
+          expect(r.listed.length, at).toBe(structures.size);
+          expect(new Set(r.listed.map((id) => { const s = index.SB.get(id)!; return s.pushedFrom ? s.replaces! : id; })).size, at).toBe(r.listed.length);
+          // the row's eye shows and hides all it draws: each listed copy with the part's half beside it
+          expect(new Set(scene.withParts(r.listed, g)), at).toEqual(new Set(r.ids));
+          folded += r.ids.length - r.listed.length;
+        }
+      }
+    }
+    expect(views).toBeGreaterThan(20);
+    expect(folded).toBeGreaterThan(0);
+    const rows = (model: 'v1' | 'v3', id: string) => Object.fromEntries(models[model].scene.legendRows(models[model].scene.skullPlan(id, null), models[model].groups.SB_GROUP.get(id)).map((r) => [r.kind, r.listed.length]));
+    expect(rows('v3', 'koos_iv')).toMatchObject({ hindbrain: 7, ventricle: 1, nerve: 11, artery: 7 });
+    expect(rows('v3', 'meningioma_petroclival')).toMatchObject({ hindbrain: 7, ventricle: 1, artery: 7 });
+    expect(rows('v1', 'koos_iv')).toMatchObject({ hindbrain: 7, ventricle: 1, nerve: 9, artery: 5 });
+  });
+});
+
 describe('v3 tumours drawn by rule: Knosp, Koos and meningioma sites', async () => {
   const { SbManifestSchema } = await import('../../src/data/schema');
   const { groups: G3, scene: S3, state: T3 } = await v3Modules();

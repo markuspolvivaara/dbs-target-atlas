@@ -37,6 +37,8 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-08', section: 'vascular', kind: 'correction', prs: [80],
+    text: 'Each vein and sinus now has a stated direction of flow, and a lesion fills veins against it only where it reverses the flow. The superior petrosal sinus, which filled along less than half its length in the fistula views, now fills along all of it; the left insular veins fill before the deep middle cerebral vein they drain into.' },
   { date: '2026-12-08', section: 'skullbase', kind: 'correction', prs: [79],
     text: 'The cerebellar arteries’ fitted courses (the PICA, the anterior inferior and the superior cerebellar artery) were drawn in places as flat, blade-like pieces on the cerebellum, also in the tumour and herniation views; they are round tubes again, lying on the cerebellum’s surface. In the tonsillar herniation view the right tonsil’s drawn depth changed with them, from 4.25 to 4.5 mm.' },
   { date: '2026-12-08', section: 'vascular', kind: 'correction', prs: [79],
