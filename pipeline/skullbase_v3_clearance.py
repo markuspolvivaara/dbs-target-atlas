@@ -16,6 +16,13 @@ has no fissures for them to lie in).
   shape (made for a course that had none: the cerebellum, drawn aside, pushes the AICA and SCA lying on it ahead of
   it), so that in every pose under CEREBELLUM_SHARE of a course lies more than CEREBELLUM_IN_MM inside it, none deeper
   than CEREBELLUM_MM.
+  The fitted cerebellar arteries (vessel_route.ROUTED: the anterior inferior cerebellar artery, the superior
+  cerebellar artery's and the PICA's fitted courses) are not lifted or pushed here any more: pushing each surface vertex
+  out on its own squashed their tubes onto the cerebellum and tore them into flat, blade-like triangles (December 2026:
+  30 to 41 % of the PICA's surface flat, edges up to 17 mm). Their centre lines are re-drawn round the hindbrain
+  upstream, at rest and in each shape (vessel_route.py, from skullbase_v3.py and skullbase_v3_pica.py); here they get
+  only a safety net that moves whole cross-sections at most vessel_route.NET_CAP_MM (safety_net), and a check of their
+  shape and their share in the bone in every shape (route_check; the fit report's routedCourses).
   This CT's own arteries: the brainstem gives way, should one lie in it (carve: a channel cut, the tissue straight
   behind it removed, the part meshed again).
 
@@ -43,6 +50,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from glb import TRIANGLES, read_glb_full, write_glb  # noqa: E402
 import vessel_end as VE  # noqa: E402
+import vessel_route as VR  # noqa: E402
 
 DATA = ROOT / "data" / "build"
 GEN = ROOT.parent / "src" / "data" / "generated"
@@ -62,13 +70,18 @@ CARVE_BACK_MM = 3.0     # a channel for this CT's own artery: the tissue behind 
 ROUNDS = 60
 NEAR_MM = 3.0           # an artery's surface point counts for the brainstem's points this close to it
 LIFT_NOTE = " Lifted out of the fitted brainstem and cerebellum where this course ran into them, onto their surface (skullbase_v3_clearance.py)."
+# the note of the fitted cerebellar arteries, now re-drawn, not lifted (the owner's approved wording, 8 December 2026)
+ROUTE_NOTE = (" Where this course ran into the fitted brainstem or cerebellum, that stretch is re-drawn round them, 0.3 mm off"
+              " their surface (vessel_route.py); in each shape of the brain it is carried with the cerebellum and re-drawn the"
+              " same way.")
 CARVE_NOTE = (" Where this CT's own {} lies in it (the fitted template's surface reaching past the artery), a channel is"
               " cut for it: the artery widened by 0.3 mm and the tissue straight behind it removed, the surface meshed again"
               " (skullbase_v3_clearance.py).")
 # Vessels that run on down the spinal cord, which this model does not draw: cut where the drawn medulla is cut
 # (vessel_end.py; the owner's decision of 17 November 2026, when the far lateral view began to draw the artery)
 ENDS_WITH_MEDULLA, END_NOTE, END_PAST_MM = VE.VESSELS, VE.NOTE, VE.PAST_MM
-NOTES = ("Lifted out of the fitted brainstem", "Where this CT's own", "Cut where the drawn medulla ends")    # (each note's start)
+NOTES = ("Lifted out of the fitted brainstem", "Where this CT's own", "Cut where the drawn medulla ends",
+         "Where this course ran into the fitted")    # (each note's start)
 
 
 def by_name(items_list: list) -> dict:
@@ -495,9 +508,12 @@ def clear(items_list: list) -> dict:
     hind = hindbrain(by)                          # (the brainstem and the cerebellum, in each shape of the brain)
     bone = DrawnBone()
     fields = {sh: Field(sol, bone) for sh, sol in hind.items()}
-    report, own = {}, []
+    report, own, routed = {}, [], []
     for it in items_list:
         if it.get("category") != "artery" or it.get("tumourView") or it.get("herniationView"):     # (a tumour or herniation view's copy is made later, from the cleared file)
+            continue
+        if it["name"] in VR.ROUTED:               # (re-drawn upstream: only the safety net, below)
+            routed.append(it)
             continue
         nodes = read_glb_full(file_of(it))
         fitted = it.get("fitted") or it.get("dataset") == "fitted"
@@ -526,6 +542,7 @@ def clear(items_list: list) -> dict:
         if note:
             cleared(it, nodes, note)
             report[it["name"]] = rep
+    report.update(safety_net(routed, hind))
     for name in STEM:
         if name not in by or not own:
             continue
@@ -535,6 +552,125 @@ def clear(items_list: list) -> dict:
             cleared(sit, new, CARVE_NOTE.format(", ".join(it["name"].lower() for it, _ in own)))
             report[name] = {"carvedFor": [it["name"] for it, _ in own], "points": sum(len(nd["positions"]) for nd in new.values())}
     return report
+
+
+# ---------------------------------------------------------------- the routed courses (vessel_route.py)
+# the routed courses' check, in every shape of the brain (route_check): the shape the push of November 2026 broke
+ROUTE_FLAT_MAX = 0.01      # at most this share of a course's surface flat (vessel_route.shape_measures; as built 0)
+ROUTE_EDGE_MAX_MM = 3.0    # its longest edge (the owner's allowance of December 2026; a pose stretches a tube a little)
+ROUTE_ROUND_MIN = 0.6      # the 10th percentile of its cross-sections' roundness (an eight-sided tube: 0.68)
+ROUTE_BONE_MAX = 0.05      # at most this share of its surface more than BONE_IN_MM inside the drawn bone
+# the one accepted exception (December 2026: recommended to the owner with the numbers, who gave the go-ahead for
+# the build without choosing otherwise): in the far lateral view's backward retraction the right
+# cerebellum is drawn against the occipital bone's inner table (the room left between them where the PICA's branches lie
+# on its back: a median 0.57 mm, the tube 0.9 to 1.6 mm thick), so about a quarter of the right PICA's fitted course
+# lies in the bone's inner table there (as built, December 2026: 25.0 % of its vertices more than BONE_IN_MM in the bone,
+# up to 2.3 mm deep; the scratch build's 24.3 %, up to 2.8 mm, had 0.2 % past the bone, none in the craniectomy's opening). Accepted as drawn hidden in the bone; the check still prints its value.
+ROUTE_BONE_EXCEPT = {("Posterior inferior cerebellar artery (fitted course)", "R", "farLateralBack"): 0.30}
+ROUTE_REPORT: dict = {}    # (routed_report's last result: main puts it into the fit report)
+
+
+def safety_net(routed: list, hind: dict) -> dict:
+    """The routed courses (re-drawn upstream at rest and in each shape) given the safety net only: in each shape their
+    tube's cross-sections moved whole out of the hindbrain as that shape poses it, to PUSH_GAP_MM, at most
+    vessel_route.NET_CAP_MM (vessel_route.push_stations; no lift(), no push_out: they squashed and tore these tubes).
+    In a shape, the stations the shape does not touch (skullbase_v3.py's route report: vessel_route.route_poses) keep
+    the rest net's move exactly, so the shape there stays zero; the touched ones are netted from there.
+    Written as cleared files; returns {name: {side: {shape: the largest move, mm}}}."""
+    if not routed:
+        return {}
+    import json as _json
+    route = _json.loads((DATA / "skullbase-v3" / "route.json").read_text())
+    srcs = {it["id"]: read_glb_full(file_of(it)) for it in routed}
+    tbs = {(i, s): VR.stations(nd["positions"], nd["indices"]) for i, nodes in srcs.items() for s, nd in nodes.items()}
+    netted, rest_moves, rep = {}, {}, {}
+    for sh in ("rest",) + tuple(x for x in SHAPES if x != "rest"):
+        field = Field(hind[sh], None)
+        for it in routed:
+            for s, nd in srcs[it["id"]].items():
+                tg = {t["name"]: t["positions"] for t in nd["targets"]}
+                Q = nd["positions"] + (tg[sh] if sh != "rest" else 0)
+                tb = tbs[(it["id"], s)]
+                if sh == "rest":
+                    M = VR.push_stations(Q, field, tb, PUSH_GAP_MM, station_moves=True)
+                    rest_moves[(it["id"], s)] = M
+                else:
+                    touched = VR.from_ranges(route[it["name"]][s]["touched"][sh], len(tb["cl"]))
+                    M = VR.push_stations(Q, field, tb, PUSH_GAP_MM, rest_moved=rest_moves[(it["id"], s)], frozen=~touched,
+                                         station_moves=True)
+                D = M[tb["st"]]
+                netted.setdefault((it["id"], s), {})[sh] = Q + D
+                rep.setdefault(it["name"], {}).setdefault(s, {})[sh] = round(float(np.linalg.norm(D, axis=1).max()), 2)
+        del field
+    for it in routed:
+        nodes = {}
+        for s, nd in srcs[it["id"]].items():
+            N = netted[(it["id"], s)]
+            n0 = normals(N["rest"], nd["indices"])
+            nodes[s] = {"positions": N["rest"], "indices": nd["indices"],
+                        "targets": [{"name": t["name"], "positions": N[t["name"]] - N["rest"],
+                                     "normals": normals(N[t["name"]], nd["indices"]) - n0} for t in nd["targets"]]}
+        cleared(it, nodes, ROUTE_NOTE)
+    return {k: {"safetyNetMaxMm": v} for k, v in rep.items()}
+
+
+def routed_report(by: dict, solids: dict) -> dict:
+    """Each routed course as shown, per side and shape: its shape (vessel_route.shape_measures), its share more than
+    CEREBELLUM_IN_MM inside the hindbrain as that shape poses it and how deep, its share in the drawn bone, and half way
+    along the shape's slider (the tube and the hindbrain each blended half way, as the viewer's morphs blend them) how
+    much lies in the hindbrain; with the upstream route report (route.json: how far each course moved from the step's
+    unrouted line, and in each shape from the carried line)."""
+    import json as _json
+    route = DATA / "skullbase-v3" / "route.json"
+    route = _json.loads(route.read_text()) if route.exists() else {}
+    bone = DrawnBone()
+    parts = [read_glb_full(shown(by[n])) for n in STEM + CEREBELLUM if n in by]
+    out = {}
+    # (the course as routed and netted: where skullbase_v3_junctions.py has since joined it to this CT's own artery, the
+    # file it joined, not the joined one, whose drawn joining segment is that step's and checked there)
+    tubes = {n: read_glb_full(DATA / (by[n].get("joinedFrom") or by[n]["file"]).replace("assets/", "")) for n in VR.ROUTED if n in by}
+    for sh in SHAPES:
+        half = None
+        if sh != "rest":
+            half = Solid([(nd["positions"] + 0.5 * {t["name"]: t["positions"] for t in nd["targets"]}.get(sh, 0), nd["indices"])
+                          for p in parts for nd in p.values()], HINDBRAIN_GRID_MM)
+        for n, nodes in tubes.items():
+            for s, nd in nodes.items():
+                tg = {t["name"]: t["positions"] for t in nd["targets"]}
+                P = shaped(nd, sh)
+                d, b = solids[sh].depth(P), bone(P)
+                row = {**VR.shape_measures(P, nd["indices"]),
+                       "hindbrainShareOver03": round(float((d > CEREBELLUM_IN_MM).mean()), 4), "hindbrainDeepestMm": round(float(d.max()), 2),
+                       "boneShare": round(float((b > BONE_IN_MM).mean()), 4), "boneDeepestMm": round(float(b.max()), 2)}
+                if half is not None:
+                    dh = half.depth(nd["positions"] + 0.5 * tg.get(sh, 0))
+                    row["halfWay"] = {"shareOver03": round(float((dh > CEREBELLUM_IN_MM).mean()), 4), "deepestMm": round(float(dh.max()), 2)}
+                out.setdefault(n, {}).setdefault(s, {})[sh] = row
+        del half
+    for n in out:
+        for s in out[n]:
+            r = route.get(n, {}).get(s, {})
+            out[n][s]["movedFromUnroutedLine"] = r.get("movedFromUnrouted")
+            for sh, dep in (r.get("poses") or {}).items():
+                out[n][s][sh].update(dep)
+    return out
+
+
+def route_check(rep: dict) -> list[tuple[bool, str]]:
+    """The routed courses in every shape: flat share, longest edge, roundness, degenerate faces, share in the bone."""
+    out = []
+    for n, sides in rep.items():
+        for s, shapes in sides.items():
+            for sh, m in shapes.items():
+                if not isinstance(m, dict) or "flatShare" not in m:
+                    continue
+                bone_max = ROUTE_BONE_EXCEPT.get((n, s, sh), ROUTE_BONE_MAX)
+                ok = (m["flatShare"] < ROUTE_FLAT_MAX and m["longestEdgeMm"] <= ROUTE_EDGE_MAX_MM and m["p10Roundness"] >= ROUTE_ROUND_MIN
+                      and m["degenerateFaces"] == 0 and m["boneShare"] <= bone_max)
+                out.append((ok, f"{n} {s} {sh}: flat {100 * m['flatShare']:.2f} %, longest edge {m['longestEdgeMm']} mm, roundness "
+                                f"{m['p10Roundness']}, {m['degenerateFaces']} degenerate faces, {100 * m['boneShare']:.1f} % in bone"
+                                + (" (the accepted exception)" if (n, s, sh) in ROUTE_BONE_EXCEPT else "")))
+    return out
 
 
 def check(items_list: list) -> list[tuple[bool, str]]:
@@ -561,7 +697,9 @@ def check(items_list: list) -> list[tuple[bool, str]]:
             w2 = max(float(x.max()) for x in d)
             out.append((share <= CEREBELLUM_SHARE and w2 <= CEREBELLUM_MM,
                         f"{it['name']}: {100 * share:.1f} % of it more than {CEREBELLUM_IN_MM} mm, up to {w2:.1f} mm, inside the cerebellum"))
-    return out + end_check(by)
+    ROUTE_REPORT.clear()
+    ROUTE_REPORT.update(routed_report(by, solids))
+    return out + route_check(ROUTE_REPORT) + end_check(by)
 
 
 def end_check(by: dict) -> list[tuple[bool, str]]:
@@ -628,12 +766,13 @@ def main() -> int:
     if fp.exists():
         fit = json.loads(fp.read_text())
         fit["drawnBone"] = contact
+        fit["routedCourses"] = ROUTE_REPORT
         fp.write_text(json.dumps(fit, indent=1))
     checks += bone_check(contact)
     bad = [msg for ok, msg in checks if not ok]
     print("still inside:", bad or "none")
     from modifications import record
-    record("sbv3", "skullbase_v3_clearance", "the fitted arteries lifted off the brainstem; the brainstem carved for the CT's own",
+    record("sbv3", "skullbase_v3_clearance", "the fitted arteries lifted off the brainstem (the cerebellar arteries' fitted courses re-drawn round the hindbrain); the brainstem carved for the CT's own",
            list(rep), {"clearMm": CLEAR_MM, "shapes": list(SHAPES), "cerebellumInMm": CEREBELLUM_IN_MM,
                        "cerebellumShare": CEREBELLUM_SHARE, "cerebellumMm": CEREBELLUM_MM},
            rep, {"checks": len(checks), "failed": bad})

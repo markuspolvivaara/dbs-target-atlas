@@ -216,9 +216,9 @@
     "Anterior inferior cerebellar artery": {
      "insideShare": {
       "L": 0.0,
-      "R": 0.556
+      "R": 0.43
      },
-     "maxMovedMm": 5.5,
+     "maxMovedMm": 4.6,
      "leftInside": 0
     },
     "Lateral pontine branches of basilar artery": {
@@ -232,9 +232,9 @@
     "Posterior inferior cerebellar artery (fitted course)": {
      "insideShare": {
       "L": 0.0,
-      "R": 0.02
+      "R": 0.025
      },
-     "maxMovedMm": 2.7,
+     "maxMovedMm": 2.0,
      "leftInside": 0
     }
    }
@@ -272,9 +272,9 @@
     "Anterior inferior cerebellar artery": {
      "insideShare": {
       "L": 0.0,
-      "R": 0.612
+      "R": 0.675
      },
-     "maxMovedMm": 8.9,
+     "maxMovedMm": 9.5,
      "leftInside": 0
     },
     "Lateral pontine branches of basilar artery": {
@@ -288,9 +288,9 @@
     "Superior cerebellar artery (fitted course)": {
      "insideShare": {
       "L": 0.0,
-      "R": 0.303
+      "R": 0.227
      },
-     "maxMovedMm": 8.2,
+     "maxMovedMm": 5.8,
      "leftInside": 0
     }
    }
@@ -376,7 +376,7 @@
    "vessels": {
     "Anterior inferior cerebellar artery": {
      "insideShare": {
-      "L": 0.027,
+      "L": 0.021,
       "R": 0.378
      },
      "maxMovedMm": 10.1,
@@ -404,7 +404,7 @@
     "Posterior inferior cerebellar artery (fitted course)": {
      "insideShare": {
       "L": 0.0,
-      "R": 0.012
+      "R": 0.015
      },
      "maxMovedMm": 1.7,
      "leftInside": 0

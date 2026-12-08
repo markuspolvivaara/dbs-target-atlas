@@ -6,16 +6,16 @@
    "L": {
     "designMm": 8.0,
     "setBy": "DESCENT_MM",
-    "tipMm": 8.0,
-    "reachMm": 8.19,
-    "descentAlongCanalMm": 12.18
+    "tipMm": 8.01,
+    "reachMm": 8.7,
+    "descentAlongCanalMm": 11.67
    },
    "R": {
-    "designMm": 4.25,
+    "designMm": 4.5,
     "setBy": "noClearPath",
-    "tipMm": 4.1,
-    "reachMm": 4.46,
-    "descentAlongCanalMm": 10.0
+    "tipMm": 4.45,
+    "reachMm": 4.55,
+    "descentAlongCanalMm": 19.0
    }
   },
   "blocked": {
@@ -25,15 +25,15 @@
      -44.93,
      -40.36
     ],
-    "clearShare": 0.06,
-    "clearMm": 0.58,
-    "uncutMm": 10.48,
+    "clearShare": 0.02,
+    "clearMm": 0.42,
+    "uncutMm": 17.94,
     "cutBy": "sb_occipital_bone R",
     "boneGapAtRestMm": 0.64,
     "medullaGapAtRestMm": 11.59
    }
   },
-  "tipMeanMm": 6.05,
+  "tipMeanMm": 6.23,
   "basion": [
    -2.34,
    -12.17,
@@ -67,37 +67,37 @@
    "full": {
     "L": {
      "point": [
-      -4.87,
-      -37.61,
-      -49.77
+      -5.17,
+      -37.73,
+      -49.81
      ],
-     "belowLineMm": 8.0
+     "belowLineMm": 8.01
     },
     "R": {
      "point": [
-      2.79,
-      -35.22,
-      -45.21
+      2.33,
+      -36.09,
+      -45.77
      ],
-     "belowLineMm": 4.1
+     "belowLineMm": 4.45
     }
    }
   },
   "medullaGapMm": {
    "rest": 1.64,
-   "full": 0.31,
-   "minAnyT": 0.31
+   "full": 0.29,
+   "minAnyT": 0.29
   },
   "medullaGapBelowLineMm": {
-   "L": 0.38,
-   "R": 0.45
+   "L": 0.45,
+   "R": 0.29
   },
   "boneVerticesAnyT": 0,
   "boneMeshGapMinMm": 0.32,
   "boneMeshNearAtRest": {
-   "pointsStartingNearer": 0,
-   "leastGapMm": null,
-   "mostCloserThanAtRestMm": 0.0
+   "pointsStartingNearer": 25,
+   "leastGapMm": 0.028,
+   "mostCloserThanAtRestMm": 0.003
   },
   "foldFree": true,
   "slopeMax": 0.85,
@@ -108,25 +108,25 @@
     "id": "pf_tonsil__hn_tonsillar",
     "replaces": "pf_tonsil",
     "name": "Tonsil of cerebellum",
-    "maxMoveMm": 11.33
+    "maxMoveMm": 11.48
    },
    {
     "id": "pf_cerebellar_hemisphere__hn_tonsillar",
     "replaces": "pf_cerebellar_hemisphere",
     "name": "Cerebellar hemisphere",
-    "maxMoveMm": 7.29
+    "maxMoveMm": 7.17
    },
    {
     "id": "pf_vermis__hn_tonsillar",
     "replaces": "pf_vermis",
     "name": "Vermis",
-    "maxMoveMm": 7.31
+    "maxMoveMm": 6.98
    },
    {
     "id": "tb_posterior_inferior_cerebellar_artery_fitted_course__hn_tonsillar",
     "replaces": "tb_posterior_inferior_cerebellar_artery_fitted_course",
     "name": "Posterior inferior cerebellar artery (fitted course)",
-    "maxMoveMm": 10.53
+    "maxMoveMm": 10.46
    },
    {
     "id": "sb_posterior_inferior_cerebellar_artery__hn_tonsillar",
@@ -154,24 +154,24 @@
    "posterior": {
     "position": [
      0.39,
-     -59.63,
-     -109.29
+     -59.66,
+     -109.38
     ],
     "target": [
      0.39,
-     -32.68,
-     -35.23
+     -32.71,
+     -35.32
     ]
    }
   },
   "params": {
-   "descentAlongCanalMm": 11.09,
+   "descentAlongCanalMm": 15.34,
    "reachMm": 20.0,
    "squeeze": 0.5,
    "forwardMm": 3.0,
    "pressMm": {
-    "L": 0.0,
-    "R": 0.44
+    "L": 0.44,
+    "R": 0.0
    },
    "pressFullMm": 3.0,
    "pressTopMm": 10.0,
@@ -207,21 +207,21 @@
     0.95,
     1.0
    ],
-   "inBoneAtRest": 6,
-   "stretchMax": 3.19,
+   "inBoneAtRest": 390,
+   "stretchMax": 3.0,
    "flippedTriangles": 0,
    "trianglesNearlyTurnedOver": 0,
    "sliverMm": 0.035,
    "flipMarginMm": 0.03,
    "sliverTriangles": 72,
-   "tubeTrianglesTurnedOver": 83,
+   "tubeTrianglesTurnedOver": 7,
    "down": [
     0.0,
     0.24,
     -0.97
    ],
-   "pointsCutShort": 7075,
-   "pointsHeldByChecks": 3296,
+   "pointsCutShort": 9795,
+   "pointsHeldByChecks": 1480,
    "wallsChecked": 138,
    "posteriorElevationDeg": 70,
    "posteriorSees": {
@@ -258,34 +258,25 @@
     "pf_cerebellar_hemisphere L x pf_vermis L": {
      "rule": "inside",
      "rest": 3216,
-     "full": 3212,
+     "full": 3211,
      "max": 3216,
      "newlyInsideMax": 0,
      "crossingTrianglesRest": 1811,
-     "crossingTrianglesFull": 1815
+     "crossingTrianglesFull": 1811
     },
     "pf_cerebellar_hemisphere L x pf_vermis R": {
      "rule": "inside",
      "rest": 2189,
-     "full": 2185,
+     "full": 2184,
      "max": 2189,
      "newlyInsideMax": 0,
      "crossingTrianglesRest": 162,
      "crossingTrianglesFull": 162
     },
-    "pf_cerebellar_hemisphere L x tb_posterior_inferior_cerebellar_artery_fitted_course L": {
-     "rule": "inside",
-     "rest": 127,
-     "full": 95,
-     "max": 122,
-     "newlyInsideMax": 0,
-     "crossingTrianglesRest": 1660,
-     "crossingTrianglesFull": 1877
-    },
     "pf_cerebellar_hemisphere R x pf_vermis L": {
      "rule": "inside",
      "rest": 2168,
-     "full": 2166,
+     "full": 2168,
      "max": 2168,
      "newlyInsideMax": 0,
      "crossingTrianglesRest": 80,
@@ -294,25 +285,16 @@
     "pf_cerebellar_hemisphere R x pf_vermis R": {
      "rule": "inside",
      "rest": 3116,
-     "full": 3114,
+     "full": 3115,
      "max": 3116,
      "newlyInsideMax": 0,
      "crossingTrianglesRest": 1868,
-     "crossingTrianglesFull": 1875
-    },
-    "pf_cerebellar_hemisphere R x tb_posterior_inferior_cerebellar_artery_fitted_course R": {
-     "rule": "inside",
-     "rest": 220,
-     "full": 178,
-     "max": 217,
-     "newlyInsideMax": 0,
-     "crossingTrianglesRest": 2215,
-     "crossingTrianglesFull": 2376
+     "crossingTrianglesFull": 1876
     },
     "pf_tonsil L x pf_cerebellar_hemisphere L": {
      "rule": "inside",
      "rest": 1183,
-     "full": 1172,
+     "full": 1171,
      "max": 1182,
      "newlyInsideMax": 0,
      "crossingTrianglesRest": 482,
@@ -321,35 +303,35 @@
     "pf_tonsil L x pf_vermis L": {
      "rule": "inside",
      "rest": 377,
-     "full": 365,
+     "full": 366,
      "max": 377,
      "newlyInsideMax": 0,
      "crossingTrianglesRest": 274,
-     "crossingTrianglesFull": 269
+     "crossingTrianglesFull": 265
     },
     "pf_tonsil R x pf_cerebellar_hemisphere R": {
      "rule": "inside",
      "rest": 1180,
-     "full": 1174,
+     "full": 1175,
      "max": 1180,
      "newlyInsideMax": 0,
      "crossingTrianglesRest": 483,
-     "crossingTrianglesFull": 488
+     "crossingTrianglesFull": 486
     },
     "pf_tonsil R x pf_vermis R": {
      "rule": "inside",
      "rest": 358,
-     "full": 346,
+     "full": 350,
      "max": 358,
      "newlyInsideMax": 0,
      "crossingTrianglesRest": 276,
-     "crossingTrianglesFull": 283
+     "crossingTrianglesFull": 275
     },
     "pf_vermis L x pf_vermis R": {
      "rule": "same part",
      "rest": 180,
-     "full": 236,
-     "max": 236
+     "full": 237,
+     "max": 237
     },
     "tb_posterior_inferior_cerebellar_artery_fitted_course L x sb_posterior_inferior_cerebellar_artery L": {
      "rule": "crossings",
@@ -369,25 +351,15 @@
      "full": 65,
      "maxAnyT": 69
     },
-    "pf_cerebellar_hemisphere__hn_tonsillar L x tb_anterior_inferior_cerebellar_artery L": {
-     "rest": 18,
-     "full": 16,
-     "maxAnyT": 18
-    },
     "pf_cerebellar_hemisphere__hn_tonsillar R x pf_pons R": {
-     "rest": 149,
-     "full": 149,
-     "maxAnyT": 149
+     "rest": 121,
+     "full": 119,
+     "maxAnyT": 121
     },
     "pf_cerebellar_hemisphere__hn_tonsillar R x pf_superior_cerebellar_peduncle R": {
-     "rest": 71,
-     "full": 70,
-     "maxAnyT": 71
-    },
-    "pf_cerebellar_hemisphere__hn_tonsillar R x tb_anterior_inferior_cerebellar_artery R": {
-     "rest": 45,
-     "full": 41,
-     "maxAnyT": 43
+     "rest": 69,
+     "full": 67,
+     "maxAnyT": 69
     },
     "pf_tonsil__hn_tonsillar L x pf_fourth_ventricle L": {
      "rest": 68,
@@ -405,19 +377,39 @@
      "maxAnyT": 85
     },
     "pf_tonsil__hn_tonsillar R x pf_pons R": {
-     "rest": 25,
+     "rest": 29,
      "full": 25,
-     "maxAnyT": 25
+     "maxAnyT": 28
     },
     "sb_posterior_inferior_cerebellar_artery__hn_tonsillar L x tb_anterior_spinal_artery L": {
      "rest": 11,
      "full": 11,
      "maxAnyT": 11
     },
-    "tb_posterior_inferior_cerebellar_artery_fitted_course__hn_tonsillar R x tb_glossopharyngeal_nerve_ix R": {
-     "rest": 70,
-     "full": 66,
-     "maxAnyT": 68
+    "tb_posterior_inferior_cerebellar_artery_fitted_course__hn_tonsillar L x sb_occipital_bone L": {
+     "rest": 18,
+     "full": 18,
+     "maxAnyT": 18
+    },
+    "tb_posterior_inferior_cerebellar_artery_fitted_course__hn_tonsillar L x sb_temporal_bone L": {
+     "rest": 27,
+     "full": 27,
+     "maxAnyT": 27
+    },
+    "tb_posterior_inferior_cerebellar_artery_fitted_course__hn_tonsillar L x tb_glossopharyngeal_nerve_ix L": {
+     "rest": 23,
+     "full": 23,
+     "maxAnyT": 23
+    },
+    "tb_posterior_inferior_cerebellar_artery_fitted_course__hn_tonsillar R x sb_occipital_bone R": {
+     "rest": 9,
+     "full": 9,
+     "maxAnyT": 9
+    },
+    "tb_posterior_inferior_cerebellar_artery_fitted_course__hn_tonsillar R x tb_sigmoid_sinus R": {
+     "rest": 47,
+     "full": 47,
+     "maxAnyT": 47
     }
    }
   }

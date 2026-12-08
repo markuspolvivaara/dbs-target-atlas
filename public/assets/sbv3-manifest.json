@@ -3127,7 +3127,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_anterior_inferior_cerebellar_artery.cleared.glb",
-   "bytes": 23980,
+   "bytes": 27332,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -3149,17 +3149,17 @@
    "layer": "tracts",
    "system": "Basilar artery",
    "fitted": true,
-   "derivation": "Too small for this angiogram to show: the Z-Anatomy branch fitted onto this CT (Skull base v2), its origin moved onto this patient's basilar artery (TopBrain's label), the move fading out over its first 15 mm, the rest where the fit puts it; its corners rounded (a median 4.9 mm on the right, 5.0 mm on the left). Its course is approximate. Lifted out of the fitted brainstem and cerebellum where this course ran into them, onto their surface (skullbase_v3_clearance.py).",
+   "derivation": "Too small for this angiogram to show: the Z-Anatomy branch fitted onto this CT (Skull base v2), its origin moved onto this patient's basilar artery (TopBrain's label), the move fading out over its first 15 mm, the rest where the fit puts it; its corners rounded (a median 4.9 mm on the right, 5.0 mm on the left). Its course is approximate. Where this course ran into the fitted brainstem or cerebellum, that stretch is re-drawn round them, 0.3 mm off their surface (vessel_route.py); in each shape of the brain it is carried with the cerebellum and re-drawn the same way.",
    "centroid": {
     "L": [
-     -16.06,
-     -33.38,
-     -9.81
+     -14.28,
+     -32.6,
+     -10.65
     ],
     "R": [
-     15.62,
-     -32.13,
-     -13.84
+     14.23,
+     -32.53,
+     -14.21
     ]
    },
    "clearedFrom": "assets/skullbase-v3/tb_anterior_inferior_cerebellar_artery.glb"
@@ -3425,7 +3425,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_superior_cerebellar_artery_fitted_course.joined.glb",
-   "bytes": 20816,
+   "bytes": 28308,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -3447,17 +3447,17 @@
    "layer": "tracts",
    "system": "Basilar artery",
    "fitted": true,
-   "derivation": "Too small for this angiogram to show: the Z-Anatomy branch fitted onto this CT (Skull base v2), carried on from the far end of this patient's superior cerebellar artery as TopBrain labels it (its first part), the start moved there and the move fading out over 15 mm; its corners rounded (a median 3.2 mm on the right, 9.5 mm on the left). Its course is approximate. Lifted out of the fitted brainstem and cerebellum where this course ran into them, onto their surface (skullbase_v3_clearance.py). Joined to the superior cerebellar artery by a drawn segment across a 1.3 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py).",
+   "derivation": "Too small for this angiogram to show: the Z-Anatomy branch fitted onto this CT (Skull base v2), carried on from the far end of this patient's superior cerebellar artery as TopBrain labels it (its first part), the start moved there and the move fading out over 15 mm; its corners rounded (a median 3.2 mm on the right, 9.5 mm on the left). Its course is approximate. Where this course ran into the fitted brainstem or cerebellum, that stretch is re-drawn round them, 0.3 mm off their surface (vessel_route.py); in each shape of the brain it is carried with the cerebellum and re-drawn the same way. Joined to the superior cerebellar artery by a drawn segment across a 1.2 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py).",
    "centroid": {
     "L": [
-     -30.27,
-     -56.94,
-     -0.59
+     -30.65,
+     -53.57,
+     0.74
     ],
     "R": [
-     25.28,
-     -48.05,
-     1.81
+     26.61,
+     -49.57,
+     1.65
     ]
    },
    "clearedFrom": "assets/skullbase-v3/tb_superior_cerebellar_artery_fitted_course.glb",
@@ -3489,20 +3489,20 @@
    "id": "tb_posterior_inferior_cerebellar_artery_fitted_course",
    "name": "Posterior inferior cerebellar artery (fitted course)",
    "file": "assets/skullbase-v3/tb_posterior_inferior_cerebellar_artery_fitted_course.cleared.glb",
-   "bytes": 350196,
+   "bytes": 275700,
    "system": "Vertebral artery",
    "morph": true,
-   "derivation": "The model's typical course on from this CT's PICA origin: a run drawn from the end of the labelled origin round the outside of the brainstem (11.0 mm on the right, 11.5 mm on the left) to the start of the Z-Anatomy PICA's trunk, then that trunk (lateral to the medulla, round the tonsil) and the branches that start on it, fitted onto this CT (the whole-skull fit, then the posterior fossa's) and kept clear of the fitted cerebellum and brainstem. It moves with the cerebellum in the telovelar and retrosigmoid views. Its course is approximate, not this patient's: this CT's own PICAs loop medially from long, tortuous vertebral arteries. Lifted out of the fitted brainstem and cerebellum where this course ran into them, onto their surface (skullbase_v3_clearance.py).",
+   "derivation": "The model's typical course on from this CT's PICA origin: a run drawn from the end of the labelled origin round the outside of the brainstem (11.0 mm on the right, 11.5 mm on the left) to the start of the Z-Anatomy PICA's trunk, then that trunk (lateral to the medulla, round the tonsil) and the branches that start on it, fitted onto this CT (the whole-skull fit, then the posterior fossa's) and kept clear of the fitted cerebellum and brainstem. It moves with the cerebellum in the telovelar and retrosigmoid views. Its course is approximate, not this patient's: this CT's own PICAs loop medially from long, tortuous vertebral arteries. Where this course ran into the fitted brainstem or cerebellum, that stretch is re-drawn round them, 0.3 mm off their surface (vessel_route.py); in each shape of the brain it is carried with the cerebellum and re-drawn the same way.",
    "centroid": {
     "L": [
-     -23.82,
-     -56.66,
-     -29.18
+     -24.51,
+     -54.64,
+     -29.82
     ],
     "R": [
-     21.49,
-     -56.79,
-     -30.68
+     23.09,
+     -54.7,
+     -29.76
     ]
    },
    "clearedFrom": "assets/skullbase-v3/tb_posterior_inferior_cerebellar_artery_fitted_course.glb"
@@ -7873,7 +7873,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_anterior_inferior_cerebellar_artery__koos_3.glb",
-   "bytes": 14132,
+   "bytes": 16480,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -7895,17 +7895,17 @@
    "layer": "tracts",
    "system": "Basilar artery",
    "fitted": true,
-   "derivation": "Too small for this angiogram to show: the Z-Anatomy branch fitted onto this CT (Skull base v2), its origin moved onto this patient's basilar artery (TopBrain's label), the move fading out over its first 15 mm, the rest where the fit puts it; its corners rounded (a median 4.9 mm on the right, 5.0 mm on the left). Its course is approximate. Lifted out of the fitted brainstem and cerebellum where this course ran into them, onto their surface (skullbase_v3_clearance.py). In this view, where it ran through the vestibular schwannoma drawn here it is moved out of it, away from its middle, onto its surface (skullbase_v3_tumours.py; at most 5.5 mm): a shape, not a simulation.",
+   "derivation": "Too small for this angiogram to show: the Z-Anatomy branch fitted onto this CT (Skull base v2), its origin moved onto this patient's basilar artery (TopBrain's label), the move fading out over its first 15 mm, the rest where the fit puts it; its corners rounded (a median 4.9 mm on the right, 5.0 mm on the left). Its course is approximate. Where this course ran into the fitted brainstem or cerebellum, that stretch is re-drawn round them, 0.3 mm off their surface (vessel_route.py); in each shape of the brain it is carried with the cerebellum and re-drawn the same way. In this view, where it ran through the vestibular schwannoma drawn here it is moved out of it, away from its middle, onto its surface (skullbase_v3_tumours.py; at most 4.6 mm): a shape, not a simulation.",
    "centroid": {
     "L": [
-     -16.06,
-     -33.38,
-     -9.81
+     -14.28,
+     -32.6,
+     -10.65
     ],
     "R": [
-     14.02,
-     -33.26,
-     -13.88
+     12.96,
+     -33.01,
+     -13.9
     ]
    },
    "replaces": "tb_anterior_inferior_cerebellar_artery",
@@ -7983,20 +7983,20 @@
    "id": "tb_posterior_inferior_cerebellar_artery_fitted_course__koos_3",
    "name": "Posterior inferior cerebellar artery (fitted course)",
    "file": "assets/skullbase-v3/tb_posterior_inferior_cerebellar_artery_fitted_course__koos_3.glb",
-   "bytes": 229500,
+   "bytes": 187472,
    "system": "Vertebral artery",
    "morph": true,
-   "derivation": "The model's typical course on from this CT's PICA origin: a run drawn from the end of the labelled origin round the outside of the brainstem (11.0 mm on the right, 11.5 mm on the left) to the start of the Z-Anatomy PICA's trunk, then that trunk (lateral to the medulla, round the tonsil) and the branches that start on it, fitted onto this CT (the whole-skull fit, then the posterior fossa's) and kept clear of the fitted cerebellum and brainstem. It moves with the cerebellum in the telovelar and retrosigmoid views. Its course is approximate, not this patient's: this CT's own PICAs loop medially from long, tortuous vertebral arteries. Lifted out of the fitted brainstem and cerebellum where this course ran into them, onto their surface (skullbase_v3_clearance.py). In this view, where it ran through the vestibular schwannoma drawn here it is moved out of it, away from its middle, onto its surface (skullbase_v3_tumours.py; at most 2.7 mm): a shape, not a simulation.",
+   "derivation": "The model's typical course on from this CT's PICA origin: a run drawn from the end of the labelled origin round the outside of the brainstem (11.0 mm on the right, 11.5 mm on the left) to the start of the Z-Anatomy PICA's trunk, then that trunk (lateral to the medulla, round the tonsil) and the branches that start on it, fitted onto this CT (the whole-skull fit, then the posterior fossa's) and kept clear of the fitted cerebellum and brainstem. It moves with the cerebellum in the telovelar and retrosigmoid views. Its course is approximate, not this patient's: this CT's own PICAs loop medially from long, tortuous vertebral arteries. Where this course ran into the fitted brainstem or cerebellum, that stretch is re-drawn round them, 0.3 mm off their surface (vessel_route.py); in each shape of the brain it is carried with the cerebellum and re-drawn the same way. In this view, where it ran through the vestibular schwannoma drawn here it is moved out of it, away from its middle, onto its surface (skullbase_v3_tumours.py; at most 2.0 mm): a shape, not a simulation.",
    "centroid": {
     "L": [
-     -23.82,
-     -56.66,
-     -29.18
+     -24.51,
+     -54.64,
+     -29.82
     ],
     "R": [
-     21.47,
-     -57.08,
-     -30.88
+     23.05,
+     -54.73,
+     -29.9
     ]
    },
    "replaces": "tb_posterior_inferior_cerebellar_artery_fitted_course",
@@ -8493,7 +8493,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_anterior_inferior_cerebellar_artery__koos_4.glb",
-   "bytes": 14108,
+   "bytes": 16476,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -8515,17 +8515,17 @@
    "layer": "tracts",
    "system": "Basilar artery",
    "fitted": true,
-   "derivation": "Too small for this angiogram to show: the Z-Anatomy branch fitted onto this CT (Skull base v2), its origin moved onto this patient's basilar artery (TopBrain's label), the move fading out over its first 15 mm, the rest where the fit puts it; its corners rounded (a median 4.9 mm on the right, 5.0 mm on the left). Its course is approximate. Lifted out of the fitted brainstem and cerebellum where this course ran into them, onto their surface (skullbase_v3_clearance.py). In this view, where it ran through the vestibular schwannoma drawn here it is moved out of it, away from its middle, onto its surface (skullbase_v3_tumours.py; at most 8.9 mm): a shape, not a simulation.",
+   "derivation": "Too small for this angiogram to show: the Z-Anatomy branch fitted onto this CT (Skull base v2), its origin moved onto this patient's basilar artery (TopBrain's label), the move fading out over its first 15 mm, the rest where the fit puts it; its corners rounded (a median 4.9 mm on the right, 5.0 mm on the left). Its course is approximate. Where this course ran into the fitted brainstem or cerebellum, that stretch is re-drawn round them, 0.3 mm off their surface (vessel_route.py); in each shape of the brain it is carried with the cerebellum and re-drawn the same way. In this view, where it ran through the vestibular schwannoma drawn here it is moved out of it, away from its middle, onto its surface (skullbase_v3_tumours.py; at most 9.5 mm): a shape, not a simulation.",
    "centroid": {
     "L": [
-     -16.06,
-     -33.38,
-     -9.81
+     -14.28,
+     -32.6,
+     -10.65
     ],
     "R": [
-     16.83,
-     -32.37,
-     -17.34
+     15.19,
+     -33.01,
+     -17.62
     ]
    },
    "replaces": "tb_anterior_inferior_cerebellar_artery",
@@ -8583,7 +8583,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_superior_cerebellar_artery_fitted_course__koos_4.glb",
-   "bytes": 13096,
+   "bytes": 17316,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -8605,17 +8605,17 @@
    "layer": "tracts",
    "system": "Basilar artery",
    "fitted": true,
-   "derivation": "Too small for this angiogram to show: the Z-Anatomy branch fitted onto this CT (Skull base v2), carried on from the far end of this patient's superior cerebellar artery as TopBrain labels it (its first part), the start moved there and the move fading out over 15 mm; its corners rounded (a median 3.2 mm on the right, 9.5 mm on the left). Its course is approximate. Lifted out of the fitted brainstem and cerebellum where this course ran into them, onto their surface (skullbase_v3_clearance.py). Joined to the superior cerebellar artery by a drawn segment across a 1.3 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). In this view, where it ran through the vestibular schwannoma drawn here it is moved out of it, away from its middle, onto its surface (skullbase_v3_tumours.py; at most 8.2 mm): a shape, not a simulation.",
+   "derivation": "Too small for this angiogram to show: the Z-Anatomy branch fitted onto this CT (Skull base v2), carried on from the far end of this patient's superior cerebellar artery as TopBrain labels it (its first part), the start moved there and the move fading out over 15 mm; its corners rounded (a median 3.2 mm on the right, 9.5 mm on the left). Its course is approximate. Where this course ran into the fitted brainstem or cerebellum, that stretch is re-drawn round them, 0.3 mm off their surface (vessel_route.py); in each shape of the brain it is carried with the cerebellum and re-drawn the same way. Joined to the superior cerebellar artery by a drawn segment across a 1.2 mm gap, where its source's end stops short (drawn by rule, skullbase_v3_junctions.py). In this view, where it ran through the vestibular schwannoma drawn here it is moved out of it, away from its middle, onto its surface (skullbase_v3_tumours.py; at most 5.8 mm): a shape, not a simulation.",
    "centroid": {
     "L": [
-     -30.27,
-     -56.94,
-     -0.59
+     -30.65,
+     -53.57,
+     0.74
     ],
     "R": [
-     23.76,
-     -42.6,
-     3.98
+     24.63,
+     -42.84,
+     3.37
     ]
    },
    "replaces": "tb_superior_cerebellar_artery_fitted_course",
@@ -9334,7 +9334,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_anterior_inferior_cerebellar_artery__men_petroclival.glb",
-   "bytes": 23992,
+   "bytes": 27336,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -9356,17 +9356,17 @@
    "layer": "tracts",
    "system": "Basilar artery",
    "fitted": true,
-   "derivation": "Too small for this angiogram to show: the Z-Anatomy branch fitted onto this CT (Skull base v2), its origin moved onto this patient's basilar artery (TopBrain's label), the move fading out over its first 15 mm, the rest where the fit puts it; its corners rounded (a median 4.9 mm on the right, 5.0 mm on the left). Its course is approximate. Lifted out of the fitted brainstem and cerebellum where this course ran into them, onto their surface (skullbase_v3_clearance.py). In this view, where it ran through the meningioma drawn here it is moved out of it, away from its middle, onto its surface (skullbase_v3_tumours.py; at most 10.1 mm): a shape, not a simulation.",
+   "derivation": "Too small for this angiogram to show: the Z-Anatomy branch fitted onto this CT (Skull base v2), its origin moved onto this patient's basilar artery (TopBrain's label), the move fading out over its first 15 mm, the rest where the fit puts it; its corners rounded (a median 4.9 mm on the right, 5.0 mm on the left). Its course is approximate. Where this course ran into the fitted brainstem or cerebellum, that stretch is re-drawn round them, 0.3 mm off their surface (vessel_route.py); in each shape of the brain it is carried with the cerebellum and re-drawn the same way. In this view, where it ran through the meningioma drawn here it is moved out of it, away from its middle, onto its surface (skullbase_v3_tumours.py; at most 10.1 mm): a shape, not a simulation.",
    "centroid": {
     "L": [
-     -16.12,
-     -33.25,
-     -9.98
+     -14.45,
+     -32.53,
+     -10.72
     ],
     "R": [
-     15.97,
-     -32.46,
-     -16.59
+     14.66,
+     -32.92,
+     -16.81
     ]
    },
    "replaces": "tb_anterior_inferior_cerebellar_artery",
@@ -9501,20 +9501,20 @@
    "id": "tb_posterior_inferior_cerebellar_artery_fitted_course__men_petroclival",
    "name": "Posterior inferior cerebellar artery (fitted course)",
    "file": "assets/skullbase-v3/tb_posterior_inferior_cerebellar_artery_fitted_course__men_petroclival.glb",
-   "bytes": 229508,
+   "bytes": 187640,
    "system": "Vertebral artery",
    "morph": true,
-   "derivation": "The model's typical course on from this CT's PICA origin: a run drawn from the end of the labelled origin round the outside of the brainstem (11.0 mm on the right, 11.5 mm on the left) to the start of the Z-Anatomy PICA's trunk, then that trunk (lateral to the medulla, round the tonsil) and the branches that start on it, fitted onto this CT (the whole-skull fit, then the posterior fossa's) and kept clear of the fitted cerebellum and brainstem. It moves with the cerebellum in the telovelar and retrosigmoid views. Its course is approximate, not this patient's: this CT's own PICAs loop medially from long, tortuous vertebral arteries. Lifted out of the fitted brainstem and cerebellum where this course ran into them, onto their surface (skullbase_v3_clearance.py). In this view, where it ran through the meningioma drawn here it is moved out of it, away from its middle, onto its surface (skullbase_v3_tumours.py; at most 1.7 mm): a shape, not a simulation.",
+   "derivation": "The model's typical course on from this CT's PICA origin: a run drawn from the end of the labelled origin round the outside of the brainstem (11.0 mm on the right, 11.5 mm on the left) to the start of the Z-Anatomy PICA's trunk, then that trunk (lateral to the medulla, round the tonsil) and the branches that start on it, fitted onto this CT (the whole-skull fit, then the posterior fossa's) and kept clear of the fitted cerebellum and brainstem. It moves with the cerebellum in the telovelar and retrosigmoid views. Its course is approximate, not this patient's: this CT's own PICAs loop medially from long, tortuous vertebral arteries. Where this course ran into the fitted brainstem or cerebellum, that stretch is re-drawn round them, 0.3 mm off their surface (vessel_route.py); in each shape of the brain it is carried with the cerebellum and re-drawn the same way. In this view, where it ran through the meningioma drawn here it is moved out of it, away from its middle, onto its surface (skullbase_v3_tumours.py; at most 1.7 mm): a shape, not a simulation.",
    "centroid": {
     "L": [
-     -23.82,
-     -56.66,
-     -29.18
+     -24.51,
+     -54.64,
+     -29.82
     ],
     "R": [
-     21.53,
-     -57.11,
-     -30.85
+     23.1,
+     -54.75,
+     -29.89
     ]
    },
    "replaces": "tb_posterior_inferior_cerebellar_artery_fitted_course",
@@ -9614,7 +9614,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/pf_tonsil__hn_tonsillar.glb",
-   "bytes": 61196,
+   "bytes": 61384,
    "colour": {
     "token": "sbTonsil",
     "light": "#7D6DFF",
@@ -9636,7 +9636,7 @@
    "category": "hindbrain",
    "layer": "cortex",
    "morph": true,
-   "derivation": "One adult's (Z-Anatomy, from BodyParts3D: tonsil of cerebellum), not this patient's: carried onto this CT by the fit of the Z-Anatomy model to its bones, then fitted into its posterior fossa by a smooth deformation: the contents' hull 1.5 mm inside the cavity behind the petrous bones (median error 0.471 mm), this patient's basilar, vertebral, superior and posterior inferior cerebellar arteries outside them (41 % of their centre-line points inside before, 0 % after), the tentorium above; then the 972 vertices still in an artery's way and the 1009 in bone's pushed clear. The telovelar slider draws the tonsils 6 mm apart (laterally, a little up) and lifts the nodule and uvula 5 mm up and back, the rest of the cerebellum following; the retrosigmoid slider draws the right hemisphere up to 12 mm away from the corridor along the back of the petrous bone; the far lateral slider lifts the right tonsil and biventral lobule 8 mm up and 4 mm towards the midline, and its second slider draws them 8 mm straight back; shapes, not a simulation of the tissue. In the tonsillar herniation view its slider moves it down through the foramen magnum with the tonsils (by up to 11.3 mm at full; skullbase_v3_herniation.py): an illustration drawn by rule, not a simulation.",
+   "derivation": "One adult's (Z-Anatomy, from BodyParts3D: tonsil of cerebellum), not this patient's: carried onto this CT by the fit of the Z-Anatomy model to its bones, then fitted into its posterior fossa by a smooth deformation: the contents' hull 1.5 mm inside the cavity behind the petrous bones (median error 0.471 mm), this patient's basilar, vertebral, superior and posterior inferior cerebellar arteries outside them (41 % of their centre-line points inside before, 0 % after), the tentorium above; then the 972 vertices still in an artery's way and the 1009 in bone's pushed clear. The telovelar slider draws the tonsils 6 mm apart (laterally, a little up) and lifts the nodule and uvula 5 mm up and back, the rest of the cerebellum following; the retrosigmoid slider draws the right hemisphere up to 12 mm away from the corridor along the back of the petrous bone; the far lateral slider lifts the right tonsil and biventral lobule 8 mm up and 4 mm towards the midline, and its second slider draws them 8 mm straight back; shapes, not a simulation of the tissue. In the tonsillar herniation view its slider moves it down through the foramen magnum with the tonsils (by up to 11.5 mm at full; skullbase_v3_herniation.py): an illustration drawn by rule, not a simulation.",
    "centroid": {
     "L": [
      -10.42,
@@ -9663,7 +9663,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/pf_cerebellar_hemisphere__hn_tonsillar.glb",
-   "bytes": 577936,
+   "bytes": 577132,
    "colour": {
     "token": "sbBrain",
     "light": "#9E625E",
@@ -9685,7 +9685,7 @@
    "category": "hindbrain",
    "layer": "cortex",
    "morph": true,
-   "derivation": "One adult's (Z-Anatomy, from BodyParts3D: anterior quadrangular lobule, posterior quadrangular lobule, superior semilunar lobule, inferior semilunar lobule, gracile lobule, biventral lobule, flocculus, peduncle of flocculus, wing of central lobule), not this patient's: carried onto this CT by the fit of the Z-Anatomy model to its bones, then fitted into its posterior fossa by a smooth deformation: the contents' hull 1.5 mm inside the cavity behind the petrous bones (median error 0.471 mm), this patient's basilar, vertebral, superior and posterior inferior cerebellar arteries outside them (41 % of their centre-line points inside before, 0 % after), the tentorium above; then the 972 vertices still in an artery's way and the 1009 in bone's pushed clear. The telovelar slider draws the tonsils 6 mm apart (laterally, a little up) and lifts the nodule and uvula 5 mm up and back, the rest of the cerebellum following; the retrosigmoid slider draws the right hemisphere up to 12 mm away from the corridor along the back of the petrous bone; the far lateral slider lifts the right tonsil and biventral lobule 8 mm up and 4 mm towards the midline, and its second slider draws them 8 mm straight back; shapes, not a simulation of the tissue. In the tonsillar herniation view its slider moves it down through the foramen magnum with the tonsils (by up to 7.3 mm at full; skullbase_v3_herniation.py): an illustration drawn by rule, not a simulation.",
+   "derivation": "One adult's (Z-Anatomy, from BodyParts3D: anterior quadrangular lobule, posterior quadrangular lobule, superior semilunar lobule, inferior semilunar lobule, gracile lobule, biventral lobule, flocculus, peduncle of flocculus, wing of central lobule), not this patient's: carried onto this CT by the fit of the Z-Anatomy model to its bones, then fitted into its posterior fossa by a smooth deformation: the contents' hull 1.5 mm inside the cavity behind the petrous bones (median error 0.471 mm), this patient's basilar, vertebral, superior and posterior inferior cerebellar arteries outside them (41 % of their centre-line points inside before, 0 % after), the tentorium above; then the 972 vertices still in an artery's way and the 1009 in bone's pushed clear. The telovelar slider draws the tonsils 6 mm apart (laterally, a little up) and lifts the nodule and uvula 5 mm up and back, the rest of the cerebellum following; the retrosigmoid slider draws the right hemisphere up to 12 mm away from the corridor along the back of the petrous bone; the far lateral slider lifts the right tonsil and biventral lobule 8 mm up and 4 mm towards the midline, and its second slider draws them 8 mm straight back; shapes, not a simulation of the tissue. In the tonsillar herniation view its slider moves it down through the foramen magnum with the tonsils (by up to 7.2 mm at full; skullbase_v3_herniation.py): an illustration drawn by rule, not a simulation.",
    "centroid": {
     "L": [
      -18.71,
@@ -9712,7 +9712,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/pf_vermis__hn_tonsillar.glb",
-   "bytes": 85656,
+   "bytes": 85984,
    "colour": {
     "token": "sbBrain",
     "light": "#9E625E",
@@ -9734,7 +9734,7 @@
    "category": "hindbrain",
    "layer": "cortex",
    "morph": true,
-   "derivation": "One adult's (Z-Anatomy, from BodyParts3D: lingula of cerebellum, central lobule, culmen, declive, folium of vermis, tuber of vermis, pyramis of vermis, uvula of vermis, nodule of vermis), not this patient's: carried onto this CT by the fit of the Z-Anatomy model to its bones, then fitted into its posterior fossa by a smooth deformation: the contents' hull 1.5 mm inside the cavity behind the petrous bones (median error 0.471 mm), this patient's basilar, vertebral, superior and posterior inferior cerebellar arteries outside them (41 % of their centre-line points inside before, 0 % after), the tentorium above; then the 972 vertices still in an artery's way and the 1009 in bone's pushed clear. The telovelar slider draws the tonsils 6 mm apart (laterally, a little up) and lifts the nodule and uvula 5 mm up and back, the rest of the cerebellum following; the retrosigmoid slider draws the right hemisphere up to 12 mm away from the corridor along the back of the petrous bone; the far lateral slider lifts the right tonsil and biventral lobule 8 mm up and 4 mm towards the midline, and its second slider draws them 8 mm straight back; shapes, not a simulation of the tissue. In the tonsillar herniation view its slider moves it down through the foramen magnum with the tonsils (by up to 7.3 mm at full; skullbase_v3_herniation.py): an illustration drawn by rule, not a simulation.",
+   "derivation": "One adult's (Z-Anatomy, from BodyParts3D: lingula of cerebellum, central lobule, culmen, declive, folium of vermis, tuber of vermis, pyramis of vermis, uvula of vermis, nodule of vermis), not this patient's: carried onto this CT by the fit of the Z-Anatomy model to its bones, then fitted into its posterior fossa by a smooth deformation: the contents' hull 1.5 mm inside the cavity behind the petrous bones (median error 0.471 mm), this patient's basilar, vertebral, superior and posterior inferior cerebellar arteries outside them (41 % of their centre-line points inside before, 0 % after), the tentorium above; then the 972 vertices still in an artery's way and the 1009 in bone's pushed clear. The telovelar slider draws the tonsils 6 mm apart (laterally, a little up) and lifts the nodule and uvula 5 mm up and back, the rest of the cerebellum following; the retrosigmoid slider draws the right hemisphere up to 12 mm away from the corridor along the back of the petrous bone; the far lateral slider lifts the right tonsil and biventral lobule 8 mm up and 4 mm towards the midline, and its second slider draws them 8 mm straight back; shapes, not a simulation of the tissue. In the tonsillar herniation view its slider moves it down through the foramen magnum with the tonsils (by up to 7.0 mm at full; skullbase_v3_herniation.py): an illustration drawn by rule, not a simulation.",
    "centroid": {
     "L": [
      -3.08,
@@ -9781,20 +9781,20 @@
    "id": "tb_posterior_inferior_cerebellar_artery_fitted_course__hn_tonsillar",
    "name": "Posterior inferior cerebellar artery (fitted course)",
    "file": "assets/skullbase-v3/tb_posterior_inferior_cerebellar_artery_fitted_course__hn_tonsillar.glb",
-   "bytes": 200420,
+   "bytes": 180176,
    "system": "Vertebral artery",
    "morph": true,
-   "derivation": "The model's typical course on from this CT's PICA origin: a run drawn from the end of the labelled origin round the outside of the brainstem (11.0 mm on the right, 11.5 mm on the left) to the start of the Z-Anatomy PICA's trunk, then that trunk (lateral to the medulla, round the tonsil) and the branches that start on it, fitted onto this CT (the whole-skull fit, then the posterior fossa's) and kept clear of the fitted cerebellum and brainstem. It moves with the cerebellum in the telovelar and retrosigmoid views. Its course is approximate, not this patient's: this CT's own PICAs loop medially from long, tortuous vertebral arteries. Lifted out of the fitted brainstem and cerebellum where this course ran into them, onto their surface (skullbase_v3_clearance.py). In the tonsillar herniation view its slider moves it with the cerebellum it lies on, as the tonsils go down through the foramen magnum (by up to 10.5 mm at full; skullbase_v3_herniation.py): an illustration drawn by rule, not a simulation.",
+   "derivation": "The model's typical course on from this CT's PICA origin: a run drawn from the end of the labelled origin round the outside of the brainstem (11.0 mm on the right, 11.5 mm on the left) to the start of the Z-Anatomy PICA's trunk, then that trunk (lateral to the medulla, round the tonsil) and the branches that start on it, fitted onto this CT (the whole-skull fit, then the posterior fossa's) and kept clear of the fitted cerebellum and brainstem. It moves with the cerebellum in the telovelar and retrosigmoid views. Its course is approximate, not this patient's: this CT's own PICAs loop medially from long, tortuous vertebral arteries. Where this course ran into the fitted brainstem or cerebellum, that stretch is re-drawn round them, 0.3 mm off their surface (vessel_route.py); in each shape of the brain it is carried with the cerebellum and re-drawn the same way. In the tonsillar herniation view its slider moves it with the cerebellum it lies on, as the tonsils go down through the foramen magnum (by up to 10.5 mm at full; skullbase_v3_herniation.py): an illustration drawn by rule, not a simulation.",
    "centroid": {
     "L": [
-     -23.82,
-     -56.66,
-     -29.18
+     -24.51,
+     -54.64,
+     -29.82
     ],
     "R": [
-     21.49,
-     -56.79,
-     -30.68
+     23.09,
+     -54.7,
+     -29.76
     ]
    },
    "replaces": "tb_posterior_inferior_cerebellar_artery_fitted_course",
@@ -9811,7 +9811,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/skullbase-v3/sb_posterior_inferior_cerebellar_artery__hn_tonsillar.glb",
-   "bytes": 10132,
+   "bytes": 10136,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",

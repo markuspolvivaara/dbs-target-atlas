@@ -40,6 +40,7 @@ import nrrd_read  # noqa: E402
 import skullbase_v3_tentorium as TENT  # noqa: E402
 from build import isosurface  # noqa: E402
 from glb import TRIANGLES, write_glb  # noqa: E402
+from vessel_route import ROUTED  # noqa: E402
 
 REPO = ROOT.parent
 KIND = "skullbase-v3"
@@ -670,7 +671,89 @@ def hindbrain_clearance():
             # comes out too)
             P = P + (Ds if soft else np.where((need > 0)[:, None], np.where(np.linalg.norm(Ds, axis=1, keepdims=True) > need[:, None], Ds, D), Ds))
         return P
+    # the fitted cerebellar arteries (ROUTED) are not pushed but re-drawn round the hindbrain (vessel_route.py), against
+    # it with each connected piece (lobule) filled on its own; the gradient push above stays for the branches laid onto
+    # the brainstem (`onto`), which it was made for
+    clear.route = hindbrain_router().clear
     return clear
+
+
+_ROUTERS: dict = {}      # (vessel_route.py's routers and the grid they share, built once a run)
+
+
+def _route_grid():
+    """hindbrain_clearance's grid (0.5 mm, the fitted hindbrain and 6 mm round it) and the drawn bone on it."""
+    if "grid" not in _ROUTERS:
+        import skullbase_v3_clearance as CL
+        import vessel_route as VR
+        allv = np.vstack([v for v, _ in hindbrain_meshes()])
+        step = 0.5
+        lo = allv.min(0) - 6
+        shape = tuple(np.ceil((allv.max(0) + 6 - lo) / step).astype(int))
+        _ROUTERS["grid"] = (lo, shape, step, VR.signed_distance(VR.bone_inside(lo, shape, step, CL.DrawnBone()), step))
+    return _ROUTERS["grid"]
+
+
+def hindbrain_router():
+    """vessel_route.py's router against the fitted hindbrain at rest (skullbase_pfossa.py's pieces, each connected piece
+    filled on its own), the drawn bone blocking it."""
+    if "rest" not in _ROUTERS:
+        import vessel_route as VR
+        lo, shape, step, sd_b = _route_grid()
+        _ROUTERS["rest"] = VR.Router(VR.signed_distance(VR.pieces_inside(hindbrain_meshes(), lo, shape, step), step), sd_b, lo, step)
+    return _ROUTERS["rest"]
+
+
+def posed_router(shape_name: str):
+    """The router against the fitted hindbrain as one of the brain's shapes poses it (its pieces' morph targets)."""
+    if shape_name not in _ROUTERS:
+        import vessel_route as VR
+        from glb import read_glb_full
+        lo, shape, step, sd_b = _route_grid()
+        meshes = []
+        for f in sorted(BUILD.glob("pf_*.glb")):
+            if "fourth_ventricle" in f.name or "__" in f.name or f.name.count(".") > 1:     # (as hindbrain_meshes)
+                continue
+            for nd in read_glb_full(f).values():
+                tg = {t["name"]: t["positions"] for t in nd["targets"]}
+                meshes.append((nd["positions"] + tg.get(shape_name, 0), nd["indices"]))
+        sd = VR.signed_distance(VR.pieces_inside(meshes, lo, shape, step), step).astype(np.float32)
+        _ROUTERS[shape_name] = VR.Router(sd, sd_b, lo, step)
+    return _ROUTERS[shape_name]
+
+
+def carried(Q: np.ndarray, shape_name: str) -> np.ndarray:
+    """A centre line's displacement in one of the brain's shapes: carried by the cerebellum, as the PICA's
+    (skullbase_v3_pica.carried_by_shapes)."""
+    import skullbase_v3_pica as PICA
+    if "hb" not in _ROUTERS:
+        _ROUTERS["hb"] = PICA.hindbrain_shapes()
+    return PICA.carried_by_shapes(Q, Q, _ROUTERS["hb"])[shape_name]
+
+
+def routed_tube(rest: list, tube_r, rr, branches: bool) -> tuple[np.ndarray, np.ndarray, dict, dict, dict]:
+    """A routed course's tube at rest (vessel_route.tube_nodes) and its shapes (vessel_route.route_poses: carried,
+    routed against the posed hindbrain, swept with the rest frames): positions, triangles, {shape: displacement},
+    {shape: the route's departure from the carried line and the untouched share}, {shape: the touched points' ranges}
+    (what the shape leaves exactly at rest: vessel_route.route_poses)."""
+    import vessel_route as VR
+    V, F = VR.tube_nodes(rest, tube_r)
+    shapes, depart, touched = VR.route_poses(rest, posed_router, carried, rr, tube_r, branches, hindbrain_router())
+    return V, F, shapes, depart, touched
+
+
+def moved_from(new: list, unrouted: list) -> dict:
+    """How far a routed course's points lie from the step's unrouted line (median, 95th percentile, maximum, mm)."""
+    d = cKDTree(np.vstack([P for P, _ in unrouted])).query(np.vstack([P for P, _ in new]))[0]
+    return {"medianMm": round(float(np.median(d)), 2), "p95Mm": round(float(np.percentile(d, 95)), 2), "maxMm": round(float(d.max()), 2)}
+
+
+def write_route_report(name: str, side: str, rep: dict) -> None:
+    """The routed courses' report (BUILD/route.json; skullbase_v3_clearance.py puts it into the fit report)."""
+    p = BUILD / "route.json"
+    cur = json.loads(p.read_text()) if p.exists() else {}
+    cur.setdefault(name, {})[side] = rep
+    p.write_text(json.dumps(cur, indent=1))
 
 
 def fitted_courses(base: dict) -> dict:
@@ -915,6 +998,17 @@ def write_outputs(ct: CT, ears: dict, fits: dict, cross: dict) -> None:
         if len(sides_ok) < 2:
             continue
         for s_ in sides_ok:
+            if name in ROUTED:          # routed at rest; its shapes carried, routed and swept (vessel_route.py)
+                info_s = base["small"][(name, s_)]
+                rest = [(R_[:, :3], R_[:, 3]) for R_ in (SB.resample(np.c_[P, r]) for P, r in info_s["runs"])]   # (SB.tube's rings)
+                V, T, shp, dep, tch = routed_tube(rest, lambda r: np.maximum(r, 0.3), lambda r: np.maximum(r, 0.3), False)
+                n0 = mesh_normals(V, T)
+                nodes.append({"name": s_, "positions": V, "normals": n0, "indices": T, "mode": TRIANGLES,
+                              "targets": [{"name": n, "positions": shp[n], "normals": mesh_normals(V + shp[n], T) - n0} for n in shp]})
+                cent[s_] = V.mean(0).round(2).tolist()
+                write_route_report(name, s_, {"movedFromUnrouted": moved_from(info_s["runs"], info_s["unrouted"]), "poses": dep,
+                                              "touched": tch})
+                continue
             vs, ns, ts, off = [], [], [], 0
             for P, r in base["small"][(name, s_)]["runs"]:
                 if "kinks" in base["small"][(name, s_)]:      # a smoothed course: a point every 0.5 mm, eight sides

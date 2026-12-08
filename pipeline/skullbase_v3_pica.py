@@ -263,27 +263,29 @@ def build(ex2: dict) -> dict:
         rep["movedMaxMm"][f"label{s}"] = {n: round(float(np.linalg.norm(D[n], axis=1).max()), 1) for n in SHAPES}
         rep.setdefault("stub", {})[s] = {"origin": np.round(origin, 1).tolist(), "end": np.round(end, 1).tolist(), "radiusMm": round(r0, 2)}
     write_glb(BUILD / "sb_posterior_inferior_cerebellar_artery.glb", nodes, {"id": "sb_posterior_inferior_cerebellar_artery"})
-    # the carried-on course: tubes round its runs, each moved by cross-sections
-    import skullbase_brain as BR
+    # the carried-on course, re-drawn round the hindbrain where it ran into it (vessel_route.py), its branches put back
+    # on their parents; tubes round its runs; in each shape the runs carried by the cerebellum, routed against it as
+    # posed and swept with the rest frames
+    import vessel_route as VR
+    import skullbase_v3_base as BASE
+    route = clear.route
+    router = V3.hindbrain_router()
     nodes, cent = [], {}
     for s in ("L", "R"):
-        runs, rep["continued"][s] = continued(s, clear, *ends[s])
-        vs, ns, ts, tg, off = [], [], [], {n: ([], []) for n in SHAPES}, 0
-        for P, r in runs:
-            P = BR.resample_line(P, 0.5) if len(P) > 1 else P
-            rr = tube_r(r)
-            v0, n0, t0, N0 = BR.sweep(P, rr, sides=8)
-            D = carried_by_shapes(P, P, hb)
-            for n in SHAPES:
-                v1, n1, _, _ = BR.sweep(P + D[n], rr, N0, sides=8)
-                tg[n][0].append(v1 - v0)
-                tg[n][1].append(n1 - n0)
-            vs.append(v0); ns.append(n0); ts.append(t0 + off); off += len(v0)
-        V = np.vstack(vs)
-        nodes.append({"name": s, "positions": V, "normals": np.vstack(ns), "indices": np.vstack(ts), "mode": TRIANGLES,
-                      "targets": [{"name": n, "positions": np.vstack(tg[n][0]), "normals": np.vstack(tg[n][1])} for n in SHAPES]})
+        runs, rep["continued"][s] = continued(s, route, *ends[s])
+        unrouted, _ = continued(s, None, *ends[s])
+        runs = VR.attach_branches(runs, unrouted, router, lambda r: np.maximum(r, tube_r(r)))
+        rest = [VR.resample(P, r) for P, r in runs]
+        V, T, shp, dep, tch = V3.routed_tube(rest, lambda r: np.full(len(r), tube_r(r)), lambda r: np.maximum(r, tube_r(r)), True)
+        n0 = V3.mesh_normals(V, T)
+        nodes.append({"name": s, "positions": V, "normals": n0, "indices": T, "mode": TRIANGLES,
+                      "targets": [{"name": n, "positions": shp[n], "normals": V3.mesh_normals(V + shp[n], T) - n0} for n in SHAPES]})
         cent[s] = V.mean(0).round(2).tolist()
-        rep["movedMaxMm"][f"course{s}"] = {n: round(float(np.abs(np.vstack(tg[n][0])).max()), 1) for n in SHAPES}
+        rep["movedMaxMm"][f"course{s}"] = {n: round(float(np.abs(shp[n]).max()), 1) for n in SHAPES}
+        ks = [BASE.kinks(P) for P, _ in runs]          # (after the branches were put back)
+        rep["continued"][s]["kinks"] = {"cornersOver70": sum(k["cornersOver70"] for k in ks), "sharpestDeg": max(k["sharpestDeg"] for k in ks)}
+        V3.write_route_report(f"{NAME} (fitted course)", s, {"movedFromUnrouted": V3.moved_from(runs, unrouted), "poses": dep,
+                                                                "touched": tch})
     write_glb(BUILD / "tb_posterior_inferior_cerebellar_artery_fitted_course.glb", nodes,
               {"id": "tb_posterior_inferior_cerebellar_artery_fitted_course"})
     rep["centroid"] = cent
