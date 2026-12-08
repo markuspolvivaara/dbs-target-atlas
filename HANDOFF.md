@@ -3,6 +3,97 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Skull base v3: the cerebellar arteries re-drawn as round tubes (desktop, 2026-12-08)
+
+Fault 3 of the retake check of 7 December (the v1 section below lists the five): flat, blade-like pieces on the
+fitted cerebellar arteries in the arteries, far-lateral and telovelar views, in the tumour and herniation views'
+copies, and in the vascular section.
+
+- **The cause** (measured through every git version of the files): `push_out` in `skullbase_v3_clearance.py`
+  (`03a4bfb`, 15 November) pushed each surface vertex of a fitted course out of the cerebellum on its own. Where a
+  course lay millimetres deep (the PICA's branches up to 6.5 mm in the template cerebellum, which has no fissures for
+  them) the tube was squashed onto the surface and torn into flat triangles: 38–41 % of the PICA's surface flat,
+  edges up to 17 mm; the superior cerebellar artery's fitted course 17 %; the AICA kinked. Before 15 November the
+  tubes were round but ran through the cerebellum, so going back was not the fix.
+- **The fix** (`pipeline/vessel_route.py`, new; used by `skullbase_v3.py`, `skullbase_v3_base.py`,
+  `skullbase_v3_pica.py`, `skullbase_v3_clearance.py`): the centre line is moved, and the tube swept round it again.
+  - At rest, only a stretch whose tube enters the fitted hindbrain (each connected piece filled on its own) is
+    re-drawn, along the cheapest path through free space that keeps near the original course, 0.30 mm off the
+    surface; the bone blocks a path and never starts one; a branch starts where it started on its parent.
+  - In each of the brain's shapes the rest centre line is carried by the cerebellum (as the PICA's was; now the
+    AICA's and the SCA's too), routed the same way against the hindbrain as posed, and swept with the rest frames.
+    A pose leaves exactly at rest what it does not touch (the left side's courses have a shape of exactly 0 in the
+    right side's poses).
+  - `lift()` and `push_out` are no longer used for these three courses; a safety net moves whole cross-sections, at
+    most 1 mm. No existing check's threshold changed.
+  - A new check (`route_check`): in every pose each course is flat on under 1 %, its longest edge at most 3 mm, its
+    10th-percentile roundness at least 0.6, no degenerate faces, at most 5 % of it in drawn bone.
+- **How it was decided:** four rounds on scratch copies before any build (`.claude/fable-jobs-2026-12-07/fault3/`,
+  the reports `STAGE1…STAGE2B-REPORT.md`). A gradient push on the corrected solid failed; a free-space route at
+  radius + 0.3 mm with the bone solid sent the PICA 13–19 mm round; letting the tube rest on or in the surface failed
+  the clearance check, which counts any vertex inside as 0.35 mm deep. The owner saw pictures and distances and said
+  go (7 December).
+- **As built** (six courses by five poses): flat 0 %, longest edge at most 2.54 mm, roundness at least 0.62, at
+  most 0.41 % deeper than 0.3 mm in the hindbrain. From the step's unrouted line the courses moved (median / largest):
+  PICA L 3.25 / 10.63 mm, R 3.91 / 12.80; AICA L 1.49 / 6.24, R 0.96 / 4.69; SCA L 1.01 / 8.85, R 0.86 / 4.36.
+  The left PICA is about 80 mm shorter (loops that ran through the template's inside are one run over its surface).
+- **Accepted limits** (recommended to the owner with the numbers; the owner gave the go-ahead without choosing
+  otherwise):
+  - the right PICA in the far-lateral view's backward retraction lies 25.0 % in the occipital bone's inner table (the
+    pose leaves a median 0.57 mm between cerebellum and bone, the tube is 0.9–1.6 mm thick); none of it shows in the
+    craniectomy's opening. `ROUTE_BONE_EXCEPT` names it; the check prints it. At rest the right PICA is 3.6 % in
+    bone (the existing limit is 5 %);
+  - half way along the far-lateral slider the right AICA passes up to 2.35 mm through tissue (32 % of it), in front
+    of the brainstem where that view does not show it; two attempts to cure it made the full pose fail;
+  - the AICA's loop towards the meatus moved 2.6 / 4.2 mm (the shipped one entered the flocculus by 1.2–1.4 mm);
+  - thin branches waver by less than a millimetre.
+- **Two plain bugs found and fixed on the way:** the new check measured the SCA after its join to the CT's own SCA
+  (the join's own segment is not round); and the tumour step read the now-regular AICA tube as a nerve and re-drew
+  it without its surgical shapes (`displaced_nerves` now leaves the routed courses to `displaced_vessels`, as
+  shipped). The AICA's tumour copies are better than the shipped ones on every measure (Koos IV: longest edge
+  2.1–2.7 mm against 3.4–11.3, no flat part against up to 26 %) but less round than at rest: the tumour step still
+  pushes vertex by vertex. A job of its own.
+- **The tonsillar herniation view** was rebuilt with the new PICA: the right tonsil's design depth is 4.5 mm (it was
+  4.25; tips R 4.45 / L 8.01 mm). `TONSILLAR_NOT_SHOWN` says "4.5 mm" (approved by the owner on 8 December).
+- **The vascular section** copies these arteries, so its three courses are re-drawn too. 104 other vascular files
+  changed in **arrival time only**: the arterial phase is scaled by the 99th percentile of path length in the arterial
+  tree, which went from 369.28 to 384.82 mm (every arterial time × 0.9596). Largest changes: normal arteries
+  0.067 s, the arteriovenous malformations 0.055 s, the fistula views 0.025 s, the aneurysms 0.032 s, the variants
+  0.074 s. No normal vein and no geometry outside the three courses changed. The indirect fistula's jugular veins
+  are exactly as on 7 December (left 2.90 / 3.17 / 3.51 s); the fistula check passes. Accepted as a consequence
+  (my decision, not the owner's): no rule was added to keep the scale still.
+- **User-visible sentences, approved by the owner on 8 December:**
+  - the derivation note of the three courses and their copies (`ROUTE_NOTE`, in the manifests): "Where this course
+    ran into the fitted brainstem or cerebellum, that stretch is re-drawn round them, 0.3 mm off their surface
+    (vessel_route.py); in each shape of the brain it is carried with the cerebellum and re-drawn the same way."
+  - the clearance step's record still reads "the fitted arteries lifted off the brainstem; the brainstem carved for
+    the CT's own" (true of the pontine and anterior spinal branches); proposed: "the fitted arteries lifted off the
+    brainstem (the cerebellar arteries' fitted courses re-drawn round the hindbrain); the brainstem carved for the
+    CT's own". Applied after the build: the sentence in the code and the same sentence in the generated record
+    (`sbv3-modifications.json`, its `operation`), which is all a rerun of the step would have changed there.
+  - "here the right, 4.5 mm" in the tonsillar view's note.
+- **Chain run on the desktop:** v3, cavernous, endonasal, chiasm, tumours, herniation (83 minutes, run as a systemd
+  user unit), compress of the changed files, finalize 1351 of 1351; then vascular build, compress, finalize OK.
+  No platform noise but one manifest centroid (the medial pontine branches' petroclival copy, 6.62 for 6.61), set
+  back by hand. The first helper was stopped by an accidental interruption during the herniation step; a second
+  took over from the running log.
+- **MacBook baselines to retake** (eight): `skullv3-arteries`, `skullv3-far-lateral`,
+  `skullv3-herniation-tonsillar`, `skullv3-kawase`, `skullv3-koos-iv`, `skullv3-meningioma-petroclival`,
+  `skullv3-telovelar`, `skullv3-trigeminal-mvd`. Expect round arterial tubes lying on the cerebellum where the
+  pictures of 7 December show flat, blade-like pieces. No vascular picture is tested.
+- **Runs:** tsc, lint (0 errors), vitest 683, build; skull base v3 finalize 1351 of 1351, vascular finalize OK;
+  browser tests 267 (CI=1).
+- **"What changed":** this pull request adds pull request 78's two entries (the owner's approved wording) and its
+  `MERGED` row. Its own entries go in after the merge, in the wording the owner approved on 8 December: (skull
+  base, correction) "The cerebellar
+  arteries’ fitted courses (the PICA, the anterior inferior and the superior cerebellar artery) were drawn in places
+  as flat, blade-like pieces on the cerebellum, also in the tumour and herniation views; they are round tubes again,
+  lying on the cerebellum’s surface. In the tonsillar herniation view the right tonsil’s drawn depth changed with
+  them, from 4.25 to 4.5 mm." and (vascular, correction) "The cerebellar arteries showed the same flat pieces in the
+  angiogram; they are redrawn there too, and arterial filling times shifted by less than a tenth of a second."
+- **Not done, found on the way:** skull base v1's PICA and superior cerebellar artery show a milder version of the
+  same damage (longest edges 7–11 mm); not traced.
+
 ## Spine: the C2 root's dorsal ramus in one sweep; "Li G 2025" and "Li C 2025" (desktop, 2026-12-07)
 
 The owner saw "a weird kink" on the C2 root in a picture of the transarticular view. It was real, on both sides and

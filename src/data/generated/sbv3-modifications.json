@@ -2,7 +2,7 @@
  "steps": [
   {
    "step": "skullbase_v3_clearance",
-   "operation": "the fitted arteries lifted off the brainstem; the brainstem carved for the CT's own",
+   "operation": "the fitted arteries lifted off the brainstem (the cerebellar arteries' fitted courses re-drawn round the hindbrain); the brainstem carved for the CT's own",
    "structures": [
     "Anterior inferior cerebellar artery",
     "Anterior spinal artery",
@@ -25,23 +25,6 @@
     "cerebellumMm": 1.0
    },
    "metrics": {
-    "Anterior inferior cerebellar artery": {
-     "insidePoints": 4,
-     "insideHindbrainPoints": {
-      "rest": 101,
-      "telovelar": 74,
-      "retrosigmoid": 3,
-      "farLateral": 269,
-      "farLateralBack": 89
-     },
-     "movedMm": 2.45,
-     "shapes": [
-      "farLateral",
-      "farLateralBack",
-      "retrosigmoid",
-      "telovelar"
-     ]
-    },
     "Anterior spinal artery": {
      "insidePoints": 2,
      "insideHindbrainPoints": {
@@ -115,45 +98,67 @@
       "farLateralBack"
      ]
     },
+    "Anterior inferior cerebellar artery": {
+     "safetyNetMaxMm": {
+      "L": {
+       "rest": 0.45,
+       "telovelar": 0.55,
+       "retrosigmoid": 0.45,
+       "farLateral": 0.45,
+       "farLateralBack": 0.45
+      },
+      "R": {
+       "rest": 0.5,
+       "telovelar": 0.45,
+       "retrosigmoid": 0.38,
+       "farLateral": 0.67,
+       "farLateralBack": 0.65
+      }
+     }
+    },
     "Superior cerebellar artery (fitted course)": {
-     "insidePoints": 0,
-     "insideHindbrainPoints": {
-      "rest": 68,
-      "telovelar": 0,
-      "retrosigmoid": 0,
-      "farLateral": 0,
-      "farLateralBack": 9
-     },
-     "movedMm": 5.82,
-     "shapes": [
-      "farLateral",
-      "farLateralBack"
-     ]
+     "safetyNetMaxMm": {
+      "L": {
+       "rest": 0.43,
+       "telovelar": 0.43,
+       "retrosigmoid": 0.43,
+       "farLateral": 0.43,
+       "farLateralBack": 0.43
+      },
+      "R": {
+       "rest": 0.42,
+       "telovelar": 0.42,
+       "retrosigmoid": 0.42,
+       "farLateral": 0.42,
+       "farLateralBack": 0.42
+      }
+     }
     },
     "Posterior inferior cerebellar artery (fitted course)": {
-     "insidePoints": 156,
-     "insideHindbrainPoints": {
-      "rest": 3553,
-      "telovelar": 885,
-      "retrosigmoid": 694,
-      "farLateral": 1081,
-      "farLateralBack": 3216
-     },
-     "movedMm": 12.0,
-     "shapes": [
-      "farLateral",
-      "farLateralBack",
-      "retrosigmoid",
-      "telovelar"
-     ]
+     "safetyNetMaxMm": {
+      "L": {
+       "rest": 0.66,
+       "telovelar": 0.8,
+       "retrosigmoid": 0.66,
+       "farLateral": 0.66,
+       "farLateralBack": 0.66
+      },
+      "R": {
+       "rest": 0.5,
+       "telovelar": 0.5,
+       "retrosigmoid": 0.5,
+       "farLateral": 1.0,
+       "farLateralBack": 1.0
+      }
+     }
     }
    },
    "validation": {
-    "checks": 65,
+    "checks": 95,
     "failed": []
    },
-   "revision": "f974da3",
-   "date": "2026-12-05"
+   "revision": "c9259b3",
+   "date": "2026-12-08"
   },
   {
    "step": "skullbase_v3_ends",
@@ -204,8 +209,8 @@
    "validation": {
     "check": "skullbase_v3_clearance.check: none of it past the medulla's cut end"
    },
-   "revision": "f974da3",
-   "date": "2026-12-05"
+   "revision": "c9259b3",
+   "date": "2026-12-08"
   },
   {
    "step": "skullbase_v3_junctions",
@@ -332,7 +337,7 @@
      "gapsMm": [
       [
        "Superior cerebellar artery",
-       1.3
+       1.2
       ]
      ]
     },
@@ -361,8 +366,8 @@
     "checks": 30,
     "failed": []
    },
-   "revision": "f974da3",
-   "date": "2026-12-05"
+   "revision": "c9259b3",
+   "date": "2026-12-08"
   },
   {
    "step": "skullbase_v3_roots",
@@ -531,8 +536,8 @@
    "validation": {
     "failed": []
    },
-   "revision": "f974da3",
-   "date": "2026-12-05"
+   "revision": "c9259b3",
+   "date": "2026-12-08"
   },
   {
    "step": "skullbase_v3_roots_round",
@@ -591,8 +596,8 @@
    "validation": {
     "failed": []
    },
-   "revision": "f974da3",
-   "date": "2026-12-05"
+   "revision": "c9259b3",
+   "date": "2026-12-08"
   }
  ]
 }

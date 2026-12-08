@@ -37,6 +37,10 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-07', section: 'spine', kind: 'correction', prs: [78],
+    text: 'The C2 nerve root made a sharp corner just beyond its ganglion, where its dorsal ramus turned back; the ramus now leaves the ganglion’s outer end and curves back and down in one sweep.' },
+  { date: '2026-12-07', section: 'spine', kind: 'correction', prs: [78],
+    text: 'Two works of 2025 whose first authors are both named Li showed the same label, Li 2025; they now show as Li G 2025 and Li C 2025.' },
   { date: '2026-12-07', section: 'vascular', kind: 'correction', prs: [77],
     text: 'In the indirect carotid-cavernous fistula view the left internal jugular vein filled with the normal venous phase, although the left inferior petrosal sinus above it filled early; it now fills early, as the right one does.' },
   { date: '2026-12-07', section: 'spine', kind: 'correction', prs: [76],

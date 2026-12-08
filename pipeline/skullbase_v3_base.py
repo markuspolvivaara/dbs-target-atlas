@@ -1058,8 +1058,10 @@ def small_arteries(g: NV.Grid, ex: dict, ct_fossa, ct_R, clear=None) -> dict:
             f = np.clip(1 - arc / FADE_MM, 0, 1)
             f = f * f * (3 - 2 * f)                 # smooth
             P = R[:, :3] + f[:, None] * shift
-            P, rr = smooth_course(clear(P, R[:, 3]) if clear else P, R[:, 3], clear)
-            out[(name, side)] = {"runs": [(P, rr)], "system": system,
+            route = getattr(clear, "route", clear)     # (the fitted cerebellar arteries: re-drawn round the hindbrain, vessel_route.py)
+            unrouted = smooth_course(P, R[:, 3])
+            P, rr = smooth_course(route(P, R[:, 3]) if route else P, R[:, 3], route)
+            out[(name, side)] = {"runs": [(P, rr)], "unrouted": [unrouted], "system": system,
                                  "moved": round(float(np.linalg.norm(shift)), 1), "parent": parent,
                                  "how": f"its origin moved onto this patient's {parent.lower()} (TopBrain's label), the move fading out "
                                         f"over its first {FADE_MM:.0f} mm, the rest where the fit puts it; its corners rounded",
@@ -1081,8 +1083,10 @@ def small_arteries(g: NV.Grid, ex: dict, ct_fossa, ct_R, clear=None) -> dict:
             f = np.clip(1 - arc / FADE_MM, 0, 1)
             f = f * f * (3 - 2 * f)
             P = R[:, :3] + f[:, None] * shift
-            P, rr = smooth_course(clear(P, R[:, 3]) if clear else P, R[:, 3], clear)
-            out[(name, side)] = {"runs": [(P, rr)], "system": system,
+            route = getattr(clear, "route", clear)     # (the fitted cerebellar arteries: re-drawn round the hindbrain, vessel_route.py)
+            unrouted = smooth_course(P, R[:, 3])
+            P, rr = smooth_course(route(P, R[:, 3]) if route else P, R[:, 3], route)
+            out[(name, side)] = {"runs": [(P, rr)], "unrouted": [unrouted], "system": system,
                                  "moved": round(float(np.linalg.norm(shift)), 1), "parent": parent,
                                  "how": f"carried on from the far end of this patient's {parent.lower()} as TopBrain labels it (its first "
                                         f"part), the start moved there and the move fading out over {FADE_MM:.0f} mm; its corners rounded",

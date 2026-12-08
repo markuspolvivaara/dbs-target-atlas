@@ -407,35 +407,35 @@
   "Anterior inferior cerebellar artery": {
    "R": {
     "cornersOver70": 1,
-    "sharpestDeg": 81.0,
-    "lengthMm": 57.5
+    "sharpestDeg": 72.0,
+    "lengthMm": 58.0
    },
    "L": {
-    "cornersOver70": 3,
-    "sharpestDeg": 82.0,
-    "lengthMm": 69.6
+    "cornersOver70": 1,
+    "sharpestDeg": 77.0,
+    "lengthMm": 61.5
    }
   },
   "Superior cerebellar artery (fitted course)": {
    "R": {
-    "cornersOver70": 1,
-    "sharpestDeg": 74.0,
-    "lengthMm": 99.0
+    "cornersOver70": 0,
+    "sharpestDeg": 28.0,
+    "lengthMm": 86.9
    },
    "L": {
     "cornersOver70": 0,
-    "sharpestDeg": 38.0,
-    "lengthMm": 74.8
+    "sharpestDeg": 46.0,
+    "lengthMm": 84.2
    }
   },
   "Posterior inferior cerebellar artery (fitted course)": {
    "L": {
-    "cornersOver70": 2,
-    "sharpestDeg": 100.0
+    "cornersOver70": 1,
+    "sharpestDeg": 86.0
    },
    "R": {
     "cornersOver70": 1,
-    "sharpestDeg": 128.0
+    "sharpestDeg": 73.0
    }
   }
  },
@@ -2025,12 +2025,12 @@
   },
   "Posterior inferior cerebellar artery (fitted course)": {
    "L": {
-    "share": 0.0,
-    "deepestMm": 0.0
+    "share": 0.016,
+    "deepestMm": 1.0
    },
    "R": {
-    "share": 0.0,
-    "deepestMm": 0.0
+    "share": 0.036,
+    "deepestMm": 1.7
    }
   },
   "Internal carotid artery (cervical part)": {
@@ -2131,6 +2131,524 @@
    "R": {
     "share": 0.452,
     "deepestMm": 0.8
+   }
+  }
+ },
+ "routedCourses": {
+  "Anterior inferior cerebellar artery": {
+   "L": {
+    "rest": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.86,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0
+    },
+    "telovelar": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.91,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0,
+     "halfWay": {
+      "shareOver03": 0.0021,
+      "deepestMm": 0.35
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 1.2,
+     "untouchedShare": 0.3667
+    },
+    "retrosigmoid": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.86,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0,
+     "halfWay": {
+      "shareOver03": 0.0,
+      "deepestMm": 0.0
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 0.0,
+     "untouchedShare": 1.0
+    },
+    "farLateral": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.86,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0,
+     "halfWay": {
+      "shareOver03": 0.0,
+      "deepestMm": 0.0
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 0.0,
+     "untouchedShare": 1.0
+    },
+    "farLateralBack": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.86,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0021,
+     "hindbrainDeepestMm": 0.35,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0,
+     "halfWay": {
+      "shareOver03": 0.0,
+      "deepestMm": 0.0
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 0.0,
+     "untouchedShare": 1.0
+    },
+    "movedFromUnroutedLine": {
+     "medianMm": 1.49,
+     "p95Mm": 5.57,
+     "maxMm": 6.24
+    }
+   },
+   "R": {
+    "rest": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.87,
+     "p10Roundness": 0.62,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0
+    },
+    "telovelar": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 2.1,
+     "p10Roundness": 0.62,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0,
+     "halfWay": {
+      "shareOver03": 0.0044,
+      "deepestMm": 0.35
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 1.39,
+     "untouchedShare": 0.3333
+    },
+    "retrosigmoid": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 2.26,
+     "p10Roundness": 0.63,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0022,
+     "hindbrainDeepestMm": 0.35,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0,
+     "halfWay": {
+      "shareOver03": 0.0087,
+      "deepestMm": 0.49
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 1.4,
+     "untouchedShare": 0.3333
+    },
+    "farLateral": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.87,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0,
+     "halfWay": {
+      "shareOver03": 0.2991,
+      "deepestMm": 2.35
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 11.88,
+     "untouchedShare": 0.3333
+    },
+    "farLateralBack": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 2.37,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0,
+     "halfWay": {
+      "shareOver03": 0.0,
+      "deepestMm": 0.0
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 0.92,
+     "untouchedShare": 0.3333
+    },
+    "movedFromUnroutedLine": {
+     "medianMm": 0.96,
+     "p95Mm": 4.46,
+     "maxMm": 4.69
+    }
+   }
+  },
+  "Superior cerebellar artery (fitted course)": {
+   "L": {
+    "rest": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.48,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0
+    },
+    "telovelar": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.48,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0,
+     "halfWay": {
+      "shareOver03": 0.0,
+      "deepestMm": 0.0
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 0.0,
+     "untouchedShare": 0.907
+    },
+    "retrosigmoid": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.48,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0,
+     "halfWay": {
+      "shareOver03": 0.0,
+      "deepestMm": 0.0
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 0.0,
+     "untouchedShare": 1.0
+    },
+    "farLateral": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.48,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0,
+     "halfWay": {
+      "shareOver03": 0.0,
+      "deepestMm": 0.0
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 0.0,
+     "untouchedShare": 1.0
+    },
+    "farLateralBack": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.48,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0029,
+     "hindbrainDeepestMm": 0.35,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0,
+     "halfWay": {
+      "shareOver03": 0.0,
+      "deepestMm": 0.0
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 0.0,
+     "untouchedShare": 1.0
+    },
+    "movedFromUnroutedLine": {
+     "medianMm": 1.01,
+     "p95Mm": 8.4,
+     "maxMm": 8.85
+    }
+   },
+   "R": {
+    "rest": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.31,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0014,
+     "hindbrainDeepestMm": 0.35,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0
+    },
+    "telovelar": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.31,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0014,
+     "hindbrainDeepestMm": 0.35,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0,
+     "halfWay": {
+      "shareOver03": 0.0014,
+      "deepestMm": 0.35
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 0.0,
+     "untouchedShare": 1.0
+    },
+    "retrosigmoid": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 2.22,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0,
+     "halfWay": {
+      "shareOver03": 0.0,
+      "deepestMm": 0.0
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 2.24,
+     "untouchedShare": 0.0795
+    },
+    "farLateral": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.31,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0014,
+     "hindbrainDeepestMm": 0.35,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0,
+     "halfWay": {
+      "shareOver03": 0.0014,
+      "deepestMm": 0.35
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 0.0,
+     "untouchedShare": 0.8295
+    },
+    "farLateralBack": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.31,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0,
+     "boneDeepestMm": 0.0,
+     "halfWay": {
+      "shareOver03": 0.0,
+      "deepestMm": 0.0
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 0.0,
+     "untouchedShare": 0.3523
+    },
+    "movedFromUnroutedLine": {
+     "medianMm": 0.86,
+     "p95Mm": 4.04,
+     "maxMm": 4.36
+    }
+   }
+  },
+  "Posterior inferior cerebellar artery (fitted course)": {
+   "L": {
+    "rest": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 0.89,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0001,
+     "hindbrainDeepestMm": 0.35,
+     "boneShare": 0.0159,
+     "boneDeepestMm": 0.96
+    },
+    "telovelar": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.15,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0001,
+     "hindbrainDeepestMm": 0.35,
+     "boneShare": 0.0155,
+     "boneDeepestMm": 0.96,
+     "halfWay": {
+      "shareOver03": 0.0,
+      "deepestMm": 0.0
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 0.81,
+     "untouchedShare": 0.474
+    },
+    "retrosigmoid": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 0.89,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0001,
+     "hindbrainDeepestMm": 0.35,
+     "boneShare": 0.0159,
+     "boneDeepestMm": 0.96,
+     "halfWay": {
+      "shareOver03": 0.0001,
+      "deepestMm": 0.35
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 0.0,
+     "untouchedShare": 1.0
+    },
+    "farLateral": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 0.89,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0001,
+     "hindbrainDeepestMm": 0.35,
+     "boneShare": 0.0159,
+     "boneDeepestMm": 0.96,
+     "halfWay": {
+      "shareOver03": 0.0001,
+      "deepestMm": 0.35
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 0.0,
+     "untouchedShare": 1.0
+    },
+    "farLateralBack": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 0.89,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0159,
+     "boneDeepestMm": 0.96,
+     "halfWay": {
+      "shareOver03": 0.0001,
+      "deepestMm": 0.35
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 0.0,
+     "untouchedShare": 1.0
+    },
+    "movedFromUnroutedLine": {
+     "medianMm": 3.25,
+     "p95Mm": 7.76,
+     "maxMm": 10.63
+    }
+   },
+   "R": {
+    "rest": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 0.87,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0359,
+     "boneDeepestMm": 1.69
+    },
+    "telovelar": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 0.99,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0475,
+     "boneDeepestMm": 1.69,
+     "halfWay": {
+      "shareOver03": 0.0001,
+      "deepestMm": 0.35
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 1.14,
+     "untouchedShare": 0.4611
+    },
+    "retrosigmoid": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.47,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0,
+     "hindbrainDeepestMm": 0.0,
+     "boneShare": 0.0331,
+     "boneDeepestMm": 0.86,
+     "halfWay": {
+      "shareOver03": 0.0001,
+      "deepestMm": 0.35
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 1.7,
+     "untouchedShare": 0.1916
+    },
+    "farLateral": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 1.95,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0034,
+     "hindbrainDeepestMm": 0.35,
+     "boneShare": 0.0099,
+     "boneDeepestMm": 0.79,
+     "halfWay": {
+      "shareOver03": 0.0063,
+      "deepestMm": 2.24
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 8.15,
+     "untouchedShare": 0.1088
+    },
+    "farLateralBack": {
+     "flatShare": 0.0,
+     "longestEdgeMm": 2.54,
+     "p10Roundness": 0.68,
+     "degenerateFaces": 0,
+     "hindbrainShareOver03": 0.0041,
+     "hindbrainDeepestMm": 0.35,
+     "boneShare": 0.2501,
+     "boneDeepestMm": 2.3,
+     "halfWay": {
+      "shareOver03": 0.0025,
+      "deepestMm": 0.35
+     },
+     "routeFromCarriedMedianMm": 0.0,
+     "routeFromCarriedMaxMm": 2.32,
+     "untouchedShare": 0.01
+    },
+    "movedFromUnroutedLine": {
+     "medianMm": 3.91,
+     "p95Mm": 8.15,
+     "maxMm": 12.8
+    }
    }
   }
  }

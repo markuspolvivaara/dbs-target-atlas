@@ -905,9 +905,13 @@ def displaced_nerves(g: str, tumour: np.ndarray, gr: Grid, man: list, porus: np.
     def sample(F, X):
         ijk = (X - gr.lo) / STEP
         return ndimage.map_coordinates(F, ijk.T, order=1, mode="nearest")
+    from vessel_route import ROUTED
     items, rep = [], {}
     for it in man:
-        if it["name"] not in MOVED_NERVES or it.get("pushedFrom"):
+        # (the fitted cerebellar arteries re-drawn round the hindbrain, vessel_route.py, are moved as vessels,
+        # displaced_vessels, as they were shipped before: their tubes are now regular, so tube_part would read them
+        # here, but this re-draws a tube without its surgical shapes, which the Koos views open with)
+        if it["name"] not in MOVED_NERVES or it.get("pushedFrom") or it["name"] in ROUTED:
             continue
         nodes = read_glb_full(file_of(it))
         if "R" not in nodes:
