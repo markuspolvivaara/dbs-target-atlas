@@ -45,7 +45,7 @@ export function phaseAt(t: number): string {
   return 'late venous phase, washing out';
 }
 
-const DSA_METHOD = 'How the angiogram is drawn: each vessel turns dark as contrast reaches it and fades as it washes out, as on a digital subtraction angiogram, but in 3D (turn it as it plays). Bone and brain are left out, as subtraction removes them. The timing is a drawing choice, not measured: arteries fill in order of their distance along the vessels from the injection (both carotid and both vertebral arteries at once), veins after a capillary delay, from their upstream ends to the jugular veins. A shunt has no capillary bed between artery and vein (Naranbhai 2023), so a lesion’s veins, and the sinuses they drain into, fill straight after its nidus or fistula, in the arterial phase.';
+const DSA_METHOD = 'How the angiogram is drawn: each vessel turns dark as contrast reaches it and fades as it washes out, as on a digital subtraction angiogram, but in 3D (turn it as it plays). Bone and brain are left out, as subtraction removes them. The timing is a drawing choice, not measured: arteries fill in order of their distance along the vessels from the injection (both carotid and both vertebral arteries at once), veins after a capillary delay, from their upstream ends to the jugular veins, each along its stated direction of flow. A shunt has no capillary bed between artery and vein (Naranbhai 2023), so a lesion’s veins, and the sinuses they drain into, fill straight after its nidus or fistula, in the arterial phase; a vein fills against its direction only where the lesion reverses the flow.';
 
 /** The 3D page of the vascular section: views, the angiogram, structure cards and the layers. */
 export class VascularAtlasPage {
