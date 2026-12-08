@@ -3,6 +3,74 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Vascular: the veins' stated directions of flow (desktop, 2026-12-08)
+
+The larger fault found on 7 December behind the fistula views' drainage (the section "a carotid-cavernous fistula
+drains to both jugular veins" below): the venous graph did not join a vein's own pieces (11 pieces instead of one;
+the superior petrosal sinus early along only about 40 % of its length in both fistula views), and the early-filling
+rule had no direction of flow: it took "on a near-shortest way to a jugular vein" for downstream.
+
+- **Why not the simple join** (two rounds of simulation, `.claude/fable-jobs-2026-12-07/fistula/fixB/`): with the
+  pieces joined and the old rule, the grade V malformation filled the cavernous system (contrast running up the
+  superior petrosal sinus against its flow counted as a way down), the direct fistula filled the transverse sinus, and
+  the left insular veins filled after the vein they drain into. Rules judged in the distance-to-jugular field failed
+  as well: that distance is not a direction (it has a watershed half way along the superior petrosal sinus).
+- **The model now** (the owner chose it on 8 December: "as long as it can facilitate abnormal flow directions as well
+  if needed"), `pipeline/vascular_flow.py` (new), `vascular_build.py`, `vascular_lesions.py`:
+  - **A flow table:** each of the 23 veins and sinuses has a kind and the vessels it drains into. *Directed*: flow
+    runs towards its outlets. *Hub* (cavernous sinus, confluence): free inside, out only into the vessels it drains
+    into. *Connector* (intercavernous sinuses, basilar plexus): either way. A vessel is a side's own, except the
+    midline ones. **The owner confirmed the table on 8 December**, the superior petrosal sinus running from the
+    cavernous sinus to the transverse–sigmoid junction. Published statements are
+    quoted beside 15 points of the table from one open full text (Chandra 2017, PMC6126264), each checked word for
+    word by script; six points carry `TODO(verify)` (the superior sagittal sinus, Trolard's and Labbé's veins, the
+    insular veins, and the basilar plexus's two touches with the cavernous sinus). A second paper (Tan & Roberts 2021,
+    PMC8446242) could not be fetched for checking and is not quoted.
+  - **The graph:** a vein's own pieces are joined where an end meets another piece (`PIECE_END_MM` 4); two pieces
+    lying side by side are not (the insular veins' long contact is two veins, not a confluence). Fifteen pairs of
+    vessels that touch but neither drains into the other stay apart, named in `APART` with the vessel through which
+    each pair meets.
+  - **The normal venous phase** follows the distance to the way out along the directed graph, and no vertex fills
+    before one that flows into it.
+  - **A lesion's early filling** runs with the flow from its seeds, inside its own list of veins, and against the
+    flow only in the vessels the lesion names, each up to a reach: the direct fistula's ophthalmic veins (whole),
+    sphenoparietal sinus and superficial middle cerebral vein (160 mm); the indirect fistula's ophthalmic veins
+    (120 mm); the dural fistula's right transverse sinus (130 mm), Labbé's vein (93 mm) and 20 mm of the right
+    sigmoid sinus (its drawn point lies 10 mm below the transverse sinus); the malformations: none. This replaces
+    `retro_mm`, the 20 mm slack and `both`.
+  - **Not built, but the design takes it:** an occluded vessel (its edges removed before the distances are
+    computed, so the filling beyond re-routes).
+- **The owner's two choices (8 December):** the indirect fistula does not reverse the sphenoparietal sinus (its card
+  names the petrosal sinuses and the ophthalmic veins); the grade V malformation's vein of Galen fills by the flow
+  only, downstream of where the draining vein joins it (15–16 % of it; 41–48 % before).
+- **What changed in the views** (the real build equals the simulation to 0.000 s):
+  - both fistulas: superior petrosal sinus early along 98–100 % (37–43 % before); sigmoid sinuses 83–90 %;
+  - direct fistula: superficial middle cerebral vein whole (73 / 52 % before); no transverse sinus;
+  - indirect fistula: left jugular vein 2.80 / 3.09 / 3.44 s, after its inferior petrosal sinus (1.45 s); its
+    sphenoparietal sinus copy is gone;
+  - dural fistula: right transverse sinus 100 % (87 %), Labbé's vein 67 % (66 %);
+  - the three malformations lose their small copies of the inferior and superior petrosal sinuses and Labbé's vein
+    (7–16 % early before; no card names them). Ten lesion parts removed in all, none added; 156 → 146 structures.
+  - normal filling: most veins within 0.15 s; left insular veins 1.1 s earlier (they now drain through the deep
+    middle cerebral vein, the basal vein and Galen), left deep middle cerebral vein 0.6 s earlier, Trolard's veins up
+    to 1.4 s different in places. Arteries: byte-identical.
+- **Checks added to `vascular_build.py finalize`:** no touch between veins outside the table and `APART`; every
+  vertex has a way out along the stated flow (eight named vertices of the right basilar plexus, a scrap touching no
+  other vessel, borrow their neighbour's distance); on every pair in the table the tributary fills no later than the
+  vein it drains into; and the fistula check of 7 December.
+- **Texts:** the cards still match. Two sentences on how the angiogram is drawn were extended (the Methods page,
+  `src/ui/vascular-pages.ts`; the "How the angiogram is drawn" note, `src/ui/vascular-atlas.ts`): **drafts for the
+  owner**, shown before the push.
+- **Baselines:** none (no vascular picture is tested).
+- **Runs:** tsc, lint (0 errors), vitest 683, build; vascular finalize OK; browser tests 267 (CI=1).
+- **"What changed":** this pull request adds pull request 79's two entries (the owner's approved wording) and its
+  `MERGED` row. Its own entry goes in after the merge; a draft for the owner (vascular, correction): "Each vein and
+  sinus now has a stated direction of flow, and a lesion fills veins against it only where it reverses the flow. The
+  superior petrosal sinus, which filled along less than half its length in the fistula views, now fills along all of
+  it; the left insular veins fill before the deep middle cerebral vein they drain into."
+- Work files on the desktop: `.claude/fable-jobs-2026-12-07/fistula/` (`fixB/`, `fixC/`, `fixC-build/` with the
+  pictures before and after).
+
 ## Skull base v3: the cerebellar arteries re-drawn as round tubes (desktop, 2026-12-08)
 
 Fault 3 of the retake check of 7 December (the v1 section below lists the five): flat, blade-like pieces on the
