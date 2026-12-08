@@ -14,7 +14,7 @@ import { TB_NOTES, TB_REF } from '../skullbase/temporal';
 import { encodeSkull, stepState } from '../skullbase/state';
 import { TOUR, TOURS, type Tour } from '../skullbase/tours';
 import { combinedCut, FLOOR_CUT_MM, SB_GROUP, SB_GROUPS, viewGroup, type SbGroup } from '../skullbase/groups';
-import { skullScene, type SkullPlan } from '../skullbase/scene';
+import { legendRows, oneEach, skullScene, withParts, type SkullPlan } from '../skullbase/scene';
 import type { SkullState } from '../skullbase/state';
 import { Viewer, type PickInfo } from '../viewer/Viewer';
 import { announce, h, pointAt, touch } from './h';
@@ -1090,12 +1090,7 @@ export class SkullbaseAtlasPage {
     this.lgGroups = [];
     if (!p) return;
     const hidden = new Set(this.s.hidden);
-    const kinds = new Map<string, string[]>();
     const grp = SB_GROUP.get(this.s.grp);
-    for (const id of [...p.looks].filter(([id, l]) => (l === 'primary' || (l === 'ghost' && SB.get(id)?.approach) || (l === 'context' && (grp?.ghost?.includes(id) || grp?.shell?.includes(id)))) && ['soft', 'tube'].includes(SB.get(id)?.type ?? '')).map(([id]) => id)) {
-      const k = KIND_LABEL[kindOf(SB.get(id)!)];
-      kinds.set(k, [...(kinds.get(k) ?? []), id]);
-    }
     const row = (cls: string, token: string, text: string, ids: string[]) => {
       const off = ids.every((x) => hidden.has(x));
       return h('li', { class: off ? 'off' : '' },
@@ -1107,14 +1102,17 @@ export class SkullbaseAtlasPage {
     };
     const bones = [...p.looks].filter(([id, l]) => l !== 'hidden' && SB.get(id)?.type === 'bone').map(([id]) => id);
     if (this.s.layers.nuclei.on && bones.length) { this.legend.append(row('solid', 'sbBone', `Bones (${bones.length})`, bones)); this.lgGroups.push({ title: 'Bones', ids: bones }); }
-    for (const [k, ids] of kinds) {
-      this.lgGroups.push({ title: KIND_PLURAL[k] ?? k, ids });
-      const top = row(k === 'Soft tissue' ? 'patch' : 'solid', tokenOf(ids[0]), `${KIND_PLURAL[k] ?? k} (${ids.length})`, ids);
+    // (a tumour view's part and its moved copy, the part's left half drawn beside the copy, are one structure: the row
+    // counts and lists the copy, and its eye shows and hides both; scene.ts legendRows)
+    for (const { kind, listed, ids } of legendRows(p, grp)) {
+      const k = KIND_LABEL[kind];
+      this.lgGroups.push({ title: KIND_PLURAL[k] ?? k, ids: listed, also: ids });
+      const top = row(k === 'Soft tissue' ? 'patch' : 'solid', tokenOf(listed[0]), `${KIND_PLURAL[k] ?? k} (${listed.length})`, ids);
       this.legend.append(top);
       if (k !== KIND_LABEL.nerve && k !== KIND_LABEL.artery) continue;
       // each cranial nerve (I-XII) and each artery system on its own row, with its branches: folded under the group
       // until asked for, so that the legend starts short (the audit's UI-14)
-      const subs = subgroups(k === KIND_LABEL.nerve ? 'nerve' : 'artery', ids);
+      const subs = subgroups(k === KIND_LABEL.nerve ? 'nerve' : 'artery', listed);
       const open = this.legendUnfolded.has(k);
       const what = k === KIND_LABEL.nerve ? `${subs.length} nerves` : `${subs.length} artery systems`;
       top.append(h('button', {
@@ -1124,7 +1122,7 @@ export class SkullbaseAtlasPage {
       }, open ? '▾' : '▸'));
       if (!open) continue;
       for (const sg of subs) {
-        const r = row('solid', tokenOf(sg.members[0]), subLabel(sg), sg.members);
+        const r = row('solid', tokenOf(sg.members[0]), subLabel(sg), withParts(sg.members, grp));
         r.classList.add('lg-sub');
         this.legend.append(r);
       }
@@ -1135,7 +1133,7 @@ export class SkullbaseAtlasPage {
     }
     // the percutaneous route's needle (drawn by the page over the view, ui/skullbase-needle.ts)
     if (grp?.needle) this.legend.append(row('solid', NEEDLE_TOKEN, NEEDLE_NAME, [NEEDLE_ID]));
-    if (this.s.hidden.length) this.legend.append(h('li', { class: 'lg-actions' }, h('button', { type: 'button', class: 'linklike', onclick: () => this.update((s) => { s.hidden = []; }) }, `Show all (${this.s.hidden.length} hidden)`)));
+    if (this.s.hidden.length) this.legend.append(h('li', { class: 'lg-actions' }, h('button', { type: 'button', class: 'linklike', onclick: () => this.update((s) => { s.hidden = []; }) }, `Show all (${oneEach(this.s.hidden, grp).length} hidden)`)));
   }
 
   private placeLabels(): void {

@@ -19,10 +19,23 @@ inside that vessel from where the early flow first enters it (Flow.early).
 
 Sources for the table: confirmed by the project's owner, a neurosurgeon, on 8 December 2026 (as drafted; the superior
 petrosal sinus runs from the cavernous sinus to the transverse-sigmoid junction). Published statements are quoted
-beside the rows they bear on, from one open full text: Chandra A, Li WA, Stone CR, Geng X, Ding Y. The cerebral
-circulation and cerebrovascular disease I: Anatomy. Brain Circ 2017;3(2):45-56 (PMC6126264). Its details were checked
-against Europe PMC's record and every quote against its full text, word for word, by script on 8 December 2026
-(.claude/fable-jobs-2026-12-07/fistula/sources/ on the desktop). Rows without a quote are marked TODO(verify). (Tan A,
+beside the rows they bear on, from open full texts on PubMed Central:
+  Chandra 2017: Chandra A, Li WA, Stone CR, Geng X, Ding Y. The cerebral circulation and cerebrovascular disease I:
+    Anatomy. Brain Circ 2017;3(2):45-56 (PMC6126264).
+  Kamaşak Arpaçay 2026: Kamaşak Arpaçay B, Aycan K. Morphological variations of the dural venous sinuses: a cadaveric
+    study. Front Surg 2026;13:1800026 (PMC13219247).
+  Tomasi 2021: Tomasi SO, Umana GE, Scalia G, et al. The Superficial Anastomosing Veins of the Human Brain Cortex: A
+    Microneurosurgical Anatomical Study. Front Surg 2021;8:817002 (PMC8784509).
+  Delgado 2026: Delgado AF, Fällmar D, Martin H, Mazya MV, Arnberg F, Kits A. Intracranial venous thrombosis imaging by
+    anatomical location: an educational review with mimics and diagnostic pitfalls. Insights Imaging 2026;17(1):230
+    (PMC13588991).
+  Isolan 2022: Isolan GR, Buffon V, Maldonado I, Monteiro JM, Yağmurlu K, Ribas CAPM, Roesler R, Malafaia O. Avoiding
+    vascular complications in insular glioma surgery - A microsurgical anatomy study and critical reflections regarding
+    intraoperative findings. Front Surg 2022;9:906466 (PMC9388914).
+  Tanoue 2020: Tanoue S, Hirohata M, Takeuchi Y, Orito K, Kajiwara S, Abe T. Venous Anatomy of the Cavernous Sinus and
+    Relevant Veins. J Neuroendovasc Ther 2020;14(12):547-557 (PMC10370663).
+Each paper's details were checked against Europe PMC's record and every quote against its full text, word for word, by
+script on 8 December 2026 (.claude/fable-jobs-2026-12-07/fistula/sources/ and small/sources/ on the desktop). (Tan A,
 Roberts D. Cerebral circulation 1: anatomy. BJA Educ 2021;21(10):390-395, PMC8446242, was looked at through a
 summarising tool only; its full text could not be fetched for checking, so nothing here is quoted from it.)
 """
@@ -51,7 +64,8 @@ FLOW: dict[str, tuple[str, tuple[str, ...]]] = {   # vessel: (kind, the vessels 
     TRS: (DIRECTED, (SIG,)),
     # Chandra 2017: "a pooling point for venous blood"; it drains to both transverse sinuses (owner, 8 Dec 2026)
     CONF: (HUB, (TRS,)),
-    # TODO(verify): no published source read for this row (owner, 8 Dec 2026)
+    # Kamaşak Arpaçay 2026, of the confluence: "connecting point of the superior sagittal sinus (SSS), straight sinus
+    # (StS), and occipital sinus (OS)"
     SSS: (DIRECTED, (CONF,)),
     # Chandra 2017 (its "CS" is the confluence of sinuses): "running between the falx cerebri and tentorium cerebelli to
     # join the CS"
@@ -65,11 +79,13 @@ FLOW: dict[str, tuple[str, tuple[str, ...]]] = {   # vessel: (kind, the vessels 
     BAS: (DIRECTED, (GAL,)),
     # Chandra 2017, of the basal veins: "formed by the union of the anterior cerebral veins, deep middle cerebral veins"
     DMCV: (DIRECTED, (BAS,)),
-    # TODO(verify): no published source read for this row (owner, 8 Dec 2026)
+    # Isolan 2022: "The insular veins lead predominantly to the deep middle cerebral vein." (some drain superficially)
     INS: (DIRECTED, (DMCV,)),
-    # TODO(verify): no published source read for this row (owner, 8 Dec 2026)
+    # Tomasi 2021 (a landmark of its measurements; the vein varies): "confluence of the vein of Trolard into the superior
+    # sagittal sinus"
     TROL: (DIRECTED, (SSS,)),
-    # TODO(verify): no published source read for this row (owner, 8 Dec 2026)
+    # Delgado 2026, of Labbé's vein: "drains the lateral temporal and parietal cortex into the transverse sinus" (the
+    # usual ending; it varies between people)
     LAB: (DIRECTED, (TRS,)),
     # to the sphenoparietal sinus; its far end also opens into Trolard's and Labbé's veins (owner, 8 Dec 2026). Chandra
     # 2017, of the cavernous sinuses: "receive blood from the superior and inferior ophthalmic veins, superficial middle
@@ -79,14 +95,14 @@ FLOW: dict[str, tuple[str, tuple[str, ...]]] = {   # vessel: (kind, the vessels 
     SPH: (DIRECTED, (CS,)),
     SOV: (DIRECTED, (CS,)),
     IOV: (DIRECTED, (CS,)),
-    # Chandra 2017: "Two sets of petrosal sinuses then drain the cavernous sinuses"; the basilar plexus: TODO(verify):
-    # no published source read for this link (owner, 8 Dec 2026)
+    # Chandra 2017: "Two sets of petrosal sinuses then drain the cavernous sinuses"; the basilar plexus: Tanoue 2020 (its
+    # "CS" is the cavernous sinus): "interconnects the bilateral inferior petrosal sinus, the CS, and the marginal sinus"
     CS: (HUB, (IPS, SPS, BVP)),
     # Chandra 2017, of the two intercavernous sinuses: "connect the two cavernous sinuses across the midline"
     AIC: (CONNECTOR, (CS,)),
     PIC: (CONNECTOR, (CS,)),
     # Chandra 2017: "The inferior petrosal sinuses are interconnected by the basilar venous plexus"; its touch with the
-    # cavernous sinus: TODO(verify): no published source read for this link (owner, 8 Dec 2026)
+    # cavernous sinus: Tanoue 2020, as quoted at the cavernous sinus's row (it names no direction: a connector)
     BVP: (CONNECTOR, (IPS, CS)),
     # Chandra 2017: "the inferior petrosal sinuses exit inferiorly"; to the jugular bulb (owner, 8 Dec 2026)
     IPS: (DIRECTED, (IJV,)),
