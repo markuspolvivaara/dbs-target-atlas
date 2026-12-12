@@ -3,6 +3,47 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Brainstem: the floor's safe entry zones lie on the floor (desktop, 2026-12-12)
+
+The suprafacial, infrafacial and median-sulcus zones of the brainstem's "safe entry zones" (the floor of the fourth
+ventricle) were not all on the floor. Measured on the decoded shipped meshes: pieces lay on the front of the pons and
+at the pontomedullary junction, and the infrafacial triangles were ragged islands. Share of vertices more than 3 mm
+from the model's fourth ventricle: infrafacial 25 % (furthest 19.5 mm), median sulcus 9.4 % (22.8 mm), suprafacial
+3.7 % (22.8 mm). Share facing forward: suprafacial 3.7 %, infrafacial 13.3 %, median sulcus 10.6 %.
+
+- **The fix (`pipeline/brainstem_build.py`):** the three floor zones are cast against every face of the pons and
+  medulla (the `every` option on `Surface._mesh`, `closest`, `cast`, `cast_many` and `area`; new `Surface.inside_mm`),
+  not only the outer faces, where the halves' meeting faces took the casts onto the front of the pons. Chosen over
+  telling the meeting faces apart by their distance to the other half, which gave the same two triangles but would
+  also change `Surface.outer`, used by the nerve exits, the artery reach and every line zone. A guard keeps a
+  floor-zone point within `FLOOR_REACH_MM` (2.5 mm) of the model's fourth ventricle; in the trial it removed nothing.
+- **The build check:** `zone_surface_check` (constants `ZONE_OFF_SURFACE_MM`, `ZONE_FLOOR_FAR_MM`, `ZONE_PARTS`),
+  returned by `safe_entry_zones`, written by `main` as `surfaceCheck` in `src/data/generated/bs-zones.json` and
+  enforced by `validate()`: every zone vertex within 1 mm of the outer surface of the parts it is drawn on; every
+  floor-zone vertex within 3 mm of the fourth ventricle and none facing forward. It fails on the shipped build and
+  passes after the rebuild (355/355 checks). After: furthest floor vertex from the ventricle 1.54 mm (suprafacial),
+  0.39 mm (infrafacial), 1.83 mm (median sulcus); none facing forward. 3D area (both sides, mm2): suprafacial
+  176.4 to 69.7, infrafacial 237.8 to 23.3, median sulcus 160.2 to 45.5.
+- **What changed in the files:** only `sez_suprafacial.glb`, `sez_infrafacial.glb` and `sez_median_sulcus.glb`
+  (their bytes and centroids in both `bs-manifest.json` files) and `surfaceCheck` in `bs-zones.json`. The anchors and
+  the "measured" figures on the cards are unchanged; the 12 other zone meshes rebuilt the same within 0.02 mm and were
+  not recompressed. No visible wording changed.
+- **Left as it is:** in the shipped model the pons overlaps parts of other zones: 8 of 22 vertices per side of the
+  infracollicular zone lie 1.1-2.1 mm inside the pons (the zone is on the midbrain's surface, which is buried in the
+  pons there), and 7 of 1317 per side of the olivary zone lie 1.1-1.4 mm inside it. The check measures each zone
+  against its own parts, so these pass; the cause is probably the fit (the separate peduncle job), not examined
+  further. `sez_anterolateral_sulcus` reads exactly 1.0 mm depth in the check (passes, as the test is > 1.0), so a
+  later fit change could tip it. The new infrafacial outline (12.6 mm2 projected) is below the ideal triangle of about
+  15 mm2 from the landmarks; grid cells are kept only when all four corners are inside, so the edge is a staircase (as
+  before). The macOS rendering was not checked.
+- **Tests:** the build check above is the guard (no new vitest or browser test). `tests/unit/changelog.test.ts`
+  gets the `MERGED` row for pull request 83.
+- **Baselines:** the MacBook must retake `brainstem-sez-floor` and `brainstem-sez-all` (the second only a small
+  framing shift). The others are unchanged on Linux.
+- **Runs:** tsc, lint (0 errors), vitest 686 in 44 files, build; browser tests 268 passed (CI=1).
+- **"What changed":** this pull request adds pull request 83's two entries (the owner's approved wording) and its
+  `MERGED` row. Its own entry goes in after the merge; a draft for the owner is in the PR body.
+
 ## Skull base: the side panel acts on a displaced structure whole (desktop, 2026-12-12)
 
 The follow-up named in the legend section below. In a tumour view a displaced structure is a moved copy (the right

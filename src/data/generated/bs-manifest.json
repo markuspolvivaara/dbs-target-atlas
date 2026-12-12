@@ -2686,7 +2686,7 @@
    "aliases": [],
    "type": "target",
    "file": "assets/brainstem/sez_suprafacial.glb",
-   "bytes": 8468,
+   "bytes": 8524,
    "colour": {
     "token": "bsSez",
     "light": "#278A36",
@@ -2707,14 +2707,14 @@
    "derivation": "On the floor of the fourth ventricle: a triangle with its base on the rostral margin of the facial colliculus, from 0.5 mm off the median sulcus (the medial longitudinal fasciculus; the 0.5 mm is illustrative) to the sulcus limitans, and its apex at the top of the floor. The facial colliculus is placed by the proportions measured in 40 cadavers (Erginoglu 2026): its rostral margin 43.6 % of the floor's length below the aqueduct, its caudal margin 43.3 % above the obex; the sulcus limitans 3.1 mm (right) and 3.0 mm (left) from the median sulcus (the same study).",
    "centroid": {
     "L": [
-     -1.11,
-     -39.61,
-     -33.23
+     -1.1,
+     -40.5,
+     -33.09
     ],
     "R": [
      1.14,
-     -39.71,
-     -33.16
+     -40.57,
+     -33.03
     ]
    },
    "category": "sez",
@@ -2728,7 +2728,7 @@
    "aliases": [],
    "type": "target",
    "file": "assets/brainstem/sez_infrafacial.glb",
-   "bytes": 5152,
+   "bytes": 5352,
    "colour": {
     "token": "bsSez",
     "light": "#278A36",
@@ -2749,14 +2749,14 @@
    "derivation": "On the floor of the fourth ventricle: a triangle with its base on the caudal margin of the facial colliculus (median sulcus to sulcus limitans, placed as for the suprafacial triangle) and its apex next to the median sulcus at the top of the model's hypoglossal nucleus (the hypoglossal trigone).",
    "centroid": {
     "L": [
-     -1.09,
-     -39.01,
-     -45.53
+     -1.03,
+     -43.05,
+     -44.89
     ],
     "R": [
-     1.11,
-     -39.17,
-     -45.51
+     1.05,
+     -43.09,
+     -44.89
     ]
    },
    "category": "sez",
@@ -2770,7 +2770,7 @@
    "aliases": [],
    "type": "target",
    "file": "assets/brainstem/sez_median_sulcus.glb",
-   "bytes": 6824,
+   "bytes": 6944,
    "colour": {
     "token": "bsSez",
     "light": "#278A36",
@@ -2791,14 +2791,14 @@
    "derivation": "On the floor of the fourth ventricle: a strip 0.8 mm to each side of the median sulcus (illustrative), from the rostral margin of the facial colliculus to the top of the floor.",
    "centroid": {
     "L": [
-     -0.36,
-     -38.56,
-     -30.66
+     -0.35,
+     -40.76,
+     -30.31
     ],
     "R": [
-     0.36,
-     -38.56,
-     -30.66
+     0.35,
+     -40.76,
+     -30.31
     ]
    },
    "category": "sez",
