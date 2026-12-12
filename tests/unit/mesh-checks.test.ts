@@ -49,7 +49,8 @@ interface SbStructure { id: string; name: string; file: string; type: string; ca
 // (the manifests as served)
 const served = <T>(name: string): T => JSON.parse(readFileSync(new URL(`assets/${name}`, PUBLIC), 'utf8')) as T;
 const manifest = served<{ volumes: Record<string, Volume> }>('manifest.json');
-const bsManifest = served<{ structures: { id: string; file: string }[]; fit: { widths: { part: string; z: number; modelMm: number; templateMm: number }[] } }>('bs-manifest.json');
+type BsWidth = { part: string; z: number; yMm: number; modelMm: number; templateMm: number };
+const bsManifest = served<{ structures: { id: string; file: string }[]; fit: { widths: BsWidth[]; drawnWidths: BsWidth[] } }>('bs-manifest.json');
 const sbManifest = served<{ structures: SbStructure[] }>('sb-manifest.json');
 const sbv3Manifest = served<{ structures: SbStructure[] }>('sbv3-manifest.json');
 
@@ -106,13 +107,28 @@ describe('the brainstem section’s fitted brainstem (the audit’s MA-01: fitte
     expect(r.inShare).toBeLessThan(0.2);
   }, 60_000);
 
-  it('is as wide as the template’s brainstem at four levels, as its manifest says', async () => {
+  it('is as wide as the template’s brainstem at three levels (pons and medulla), as its manifest says', async () => {
     const S = await surface();
-    expect(bsManifest.fit.widths).toHaveLength(4);
+    expect(bsManifest.fit.widths).toHaveLength(3);
     for (const w of bsManifest.fit.widths) {
-      const mm = widthAt(S, w.z);
+      const mm = widthAt(S, w.z, w.yMm);
       expect(Math.abs(mm - w.modelMm), `${w.part} at z ${w.z}`).toBeLessThan(0.5);
       // (the build's own bounds: before the refit the medulla was 1.6 times the template's width)
+      expect(mm / w.templateMm, `${w.part} at z ${w.z}`).toBeGreaterThan(0.8);
+      expect(mm / w.templateMm, `${w.part} at z ${w.z}`).toBeLessThan(1.25);
+    }
+  }, 60_000);
+
+  it('is as wide as the template’s midbrain as drawn, the crus with it, as its manifest says', async () => {
+    // the outline as drawn: the six halves with the surface features. Until December 2026 the crus was not fitted and
+    // stood 5–9 mm out in the ambient cistern: 53.3 mm wide at z −14, the template's tissue 38.0 mm (1.40 times)
+    const drawn = ['bs_midbrain', 'bs_pons', 'bs_medulla', 'bs_olive', 'bs_pyramid', 'bs_superior_colliculus', 'bs_inferior_colliculus', 'bs_crus', 'bs_mgb']
+      .map((id) => bsManifest.structures.find((s) => s.id === id)!.file);
+    const S = joined(await Promise.all(drawn.map((f) => soup(f))));
+    expect(bsManifest.fit.drawnWidths).toHaveLength(3);
+    for (const w of bsManifest.fit.drawnWidths) {
+      const mm = widthAt(S, w.z, w.yMm);
+      expect(Math.abs(mm - w.modelMm), `${w.part} at z ${w.z}`).toBeLessThan(0.5);
       expect(mm / w.templateMm, `${w.part} at z ${w.z}`).toBeGreaterThan(0.8);
       expect(mm / w.templateMm, `${w.part} at z ${w.z}`).toBeLessThan(1.25);
     }

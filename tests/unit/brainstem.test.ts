@@ -27,8 +27,10 @@ describe('brainstem data', () => {
     // the model's fourth ventricle is fluid on the template, and no arousal nucleus lies in it
     expect(f.ventricleFluidShare).toBeGreaterThan(0.7);
     expect(f.aanInVentricleMaxShare).toBeLessThan(0.15);
-    expect(f.widths).toHaveLength(4);
-    for (const w of f.widths) if (w.templateMm) expect(w.modelMm / w.templateMm, `${w.part} z ${w.z}`).toBeGreaterThan(0.8), expect(w.modelMm / w.templateMm, `${w.part} z ${w.z}`).toBeLessThan(1.25);
+    expect(f.widths).toHaveLength(3);
+    expect(f.drawnWidths).toHaveLength(3);
+    for (const w of [...f.widths, ...f.drawnWidths]) expect(w.templateMm, `${w.part} z ${w.z}: the template has fluid on both sides`).not.toBeNull();
+    for (const w of [...f.widths, ...f.drawnWidths]) if (w.templateMm) expect(w.modelMm / w.templateMm, `${w.part} z ${w.z}`).toBeGreaterThan(0.8), expect(w.modelMm / w.templateMm, `${w.part} z ${w.z}`).toBeLessThan(1.25);
     // the fitted model is kept symmetric (the AAN atlas is MNI-native, its own midline at x = 0.5)
     for (const s of BS_MANIFEST.structures.filter((x) => x.dataset === 'zanatomy')) {
       const c = s.centroid!;

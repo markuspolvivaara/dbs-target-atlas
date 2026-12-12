@@ -410,11 +410,15 @@ export const BsManifestSchema = z.object({
      * within 1 mm of the brainstem's own tissue-fluid boundary and of the far wall of the cistern, the signed median
      * distance to its own boundary (mm, negative: the model outside it), the shares of the surface and of the solid
      * that are fluid on the template, of the model's fourth ventricle that is fluid there, and the largest share of an
-     * arousal network nucleus inside that ventricle; the model's width against the template tissue's at four levels */
+     * arousal network nucleus inside that ventricle; the six halves' width against the template tissue's at the pons
+     * and medulla, and that of the outline as drawn (the six halves with the surface features, the crus among them) at
+     * the midbrain; each on row yMm (MNI y), the section's middle or the nearest row within 2 mm where the template has
+     * fluid on both sides (templateMm null: none) */
     ownWallWithin1mmShare: z.number(), farWallWithin1mmShare: z.number(), ownWallSignedMedianMm: z.number(),
     surfaceInFluidShare: z.number(), solidFluidShare: z.number(), ventricleFluidShare: z.number(),
     aanInVentricleMaxShare: z.number(), aanInVentricleWorst: z.string(),
-    widths: z.array(z.object({ part: z.string(), z: z.number(), modelMm: z.number(), templateMm: z.number().nullable() })).min(1),
+    widths: z.array(z.object({ part: z.string(), z: z.number(), yMm: z.number(), modelMm: z.number(), templateMm: z.number().nullable() })).min(1),
+    drawnWidths: z.array(z.object({ part: z.string(), z: z.number(), yMm: z.number(), modelMm: z.number(), templateMm: z.number().nullable() })).min(1),
     /** the tracts of the HCP-YA atlas, by structure id and side */
     tracts: z.record(z.string(), z.object({ L: TractFitSchema, R: TractFitSchema })),
   }),

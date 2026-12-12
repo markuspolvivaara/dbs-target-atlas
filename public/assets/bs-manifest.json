@@ -8,7 +8,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/brainstem/bs_midbrain.glb",
-   "bytes": 56500,
+   "bytes": 56228,
    "colour": {
     "token": "bsSurface",
     "light": "#C9B8A6",
@@ -29,14 +29,14 @@
    "derivation": "Z-Anatomy mesh fitted into MNI space (brainstem_fit.py: similarity, then smooth deformation, to the T2 template's tissue-fluid boundary).",
    "centroid": {
     "L": [
-     -5.78,
-     -28.75,
-     -14.25
+     -5.07,
+     -28.94,
+     -14.28
     ],
     "R": [
-     5.78,
-     -28.75,
-     -14.25
+     5.07,
+     -28.94,
+     -14.28
     ]
    },
    "category": "surface",
@@ -49,7 +49,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/brainstem/bs_pons.glb",
-   "bytes": 93172,
+   "bytes": 93100,
    "colour": {
     "token": "bsSurface",
     "light": "#C9B8A6",
@@ -70,14 +70,14 @@
    "derivation": "Z-Anatomy mesh fitted into MNI space (brainstem_fit.py: similarity, then smooth deformation, to the T2 template's tissue-fluid boundary).",
    "centroid": {
     "L": [
-     -9.22,
-     -29.8,
-     -36.83
+     -9.04,
+     -29.74,
+     -36.77
     ],
     "R": [
-     9.22,
-     -29.8,
-     -36.83
+     9.04,
+     -29.74,
+     -36.77
     ]
    },
    "category": "surface",
@@ -90,7 +90,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/brainstem/bs_medulla.glb",
-   "bytes": 57868,
+   "bytes": 57772,
    "colour": {
     "token": "bsSurface",
     "light": "#C9B8A6",
@@ -111,14 +111,14 @@
    "derivation": "Z-Anatomy mesh fitted into MNI space (brainstem_fit.py: similarity, then smooth deformation, to the T2 template's tissue-fluid boundary).",
    "centroid": {
     "L": [
-     -5.13,
-     -40.62,
-     -55.89
+     -5.1,
+     -40.6,
+     -55.91
     ],
     "R": [
-     5.13,
-     -40.62,
-     -55.89
+     5.1,
+     -40.6,
+     -55.91
     ]
    },
    "category": "surface",
@@ -131,7 +131,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/brainstem/bs_olive.glb",
-   "bytes": 12296,
+   "bytes": 12304,
    "colour": {
     "token": "bsFeature",
     "light": "#8E7155",
@@ -152,14 +152,14 @@
    "derivation": "Z-Anatomy mesh fitted into MNI space (brainstem_fit.py: similarity, then smooth deformation, to the T2 template's tissue-fluid boundary).",
    "centroid": {
     "L": [
-     -6.93,
-     -38.32,
-     -54.56
+     -6.94,
+     -38.24,
+     -54.55
     ],
     "R": [
-     6.93,
-     -38.32,
-     -54.56
+     6.94,
+     -38.24,
+     -54.55
     ]
    },
    "category": "feature",
@@ -193,14 +193,14 @@
    "derivation": "Z-Anatomy mesh fitted into MNI space (brainstem_fit.py: similarity, then smooth deformation, to the T2 template's tissue-fluid boundary).",
    "centroid": {
     "L": [
-     -2.73,
-     -34.79,
-     -56.16
+     -2.71,
+     -34.75,
+     -56.15
     ],
     "R": [
-     2.73,
-     -34.79,
-     -56.16
+     2.71,
+     -34.75,
+     -56.15
     ]
    },
    "category": "feature",
@@ -213,7 +213,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/brainstem/bs_superior_colliculus.glb",
-   "bytes": 7632,
+   "bytes": 7644,
    "colour": {
     "token": "bsFeature",
     "light": "#8E7155",
@@ -234,14 +234,14 @@
    "derivation": "Z-Anatomy mesh fitted into MNI space (brainstem_fit.py: similarity, then smooth deformation, to the T2 template's tissue-fluid boundary).",
    "centroid": {
     "L": [
-     -7.69,
-     -34.71,
-     -9.73
+     -7.57,
+     -34.76,
+     -10.01
     ],
     "R": [
-     7.69,
-     -34.71,
-     -9.73
+     7.57,
+     -34.76,
+     -10.01
     ]
    },
    "category": "feature",
@@ -254,7 +254,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/brainstem/bs_inferior_colliculus.glb",
-   "bytes": 7852,
+   "bytes": 7864,
    "colour": {
     "token": "bsFeature",
     "light": "#8E7155",
@@ -275,14 +275,14 @@
    "derivation": "Z-Anatomy mesh fitted into MNI space (brainstem_fit.py: similarity, then smooth deformation, to the T2 template's tissue-fluid boundary).",
    "centroid": {
     "L": [
-     -6.83,
-     -34.65,
-     -14.7
+     -6.68,
+     -34.63,
+     -14.92
     ],
     "R": [
-     6.83,
-     -34.65,
-     -14.7
+     6.68,
+     -34.63,
+     -14.92
     ]
    },
    "category": "feature",
@@ -295,7 +295,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/brainstem/bs_crus.glb",
-   "bytes": 50096,
+   "bytes": 49812,
    "colour": {
     "token": "bsFeature",
     "light": "#8E7155",
@@ -316,14 +316,14 @@
    "derivation": "Z-Anatomy mesh fitted into MNI space (brainstem_fit.py: similarity, then smooth deformation, to the T2 template's tissue-fluid boundary).",
    "centroid": {
     "L": [
-     -14.66,
-     -17.22,
-     -17.01
+     -11.88,
+     -17.51,
+     -16.59
     ],
     "R": [
-     14.66,
-     -17.22,
-     -17.01
+     11.88,
+     -17.51,
+     -16.59
     ]
    },
    "category": "feature",
@@ -336,7 +336,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/brainstem/bs_mgb.glb",
-   "bytes": 5068,
+   "bytes": 5072,
    "colour": {
     "token": "bsFeature",
     "light": "#8E7155",
@@ -357,14 +357,14 @@
    "derivation": "Z-Anatomy mesh fitted into MNI space (brainstem_fit.py: similarity, then smooth deformation, to the T2 template's tissue-fluid boundary).",
    "centroid": {
     "L": [
-     -14.51,
-     -31.06,
-     -11.39
+     -13.45,
+     -30.75,
+     -11.53
     ],
     "R": [
-     14.51,
-     -31.06,
-     -11.39
+     13.45,
+     -30.75,
+     -11.53
     ]
    },
    "category": "feature",
@@ -377,7 +377,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/brainstem/bs_fourth_ventricle.glb",
-   "bytes": 30480,
+   "bytes": 30552,
    "colour": {
     "token": "bsCsf",
     "light": "#3A7FB5",
@@ -398,14 +398,14 @@
    "derivation": "Cut at the midline (x = 0) into left and right halves. Z-Anatomy mesh fitted into MNI space (brainstem_fit.py: similarity, then smooth deformation, to the T2 template's tissue-fluid boundary).",
    "centroid": {
     "L": [
-     -3.96,
-     -46.97,
-     -42.12
+     -3.86,
+     -46.91,
+     -42.05
     ],
     "R": [
-     3.95,
-     -46.96,
-     -42.11
+     3.86,
+     -46.91,
+     -42.04
     ]
    },
    "category": "csf",
@@ -418,7 +418,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/brainstem/bs_aqueduct.glb",
-   "bytes": 5692,
+   "bytes": 5704,
    "colour": {
     "token": "bsCsf",
     "light": "#3A7FB5",
@@ -439,14 +439,14 @@
    "derivation": "Cut at the midline (x = 0) into left and right halves. Z-Anatomy mesh fitted into MNI space (brainstem_fit.py: similarity, then smooth deformation, to the T2 template's tissue-fluid boundary).",
    "centroid": {
     "L": [
-     -0.48,
-     -31.24,
-     -11.57
+     -0.46,
+     -31.42,
+     -11.73
     ],
     "R": [
-     0.56,
-     -30.84,
-     -10.58
+     0.53,
+     -31.23,
+     -11.3
     ]
    },
    "category": "csf",
@@ -459,7 +459,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_oculomotor.glb",
-   "bytes": 10400,
+   "bytes": 10384,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -480,14 +480,14 @@
    "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate. Moved 4.8 mm up along the model's aqueduct before the fit, with the other nuclei of the third and fourth nerves: Z-Anatomy draws them one collicular level low (the oculomotor nucleus at the inferior colliculus, the trochlear nucleus where the aqueduct ends); so moved, the oculomotor nucleus's centre is level with the superior colliculus's (brainstem_build.py nuclei_rise).",
    "centroid": {
     "L": [
-     -1.98,
-     -27.29,
-     -12.98
+     -1.83,
+     -27.45,
+     -13.24
     ],
     "R": [
-     1.98,
-     -27.29,
-     -12.98
+     1.83,
+     -27.45,
+     -13.24
     ]
    },
    "category": "cnNucleus",
@@ -502,7 +502,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_edinger_westphal.glb",
-   "bytes": 10348,
+   "bytes": 10336,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -523,14 +523,14 @@
    "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate. Moved 4.8 mm up along the model's aqueduct before the fit, with the other nuclei of the third and fourth nerves: Z-Anatomy draws them one collicular level low (the oculomotor nucleus at the inferior colliculus, the trochlear nucleus where the aqueduct ends); so moved, the oculomotor nucleus's centre is level with the superior colliculus's (brainstem_build.py nuclei_rise).",
    "centroid": {
     "L": [
-     -0.78,
-     -26.2,
-     -9.61
+     -0.73,
+     -26.48,
+     -9.91
     ],
     "R": [
-     0.78,
-     -26.2,
-     -9.61
+     0.73,
+     -26.48,
+     -9.91
     ]
    },
    "category": "cnNucleus",
@@ -545,7 +545,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_trochlear.glb",
-   "bytes": 10824,
+   "bytes": 10812,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -566,14 +566,14 @@
    "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate. Moved 4.8 mm up along the model's aqueduct before the fit, with the other nuclei of the third and fourth nerves: Z-Anatomy draws them one collicular level low (the oculomotor nucleus at the inferior colliculus, the trochlear nucleus where the aqueduct ends); so moved, the oculomotor nucleus's centre is level with the superior colliculus's (brainstem_build.py nuclei_rise).",
    "centroid": {
     "L": [
-     -1.33,
-     -29.18,
-     -19.18
+     -1.22,
+     -29.21,
+     -19.32
     ],
     "R": [
-     1.33,
-     -29.18,
-     -19.18
+     1.22,
+     -29.21,
+     -19.32
     ]
    },
    "category": "cnNucleus",
@@ -609,14 +609,14 @@
    "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
    "centroid": {
     "L": [
-     -1.55,
-     -38.91,
-     -41.27
+     -1.53,
+     -38.9,
+     -41.29
     ],
     "R": [
-     1.55,
-     -38.91,
-     -41.27
+     1.53,
+     -38.9,
+     -41.29
     ]
    },
    "category": "cnNucleus",
@@ -630,7 +630,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_facial.glb",
-   "bytes": 10816,
+   "bytes": 10804,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -651,14 +651,14 @@
    "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
    "centroid": {
     "L": [
-     -4.34,
-     -32.75,
-     -43.91
+     -4.28,
+     -32.7,
+     -43.99
     ],
     "R": [
-     4.34,
-     -32.75,
-     -43.91
+     4.28,
+     -32.7,
+     -43.99
     ]
    },
    "category": "cnNucleus",
@@ -672,7 +672,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_sup_salivatory.glb",
-   "bytes": 10836,
+   "bytes": 10828,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -693,14 +693,14 @@
    "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
    "centroid": {
     "L": [
-     -5.77,
-     -34.12,
-     -45.54
+     -5.71,
+     -34.06,
+     -45.61
     ],
     "R": [
-     5.77,
-     -34.12,
-     -45.54
+     5.71,
+     -34.06,
+     -45.61
     ]
    },
    "category": "cnNucleus",
@@ -735,14 +735,14 @@
    "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
    "centroid": {
     "L": [
-     -6.6,
-     -32.68,
-     -44.13
+     -6.52,
+     -32.62,
+     -44.22
     ],
     "R": [
-     6.6,
-     -32.68,
-     -44.13
+     6.52,
+     -32.62,
+     -44.22
     ]
    },
    "category": "cnNucleus",
@@ -756,7 +756,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_cochlear_post.glb",
-   "bytes": 12604,
+   "bytes": 12620,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -777,14 +777,14 @@
    "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
    "centroid": {
     "L": [
-     -9.02,
-     -38.22,
-     -46.86
+     -8.99,
+     -38.14,
+     -46.88
     ],
     "R": [
-     9.02,
-     -38.22,
-     -46.86
+     8.99,
+     -38.14,
+     -46.88
     ]
    },
    "category": "cnNucleus",
@@ -819,14 +819,14 @@
    "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
    "centroid": {
     "L": [
-     -4.56,
-     -33.0,
-     -33.9
+     -4.44,
+     -33.04,
+     -33.91
     ],
     "R": [
-     4.56,
-     -33.0,
-     -33.9
+     4.44,
+     -33.04,
+     -33.91
     ]
    },
    "category": "cnNucleus",
@@ -840,7 +840,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_inf_salivatory.glb",
-   "bytes": 10832,
+   "bytes": 10836,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -861,14 +861,14 @@
    "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
    "centroid": {
     "L": [
-     -5.61,
-     -34.38,
-     -47.45
+     -5.56,
+     -34.31,
+     -47.5
     ],
     "R": [
-     5.61,
-     -34.38,
-     -47.45
+     5.56,
+     -34.31,
+     -47.5
     ]
    },
    "category": "cnNucleus",
@@ -882,7 +882,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_ambiguus.glb",
-   "bytes": 10356,
+   "bytes": 10372,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -903,14 +903,14 @@
    "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
    "centroid": {
     "L": [
-     -3.02,
-     -38.47,
-     -53.03
+     -3.03,
+     -38.38,
+     -53.02
     ],
     "R": [
-     3.02,
-     -38.47,
-     -53.03
+     3.03,
+     -38.38,
+     -53.02
     ]
    },
    "category": "cnNucleus",
@@ -929,7 +929,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_dorsal_vagal.glb",
-   "bytes": 10108,
+   "bytes": 10112,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -950,14 +950,14 @@
    "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
    "centroid": {
     "L": [
-     -1.57,
-     -42.01,
-     -52.31
+     -1.56,
+     -41.92,
+     -52.28
     ],
     "R": [
-     1.57,
-     -42.01,
-     -52.31
+     1.56,
+     -41.92,
+     -52.28
     ]
    },
    "category": "cnNucleus",
@@ -971,7 +971,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_solitary.glb",
-   "bytes": 14852,
+   "bytes": 14844,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -993,13 +993,13 @@
    "centroid": {
     "L": [
      -1.88,
-     -41.62,
-     -54.87
+     -41.56,
+     -54.83
     ],
     "R": [
      1.88,
-     -41.62,
-     -54.87
+     -41.56,
+     -54.83
     ]
    },
    "category": "cnNucleus",
@@ -1018,7 +1018,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_accessory.glb",
-   "bytes": 19104,
+   "bytes": 19092,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -1039,14 +1039,14 @@
    "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
    "centroid": {
     "L": [
-     -2.89,
-     -43.48,
-     -65.92
+     -2.88,
+     -43.52,
+     -65.99
     ],
     "R": [
-     2.89,
-     -43.48,
-     -65.92
+     2.88,
+     -43.52,
+     -65.99
     ]
    },
    "category": "cnNucleus",
@@ -1060,7 +1060,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_hypoglossal.glb",
-   "bytes": 10124,
+   "bytes": 10164,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -1082,13 +1082,13 @@
    "centroid": {
     "L": [
      -0.66,
-     -41.08,
-     -52.22
+     -40.99,
+     -52.2
     ],
     "R": [
      0.66,
-     -41.08,
-     -52.22
+     -40.99,
+     -52.2
     ]
    },
    "category": "cnNucleus",
@@ -1744,7 +1744,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_oculomotor_nerve.glb",
-   "bytes": 11924,
+   "bytes": 11444,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -1765,14 +1765,14 @@
    "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
    "centroid": {
     "L": [
-     -4.52,
-     -18.97,
-     -19.35
+     -4.23,
+     -19.23,
+     -19.48
     ],
     "R": [
-     4.52,
-     -18.97,
-     -19.35
+     4.23,
+     -19.23,
+     -19.48
     ]
    },
    "category": "nerve",
@@ -1785,7 +1785,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_trochlear_nerve.glb",
-   "bytes": 9568,
+   "bytes": 9756,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -1806,14 +1806,14 @@
    "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
    "centroid": {
     "L": [
-     -8.71,
-     -21.05,
-     -27.82
+     -8.42,
+     -21.41,
+     -27.67
     ],
     "R": [
-     8.71,
-     -21.05,
-     -27.82
+     8.42,
+     -21.41,
+     -27.67
     ]
    },
    "category": "nerve",
@@ -1826,7 +1826,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_trigeminal_nerve.glb",
-   "bytes": 41532,
+   "bytes": 41628,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -1847,14 +1847,14 @@
    "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
    "centroid": {
     "L": [
-     -7.49,
-     -32.34,
-     -37.61
+     -7.37,
+     -32.32,
+     -37.62
     ],
     "R": [
-     7.49,
-     -32.34,
-     -37.61
+     7.37,
+     -32.32,
+     -37.62
     ]
    },
    "category": "nerve",
@@ -1867,7 +1867,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_abducens_nerve.glb",
-   "bytes": 9608,
+   "bytes": 9612,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -1888,14 +1888,14 @@
    "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
    "centroid": {
     "L": [
-     -8.65,
-     -15.72,
-     -41.88
+     -8.66,
+     -15.32,
+     -41.75
     ],
     "R": [
-     8.65,
-     -15.72,
-     -41.88
+     8.66,
+     -15.32,
+     -41.75
     ]
    },
    "category": "nerve",
@@ -1908,7 +1908,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_facial_nerve.glb",
-   "bytes": 10048,
+   "bytes": 10176,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -1929,14 +1929,14 @@
    "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
    "centroid": {
     "L": [
-     -13.71,
-     -32.31,
-     -43.93
+     -13.83,
+     -32.11,
+     -43.96
     ],
     "R": [
-     13.71,
-     -32.31,
-     -43.93
+     13.83,
+     -32.11,
+     -43.96
     ]
    },
    "category": "nerve",
@@ -1949,7 +1949,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_vestibulocochlear_nerve.glb",
-   "bytes": 7360,
+   "bytes": 7368,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -1970,14 +1970,14 @@
    "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
    "centroid": {
     "L": [
-     -14.5,
-     -33.82,
-     -45.37
+     -14.34,
+     -33.67,
+     -45.41
     ],
     "R": [
-     14.5,
-     -33.82,
-     -45.37
+     14.34,
+     -33.67,
+     -45.41
     ]
    },
    "category": "nerve",
@@ -1990,7 +1990,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_glossopharyngeal_nerve.glb",
-   "bytes": 16016,
+   "bytes": 16100,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -2011,14 +2011,14 @@
    "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
    "centroid": {
     "L": [
-     -11.71,
-     -40.69,
-     -53.64
+     -11.74,
+     -40.55,
+     -53.6
     ],
     "R": [
-     11.71,
-     -40.69,
-     -53.64
+     11.74,
+     -40.55,
+     -53.6
     ]
    },
    "category": "nerve",
@@ -2031,7 +2031,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_vagus_nerve.glb",
-   "bytes": 15864,
+   "bytes": 15868,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -2052,13 +2052,13 @@
    "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
    "centroid": {
     "L": [
-     -10.2,
-     -38.8,
+     -10.18,
+     -38.68,
      -52.19
     ],
     "R": [
-     10.2,
-     -38.8,
+     10.18,
+     -38.68,
      -52.19
     ]
    },
@@ -2072,7 +2072,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_accessory_nerve.glb",
-   "bytes": 13996,
+   "bytes": 13880,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -2093,13 +2093,13 @@
    "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
    "centroid": {
     "L": [
-     -12.53,
-     -43.46,
+     -12.28,
+     -43.43,
      -62.51
     ],
     "R": [
-     12.53,
-     -43.46,
+     12.28,
+     -43.43,
      -62.51
     ]
    },
@@ -2113,7 +2113,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_hypoglossal_nerve.glb",
-   "bytes": 19848,
+   "bytes": 19928,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -2134,13 +2134,13 @@
    "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
    "centroid": {
     "L": [
-     -7.5,
-     -36.86,
+     -7.53,
+     -36.79,
      -57.82
     ],
     "R": [
-     7.5,
-     -36.86,
+     7.53,
+     -36.79,
      -57.82
     ]
    },
@@ -2154,7 +2154,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_a_basilar_artery.glb",
-   "bytes": 3332,
+   "bytes": 3316,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -2176,13 +2176,13 @@
    "centroid": {
     "L": [
      0.0,
-     -16.45,
-     -38.33
+     -16.57,
+     -38.26
     ],
     "R": [
      0.0,
-     -16.45,
-     -38.33
+     -16.57,
+     -38.26
     ]
    },
    "category": "artery",
@@ -2194,7 +2194,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_a_vertebral_artery.glb",
-   "bytes": 6592,
+   "bytes": 6588,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -2215,14 +2215,14 @@
    "derivation": "Tube around the Z-Anatomy artery's centre line (radius as the model draws it), fitted into MNI space with the brainstem and kept to its course within 12 mm of the brainstem: approximate, and arteries vary between people.",
    "centroid": {
     "L": [
-     -9.93,
-     -38.21,
-     -56.7
+     -9.91,
+     -38.14,
+     -56.75
     ],
     "R": [
-     9.93,
-     -38.21,
-     -56.7
+     9.91,
+     -38.14,
+     -56.75
     ]
    },
    "category": "artery",
@@ -2234,7 +2234,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_a_posterior_cerebral_artery.glb",
-   "bytes": 31788,
+   "bytes": 31540,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -2255,14 +2255,14 @@
    "derivation": "Tube around the Z-Anatomy artery's centre line (radius as the model draws it), fitted into MNI space with the brainstem and kept to its course within 12 mm of the brainstem: approximate, and arteries vary between people.",
    "centroid": {
     "L": [
-     -15.06,
-     -30.66,
-     -15.52
+     -14.11,
+     -31.28,
+     -15.09
     ],
     "R": [
-     15.06,
-     -30.66,
-     -15.52
+     14.11,
+     -31.28,
+     -15.09
     ]
    },
    "category": "artery",
@@ -2274,7 +2274,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_a_superior_cerebellar_artery.glb",
-   "bytes": 13216,
+   "bytes": 13568,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -2295,14 +2295,14 @@
    "derivation": "Tube around the Z-Anatomy artery's centre line (radius as the model draws it), fitted into MNI space with the brainstem and kept to its course within 12 mm of the brainstem: approximate, and arteries vary between people.",
    "centroid": {
     "L": [
-     -13.04,
-     -33.96,
-     -23.18
+     -12.92,
+     -34.36,
+     -22.9
     ],
     "R": [
-     13.04,
-     -33.96,
-     -23.18
+     12.92,
+     -34.36,
+     -22.9
     ]
    },
    "category": "artery",
@@ -2314,7 +2314,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_a_anterior_inferior_cerebellar_artery.glb",
-   "bytes": 10868,
+   "bytes": 10984,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -2335,14 +2335,14 @@
    "derivation": "Tube around the Z-Anatomy artery's centre line (radius as the model draws it), fitted into MNI space with the brainstem and kept to its course within 12 mm of the brainstem: approximate, and arteries vary between people.",
    "centroid": {
     "L": [
-     -20.06,
-     -35.63,
-     -45.53
+     -19.99,
+     -35.5,
+     -45.39
     ],
     "R": [
-     20.06,
-     -35.63,
-     -45.53
+     19.99,
+     -35.5,
+     -45.39
     ]
    },
    "category": "artery",
@@ -2354,7 +2354,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_a_posterior_inferior_cerebellar_artery.glb",
-   "bytes": 10148,
+   "bytes": 10488,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -2375,14 +2375,14 @@
    "derivation": "Tube around the Z-Anatomy artery's centre line (radius as the model draws it), fitted into MNI space with the brainstem and kept to its course within 12 mm of the brainstem: approximate, and arteries vary between people.",
    "centroid": {
     "L": [
-     -12.77,
-     -49.01,
-     -55.11
+     -12.88,
+     -49.0,
+     -55.02
     ],
     "R": [
-     12.77,
-     -49.01,
-     -55.11
+     12.88,
+     -49.0,
+     -55.02
     ]
    },
    "category": "artery",
@@ -2394,7 +2394,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_a_posterior_communicating_artery.glb",
-   "bytes": 4228,
+   "bytes": 4376,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -2415,14 +2415,14 @@
    "derivation": "Tube around the Z-Anatomy artery's centre line (radius as the model draws it), fitted into MNI space with the brainstem and kept to its course within 12 mm of the brainstem: approximate, and arteries vary between people.",
    "centroid": {
     "L": [
-     -8.52,
-     -5.58,
-     -23.07
+     -8.35,
+     -6.1,
+     -23.28
     ],
     "R": [
-     8.52,
-     -5.58,
-     -23.07
+     8.35,
+     -6.1,
+     -23.28
     ]
    },
    "category": "artery",
@@ -2434,7 +2434,7 @@
    "aliases": [],
    "type": "target",
    "file": "assets/brainstem/sez_perioculomotor.glb",
-   "bytes": 3288,
+   "bytes": 3280,
    "colour": {
     "token": "bsSez",
     "light": "#278A36",
@@ -2455,14 +2455,14 @@
    "derivation": "A vertical line 6 mm long on the front of the midbrain, 2 mm lateral to where the model's oculomotor nerve leaves it (both values illustrative) (an incision parallel and lateral to the nerve, medial to the corticospinal fibres of the crus).",
    "centroid": {
     "L": [
-     -8.76,
-     -14.95,
-     -19.63
+     -7.51,
+     -16.76,
+     -19.27
     ],
     "R": [
-     8.76,
-     -14.95,
-     -19.63
+     7.51,
+     -16.76,
+     -19.27
     ]
    },
    "category": "sez",
@@ -2476,7 +2476,7 @@
    "aliases": [],
    "type": "target",
    "file": "assets/brainstem/sez_lateral_mesencephalic_sulcus.glb",
-   "bytes": 3872,
+   "bytes": 3652,
    "colour": {
     "token": "bsSez",
     "light": "#278A36",
@@ -2497,14 +2497,14 @@
    "derivation": "The groove on the side of the midbrain between the crus (in front) and the tegmentum (behind): the posterior edge of the model's crus on its lateral surface, from below the medial geniculate body down to the pons.",
    "centroid": {
     "L": [
-     -14.32,
-     -26.66,
-     -19.77
+     -11.66,
+     -26.63,
+     -19.71
     ],
     "R": [
-     14.32,
-     -26.66,
-     -19.77
+     11.66,
+     -26.63,
+     -19.71
     ]
    },
    "category": "sez",
@@ -2540,13 +2540,13 @@
    "centroid": {
     "L": [
      -2.77,
-     -36.48,
-     -6.41
+     -36.69,
+     -6.63
     ],
     "R": [
      2.77,
-     -36.48,
-     -6.41
+     -36.69,
+     -6.63
     ]
    },
    "category": "sez",
@@ -2581,14 +2581,14 @@
    "derivation": "A transverse line midway between the lower edge of the model's inferior colliculus and its trochlear nerve where that runs furthest back (leaving the back of the midbrain), from the midline 5 mm to each side (the length is illustrative).",
    "centroid": {
     "L": [
-     -2.82,
-     -40.29,
-     -20.77
+     -2.81,
+     -40.2,
+     -20.86
     ],
     "R": [
-     2.82,
-     -40.29,
-     -20.77
+     2.81,
+     -40.2,
+     -20.86
     ]
    },
    "category": "sez",
@@ -2602,7 +2602,7 @@
    "aliases": [],
    "type": "target",
    "file": "assets/brainstem/sez_supratrigeminal.glb",
-   "bytes": 3168,
+   "bytes": 3164,
    "colour": {
     "token": "bsSez",
     "light": "#278A36",
@@ -2623,14 +2623,14 @@
    "derivation": "A vertical line 4 mm long on the front of the pons, starting just below the pontomesencephalic sulcus (the top of the model's pons there), in the sagittal plane of the oculomotor nerve's exit.",
    "centroid": {
     "L": [
-     -6.92,
-     -11.66,
-     -26.88
+     -5.92,
+     -11.99,
+     -26.57
     ],
     "R": [
-     6.92,
-     -11.66,
-     -26.88
+     5.92,
+     -11.99,
+     -26.57
     ]
    },
    "category": "sez",
@@ -2644,7 +2644,7 @@
    "aliases": [],
    "type": "target",
    "file": "assets/brainstem/sez_peritrigeminal.glb",
-   "bytes": 3456,
+   "bytes": 3464,
    "colour": {
     "token": "bsSez",
     "light": "#278A36",
@@ -2665,14 +2665,14 @@
    "derivation": "A vertical line on the anterolateral pons, 3.5 mm medial to where the model's trigeminal nerve enters it (illustrative), from that level halfway down towards the facial nerve's exit (between the nerve and the corticospinal fibres).",
    "centroid": {
     "L": [
-     -9.95,
-     -14.6,
-     -33.77
+     -9.63,
+     -14.41,
+     -33.73
     ],
     "R": [
-     9.95,
-     -14.6,
-     -33.77
+     9.63,
+     -14.41,
+     -33.73
     ]
    },
    "category": "sez",
@@ -2686,7 +2686,7 @@
    "aliases": [],
    "type": "target",
    "file": "assets/brainstem/sez_suprafacial.glb",
-   "bytes": 8524,
+   "bytes": 8428,
    "colour": {
     "token": "bsSez",
     "light": "#278A36",
@@ -2709,12 +2709,12 @@
     "L": [
      -1.1,
      -40.5,
-     -33.09
+     -33.1
     ],
     "R": [
-     1.14,
-     -40.57,
-     -33.03
+     1.13,
+     -40.53,
+     -33.16
     ]
    },
    "category": "sez",
@@ -2728,7 +2728,7 @@
    "aliases": [],
    "type": "target",
    "file": "assets/brainstem/sez_infrafacial.glb",
-   "bytes": 5352,
+   "bytes": 5332,
    "colour": {
     "token": "bsSez",
     "light": "#278A36",
@@ -2750,13 +2750,13 @@
    "centroid": {
     "L": [
      -1.03,
-     -43.05,
-     -44.89
+     -43.02,
+     -44.9
     ],
     "R": [
      1.05,
-     -43.09,
-     -44.89
+     -43.04,
+     -44.91
     ]
    },
    "category": "sez",
@@ -2770,7 +2770,7 @@
    "aliases": [],
    "type": "target",
    "file": "assets/brainstem/sez_median_sulcus.glb",
-   "bytes": 6944,
+   "bytes": 7096,
    "colour": {
     "token": "bsSez",
     "light": "#278A36",
@@ -2793,12 +2793,12 @@
     "L": [
      -0.35,
      -40.76,
-     -30.31
+     -30.45
     ],
     "R": [
      0.35,
      -40.76,
-     -30.31
+     -30.45
     ]
    },
    "category": "sez",
@@ -2812,7 +2812,7 @@
    "aliases": [],
    "type": "target",
    "file": "assets/brainstem/sez_anterolateral_sulcus.glb",
-   "bytes": 4024,
+   "bytes": 4020,
    "colour": {
     "token": "bsSez",
     "light": "#278A36",
@@ -2833,14 +2833,14 @@
    "derivation": "The groove in front of the olive along which the model's hypoglossal rootlets leave the medulla, drawn from the lowest rootlet down to the lower end of the model's medulla (where the first cervical rootlets begin).",
    "centroid": {
     "L": [
-     -5.95,
-     -41.17,
-     -66.26
+     -5.93,
+     -41.21,
+     -66.35
     ],
     "R": [
-     5.95,
-     -41.17,
-     -66.26
+     5.93,
+     -41.21,
+     -66.35
     ]
    },
    "category": "sez",
@@ -2854,7 +2854,7 @@
    "aliases": [],
    "type": "target",
    "file": "assets/brainstem/sez_olivary.glb",
-   "bytes": 26912,
+   "bytes": 24864,
    "colour": {
     "token": "bsSez",
     "light": "#278A36",
@@ -2876,13 +2876,13 @@
    "centroid": {
     "L": [
      -9.32,
-     -37.97,
-     -54.77
+     -37.87,
+     -54.74
     ],
     "R": [
      9.32,
-     -37.97,
-     -54.77
+     -37.87,
+     -54.74
     ]
    },
    "category": "sez",
@@ -2896,7 +2896,7 @@
    "aliases": [],
    "type": "target",
    "file": "assets/brainstem/sez_postolivary_sulcus.glb",
-   "bytes": 3940,
+   "bytes": 4044,
    "colour": {
     "token": "bsSez",
     "light": "#278A36",
@@ -2917,14 +2917,14 @@
    "derivation": "The groove behind the model's olive: its posterior edge on the surface of the medulla, from its upper to its lower end.",
    "centroid": {
     "L": [
-     -10.05,
-     -41.67,
-     -53.64
+     -9.96,
+     -41.66,
+     -53.93
     ],
     "R": [
-     10.05,
+     9.96,
      -41.66,
-     -53.64
+     -53.93
     ]
    },
    "category": "sez",
@@ -2938,7 +2938,7 @@
    "aliases": [],
    "type": "target",
    "file": "assets/brainstem/sez_posterior_median_sulcus.glb",
-   "bytes": 3592,
+   "bytes": 3660,
    "colour": {
     "token": "bsSez",
     "light": "#278A36",
@@ -2960,13 +2960,13 @@
    "centroid": {
     "L": [
      -0.32,
-     -51.9,
-     -65.51
+     -52.03,
+     -65.72
     ],
     "R": [
      0.32,
-     -51.9,
-     -65.51
+     -52.03,
+     -65.72
     ]
    },
    "category": "sez",
@@ -2980,7 +2980,7 @@
    "aliases": [],
    "type": "target",
    "file": "assets/brainstem/sez_posterior_intermediate_sulcus.glb",
-   "bytes": 3700,
+   "bytes": 3744,
    "colour": {
     "token": "bsSez",
     "light": "#278A36",
@@ -3001,14 +3001,14 @@
    "derivation": "The groove between the gracile and cuneate fasciculi on the back of the medulla, midway between the model's gracile and cuneate tubercles, from below the obex to the lower end of its medulla.",
    "centroid": {
     "L": [
-     -5.16,
-     -49.75,
-     -65.45
+     -5.17,
+     -49.77,
+     -65.5
     ],
     "R": [
-     5.16,
-     -49.75,
-     -65.45
+     5.17,
+     -49.77,
+     -65.5
     ]
    },
    "category": "sez",
@@ -3022,7 +3022,7 @@
    "aliases": [],
    "type": "target",
    "file": "assets/brainstem/sez_posterolateral_sulcus.glb",
-   "bytes": 3164,
+   "bytes": 3160,
    "colour": {
     "token": "bsSez",
     "light": "#278A36",
@@ -3043,14 +3043,14 @@
    "derivation": "The groove between the cuneate fasciculus and the spinal trigeminal tract, midway between the model's cuneate and trigeminal tubercles, from below the obex to the lower end of its medulla.",
    "centroid": {
     "L": [
-     -7.99,
-     -46.03,
-     -61.12
+     -8.01,
+     -45.99,
+     -61.0
     ],
     "R": [
-     7.99,
-     -46.03,
-     -61.12
+     8.01,
+     -45.99,
+     -61.0
     ]
    },
    "category": "sez",
@@ -3060,50 +3060,70 @@
   }
  ],
  "fit": {
-  "scale": 1.05,
-  "rotationDeg": 7.8,
-  "similarityMatchedShare": 0.42,
-  "similarityMedianMm": 1.07,
-  "warpedMatchedShare": 0.48,
-  "warpedMedianMm": 0.64,
-  "warpedP90Mm": 1.94,
-  "cstInsideShare": 0.994,
+  "scale": 1.039,
+  "rotationDeg": 8.0,
+  "similarityMatchedShare": 0.44,
+  "similarityMedianMm": 1.05,
+  "warpedMatchedShare": 0.5,
+  "warpedMedianMm": 0.61,
+  "warpedP90Mm": 1.86,
+  "cstInsideShare": 0.993,
   "cstLevels": [
    -55.0,
    -30.0
   ],
   "ventricleFluidShare": 0.856,
-  "aanInVentricleMaxShare": 0.043,
+  "aanInVentricleMaxShare": 0.031,
   "aanInVentricleWorst": "DR",
-  "ownWallWithin1mmShare": 0.505,
-  "farWallWithin1mmShare": 0.076,
-  "ownWallSignedMedianMm": -0.19,
-  "surfaceInFluidShare": 0.495,
-  "solidFluidShare": 0.069,
+  "ownWallWithin1mmShare": 0.493,
+  "farWallWithin1mmShare": 0.069,
+  "ownWallSignedMedianMm": -0.14,
+  "surfaceInFluidShare": 0.452,
+  "solidFluidShare": 0.068,
   "widths": [
-   {
-    "part": "midbrain",
-    "z": -14.0,
-    "modelMm": 32.5,
-    "templateMm": 36.2
-   },
    {
     "part": "pons",
     "z": -30.0,
-    "modelMm": 37.3,
-    "templateMm": 35.8
+    "yMm": -29.99,
+    "modelMm": 37.1,
+    "templateMm": 36.0
    },
    {
     "part": "pons",
     "z": -38.0,
-    "modelMm": 42.4,
+    "yMm": -30.83,
+    "modelMm": 41.5,
     "templateMm": 41.0
    },
    {
     "part": "medulla",
     "z": -55.0,
-    "modelMm": 20.4,
+    "yMm": -39.76,
+    "modelMm": 20.3,
     "templateMm": 17.0
+   }
+  ],
+  "drawnWidths": [
+   {
+    "part": "midbrain with the base of the peduncle",
+    "z": -12.0,
+    "yMm": -22.91,
+    "modelMm": 39.8,
+    "templateMm": 42.0
+   },
+   {
+    "part": "midbrain with the base of the peduncle",
+    "z": -14.0,
+    "yMm": -23.04,
+    "modelMm": 38.4,
+    "templateMm": 37.0
+   },
+   {
+    "part": "midbrain with the base of the peduncle",
+    "z": -16.0,
+    "yMm": -22.93,
+    "modelMm": 36.6,
+    "templateMm": 36.8
    }
   ],
   "tracts": {
@@ -3122,9 +3142,9 @@
       57.5
      ],
      "atBrainstemLevels": 553,
-     "insideShare": 0.978,
-     "outsideOver1mmShare": 0.002,
-     "outsideMaxMm": 1.5,
+     "insideShare": 0.975,
+     "outsideOver1mmShare": 0.005,
+     "outsideMaxMm": 1.6,
      "inVentricleShare": 0.002,
      "fluidShare": 0.0,
      "inOwnVolumeShare": 1.0,
@@ -3145,10 +3165,10 @@
       60.0
      ],
      "atBrainstemLevels": 525,
-     "insideShare": 0.962,
-     "outsideOver1mmShare": 0.01,
+     "insideShare": 0.943,
+     "outsideOver1mmShare": 0.013,
      "outsideMaxMm": 1.5,
-     "inVentricleShare": 0.04,
+     "inVentricleShare": 0.046,
      "fluidShare": 0.103,
      "inOwnVolumeShare": 1.0,
      "cornerReadShare": 0.671,
@@ -3169,11 +3189,11 @@
       56.9,
       59.4
      ],
-     "atBrainstemLevels": 867,
-     "insideShare": 0.923,
-     "outsideOver1mmShare": 0.042,
+     "atBrainstemLevels": 860,
+     "insideShare": 0.928,
+     "outsideOver1mmShare": 0.036,
      "outsideMaxMm": 2.5,
-     "inVentricleShare": 0.005,
+     "inVentricleShare": 0.006,
      "fluidShare": 0.024,
      "inOwnVolumeShare": 1.0,
      "cornerReadShare": 0.769,
@@ -3192,10 +3212,10 @@
       55.5,
       57.5
      ],
-     "atBrainstemLevels": 1155,
-     "insideShare": 0.946,
-     "outsideOver1mmShare": 0.033,
-     "outsideMaxMm": 2.5,
+     "atBrainstemLevels": 1147,
+     "insideShare": 0.947,
+     "outsideOver1mmShare": 0.025,
+     "outsideMaxMm": 2.7,
      "inVentricleShare": 0.0,
      "fluidShare": 0.0,
      "inOwnVolumeShare": 0.999,
@@ -3217,10 +3237,10 @@
       60.0,
       66.0
      ],
-     "atBrainstemLevels": 10127,
-     "insideShare": 0.911,
-     "outsideOver1mmShare": 0.037,
-     "outsideMaxMm": 4.2,
+     "atBrainstemLevels": 10080,
+     "insideShare": 0.896,
+     "outsideOver1mmShare": 0.036,
+     "outsideMaxMm": 4.3,
      "inVentricleShare": 0.001,
      "fluidShare": 0.019,
      "inOwnVolumeShare": 0.999,
@@ -3240,10 +3260,10 @@
       60.0,
       66.0
      ],
-     "atBrainstemLevels": 10344,
-     "insideShare": 0.852,
-     "outsideOver1mmShare": 0.06,
-     "outsideMaxMm": 4.2,
+     "atBrainstemLevels": 10305,
+     "insideShare": 0.818,
+     "outsideOver1mmShare": 0.076,
+     "outsideMaxMm": 4.8,
      "inVentricleShare": 0.0,
      "fluidShare": 0.13,
      "inOwnVolumeShare": 1.0,
@@ -3265,9 +3285,9 @@
       45.2,
       50.4
      ],
-     "atBrainstemLevels": 2543,
-     "insideShare": 0.764,
-     "outsideOver1mmShare": 0.057,
+     "atBrainstemLevels": 2537,
+     "insideShare": 0.75,
+     "outsideOver1mmShare": 0.072,
      "outsideMaxMm": 2.1,
      "inVentricleShare": 0.0,
      "fluidShare": 0.218,
@@ -3288,10 +3308,10 @@
       42.0,
       49.9
      ],
-     "atBrainstemLevels": 1622,
-     "insideShare": 0.592,
-     "outsideOver1mmShare": 0.193,
-     "outsideMaxMm": 2.7,
+     "atBrainstemLevels": 1620,
+     "insideShare": 0.582,
+     "outsideOver1mmShare": 0.223,
+     "outsideMaxMm": 2.9,
      "inVentricleShare": 0.0,
      "fluidShare": 0.469,
      "inOwnVolumeShare": 1.0,
