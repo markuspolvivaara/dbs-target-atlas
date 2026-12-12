@@ -3,6 +3,64 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Brainstem: the cerebral peduncles fitted with the brainstem (desktop, 2026-12-12)
+
+`brainstem_fit.py` fitted the six halves only. The midbrain's face buried under the crus (base of the peduncle) was
+pulled out to the template's lateral surface, and the unfitted crus then carried 5-9 mm into the ambient cistern: the
+midbrain with the crus measured 53.5 mm wide at z -14 where the template is about 37-38 mm; the crus edge lay +4.8 to
++8.7 mm outside the template's lateral surface (9 rows), and 34.8 % of the crus solid lay in fluid.
+
+- **The fix (`pipeline/brainstem_fit.py`):** the crus joins the fit's source points, and the buried midbrain face
+  (within `BURIED_MM` = 1.0 mm of the crus, or inside it) leaves them. After: 40.0 mm at z -14 (the trial also gave 40.0), crus
+  edge -3.0 to +1.4 mm from the template's surface (8 good rows; one row is a template artefact), crus solid in fluid
+  7.3 %. Fit scale 1.05 to 1.039, rotation 7.8 to 8.0 deg, matched 0.48 to 0.50, median 0.64 to 0.61 mm, p90 1.94 to
+  1.86 mm.
+- **The width rule (`wall_check`):** widths are read on one row from the section's segments (`section_segments`,
+  `row_width`), on the nearest row within 2 mm (`WIDTH_ROW_SEARCH_MM`) where the template has fluid on both sides;
+  otherwise the level fails. The six halves keep the pons and medulla levels; the midbrain level is replaced by the
+  drawn outline (six halves plus surface features, the crus among them) at z -12, -14 and -16 (`drawnWidths` in the
+  manifest, the same 0.8-1.25 bounds). After: 39.8/42.0, 38.4/37.0, 36.6/36.8 mm (model/template).
+- **Provisional:** the tract check counts the crus as part of the brainstem (`tract_surface`); without it
+  `bs_t_stt` R lay 5.5 mm outside the fitted brainstem (limit 5.0; before 4.2), with the crus 4.77 mm (the
+  orchestrator's choice, for the owner to confirm).
+- **Decided by the orchestrator, not the owner:** the line rule for widths (above), and replacing the six-halves
+  midbrain level by the drawn outline (the repaired six-halves midbrain is 24.8 mm against the template's 51.8, where
+  the buried face is now a few large flat triangles; the old check would fail on a sampling artefact).
+- **What changed in the files:** 58 changed GLBs recompressed under `public/assets/brainstem/` (14 AAN and tract GLBs
+  came out byte-identical and were left), both `bs-manifest.json` files, `bs-zones.json`, the Sources page figure for
+  the midbrain (`src/ui/brainstem-pages.ts`), and the schema (`drawnWidths`). Build checks 357/357.
+- **What moved:** crus median 2.5 / max 7.2 mm; the midbrain's buried face up to 6.7; the posterior cerebral artery up
+  to 4.9 where it rounds the peduncle; the perioculomotor and lateral mesencephalic sulcus zones 2.1-2.5 median; the
+  medial geniculate body median 0.84 / max 2.5; every other mesh 1.8 mm or less. Seven nerves (III, IV, V, VII, IX,
+  XI, XII) and five arteries (PCA, SCA, AICA, PICA, PComA) were redrawn.
+- **Figures shown that change:** the Sources page's widths sentence (now "midbrain with the base of the peduncle at
+  z -14 mm, 38.4 against 37.0 mm; pons 37.1 against 36.0 and 41.5 against 41.0; medulla 20.3 against 17.0"; the pons
+  and medulla figures also move with the rule: on the OLD meshes the line rule gives midbrain 33.2 for 32.5, pons 37.1
+  for 37.3 and 41.4 for 42.4, medulla 20.3 for 20.4) and its fit figures; the tract cards' inside shares (spinothalamic
+  R 0.852 to 0.818, farthest 4.2 to 4.8 mm); on the zone cards the lateral mesencephalic sulcus length 10.1 to 8.9 mm
+  and the oculomotor exit (6.9, -14.9, -19.5) to (5.9, -16.0, -19.1). The full list is in the job folder's REPORT.txt.
+  The label "midbrain with the base of the peduncle" is a draft for the owner.
+- **Left as it is** (logs in the job folder `.claude/fable-jobs-2026-12-07/reset/peduncle/`): the tracts section is
+  not touched. The medial geniculate body's medial edge is now 10.30 mm from the midline (10.49 before); `config.py`
+  holds 10.5 mm as that edge for the acoustic radiation's cut and the visible text says so; the radiation's medial end
+  stays 2.0 mm or more from the body, before and after. The posterior cerebral artery lies up to 1.9 mm inside the
+  crus where it rounds the peduncle (89 of 1887 vertices on a side; 107 of 1901 before the refit) and 0.7 mm inside the
+  midbrain at one place: older than this job, not fixed. The pons still overlaps the infracollicular zone (5 of 22
+  vertices per side, 8 before) and the olivary zone (5 of 1302, 7 of 1317 before). The anterolateral-sulcus zone still
+  reads exactly 1.00 mm in the surface check. At z -10 the crus is a lateral piece only (its old front tips are gone):
+  for the owner's eye. The macOS rendering was not checked.
+- **Tests:** `tests/unit/mesh-checks.test.ts`, "is as wide as the template’s midbrain as drawn, the crus with it, as
+  its manifest says" (new; the pons and medulla test now says three levels); `tests/unit/brainstem.test.ts` checks
+  `widths` (3) and `drawnWidths` (3).
+- **Baselines:** the MacBook must retake all ten brainstem pictures: `brainstem-arousal`, `brainstem-arteries`,
+  `brainstem-cn-nuclei`, `brainstem-overview`, `brainstem-sez-all`, `brainstem-sez-floor`, `brainstem-sez-medulla`,
+  `brainstem-sez-midbrain`, `brainstem-sez-pons`, `brainstem-tracts`.
+- **Runs:** tsc, lint (0 errors), vitest 687 in 44 files, build; browser tests 268 passed, 0 failed, 0 skipped (CI=1).
+- **"What changed":** this pull request adds pull request 84's entry (the owner's approved wording) and its `MERGED`
+  row. Its own entry goes in after the merge; a draft for the owner (brainstem, correction): "The bases of the
+  cerebral peduncles stood 5–9 mm out into the cisterns, making the midbrain about 54 mm wide; they are now fitted to
+  the template with the rest of the brainstem (40 mm at the same level)."
+
 ## Brainstem: the floor's safe entry zones lie on the floor (desktop, 2026-12-12)
 
 The suprafacial, infrafacial and median-sulcus zones of the brainstem's "safe entry zones" (the floor of the fourth
