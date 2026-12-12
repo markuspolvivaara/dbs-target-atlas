@@ -8,14 +8,14 @@
    "construction": "A vertical line 6 mm long on the front of the midbrain, 2 mm lateral to where the model's oculomotor nerve leaves it (both values illustrative) (an incision parallel and lateral to the nerve, medial to the corticospinal fibres of the crus).",
    "anchor": {
     "L": [
-     -8.58,
-     -15.38,
-     -19.41
+     -7.33,
+     -17.05,
+     -19.13
     ],
     "R": [
-     8.58,
-     -15.38,
-     -19.41
+     7.33,
+     -17.05,
+     -19.13
     ]
    }
   },
@@ -27,14 +27,14 @@
    "construction": "The groove on the side of the midbrain between the crus (in front) and the tegmentum (behind): the posterior edge of the model's crus on its lateral surface, from below the medial geniculate body down to the pons.",
    "anchor": {
     "L": [
-     -14.17,
-     -26.32,
-     -19.67
+     -11.38,
+     -26.23,
+     -19.88
     ],
     "R": [
-     14.17,
-     -26.32,
-     -19.67
+     11.38,
+     -26.23,
+     -19.88
     ]
    }
   },
@@ -47,13 +47,13 @@
    "anchor": {
     "L": [
      -2.8,
-     -36.51,
-     -6.63
+     -36.72,
+     -6.85
     ],
     "R": [
      2.8,
-     -36.51,
-     -6.63
+     -36.72,
+     -6.85
     ]
    }
   },
@@ -65,14 +65,14 @@
    "construction": "A transverse line midway between the lower edge of the model's inferior colliculus and its trochlear nerve where that runs furthest back (leaving the back of the midbrain), from the midline 5 mm to each side (the length is illustrative).",
    "anchor": {
     "L": [
-     -2.87,
-     -40.3,
-     -20.48
+     -2.86,
+     -40.19,
+     -20.57
     ],
     "R": [
-     2.87,
-     -40.3,
-     -20.48
+     2.86,
+     -40.19,
+     -20.57
     ]
    }
   },
@@ -84,14 +84,14 @@
    "construction": "A vertical line 4 mm long on the front of the pons, starting just below the pontomesencephalic sulcus (the top of the model's pons there), in the sagittal plane of the oculomotor nerve's exit.",
    "anchor": {
     "L": [
-     -6.89,
-     -11.88,
-     -27.09
+     -5.93,
+     -12.18,
+     -26.8
     ],
     "R": [
-     6.89,
-     -11.88,
-     -27.09
+     5.93,
+     -12.18,
+     -26.8
     ]
    }
   },
@@ -103,14 +103,14 @@
    "construction": "A vertical line on the anterolateral pons, 3.5 mm medial to where the model's trigeminal nerve enters it (illustrative), from that level halfway down towards the facial nerve's exit (between the nerve and the corticospinal fibres).",
    "anchor": {
     "L": [
-     -9.84,
-     -14.8,
-     -33.66
+     -9.54,
+     -14.59,
+     -33.64
     ],
     "R": [
-     9.84,
-     -14.8,
-     -33.66
+     9.54,
+     -14.59,
+     -33.64
     ]
    }
   },
@@ -123,13 +123,13 @@
    "anchor": {
     "L": [
      -1.18,
-     -39.0,
-     -33.35
+     -39.08,
+     -33.38
     ],
     "R": [
      1.2,
-     -39.02,
-     -33.35
+     -39.1,
+     -33.38
     ]
    }
   },
@@ -142,13 +142,13 @@
    "anchor": {
     "L": [
      -1.18,
-     -42.63,
+     -42.59,
      -44.91
     ],
     "R": [
      1.2,
-     -42.66,
-     -44.91
+     -42.62,
+     -44.9
     ]
    }
   },
@@ -161,13 +161,13 @@
    "anchor": {
     "L": [
      -0.4,
-     -37.58,
-     -30.47
+     -37.67,
+     -30.52
     ],
     "R": [
      0.4,
-     -37.58,
-     -30.47
+     -37.67,
+     -30.52
     ]
    }
   },
@@ -179,14 +179,14 @@
    "construction": "The groove in front of the olive along which the model's hypoglossal rootlets leave the medulla, drawn from the lowest rootlet down to the lower end of the model's medulla (where the first cervical rootlets begin).",
    "anchor": {
     "L": [
-     -5.68,
-     -41.59,
-     -66.3
+     -5.69,
+     -41.6,
+     -66.39
     ],
     "R": [
-     5.68,
-     -41.59,
-     -66.3
+     5.69,
+     -41.6,
+     -66.39
     ]
    }
   },
@@ -198,14 +198,14 @@
    "construction": "The surface of the medulla over the model's olive, between the preolivary sulcus in front and the postolivary sulcus behind.",
    "anchor": {
     "L": [
-     -10.35,
-     -38.32,
-     -54.56
+     -10.39,
+     -38.24,
+     -54.55
     ],
     "R": [
-     10.35,
-     -38.32,
-     -54.56
+     10.39,
+     -38.24,
+     -54.55
     ]
    }
   },
@@ -217,14 +217,14 @@
    "construction": "The groove behind the model's olive: its posterior edge on the surface of the medulla, from its upper to its lower end.",
    "anchor": {
     "L": [
-     -9.87,
-     -41.95,
-     -53.29
+     -9.73,
+     -41.94,
+     -53.69
     ],
     "R": [
-     9.87,
-     -41.95,
-     -53.29
+     9.73,
+     -41.94,
+     -53.69
     ]
    }
   },
@@ -236,14 +236,14 @@
    "construction": "The midline groove on the back of the medulla, from just below the obex (the lower tip of the model's fourth ventricle) to the lower end of its medulla.",
    "anchor": {
     "L": [
-     -0.39,
-     -51.62,
-     -65.78
+     -0.4,
+     -51.7,
+     -66.09
     ],
     "R": [
-     0.39,
-     -51.62,
-     -65.78
+     0.4,
+     -51.7,
+     -66.09
     ]
    }
   },
@@ -256,13 +256,13 @@
    "anchor": {
     "L": [
      -5.1,
-     -49.4,
-     -65.76
+     -49.41,
+     -65.86
     ],
     "R": [
      5.1,
-     -49.4,
-     -65.76
+     -49.41,
+     -65.86
     ]
    }
   },
@@ -274,64 +274,64 @@
    "construction": "The groove between the cuneate fasciculus and the spinal trigeminal tract, midway between the model's cuneate and trigeminal tubercles, from below the obex to the lower end of its medulla.",
    "anchor": {
     "L": [
-     -7.85,
-     -46.06,
-     -60.93
+     -7.86,
+     -46.01,
+     -60.82
     ],
     "R": [
-     7.85,
-     -46.06,
-     -60.93
+     7.86,
+     -46.01,
+     -60.82
     ]
    }
   }
  ],
  "measured": {
   "oculomotorExitL": [
-   -6.9,
-   -14.9,
-   -19.5
+   -5.9,
+   -16.0,
+   -19.1
   ],
   "oculomotorExitR": [
-   6.9,
-   -14.9,
-   -19.5
+   5.9,
+   -16.0,
+   -19.1
   ],
-  "lmsLengthL": 10.1,
-  "lmsLengthR": 10.1,
+  "lmsLengthL": 8.9,
+  "lmsLengthR": 8.9,
   "trochlearExitL": [
-   -5.2,
-   -37.2,
+   -5.1,
+   -37.3,
    -25.3
   ],
   "trochlearExitR": [
-   5.2,
-   -37.2,
+   5.1,
+   -37.3,
    -25.3
   ],
-  "pontomesencephalicSulcusZL": -24.4,
-  "pontomesencephalicSulcusZR": -24.4,
+  "pontomesencephalicSulcusZL": -24.1,
+  "pontomesencephalicSulcusZR": -24.1,
   "trigeminalEntryL": [
-   -12.6,
-   -16.0,
+   -12.3,
+   -15.8,
    -29.7
   ],
   "facialExitL": [
-   -13.4,
-   -35.3,
+   -13.3,
+   -35.1,
    -45.5
   ],
   "trigeminalEntryR": [
-   12.6,
-   -16.0,
+   12.3,
+   -15.8,
    -29.7
   ],
   "facialExitR": [
-   13.4,
-   -35.3,
+   13.3,
+   -35.1,
    -45.5
   ],
-  "floorLengthMm": 37.9,
+  "floorLengthMm": 37.7,
   "facialColliculus": {
    "rostralMarginZ": -37.4,
    "caudalMarginZ": -42.3
@@ -342,19 +342,19 @@
   "hypoglossalTrigoneTopZR": -48.3,
   "hypoglossalRootletsL": 6,
   "hypoglossalRootletsR": 6,
-  "obexZ": -58.8,
-  "aqueductOpeningZ": -20.9
+  "obexZ": -58.7,
+  "aqueductOpeningZ": -21.0
  },
  "surfaceCheck": {
   "sez_perioculomotor": {
    "vertices": 60,
    "offSurfaceShare": 0.0,
-   "offSurfaceMaxMm": 0.43
+   "offSurfaceMaxMm": 0.44
   },
   "sez_lateral_mesencephalic_sulcus": {
-   "vertices": 116,
+   "vertices": 96,
    "offSurfaceShare": 0.0,
-   "offSurfaceMaxMm": 0.43
+   "offSurfaceMaxMm": 0.56
   },
   "sez_supracollicular": {
    "vertices": 44,
@@ -364,28 +364,28 @@
   "sez_infracollicular": {
    "vertices": 44,
    "offSurfaceShare": 0.0,
-   "offSurfaceMaxMm": 0.93
+   "offSurfaceMaxMm": 0.91
   },
   "sez_supratrigeminal": {
    "vertices": 40,
    "offSurfaceShare": 0.0,
-   "offSurfaceMaxMm": 0.41
+   "offSurfaceMaxMm": 0.37
   },
   "sez_peritrigeminal": {
    "vertices": 76,
    "offSurfaceShare": 0.0,
-   "offSurfaceMaxMm": 0.41
+   "offSurfaceMaxMm": 0.44
   },
   "sez_suprafacial": {
-   "vertices": 700,
+   "vertices": 692,
    "offSurfaceShare": 0.0,
-   "offSurfaceMaxMm": 0.71,
+   "offSurfaceMaxMm": 0.72,
    "farFromFloorShare": 0.0,
-   "farFromFloorMaxMm": 1.54,
+   "farFromFloorMaxMm": 1.53,
    "facingForwardShare": 0.0
   },
   "sez_infrafacial": {
-   "vertices": 256,
+   "vertices": 255,
    "offSurfaceShare": 0.0,
    "offSurfaceMaxMm": 0.5,
    "farFromFloorShare": 0.0,
@@ -393,11 +393,11 @@
    "facingForwardShare": 0.0
   },
   "sez_median_sulcus": {
-   "vertices": 512,
+   "vertices": 504,
    "offSurfaceShare": 0.0,
-   "offSurfaceMaxMm": 0.53,
+   "offSurfaceMaxMm": 0.54,
    "farFromFloorShare": 0.0,
-   "farFromFloorMaxMm": 1.83,
+   "farFromFloorMaxMm": 1.71,
    "facingForwardShare": 0.0
   },
   "sez_anterolateral_sulcus": {
@@ -406,24 +406,24 @@
    "offSurfaceMaxMm": 1.0
   },
   "sez_olivary": {
-   "vertices": 2634,
+   "vertices": 2604,
    "offSurfaceShare": 0.0,
    "offSurfaceMaxMm": 0.5
   },
   "sez_postolivary_sulcus": {
-   "vertices": 124,
+   "vertices": 132,
    "offSurfaceShare": 0.0,
-   "offSurfaceMaxMm": 0.86
+   "offSurfaceMaxMm": 0.84
   },
   "sez_posterior_median_sulcus": {
-   "vertices": 104,
+   "vertices": 116,
    "offSurfaceShare": 0.0,
-   "offSurfaceMaxMm": 0.42
+   "offSurfaceMaxMm": 0.47
   },
   "sez_posterior_intermediate_sulcus": {
-   "vertices": 112,
+   "vertices": 120,
    "offSurfaceShare": 0.0,
-   "offSurfaceMaxMm": 0.52
+   "offSurfaceMaxMm": 0.54
   },
   "sez_posterolateral_sulcus": {
    "vertices": 36,

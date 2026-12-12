@@ -37,6 +37,8 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-12', section: 'brainstem', kind: 'correction', prs: [84],
+    text: 'In the brainstem’s safe entry zones, the suprafacial, infrafacial and median-sulcus zones of the floor of the fourth ventricle had pieces on the front of the pons; they now lie only on the floor.' },
   { date: '2026-12-12', section: 'skullbase', kind: 'correction', prs: [83],
     text: 'In the tumour views, hiding, selecting or fading a displaced structure from the side panel acted on its moved half only when both sides were shown; it now acts on the whole structure.' },
   { date: '2026-12-12', section: 'skullbase-v1', kind: 'correction', prs: [83],

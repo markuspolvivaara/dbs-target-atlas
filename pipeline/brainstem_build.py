@@ -703,6 +703,14 @@ def line_node(side: str, lines: list[np.ndarray], held: int) -> dict:
             "extras": {"streamlines": len(lines), "sourceStreamlines": held}}
 
 
+def tract_surface(parts: dict[str, tuple[np.ndarray, np.ndarray]], crus: dict[str, tuple[np.ndarray, np.ndarray]]) -> Surface:
+    """The brainstem the HCP-YA tracts are measured against (tract_fit): the six halves and, PROVISIONALLY (December
+    2026, for the owner to confirm), the crus, which is drawn as part of the brainstem. Once the crus was fitted, the
+    midbrain's face under it moved in and the spinothalamic tract's top (right) lay 5.5 mm outside the six halves
+    alone (limit 5.0), 4.8 mm outside them with the crus. To go back: return Surface(parts)."""
+    return Surface({**parts, **crus})
+
+
 def hcp_tracts(surf: Surface, csf_meshes: dict[str, tuple[np.ndarray, np.ndarray]]) -> tuple[list[dict], dict]:
     """The four tracts of the HCP-YA atlas: each side's streamlines (written to the build folder as line segments),
     their manifest entries, and how each side sits on this template (tract_fit)."""
@@ -885,7 +893,11 @@ def tracts_only() -> int:
         for suf in (".l", ".r"):
             v, t = fitted(base + suf)
             parts[base + suf] = (v, orient(v, t))
-    tract_items, tract_report = hcp_tracts(Surface(parts), {b: fitted(b) for b in CSF})
+    crus = {}
+    for suf in (".l", ".r"):
+        v, t = fitted("Base of peduncle" + suf)
+        crus["Base of peduncle" + suf] = (v, orient(v, t))
+    tract_items, tract_report = hcp_tracts(tract_surface(parts, crus), {b: fitted(b) for b in CSF})
     p = GEN / "bs-manifest.json"
     m = json.loads(p.read_text())
     rest = [it for it in m["structures"] if it["dataset"] != "hcp842"]
@@ -979,7 +991,8 @@ def main() -> int:
     for args, kw in aan_structures():
         add(*args, **kw)
     # four tracts of the HCP-YA tractography atlas
-    tract_items, tract_report = hcp_tracts(surf, {b: (fitted_meshes[b], np.array(ex["meshes"][b]["tris"])) for b in CSF})
+    crus = {"Base of peduncle" + suf: mesh_of("Base of peduncle" + suf) for suf in (".l", ".r")}
+    tract_items, tract_report = hcp_tracts(tract_surface(parts, crus), {b: (fitted_meshes[b], np.array(ex["meshes"][b]["tris"])) for b in CSF})
     items += tract_items
 
     # nerves and arteries: tubes around the fitted centre lines, kept near the brainstem
@@ -1065,7 +1078,8 @@ def main() -> int:
     zones, measured, zone_check = safe_entry_zones(ex, F, surf, fitted_meshes, nerve_exits, add)
     report = dict(F.report)
     report.update(tract_check(surf))
-    report.update(wall_check(surf, (fitted_meshes["Fourth ventricle"], orient(fitted_meshes["Fourth ventricle"], np.array(ex["meshes"]["Fourth ventricle"]["tris"])))))
+    drawn = list(parts.values()) + [(fitted_meshes[b + suf], np.array(ex["meshes"][b + suf]["tris"])) for b in FEATURES for suf in (".l", ".r")]
+    report.update(wall_check(surf, (fitted_meshes["Fourth ventricle"], orient(fitted_meshes["Fourth ventricle"], np.array(ex["meshes"]["Fourth ventricle"]["tris"]))), drawn))
     report["tracts"] = tract_report
 
     # definitions (Z-Anatomy's Wikipedia texts) for the structures shown
@@ -1122,8 +1136,14 @@ def tract_check(surf: Surface) -> dict:
 
 # ---------------------------------------------------------------- which wall the fitted surface lies on
 WALL_REACH_MM, WALL_STEP_MM = 5.0, 0.25
-# MNI z of four cross-sections: the midbrain through the cerebral peduncles, the pons twice, the open medulla
-WIDTH_LEVELS = (("midbrain", -14.0), ("pons", -30.0), ("pons", -38.0), ("medulla", -55.0))
+# MNI z of the six halves' cross-sections: the pons twice, the open medulla. (The midbrain at z -14 was one of them
+# until December 2026; once the crus was fitted, the six halves no longer hold the midbrain's outline there, and the
+# drawn outline below replaces it.)
+WIDTH_LEVELS = (("pons", -30.0), ("pons", -38.0), ("medulla", -55.0))
+# the midbrain through the cerebral peduncles as drawn (the six halves with the surface features: the crus, which the
+# six halves cannot see; it was 51-54 mm wide here, against the template's 38-43, before the crus was fitted)
+DRAWN_WIDTH_LEVELS = (("midbrain with the base of the peduncle", -12.0), ("midbrain with the base of the peduncle", -14.0),
+                      ("midbrain with the base of the peduncle", -16.0))
 
 
 def template_t2():
@@ -1143,15 +1163,80 @@ def template_t2():
     return t2
 
 
-def wall_check(surf: Surface, ventricle: tuple[np.ndarray, np.ndarray]) -> dict:
+WIDTH_ROW_SEARCH_MM = (0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.0, -2.0)   # rows tried, nearest the section's middle first
+
+
+def section_segments(V: np.ndarray, T: np.ndarray, z: float) -> np.ndarray:
+    """A surface's section at MNI z as segments (n, 2, 3): where each triangle that crosses the plane meets it, from
+    one crossing edge to the other."""
+    tv = V[T]
+    ends, cross = [], []
+    for a, b in ((0, 1), (1, 2), (2, 0)):
+        pa, pb = tv[:, a], tv[:, b]
+        cr = (pa[:, 2] - z) * (pb[:, 2] - z) < 0
+        w = np.where(cr, (z - pa[:, 2]) / np.where(cr, pb[:, 2] - pa[:, 2], 1.0), 0.0)
+        ends.append(pa + w[:, None] * (pb - pa))
+        cross.append(cr)
+    E, C = np.stack(ends, 1), np.stack(cross, 1)
+    two = C.sum(1) == 2
+    E, C = E[two], C[two]
+    first = np.argmax(C, 1)
+    second = 2 - np.argmax(C[:, ::-1], 1)
+    r = np.arange(len(E))
+    return np.stack([E[r, first], E[r, second]], 1)
+
+
+def row_width(seg: np.ndarray, y: float) -> float:
+    """The width (mm, along x) of a section across the line y: from the segments that cross it (true intersections,
+    interpolated between each segment's two ends). Until December 2026 the width was read from the section's points
+    within 0.6 mm of the line, which a coarse face (few, long segments) can leave empty: 0.1 mm for the refitted
+    midbrain at z -14."""
+    ya, yb = seg[:, 0, 1], seg[:, 1, 1]
+    cr = ((ya - y) * (yb - y) <= 0) & (ya != yb)
+    x = seg[cr, 0, 0] + (y - ya[cr]) / (yb[cr] - ya[cr]) * (seg[cr, 1, 0] - seg[cr, 0, 0])
+    return float(x.max() - x.min()) if len(x) else 0.0
+
+
+def template_width(t2, cy: float, z: float) -> float | None:
+    """The template's tissue across the line (y = cy, z): from the midline out to the first fluid on each side. None
+    unless the midline is tissue and fluid is found on both sides within x -40..40 (a line through the tissue that
+    joins the brainstem to the temporal lobe has no width to compare)."""
+    from brainstem_fit import FLUID_LEVEL
+    xs = np.arange(-40.0, 40.01, 0.25)
+    tis = t2(np.stack([xs, np.full_like(xs, cy), np.full_like(xs, z)], 1)) < FLUID_LEVEL
+    c = len(xs) // 2
+    a = b = c
+    while a > 0 and tis[a - 1]:
+        a -= 1
+    while b < len(xs) - 1 and tis[b + 1]:
+        b += 1
+    return round(float(xs[b] - xs[a]), 1) if tis[c] and a > 0 and b < len(xs) - 1 else None
+
+
+def width_at(V: np.ndarray, T: np.ndarray, t2, part: str, z: float) -> dict:
+    """The model's width against the template tissue's at MNI z, on one row: the line through the section's middle in
+    y, or, where the template has no fluid on both sides there, the nearest row within 2 mm that has (both measured on
+    that row). templateMm None: no such row (validate() fails it)."""
+    seg = section_segments(V, T, z)
+    ys = seg[:, :, 1]
+    cy = (ys.min() + ys.max()) / 2
+    for off in WIDTH_ROW_SEARCH_MM:
+        tm = template_width(t2, cy + off, z)
+        if tm is not None:
+            return {"part": part, "z": z, "yMm": round(float(cy + off), 2), "modelMm": round(row_width(seg, cy + off), 1), "templateMm": tm}
+    return {"part": part, "z": z, "yMm": round(float(cy), 2), "modelMm": round(row_width(seg, cy), 1), "templateMm": None}
+
+
+def wall_check(surf: Surface, ventricle: tuple[np.ndarray, np.ndarray], drawn: list[tuple[np.ndarray, np.ndarray]]) -> dict:
     """A two-sided check of the fit against the T2 template itself, not against the fit's own target. Along the
     outward normal of every vertex of the fitted outer surface: the nearest place where the template goes from tissue
     to fluid (the brainstem's own surface) and the nearest where it goes from fluid to tissue (the far wall of the
     cistern: the clivus, the cerebellum, the temporal lobe). A surface fitted to the wrong wall lies on the second
     and millimetres outside the first, which a one-sided check (the tract inside the model) cannot see. Also: the
-    share of the fitted solid that is fluid on the template, the model's width against the template tissue's at
-    four levels, how much of the model's fourth ventricle is fluid on the template, and how much of any arousal
-    network nucleus (AAN 2.0: MNI-native labels, placed independently of the fit) falls inside that ventricle."""
+    share of the fitted solid that is fluid on the template, the six halves' width against the template tissue's at
+    WIDTH_LEVELS, and of the outline as drawn (`drawn`: the six halves and the surface features, the crus among them)
+    at DRAWN_WIDTH_LEVELS, how much of the model's fourth ventricle is fluid on the template, and how much of any
+    arousal network nucleus (AAN 2.0: MNI-native labels, placed independently of the fit) falls inside that ventricle."""
     from brainstem_fit import FLUID_LEVEL
     t2 = template_t2()
 
@@ -1173,30 +1258,13 @@ def wall_check(surf: Surface, ventricle: tuple[np.ndarray, np.ndarray]) -> dict:
     cells = np.argwhere(mask)
     solid = mlo + mstep * cells
     solid = solid[solid[:, 2] > -70]
-    widths = []
-    for part, z in WIDTH_LEVELS:
-        # the fitted surface's section at this level: where its triangles' edges cross the plane
-        tv = surf.V[surf.T]
-        pts = []
-        for a, b in ((0, 1), (1, 2), (2, 0)):
-            pa, pb = tv[:, a], tv[:, b]
-            cr = (pa[:, 2] - z) * (pb[:, 2] - z) < 0
-            w = (z - pa[cr, 2]) / (pb[cr, 2] - pa[cr, 2])
-            pts.append(pa[cr] + w[:, None] * (pb[cr] - pa[cr]))
-        P = np.vstack(pts)
-        cy = (P[:, 1].min() + P[:, 1].max()) / 2
-        near = P[np.abs(P[:, 1] - cy) < 0.6]
-        model = float(near[:, 0].max() - near[:, 0].min())
-        # the template's tissue across the same line: from the midline out to the first fluid on each side
-        xs = np.arange(-40.0, 40.01, 0.25)
-        tis = t2(np.stack([xs, np.full_like(xs, cy), np.full_like(xs, z)], 1)) < FLUID_LEVEL
-        c = len(xs) // 2
-        a = b = c
-        while a > 0 and tis[a - 1]:
-            a -= 1
-        while b < len(xs) - 1 and tis[b + 1]:
-            b += 1
-        widths.append({"part": part, "z": z, "modelMm": round(model, 1), "templateMm": round(float(xs[b] - xs[a]), 1) if tis[c] else None})
+    def widths_of(V: np.ndarray, T: np.ndarray, levels) -> list[dict]:
+        return [width_at(V, T, t2, part, z) for part, z in levels]
+    widths = widths_of(surf.V, surf.T, WIDTH_LEVELS)
+    dv, dt, off = [], [], 0
+    for v, t in drawn:
+        dv.append(v); dt.append(t + off); off += len(v)
+    drawn_widths = widths_of(np.vstack(dv), np.vstack(dt), DRAWN_WIDTH_LEVELS)
     vent = Surface({"Fourth ventricle": ventricle})
     vmask, vlo, vstep = vent._solid_mask()
     vent._solid = (vmask, vlo, vstep)
@@ -1210,6 +1278,7 @@ def wall_check(surf: Surface, ventricle: tuple[np.ndarray, np.ndarray]) -> dict:
         "surfaceInFluidShare": round(float((t2(V) >= FLUID_LEVEL).mean()), 3),
         "solidFluidShare": round(float((t2(solid) >= FLUID_LEVEL).mean()), 3),
         "widths": widths,
+        "drawnWidths": drawn_widths,
     }
 
 
@@ -1543,9 +1612,16 @@ def validate() -> int:
     check(fit.get("aanInVentricleMaxShare", 1) <= 0.15,
           f"arousal nucleus inside the model's fourth ventricle: {fit.get('aanInVentricleWorst')} {fit.get('aanInVentricleMaxShare')}")
     for w in fit.get("widths", []):
-        if w["templateMm"]:
-            check(0.8 <= w["modelMm"] / w["templateMm"] <= 1.25, f"{w['part']} at z {w['z']}: model {w['modelMm']} mm wide, template tissue {w['templateMm']} mm")
-    check(len(fit.get("widths", [])) == len(WIDTH_LEVELS), "the widths at four levels")
+        check(w["templateMm"] is not None and 0.8 <= w["modelMm"] / w["templateMm"] <= 1.25,
+              f"{w['part']} at z {w['z']}: model {w['modelMm']} mm wide, template tissue {w['templateMm']} mm"
+              + ("" if w["templateMm"] is not None else " (template has no fluid here, within 2 mm of the section's middle)"))
+    check(len(fit.get("widths", [])) == len(WIDTH_LEVELS), f"the widths at {len(WIDTH_LEVELS)} levels")
+    # the outline as drawn, the crus with it (the six halves' widths above cannot see it), by the same bounds
+    for w in fit.get("drawnWidths", []):
+        check(w["templateMm"] is not None and 0.8 <= w["modelMm"] / w["templateMm"] <= 1.25,
+              f"{w['part']} (as drawn) at z {w['z']}: model {w['modelMm']} mm wide, template tissue {w['templateMm']} mm"
+              + ("" if w["templateMm"] is not None else " (template has no fluid here, within 2 mm of the section's middle)"))
+    check(len(fit.get("drawnWidths", [])) == len(DRAWN_WIDTH_LEVELS), "the drawn outline's widths at three levels")
     check(0.85 < fit["scale"] < 1.2, f"fit scale {fit['scale']}")
     check(len(z["zones"]) >= 14, f"{len(z['zones'])} zones")
     for zz in z["zones"]:

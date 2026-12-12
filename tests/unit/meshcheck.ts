@@ -215,21 +215,31 @@ export function across(S: { P: Float64Array; N: Float64Array }, f: (x: number, y
 }
 
 /**
- * A surface's width across x at height z, as the brainstem build measures it (pipeline/brainstem_build.py, WIDTH_LEVELS):
- * where its triangles' edges cross the plane, the points within 0.6 mm of the middle of their front-to-back extent.
+ * A surface's width across x at height z, as the brainstem build measures it (pipeline/brainstem_build.py, width_at /
+ * row_width): the section's segments (each triangle that crosses the plane, from one crossing edge to the other), and
+ * where they cross the line y (default: the middle of the section's front-to-back extent), the extreme x. The build
+ * may move the row up to 2 mm (to where the template has fluid on both sides) and records it as yMm.
  */
-export function widthAt(S: { P: Float64Array; T: Uint32Array }, z: number): number {
-  const xs: number[] = [], ys: number[] = [];
+export function widthAt(S: { P: Float64Array; T: Uint32Array }, z: number, y?: number): number {
+  const segs: number[][] = [];
   for (let t = 0; t < S.T.length; t += 3) {
+    const ends: number[][] = [];
     for (const [a, b] of [[S.T[t], S.T[t + 1]], [S.T[t + 1], S.T[t + 2]], [S.T[t + 2], S.T[t]]]) {
       const za = S.P[3 * a + 2], zb = S.P[3 * b + 2];
       if ((za - z) * (zb - z) >= 0) continue;
       const w = (z - za) / (zb - za);
-      xs.push(S.P[3 * a] + w * (S.P[3 * b] - S.P[3 * a]));
-      ys.push(S.P[3 * a + 1] + w * (S.P[3 * b + 1] - S.P[3 * a + 1]));
+      ends.push([S.P[3 * a] + w * (S.P[3 * b] - S.P[3 * a]), S.P[3 * a + 1] + w * (S.P[3 * b + 1] - S.P[3 * a + 1])]);
     }
+    if (ends.length === 2) segs.push([...ends[0], ...ends[1]]);
   }
-  const cy = (ys.reduce((a, v) => Math.min(a, v), Infinity) + ys.reduce((a, v) => Math.max(a, v), -Infinity)) / 2;
-  const near = xs.filter((_, i) => Math.abs(ys[i] - cy) < 0.6);
-  return near.reduce((a, v) => Math.max(a, v), -Infinity) - near.reduce((a, v) => Math.min(a, v), Infinity);
+  let lo = Infinity, hi = -Infinity;
+  for (const g of segs) { lo = Math.min(lo, g[1], g[3]); hi = Math.max(hi, g[1], g[3]); }
+  const cy = y ?? (lo + hi) / 2;
+  let xmin = Infinity, xmax = -Infinity;
+  for (const [xa, ya, xb, yb] of segs) {
+    if ((ya - cy) * (yb - cy) > 0 || ya === yb) continue;
+    const x = xa + ((cy - ya) / (yb - ya)) * (xb - xa);
+    xmin = Math.min(xmin, x); xmax = Math.max(xmax, x);
+  }
+  return xmax - xmin;
 }
