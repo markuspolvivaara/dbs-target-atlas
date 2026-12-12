@@ -3,6 +3,33 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Skull base: the side panel acts on a displaced structure whole (desktop, 2026-12-12)
+
+The follow-up named in the legend section below. In a tumour view a displaced structure is a moved copy (the right
+half) drawn beside its original (the left half). With Side = Both, the side panel's controls acted on the copy only:
+its eye, "Hide all" / "Show all", a branch group's eye, the selection's glow and outline, and the selected
+structure's "Show only this" and opacity slider. Tried in the browser on the default model's Koos IV and petroclival
+views and on v1's Koos IV: real in all three. It concerns the arteries and nerves listed in the panel (default Koos
+IV: VII, V, AICA, SCA; petroclival: PICA; v1 Koos IV: AICA, PICA, VII, IX, X, XI). The tumour views open with Side =
+Right, so it showed only after switching to Both.
+
+- **The fix:** the panel's hide and show controls use `withParts` (`src/ui/skullbase-atlas.ts`); a plan may name
+  structures drawn as one (`together` in `ScenePlan`, `src/viewer/scene.ts`, set by `skullPlan` for each copy and its
+  part; no other section sets it); `Viewer.restyle` lights and outlines the selection with its partners, and
+  `Viewer.together(id)` gives them to the structure bar (`src/ui/structurebar.ts`) for "Show only this" and the
+  opacity. A link's `sop` now carries both ids. Nothing drawn by default changes (default pictures byte-identical).
+- **Left as it is:** clicking the left half in 3D selects the part's own id and shows its own card; a link made
+  before the fix with only the copy hidden still draws the left half.
+- **Tests:** `tests/unit/skullbase.test.ts`, "a part and its moved copy are selected as one"; `tests/e2e/audit-fixes.spec.ts`,
+  "skull base tumour views: the panel hides, shows and selects a displaced structure whole, both halves" (fails on
+  the build before the fix: "koos_iv: its eye hides — left: true").
+- **Baselines:** none change.
+- **Runs:** tsc, lint (0 errors), vitest 686, build; browser tests 268 (CI=1).
+- **"What changed":** this pull request adds pull request 81's two entries (the owner's approved wording; v1's
+  example with its own numbers) and its `MERGED` row. Its own entry goes in after the merge; a draft for the owner
+  (skull base, correction; the same for v1): "In the tumour views, hiding, selecting or fading a displaced structure
+  from the side panel acted on its moved half only when both sides were shown; it now acts on the whole structure."
+
 ## Skull base: the tumour views' legends count each structure once; sources for the flow table (desktop, 2026-12-08)
 
 A "maybe fault" of the retake check of 7 December: in the tumour views the legend counted a displaced structure
