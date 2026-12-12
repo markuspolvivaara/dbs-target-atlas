@@ -3,6 +3,25 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Brainstem: the posterior cerebral artery round the crus (desktop, 2026-12-12)
+After the peduncle refit (PR 85) the brainstem view's PCA lay up to 1.7 mm inside the crus (build field 1.75/1.70 mm,
+exact 1.65; 101-102 of 1892 tube vertices per side) and 0.5 mm in the midbrain at a branch end.
+- **The fix (`pipeline/brainstem_build.py`):** `SolidField` (six halves + crus, 0.25 mm signed distance), `route_runs` /
+  `lift_clear` for `ROUTED_ARTERIES` (the PCA only): the skull base's clearance (vessel_route.PATH_MM, tube 0.3 mm off)
+  with its net's Gaussian moves (NET_SIGMA_MM, NET_STEP_MM), cap `LIFT_CAP_MM` 3.0, each run's start held. Largest
+  centre-line move 2.1 mm (P2 just behind the PComA junction), trunk 1.6 mm round the crus. Router.clear was tried and
+  rejected: kinked (21 deg/mm median vs the model's 4).
+- **The check:** `fit.arteriesInSolids` in the manifest; `validate()` PCA <= 0.1 mm (`ARTERY_IN_MM`), others <= 1.25
+  (`ARTERY_IN_OTHER_MM`); fails without the fix (1.75/1.70). vitest: mesh-checks "the arteries run outside the brainstem"
+  (exact depth, new `insideMask` in tests/unit/glb.ts) and brainstem.test.ts.
+- **Left:** basilar 0.69, vertebrals 0.71, SCA 0.77, AICA 1.06 mm into the pons (older; moving them would move origins on
+  the basilar: a decision). The acoustic radiation's 10.5 mm MGB edge is hand-set in config.py (build now 10.3).
+  The PCA card's wording is unchanged (draft in the job's REPORT.txt).
+- **Baselines:** brainstem-arteries (and possibly sez_midbrain/pons/medulla, which show arteries as context).
+- **Runs:** build checks 371/371; tsc, lint 0 errors, vitest 688 passed in 44 files, build, Playwright (CI=1) 268 passed, 0 failed, 0 skipped.
+- **"What changed":** PR 85's entry and `MERGED` row are in this branch; this branch's own entry (draft in the job's REPORT.txt) is owed after it merges.
+- **MacBook:** retake `brainstem-arteries`; check `brainstem-sez-midbrain`, `-pons`, `-medulla` (already on PR 85's retake list).
+
 ## Brainstem: the cerebral peduncles fitted with the brainstem (desktop, 2026-12-12)
 
 `brainstem_fit.py` fitted the six halves only. The midbrain's face buried under the crus (base of the peduncle) was
