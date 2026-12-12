@@ -2234,7 +2234,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_a_posterior_cerebral_artery.glb",
-   "bytes": 31540,
+   "bytes": 31876,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -2255,14 +2255,14 @@
    "derivation": "Tube around the Z-Anatomy artery's centre line (radius as the model draws it), fitted into MNI space with the brainstem and kept to its course within 12 mm of the brainstem: approximate, and arteries vary between people.",
    "centroid": {
     "L": [
-     -14.11,
-     -31.28,
-     -15.09
+     -14.22,
+     -30.94,
+     -15.3
     ],
     "R": [
-     14.11,
-     -31.28,
-     -15.09
+     14.23,
+     -30.94,
+     -15.3
     ]
    },
    "category": "artery",
@@ -3319,7 +3319,113 @@
      "belowGridShare": 0.0
     }
    }
-  }
+  },
+  "arteriesInSolids": [
+   {
+    "artery": "Basilar artery",
+    "side": "R",
+    "routed": false,
+    "vertices": 162,
+    "inside": 17,
+    "deepestMm": 0.69
+   },
+   {
+    "artery": "Vertebral artery",
+    "side": "L",
+    "routed": false,
+    "vertices": 234,
+    "inside": 19,
+    "deepestMm": 0.68
+   },
+   {
+    "artery": "Vertebral artery",
+    "side": "R",
+    "routed": false,
+    "vertices": 234,
+    "inside": 21,
+    "deepestMm": 0.71
+   },
+   {
+    "artery": "Posterior cerebral artery",
+    "side": "L",
+    "routed": true,
+    "vertices": 1918,
+    "inside": 0,
+    "deepestMm": -0.37
+   },
+   {
+    "artery": "Posterior cerebral artery",
+    "side": "R",
+    "routed": true,
+    "vertices": 1918,
+    "inside": 0,
+    "deepestMm": -0.33
+   },
+   {
+    "artery": "Superior cerebellar artery",
+    "side": "L",
+    "routed": false,
+    "vertices": 704,
+    "inside": 58,
+    "deepestMm": 0.77
+   },
+   {
+    "artery": "Superior cerebellar artery",
+    "side": "R",
+    "routed": false,
+    "vertices": 704,
+    "inside": 57,
+    "deepestMm": 0.77
+   },
+   {
+    "artery": "Anterior inferior cerebellar artery",
+    "side": "L",
+    "routed": false,
+    "vertices": 530,
+    "inside": 60,
+    "deepestMm": 1.06
+   },
+   {
+    "artery": "Anterior inferior cerebellar artery",
+    "side": "R",
+    "routed": false,
+    "vertices": 530,
+    "inside": 63,
+    "deepestMm": 1.06
+   },
+   {
+    "artery": "Posterior inferior cerebellar artery",
+    "side": "L",
+    "routed": false,
+    "vertices": 498,
+    "inside": 0,
+    "deepestMm": -0.4
+   },
+   {
+    "artery": "Posterior inferior cerebellar artery",
+    "side": "R",
+    "routed": false,
+    "vertices": 498,
+    "inside": 0,
+    "deepestMm": -0.34
+   },
+   {
+    "artery": "Posterior communicating artery",
+    "side": "L",
+    "routed": false,
+    "vertices": 86,
+    "inside": 0,
+    "deepestMm": -0.96
+   },
+   {
+    "artery": "Posterior communicating artery",
+    "side": "R",
+    "routed": false,
+    "vertices": 86,
+    "inside": 0,
+    "deepestMm": -0.94
+   }
+  ]
  },
  "datasets": {
   "zanatomy": {

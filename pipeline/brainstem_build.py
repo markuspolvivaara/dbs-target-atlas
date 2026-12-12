@@ -56,6 +56,7 @@ from brainstem_fit import EXPORT, PARTS, Fitted, vertex_normals  # noqa: E402
 from build import isosurface, resample  # noqa: E402
 from glb import LINES, TRIANGLES, write_glb  # noqa: E402
 from skullbase_build import TUBE_MIN_RADIUS_MM, definition, mesh_split, tube  # noqa: E402
+import vessel_route as VR  # noqa: E402
 
 REPO = ROOT.parent
 KIND = "brainstem"
@@ -174,6 +175,18 @@ ARTERIES = ["Basilar artery", "Vertebral artery", "Posterior cerebral artery", "
             "Anterior inferior cerebellar artery", "Posterior inferior cerebellar artery", "Posterior communicating artery"]
 NERVE_REACH_MM = 20.0     # nerves are kept to this far outside the brainstem (their cisternal course)
 ARTERY_REACH_MM = 12.0    # arteries: their course next to the brainstem
+ROUTED_ARTERIES = ("Posterior cerebral artery",)   # moved out of the brainstem's solids where they run into them
+                          # (route_runs: the skull base's clearance, vessel_route.PATH_MM, and its net's Gaussian moves)
+SOLIDS = ("Midbrain", "Base of peduncle", "Pons", "Medulla oblongata")   # what the arteries are kept out of and checked against
+SOLID_GRID_MM = 0.25      # the solids' signed distance on this grid (SolidField) ...
+SOLID_MARGIN_MM = 8.0     # ... over their box grown by this
+LIFT_CAP_MM = 3.0         # (lift_clear) a centre point moved at most this far in all (vessel_route's net: NET_CAP_MM 1.0), ...
+LIFT_ROUNDS = 200         # ... in at most this many rounds
+ARTERY_IN_MM = {"Posterior cerebral artery": 0.1}   # the build check: no tube vertex of a routed artery inside a solid
+                          # (0.1 mm for the 0.25 mm grid's reading: the centre line is cleared by the radius plus
+                          # PATH_MM, and a ring's corner on a bend can still read a few hundredths in), ...
+ARTERY_IN_OTHER_MM = 1.25  # ... of any other artery deeper than this (December 2026, unrouted: the anterior inferior
+                          # cerebellar artery 1.04 mm into the pons, the superior cerebellar 0.72; the PCA was 1.67 in the crus)
 # AAN 2.0 labels (README): midline nuclei, then the paired ones (left 73xx, right 74xx)
 AAN_MIDLINE = {7201: ("Dorsal raphe", "DR"), 7202: ("Median raphe", "MnR"), 7203: ("Periaqueductal grey", "PAG"),
                7204: ("Ventral tegmental area", "VTA")}
@@ -524,6 +537,88 @@ class Surface:
         used, inv = np.unique(t, return_inverse=True)
         v = P[used] + SEZ_OFFSET_MM * Nn[used]
         return facing(v, inv.reshape(-1, 3), Nn[used])
+
+
+class SolidField:
+    """The brainstem's solids (SOLIDS, both halves: each closed piece filled on its own, the fills OR-ed,
+    skullbase_v3_clearance.fill_pieces) as a signed distance on one grid (mm, positive inside): what the arteries are
+    routed round (router) and checked against (depth: trilinear, so a vertex reads between the grid's points)."""
+
+    def __init__(self, meshes: list[tuple[np.ndarray, np.ndarray]], step: float = SOLID_GRID_MM, margin: float = SOLID_MARGIN_MM):
+        import skullbase_v3_clearance as CL
+        allv = np.vstack([v for v, _ in meshes])
+        self.lo, self.step = allv.min(0) - margin, step
+        shape = tuple(np.ceil((allv.max(0) + margin - self.lo) / step).astype(int) + 1)
+        inside = np.zeros(shape, bool)
+        for v, t in meshes:
+            inside |= CL.fill_pieces(v, t, self.lo, shape, step)
+        self.sd = VR.signed_distance(inside, step).astype(np.float32)
+
+    def depth(self, P: np.ndarray) -> np.ndarray:
+        """mm inside the solids (negative: outside; beyond the grid: as at its edge, which is outside)."""
+        return ndimage.map_coordinates(self.sd, ((np.atleast_2d(P) - self.lo) / self.step).T, order=1, mode="nearest")
+
+    def router(self) -> "VR.Router":
+        """vessel_route's router against the solids alone (no bone in this view)."""
+        return VR.Router(self.sd, np.full(self.sd.shape, -1e3, np.float32), self.lo, self.step)
+
+
+def route_runs(runs: list[np.ndarray], router: "VR.Router") -> list[np.ndarray]:
+    """An artery's fitted runs (x, y, z, r) kept out of the solids by the skull base's clearance (vessel_route: the tube's
+    surface PATH_MM off them, so its centre line r + PATH_MM off), by moving the centre line, not the tube's surface
+    (lift_clear). Each run's first point stays where it is (the basilar tip, the junction with the posterior
+    communicating artery, or a branch's start on its parent). A run that starts on an earlier one (a branch: its start's
+    nearest point on the earlier, unmoved runs) is first carried with that point's move, the move fading along it
+    (vessel_route._fade)."""
+    out: list[np.ndarray] = []
+    for i, run in enumerate(runs):
+        P, rad = run[:, :3], run[:, 3]
+        if i:
+            best = min((cKDTree(runs[k][:, :3]).query(P[0]) + (k,) for k in range(i)), key=lambda b: b[0])
+            _, j, k = best
+            shift = out[k][j, :3] - runs[k][j, :3]
+            if np.linalg.norm(shift) > 1e-9:
+                P = VR._fade(P, shift)
+        out.append(np.c_[lift_clear(P, np.maximum(rad, TUBE_MIN_RADIUS_MM), router), rad])
+    return out
+
+
+def lift_clear(P: np.ndarray, R: np.ndarray, router: "VR.Router") -> np.ndarray:
+    """One centre line (radii R) out of router's solids to R + PATH_MM, its first point held: each round every point
+    still nearer than that is pushed out along the field's gradient by what it lacks (plus 0.05 mm), the push spread
+    along the line with a Gaussian (vessel_route.NET_SIGMA_MM; where several points push, their weighted mean), at most
+    vessel_route.NET_STEP_MM a round, as vessel_route.push_stations moves a tube's cross-sections; so the line moves
+    as a whole near where it lacked room and stays as smooth as it was. Up to LIFT_ROUNDS rounds, a point moved at most
+    LIFT_CAP_MM. Elsewhere the line stays exactly where it was (a displacement under 1e-3 mm is dropped). (Router.clear, which re-draws such
+    a stretch along a path on its grid, left the posterior cerebral artery's stretches round the crus kinked: 21
+    degrees per mm at the median where the model's line bends 4, its smoothing stopping at the clearance.)"""
+    D = np.zeros_like(P)
+    h = router.step
+    sig = VR.NET_SIGMA_MM / max(float(np.median(np.linalg.norm(np.diff(P, axis=0), axis=1))), 1e-6)
+    for _ in range(LIFT_ROUNDS):
+        X = P + D
+        need = router.at(router.sd_h, X) + R + VR.PATH_MM
+        bad = np.nonzero(need > 0)[0]
+        bad = bad[bad > 0]
+        if not len(bad):
+            break
+        g = np.stack([router.at(router.sd_h, X[bad] + h * e) - router.at(router.sd_h, X[bad] - h * e) for e in np.eye(3)], 1)
+        g /= np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
+        spike, mask = np.zeros_like(P), np.zeros(len(P))
+        spike[bad] = -g * (need[bad, None] + 0.05)
+        mask[bad] = 1.0
+        # the pushes spread along the line (a Gaussian; where several points push, their weighted mean), at most
+        # NET_STEP_MM a round
+        peak = 1.0 / (np.sqrt(2 * np.pi) * sig)
+        inc = ndimage.gaussian_filter1d(spike, sig, axis=0, mode="constant") / np.maximum(
+            ndimage.gaussian_filter1d(mask, sig, mode="constant"), peak)[:, None]
+        ln = np.linalg.norm(inc, axis=1, keepdims=True)
+        D += inc * np.minimum(1.0, VR.NET_STEP_MM / np.maximum(ln, 1e-12))
+        D[0] = 0.0
+        ln = np.linalg.norm(D, axis=1, keepdims=True)
+        D *= np.minimum(1.0, LIFT_CAP_MM / np.maximum(ln, 1e-12))
+    D[np.linalg.norm(D, axis=1) < 1e-3] = 0.0
+    return P + D
 
 
 def exits(runs: list[np.ndarray], surf: Surface, min_out: float = 8.0) -> list[np.ndarray]:
@@ -1065,12 +1160,23 @@ def main() -> int:
             "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least "
             f"{TUBE_MIN_RADIUS_MM} mm), fitted into MNI space with the brainstem; kept to {NERVE_REACH_MM:.0f} mm outside the "
             "brainstem. Its course inside the brainstem is the model's: approximate.", category="nerve", cranialNerve=cn, fitted=True)
+    # the brainstem's solids (the six halves and the crus): the routed arteries are kept out of them, every artery checked
+    field = SolidField([m for n, m in {**parts, **crus}.items() if n.rsplit(".", 1)[0] in SOLIDS])
+    artery_check: list[dict] = []
     for base in ARTERIES:
         names = [base] if base == "Basilar artery" else [base + ".l", base + ".r"]
         per = fitted_runs(names, ARTERY_REACH_MM)
         if base == "Basilar artery":   # one midline vessel: drawn with the right side
             per = {"R": per["L"] + per["R"], "L": []}
-        add("bs_a_" + re.sub(r"[^a-z]+", "_", base.lower()).strip("_"), base, "tube", "sbArtery", tube_nodes(per),
+        if base in ROUTED_ARTERIES:
+            router = field.router()
+            per = {sd: route_runs(runs, router) for sd, runs in per.items()}
+        art_nodes = tube_nodes(per)
+        for nd in art_nodes:
+            d = field.depth(nd["positions"])
+            artery_check.append({"artery": base, "side": nd["name"], "routed": base in ROUTED_ARTERIES, "vertices": int(len(d)),
+                                 "inside": int((d > 0).sum()), "deepestMm": round(float(d.max()), 2)})
+        add("bs_a_" + re.sub(r"[^a-z]+", "_", base.lower()).strip("_"), base, "tube", "sbArtery", art_nodes,
             "Tube around the Z-Anatomy artery's centre line (radius as the model draws it), fitted into MNI space with the brainstem "
             f"and kept to its course within {ARTERY_REACH_MM:.0f} mm of the brainstem: approximate, and arteries vary between people.",
             category="artery", fitted=True)
@@ -1081,6 +1187,7 @@ def main() -> int:
     drawn = list(parts.values()) + [(fitted_meshes[b + suf], np.array(ex["meshes"][b + suf]["tris"])) for b in FEATURES for suf in (".l", ".r")]
     report.update(wall_check(surf, (fitted_meshes["Fourth ventricle"], orient(fitted_meshes["Fourth ventricle"], np.array(ex["meshes"]["Fourth ventricle"]["tris"]))), drawn))
     report["tracts"] = tract_report
+    report["arteriesInSolids"] = artery_check
 
     # definitions (Z-Anatomy's Wikipedia texts) for the structures shown
     names = {it["name"] for it in items}
@@ -1658,6 +1765,15 @@ def validate() -> int:
             # the streamline file read in the atlas's own coordinates: its points lie in the atlas's volume of the tract
             check(f["inOwnVolumeShare"] >= 0.99, f"{sid} {sd}: {f['inOwnVolumeShare']} of its points in the atlas's own volume of the tract")
             check(f["belowGridShare"] <= 0.03, f"{sid} {sd}: {f['belowGridShare']} of its points below the atlas's grid")
+    # the arteries against the brainstem's solids (SolidField: midbrain, crus, pons, medulla): a routed artery's tube
+    # wholly outside them, any other no deeper than ARTERY_IN_OTHER_MM (before December 2026 the posterior cerebral
+    # artery ran 1.67 mm into the crus where it rounds the peduncle)
+    arts = fit.get("arteriesInSolids", [])
+    check({a["artery"] for a in arts} == set(ARTERIES), f"the arteries measured against the brainstem's solids: {sorted({a['artery'] for a in arts})}")
+    for a in arts:
+        bound = ARTERY_IN_MM.get(a["artery"], ARTERY_IN_OTHER_MM)
+        check(a["deepestMm"] <= bound, f"{a['artery']} {a['side']}: its tube {a['deepestMm']} mm inside the brainstem's solids "
+              f"({a['inside']} of {a['vertices']} vertices; at most {bound} mm)")
     # a nucleus that serves several nerves lists them, the one it is sorted by among them
     for sid, cns in SHARED_NUCLEI.items():
         it = by_id.get(sid, {})
