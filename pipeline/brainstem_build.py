@@ -199,6 +199,9 @@ FC_ROSTRAL, FC_CAUDAL = 0.4357, 0.4334
 FLOOR_MLF_MM = 0.5        # the zones' medial edge: just off the median sulcus (the medial longitudinal fasciculus)
 SEZ_OFFSET_MM = 0.3       # zone patches float this far off the surface
 SEZ_WIDTH_MM = 1.2        # half-width of a zone drawn along a line (an incision)
+FLOOR_REACH_MM = 2.5      # a floor zone's points lie at most this far from the model's fourth ventricle (on the floor)
+ZONE_OFF_SURFACE_MM = 1.0  # the build check: every zone vertex within this of the brainstem's outer surface
+ZONE_FLOOR_FAR_MM = 3.0   # the build check: no floor-zone vertex further than this from the fourth ventricle
 
 
 def colour(token: str) -> dict:
@@ -271,6 +274,7 @@ class Surface:
         self._meshes: dict = {}
         self._solid: tuple[np.ndarray, np.ndarray, float] | None = None
         self._outside: np.ndarray | None = None
+        self._depth: np.ndarray | None = None
 
     def nearest(self, p: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         d, j = self.tree.query(np.atleast_2d(p))
@@ -297,6 +301,19 @@ class Surface:
         ijk = np.rint((np.atleast_2d(p) - lo) / step).astype(int)
         ijk = np.clip(ijk, 0, np.array(mask.shape) - 1)      # (a point beyond the grid: as far as the grid's edge is)
         return self._outside[ijk[:, 0], ijk[:, 1], ijk[:, 2]]
+
+    def inside_mm(self, p: np.ndarray) -> np.ndarray:
+        """How deep inside the brainstem points lie (mm; 0 outside it), from the same 0.5 mm solid mask."""
+        if self._solid is None:
+            self._solid = self._solid_mask()
+        mask, lo, step = self._solid
+        if self._depth is None:
+            self._depth = ndimage.distance_transform_edt(mask) * step
+        ijk = np.rint((np.atleast_2d(p) - lo) / step).astype(int)
+        ok = np.all((ijk >= 0) & (ijk < mask.shape), axis=1)
+        out = np.zeros(len(ijk))
+        out[ok] = self._depth[ijk[ok, 0], ijk[ok, 1], ijk[ok, 2]]
+        return out
 
     def _solid_mask(self, step: float = 0.5) -> tuple[np.ndarray, np.ndarray, float]:
         """Scanline fill: for each closed part, every grid line along x is filled between successive crossings of the
@@ -337,11 +354,13 @@ class Surface:
                     mask[(xs >= x0) & (xs <= x1), jj, kk] = True
         return mask, lo, step
 
-    def _mesh(self, sel: np.ndarray | None) -> dict:
-        """Outer faces of the selected vertices: triangle corners, normals and a centroid tree (cached per selection)."""
-        key = None if sel is None else sel.tobytes()
+    def _mesh(self, sel: np.ndarray | None, every: bool = False) -> dict:
+        """Outer faces of the selected vertices: triangle corners, normals and a centroid tree (cached per selection).
+        every: all their faces, the midline ones included (the outer filter also takes out the median sulcus's walls)."""
+        key = (None if sel is None else sel.tobytes(), every)
         if key not in self._meshes:
-            ok = self.outer if sel is None else (sel & self.outer)
+            base = np.ones(len(self.V), bool) if every else self.outer
+            ok = base if sel is None else (sel & base)
             f = self.T[ok[self.T].all(1)]
             tri = self.V[f]
             n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
@@ -398,9 +417,9 @@ class Surface:
             out = np.where(m[:, None], q, out)
         return out
 
-    def closest(self, P: np.ndarray, sel=None) -> tuple[np.ndarray, np.ndarray]:
-        """Closest points on the selected outer surface, and the face normals there."""
-        m = self._mesh(sel)
+    def closest(self, P: np.ndarray, sel=None, every: bool = False) -> tuple[np.ndarray, np.ndarray]:
+        """Closest points on the selected outer surface (every: on all its faces), and the face normals there."""
+        m = self._mesh(sel, every)
         P = np.atleast_2d(P)
         _, cand = m["tree"].query(P, k=min(12, len(m["tri"])))
         best = np.full(len(P), np.inf)
@@ -414,14 +433,17 @@ class Surface:
             best[better], bq[better], bn[better] = d[better], q[better], m["n"][f][better]
         return bq, bn
 
-    def cast(self, p: np.ndarray, d: np.ndarray, sel: np.ndarray | None = None, reach: float = 25.0) -> tuple[np.ndarray, np.ndarray]:
+    def cast(self, p: np.ndarray, d: np.ndarray, sel: np.ndarray | None = None, reach: float = 25.0,
+             every: bool = False) -> tuple[np.ndarray, np.ndarray]:
         """The surface point (and its face normal) first met coming from p + reach*d towards p (d: the outward
-        direction), on the selected part of the outer surface; past its edge, the nearest point of it."""
-        P, Nn = self.cast_many(np.atleast_2d(p), d, sel, reach)
+        direction), on the selected part of the outer surface; past its edge, the nearest point of it. every: cast
+        against all the selected faces (the midline ones are parallel to a ray with no sideways part, so it meets the
+        first surface it comes to, the median sulcus's walls included)."""
+        P, Nn = self.cast_many(np.atleast_2d(p), d, sel, reach, every=every)
         return P[0], Nn[0]
 
-    def cast_many(self, ps: np.ndarray, d: np.ndarray, sel=None, reach: float = 25.0, fallback: bool = True):
-        m = self._mesh(sel)
+    def cast_many(self, ps: np.ndarray, d: np.ndarray, sel=None, reach: float = 25.0, fallback: bool = True, every: bool = False):
+        m = self._mesh(sel, every)
         d = d / np.linalg.norm(d)
         o = ps + reach * d
         t, f = self._rays(m["tri"], o, np.repeat(-d[None], len(ps), 0))
@@ -430,7 +452,7 @@ class Surface:
         miss = ~np.isfinite(t)
         if miss.any():
             if fallback:
-                P[miss], Nn[miss] = self.closest(ps[miss], sel)
+                P[miss], Nn[miss] = self.closest(ps[miss], sel, every)
             else:
                 P[miss] = np.nan
         return P, Nn
@@ -478,12 +500,13 @@ class Surface:
         return facing(v, np.array(t), nv)
 
     def area(self, origin: np.ndarray, du: np.ndarray, dv: np.ndarray, us: np.ndarray, vs: np.ndarray, inside, d: np.ndarray,
-             sel=None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """A patch: a grid origin + u*du + v*dv cast onto the surface along the outward direction d; grid cells whose
-        four corners satisfy inside(u, v, point) are kept. Lifted off the surface and facing outwards."""
+             sel=None, every: bool = False) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """A patch: a grid origin + u*du + v*dv cast onto the surface along the outward direction d (every: against
+        all the selected faces); grid cells whose four corners satisfy inside(u, v, point) are kept. Lifted off the
+        surface and facing outwards."""
         G = origin + us[:, None, None] * du + vs[None, :, None] * dv
         flat = G.reshape(-1, 3)
-        P, Nn = self.cast_many(flat, d, sel, fallback=False)
+        P, Nn = self.cast_many(flat, d, sel, fallback=False, every=every)
         U, Vv = np.meshgrid(us, vs, indexing="ij")
         ok = ~np.isnan(P[:, 0]) & np.array([inside(u, v, q) if not np.isnan(q[0]) else False
                                               for u, v, q in zip(U.ravel(), Vv.ravel(), P)])
@@ -1039,7 +1062,7 @@ def main() -> int:
             f"and kept to its course within {ARTERY_REACH_MM:.0f} mm of the brainstem: approximate, and arteries vary between people.",
             category="artery", fitted=True)
 
-    zones, measured = safe_entry_zones(ex, F, surf, fitted_meshes, nerve_exits, add)
+    zones, measured, zone_check = safe_entry_zones(ex, F, surf, fitted_meshes, nerve_exits, add)
     report = dict(F.report)
     report.update(tract_check(surf))
     report.update(wall_check(surf, (fitted_meshes["Fourth ventricle"], orient(fitted_meshes["Fourth ventricle"], np.array(ex["meshes"]["Fourth ventricle"]["tris"])))))
@@ -1064,7 +1087,7 @@ def main() -> int:
     }
     GEN.mkdir(parents=True, exist_ok=True)
     (GEN / "bs-manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
-    (GEN / "bs-zones.json").write_text(json.dumps({"zones": zones, "measured": measured}, indent=1, ensure_ascii=False))
+    (GEN / "bs-zones.json").write_text(json.dumps({"zones": zones, "measured": measured, "surfaceCheck": zone_check}, indent=1, ensure_ascii=False))
     (GEN / "bs-definitions.json").write_text(json.dumps(defs, indent=1, ensure_ascii=False))
     (BUILD / "report.json").write_text(json.dumps({"fit": report, "measured": measured,
                                                     "nerveExits": {k: {s: [p.round(1).tolist() for p in v] for s, v in d.items()} for k, d in nerve_exits.items()}}, indent=1))
@@ -1196,6 +1219,7 @@ def safe_entry_zones(ex, F, surf: Surface, fm: dict[str, np.ndarray], nerve_exit
     bs-zones.json and the model's measurements used."""
     zones: list[dict] = []
     measured: dict = {}
+    drawn: dict[str, tuple[str, list[tuple[np.ndarray, np.ndarray]]]] = {}
     up, ant = np.array([0, 0, 1.0]), np.array([0, 1.0, 0])
     owner = surf.owner
     pons = np.isin(owner, ["Pons.l", "Pons.r"])
@@ -1222,6 +1246,7 @@ def safe_entry_zones(ex, F, surf: Surface, fm: dict[str, np.ndarray], nerve_exit
             v, t, n = geom["patch"]
             nodes.append(node(sd, v, t, n))
             anchors[sd] = np.asarray(geom["anchor"]).round(2).tolist()
+            drawn.setdefault(zid, (region, []))[1].append((v, n))
         add(zid, name, "target", "bsSez", nodes, how, category="sez", schematic=True, layer="targets", bsRegion=region)
         zones.append({"id": zid, "name": name, "region": region, "kind": kind, "construction": how, "anchor": anchors})
 
@@ -1325,6 +1350,14 @@ def safe_entry_zones(ex, F, surf: Surface, fm: dict[str, np.ndarray], nerve_exit
     floor_sel = pons | medulla
     back = np.array([0, -1.0, 0.15])
     floor_y = float(mid[:, 1].mean())
+    # The floor zones are cast against every face of the pons and medulla (every=True): the outer filter, meant for the
+    # faces where the halves meet, also takes out the median sulcus's walls, and rays cast just off the midline then
+    # went through the floor onto the pons-medulla interface or the front of the pons. A point kept must also lie on the
+    # floor: within FLOOR_REACH_MM of the model's fourth ventricle.
+    v4_surf = Surface({"Fourth ventricle": (v4, np.array(ex["meshes"]["Fourth ventricle"]["tris"]))})
+
+    def on_floor(q: np.ndarray) -> bool:
+        return bool(q[1] > floor_y - 12 and np.linalg.norm(v4_surf.closest(q, every=True)[0][0] - q) <= FLOOR_REACH_MM)
     zones_floor = {"sup": {}, "inf": {}, "med": {}}
     for sd, sg in sides.items():
         ab = fm[f"Nucleus of abducens nerve.{sd.lower()}"].mean(0)
@@ -1339,17 +1372,18 @@ def safe_entry_zones(ex, F, surf: Surface, fm: dict[str, np.ndarray], nerve_exit
         def tri(z_base, z_apex):
             def inside(u, v, q):
                 h = (v - z_base) / (z_apex - z_base)
-                return 0 <= h <= 1 and FLOOR_MLF_MM <= u <= FLOOR_MLF_MM + (sl - FLOOR_MLF_MM) * (1 - h) + 1e-9 and q[1] > floor_y - 12
+                return 0 <= h <= 1 and FLOOR_MLF_MM <= u <= FLOOR_MLF_MM + (sl - FLOOR_MLF_MM) * (1 - h) + 1e-9 and on_floor(q)
             return inside
 
         for key, z0, z1 in (("sup", fc_top, z_aq - 1.0), ("inf", fc_bot, xii_top)):
             vs = np.arange(min(z0, z1), max(z0, z1) + 0.26, 0.25)
-            patch = surf.area(origin, du, dv, us, vs, tri(z0, z1), back, floor_sel)
+            patch = surf.area(origin, du, dv, us, vs, tri(z0, z1), back, floor_sel, every=True)
             anchor = np.array([sg * (FLOOR_MLF_MM + sl) / 3, floor_y, z0 + (z1 - z0) / 3])
-            zones_floor[key][sd] = {"patch": patch, "anchor": surf.cast(anchor, back, floor_sel)[0]}
+            zones_floor[key][sd] = {"patch": patch, "anchor": surf.cast(anchor, back, floor_sel, every=True)[0]}
         vs = np.arange(fc_top, z_aq - 1.0 + 0.26, 0.25)
-        patch = surf.area(origin, du, dv, np.arange(0.0, 0.81, 0.2), vs, lambda u, v, q: q[1] > floor_y - 12, back, floor_sel)
-        zones_floor["med"][sd] = {"patch": patch, "anchor": surf.cast(np.array([sg * 0.4, floor_y, (fc_top + z_aq) / 2]), back, floor_sel)[0]}
+        patch = surf.area(origin, du, dv, np.arange(0.0, 0.81, 0.2), vs, lambda u, v, q: on_floor(q), back, floor_sel, every=True)
+        zones_floor["med"][sd] = {"patch": patch, "anchor": surf.cast(np.array([sg * 0.4, floor_y, (fc_top + z_aq) / 2]), back, floor_sel,
+                                                                      every=True)[0]}
     zone("sez_suprafacial", "Suprafacial triangle", "floor", zones_floor["sup"],
          "On the floor of the fourth ventricle: a triangle with its base on the rostral margin of the facial colliculus, from "
          f"{FLOOR_MLF_MM} mm off the median sulcus (the medial longitudinal fasciculus; the {FLOOR_MLF_MM} mm is illustrative) to the sulcus limitans, and its apex at the "
@@ -1434,7 +1468,47 @@ def safe_entry_zones(ex, F, surf: Surface, fm: dict[str, np.ndarray], nerve_exit
         zone(zid, name, "medulla", per, how, "line")
     measured["obexZ"] = round(float(z_obex), 1)
     measured["aqueductOpeningZ"] = round(float(z_aq), 1)
-    return zones, measured
+    return zones, measured, zone_surface_check(surf, v4_surf, drawn)
+
+
+ZONE_PARTS = {"midbrain": ("Midbrain",), "pons": ("Pons",), "floor": ("Pons", "Medulla oblongata"), "medulla": ("Medulla oblongata",)}
+
+
+def zone_surface_check(surf: Surface, v4_surf: Surface, drawn: dict) -> dict:
+    """Whether each zone lies on the surface it is drawn on (validate() checks the figures). For each zone, the share
+    of its vertices more than ZONE_OFF_SURFACE_MM from the outer surface of the parts it is drawn on (ZONE_PARTS, both
+    halves): further than that from any of their faces, or that deep inside them (from their 0.5 mm solid mask: a face
+    inside them, such as where the pons meets the medulla, is not outer surface). For the floor zones also the share
+    more than ZONE_FLOOR_FAR_MM from the model's fourth ventricle, and the share facing forwards (on the front of the
+    brainstem). (Where another part overlaps a zone's own, as the pons does the midbrain below the inferior colliculus,
+    the zone is still on its own part's surface: that is not counted here.)"""
+    own: dict[str, Surface] = {}
+    for region, bases in ZONE_PARTS.items():
+        names = [b + suf for b in bases for suf in (".l", ".r")]
+        sub = {}
+        for n in names:
+            vi = np.nonzero(surf.owner == n)[0]
+            remap = np.full(len(surf.V), -1)
+            remap[vi] = np.arange(len(vi))
+            sub[n] = (surf.V[vi], remap[surf.T[np.isin(surf.T, vi).all(1)]])
+        own[region] = Surface(sub)
+    out = {}
+    for zid, (region, sides) in drawn.items():
+        s = own[region]
+        v = np.vstack([a for a, _ in sides])
+        n = np.vstack([b for _, b in sides])
+        q, _ = s.closest(v, every=True)
+        off = np.maximum(np.linalg.norm(q - v, axis=1), s.inside_mm(v))
+        rec = {"vertices": len(v), "offSurfaceShare": round(float((off > ZONE_OFF_SURFACE_MM).mean()), 4),
+               "offSurfaceMaxMm": round(float(off.max()), 2)}
+        if region == "floor":
+            q4, _ = v4_surf.closest(v, every=True)
+            far = np.linalg.norm(q4 - v, axis=1)
+            rec.update({"farFromFloorShare": round(float((far > ZONE_FLOOR_FAR_MM).mean()), 4),
+                        "farFromFloorMaxMm": round(float(far.max()), 2),
+                        "facingForwardShare": round(float((n[:, 1] > 0.3).mean()), 4)})
+        out[zid] = rec
+    return out
 
 
 # ---------------------------------------------------------------- validation and finalize
@@ -1476,6 +1550,17 @@ def validate() -> int:
     check(len(z["zones"]) >= 14, f"{len(z['zones'])} zones")
     for zz in z["zones"]:
         check(set(zz["anchor"]) == {"L", "R"}, f"{zz['id']}: both sides")
+        # drawn on the surface: no vertex off it, and the floor's zones on the floor (not through it onto the front)
+        sc = z.get("surfaceCheck", {}).get(zz["id"])
+        check(sc is not None, f"{zz['id']}: not checked against the surface")
+        if sc is None:
+            continue
+        check(sc["offSurfaceShare"] == 0, f"{zz['id']}: {sc['offSurfaceShare']} of its vertices more than {ZONE_OFF_SURFACE_MM} mm off the "
+              f"outer surface it is drawn on (at most {sc['offSurfaceMaxMm']} mm)")
+        if zz["region"] == "floor":
+            check(sc.get("farFromFloorShare", 1) == 0 and sc.get("facingForwardShare", 1) == 0,
+                  f"{zz['id']}: {sc.get('farFromFloorShare')} of its vertices more than {ZONE_FLOOR_FAR_MM} mm from the fourth ventricle "
+                  f"(at most {sc.get('farFromFloorMaxMm')} mm), {sc.get('facingForwardShare')} facing forwards")
     ids = {it["id"] for it in m["structures"]}
     check(all(x["id"] in ids for x in z["zones"]), "every zone has a structure")
     # the HCP-YA tracts: each drawn on both sides, measured, and where the atlas has it (these bounds are what the

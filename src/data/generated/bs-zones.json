@@ -344,5 +344,91 @@
   "hypoglossalRootletsR": 6,
   "obexZ": -58.8,
   "aqueductOpeningZ": -20.9
+ },
+ "surfaceCheck": {
+  "sez_perioculomotor": {
+   "vertices": 60,
+   "offSurfaceShare": 0.0,
+   "offSurfaceMaxMm": 0.43
+  },
+  "sez_lateral_mesencephalic_sulcus": {
+   "vertices": 116,
+   "offSurfaceShare": 0.0,
+   "offSurfaceMaxMm": 0.43
+  },
+  "sez_supracollicular": {
+   "vertices": 44,
+   "offSurfaceShare": 0.0,
+   "offSurfaceMaxMm": 0.81
+  },
+  "sez_infracollicular": {
+   "vertices": 44,
+   "offSurfaceShare": 0.0,
+   "offSurfaceMaxMm": 0.93
+  },
+  "sez_supratrigeminal": {
+   "vertices": 40,
+   "offSurfaceShare": 0.0,
+   "offSurfaceMaxMm": 0.41
+  },
+  "sez_peritrigeminal": {
+   "vertices": 76,
+   "offSurfaceShare": 0.0,
+   "offSurfaceMaxMm": 0.41
+  },
+  "sez_suprafacial": {
+   "vertices": 700,
+   "offSurfaceShare": 0.0,
+   "offSurfaceMaxMm": 0.71,
+   "farFromFloorShare": 0.0,
+   "farFromFloorMaxMm": 1.54,
+   "facingForwardShare": 0.0
+  },
+  "sez_infrafacial": {
+   "vertices": 256,
+   "offSurfaceShare": 0.0,
+   "offSurfaceMaxMm": 0.5,
+   "farFromFloorShare": 0.0,
+   "farFromFloorMaxMm": 0.39,
+   "facingForwardShare": 0.0
+  },
+  "sez_median_sulcus": {
+   "vertices": 512,
+   "offSurfaceShare": 0.0,
+   "offSurfaceMaxMm": 0.53,
+   "farFromFloorShare": 0.0,
+   "farFromFloorMaxMm": 1.83,
+   "facingForwardShare": 0.0
+  },
+  "sez_anterolateral_sulcus": {
+   "vertices": 152,
+   "offSurfaceShare": 0.0,
+   "offSurfaceMaxMm": 1.0
+  },
+  "sez_olivary": {
+   "vertices": 2634,
+   "offSurfaceShare": 0.0,
+   "offSurfaceMaxMm": 0.5
+  },
+  "sez_postolivary_sulcus": {
+   "vertices": 124,
+   "offSurfaceShare": 0.0,
+   "offSurfaceMaxMm": 0.86
+  },
+  "sez_posterior_median_sulcus": {
+   "vertices": 104,
+   "offSurfaceShare": 0.0,
+   "offSurfaceMaxMm": 0.42
+  },
+  "sez_posterior_intermediate_sulcus": {
+   "vertices": 112,
+   "offSurfaceShare": 0.0,
+   "offSurfaceMaxMm": 0.52
+  },
+  "sez_posterolateral_sulcus": {
+   "vertices": 36,
+   "offSurfaceShare": 0.0,
+   "offSurfaceMaxMm": 0.5
+  }
  }
 }

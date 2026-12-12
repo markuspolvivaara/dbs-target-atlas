@@ -37,6 +37,10 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-12', section: 'skullbase', kind: 'correction', prs: [83],
+    text: 'In the tumour views, hiding, selecting or fading a displaced structure from the side panel acted on its moved half only when both sides were shown; it now acts on the whole structure.' },
+  { date: '2026-12-12', section: 'skullbase-v1', kind: 'correction', prs: [83],
+    text: 'In the tumour views, hiding, selecting or fading a displaced structure from the side panel acted on its moved half only when both sides were shown; it now acts on the whole structure.' },
   { date: '2026-12-08', section: 'skullbase', kind: 'correction', prs: [81],
     text: 'In the tumour views the legend counted a displaced structure twice, once for its moved copy and once for its original (Koos IV showed 14 for the seven structures of the cerebellum and brainstem); each row now counts what is drawn.' },
   { date: '2026-12-08', section: 'skullbase-v1', kind: 'correction', prs: [81],
