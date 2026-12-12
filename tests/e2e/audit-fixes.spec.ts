@@ -1847,6 +1847,81 @@ test('skull base: midline structures stay with Side = Left; a tumour view draws 
   expect(g.errors).toEqual([]);
 });
 
+// The side panel's controls in a tumour view (12 December 2026): a moved copy holds the right half and its part's left
+// half is drawn beside it, one structure to the reader; the copy's own eye, its list's "Hide all" and its branch group's
+// eye hid only the copy, and selecting it lit only the right half
+test('skull base tumour views: the panel hides, shows and selects a displaced structure whole, both halves', async ({ page }) => {
+  const g = guard(page);
+  type V = { items: Map<string, { nodes: Record<string, { visible: boolean } | undefined>; mats: { solid: { emissive: { getHex(): number } } } }> };
+  const halves = (part: string, copy: string) => page.evaluate(([p, c]) => {
+    const v = (window as unknown as { __atlas: { viewer: V } }).__atlas.viewer;
+    return { left: v.items.get(p)?.nodes.L?.visible ?? null, right: v.items.get(c)?.nodes.R?.visible ?? null };
+  }, [part, copy] as const);
+  const lit = (part: string, copy: string) => page.evaluate(([p, c]) => {
+    const v = (window as unknown as { __atlas: { viewer: V } }).__atlas.viewer;
+    return { left: v.items.get(p)!.mats.solid.emissive.getHex() !== 0, right: v.items.get(c)!.mats.solid.emissive.getHex() !== 0 };
+  }, [part, copy] as const);
+  const opacity = (part: string, copy: string) => page.evaluate(([p, c]) => {
+    const v = (window as unknown as { __atlas: { viewer: { items: Map<string, { nodes: Record<string, { material: { opacity: number } } | undefined> }> } } }).__atlas.viewer;
+    const of = (id: string, side: string) => Math.round(v.items.get(id)!.nodes[side]!.material.opacity * 100) / 100;
+    return { left: of(p, 'L'), right: of(c, 'R') };
+  }, [part, copy] as const);
+  const both = { left: true, right: true }, neither = { left: false, right: false };
+  for (const [url, part, copy, list] of [
+    ['./skullbase/#/atlas?g=koos_iv&h=B', 'tb_anterior_inferior_cerebellar_artery', 'tb_anterior_inferior_cerebellar_artery__koos_4', 'Arteries'],
+    ['./skullbase/#/atlas?g=meningioma_petroclival&h=B', 'tb_posterior_inferior_cerebellar_artery_fitted_course', 'tb_posterior_inferior_cerebellar_artery_fitted_course__men_petroclival', 'Arteries'],
+    ['./skullbase-v1/#/atlas?g=koos_iv&h=B', 'sb_anterior_inferior_cerebellar_artery', 'sb_anterior_inferior_cerebellar_artery__koos_4', 'Arteries'],
+  ] as const) {
+    await open(page, url);
+    const entry = page.locator(`.pane:not([hidden]) .sb-entry:has(.sb-item[data-id="${copy}"])`);
+    await expect(entry).toHaveCount(1);
+    expect(await halves(part, copy), `${url}: drawn`).toEqual(both);
+    // the copy's own eye
+    await entry.locator('.eye').click();
+    await settle(page);
+    expect(await halves(part, copy), `${url}: its eye hides`).toEqual(neither);
+    await expect(entry.locator('.eye')).toHaveAttribute('aria-pressed', 'false');
+    await entry.locator('.eye').click();
+    await settle(page);
+    expect(await halves(part, copy), `${url}: its eye shows`).toEqual(both);
+    // its list's "Hide all" and "Show all"
+    const head = page.locator('.pane:not([hidden]) .list-head', { hasText: list });
+    await head.getByRole('button', { name: 'Hide all' }).click();
+    await settle(page);
+    expect(await halves(part, copy), `${url}: Hide all`).toEqual(neither);
+    await head.getByRole('button', { name: 'Show all' }).click();
+    await settle(page);
+    expect(await halves(part, copy), `${url}: Show all`).toEqual(both);
+    // the eye of the group of branches it is listed in
+    const group = page.locator('.pane:not([hidden]) .cn-head:not(.single)', { has: page.locator('.eye') }).filter({ has: page.locator('xpath=following-sibling::*[1]', { has: page.locator(`.sb-item[data-id="${copy}"]`) }) });
+    await expect(group).toHaveCount(1);
+    await group.locator('.eye').click();
+    await settle(page);
+    expect(await halves(part, copy), `${url}: its group's eye hides`).toEqual(neither);
+    await group.locator('.eye').click();
+    await settle(page);
+    expect(await halves(part, copy), `${url}: its group's eye shows`).toEqual(both);
+    expect(new URL(page.url()).hash, url).not.toContain('hid=');
+    // selected from the panel: both halves lit
+    expect(await lit(part, copy), `${url}: nothing selected`).toEqual(neither);
+    await entry.locator('.sb-item').click();
+    await settle(page);
+    expect(await lit(part, copy), `${url}: selected`).toEqual(both);
+    // the selected structure's bar: "Show only this" keeps both halves, the opacity slider sets both
+    await page.getByRole('button', { name: 'Show only this' }).click();
+    await settle(page);
+    expect(await halves(part, copy), `${url}: Show only this`).toEqual(both);
+    expect(new URL(page.url()).hash, url).toContain('hid=');
+    await page.getByRole('button', { name: 'Show all again' }).click();
+    await settle(page);
+    await page.locator('.sbar input[type=range]').evaluate((el: HTMLInputElement) => { el.value = '30'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await settle(page);
+    expect(await opacity(part, copy), `${url}: opacity 30 %`).toEqual({ left: 0.3, right: 0.3 });
+  }
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
 // The acoustic radiation (the owner's choices of 23 November 2026): HCP-1065's bundle ended 22 mm from Heschl's gyrus and
 // was withdrawn; it is back as a shell from the Pandora atlas, a see-through solid among the streamlines, and is not
 // drawn until its eye in the legend is clicked or its card is opened

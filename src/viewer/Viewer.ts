@@ -816,6 +816,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     // focus: a selected structure (not a marker) is emphasised: outlined and shown through what covers it, and, if the
     // viewer's setting asks for it, everything else fades back
     const focus = s.sel && this.cat.byId.has(s.sel) && s.sel !== 'cortex' ? s.sel : null;
+    // (with what is drawn as one structure with it: a skull base tumour view's moved copy and its part's other half)
+    const focusSet = new Set(focus ? [focus, ...(p.together?.get(focus) ?? [])] : []);
     const fade = viewPrefs().fadeOthers;
     // a selected tract fades the other tracts back whatever the setting: a tract cannot be outlined or shown through
     // the tracts that cover it, as a mesh is, and tracts are drawn running through one another
@@ -824,7 +826,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
       if (it.kind === 'mesh' && it.surface) {
         // cortical labels stay opaque: a selection mutes the others instead of fading them
         let look: Look = p.looks.get(it.meta.id) ?? 'muted';
-        const focused = focus === it.meta.id;
+        const focused = focusSet.has(it.meta.id);
         if (focused) look = 'primary';
         else if (fade && focus && look === 'primary') look = 'muted';
         if (hidden.has(it.meta.id)) look = 'hidden';
@@ -859,7 +861,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
         else if (it.meta.type === 'cortex') look = p.parcels.has(it.meta.id) ? 'context' : 'hidden';
         const layer = s.layers[it.layer] ?? SHOWN;
         let op = layer.on ? layer.opacity : 0;
-        const focused = focus === it.meta.id;
+        const focused = focusSet.has(it.meta.id);
         if (focused) { look = 'primary'; op = 1; }
         if (hidden.has(it.meta.id)) look = 'hidden';
         if (it.meta.id === 'cortex') op *= 1.1;
@@ -894,7 +896,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
           for (const m of Object.values(it.nodes)) if (m) m.renderOrder = 5;
         }
       } else {
-        const focused = focus === it.meta.id;
+        const focused = focusSet.has(it.meta.id);
         const role = p.tracts.get(it.meta.id) ?? (focused ? 'key' : null);
         it.role = role;
         const layer = s.layers.tracts;
@@ -918,7 +920,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
         }
       }
     }
-    this.showSelection(focus ? [focus] : (p.outline ?? []).filter((id) => !hidden.has(id)));
+    this.showSelection(focus ? [...focusSet] : (p.outline ?? []).filter((id) => !hidden.has(id)));
     this.markerGroup.visible = s.layers.targets.on;
     for (const m of this.markerGroup.children) {
       const side = m.userData.side as Side;
@@ -1611,6 +1613,10 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     this.overlayGroup.traverse((o) => { if (o.userData.drawn && o.visible) drawn.push(o.userData.drawn as string); });
     return [...new Set([...items, ...marks, ...drawn])];
   }
+
+  /** A structure with what is drawn as one with it (ScenePlan.together: a skull base tumour view's moved copy and its
+   * part's other half): what the structure bar hides the rest around and sets the opacity of. */
+  together(id: string): string[] { return [id, ...(this.plan?.together?.get(id) ?? [])]; }
 
   /** A structure's name, for the structure bar (null when the catalogue does not have it). */
   nameOf(id: string): string | null { return this.cat.byId.get(id)?.name ?? this.cat.markers.get(id)?.label ?? this.plan?.drawn?.find((d) => d.id === id)?.name ?? null; }

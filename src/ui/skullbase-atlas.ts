@@ -564,12 +564,13 @@ export class SkullbaseAtlasPage {
     };
     const region = g.kind === 'region' ? REGIONS.find((r) => `near_${r.landmark.toLowerCase().replace(/[^a-z0-9]+/g, '_')}` === g.id) : undefined;
     const dist = (id: string) => region?.structures.find((x) => x.id === id)?.distanceMm;
-    const entry = (id: string) => h('span', { class: `sb-entry${hidden.has(id) ? ' off' : ''}` }, eye([id], nameOf(id)),
+    // (a tumour view's moved copy: its eye shows and hides its part's half drawn beside it too, as the legend's does)
+    const entry = (id: string) => h('span', { class: `sb-entry${hidden.has(id) ? ' off' : ''}` }, eye(withParts([id], g), nameOf(id)),
       btn(id, dist(id) !== undefined ? ` · ${fmtMm(dist(id)!)} mm` : ''));
     const listHead = (label: string, ids: string[]) => h('div', { class: 'list-head' }, h('p', { class: 'chips-label' }, `${label} (${ids.length})`),
       h('span', { class: 'list-actions' },
-        h('button', { type: 'button', class: 'linklike', onclick: () => show(ids, true) }, 'Show all'),
-        h('button', { type: 'button', class: 'linklike', onclick: () => show(ids, false) }, 'Hide all')));
+        h('button', { type: 'button', class: 'linklike', onclick: () => show(withParts(ids, g), true) }, 'Show all'),
+        h('button', { type: 'button', class: 'linklike', onclick: () => show(withParts(ids, g), false) }, 'Hide all')));
     // vessels, nerves and soft tissue: one list per kind; cranial nerves (I-XII) and artery systems each under
     // their own heading
     const beforeLists = pane.childElementCount;
@@ -587,7 +588,7 @@ export class SkullbaseAtlasPage {
           pane.append(h('div', { class: `cn-head single${nums ? '' : ' no-num'}` }, nums ? h('span', { class: 'cn-num' }, sg.num) : null, entry(sg.members[0])));
           continue;
         }
-        pane.append(h('div', { class: `cn-head${nums ? '' : ' no-num'}` }, nums ? h('span', { class: 'cn-num' }, sg.num) : null, eye(sg.members, sg.title),
+        pane.append(h('div', { class: `cn-head${nums ? '' : ' no-num'}` }, nums ? h('span', { class: 'cn-num' }, sg.num) : null, eye(withParts(sg.members, g), sg.title),
           h('span', {}, sg.trunk ? `${sg.title} and branches` : sg.title)),
           h('div', { class: `chips wrap sb-list cn-list${nums ? '' : ' no-num'}` }, ...sg.members.map(entry)));
       }

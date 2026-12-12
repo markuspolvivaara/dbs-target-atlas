@@ -37,6 +37,10 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-08', section: 'skullbase', kind: 'correction', prs: [81],
+    text: 'In the tumour views the legend counted a displaced structure twice, once for its moved copy and once for its original (Koos IV showed 14 for the seven structures of the cerebellum and brainstem); each row now counts what is drawn.' },
+  { date: '2026-12-08', section: 'skullbase-v1', kind: 'correction', prs: [81],
+    text: 'In the tumour views the legend counted a displaced structure twice, once for its moved copy and once for its original (Koos IV showed 12 for the seven structures of the cerebellum and brainstem); each row now counts what is drawn.' },
   { date: '2026-12-08', section: 'vascular', kind: 'correction', prs: [80],
     text: 'Each vein and sinus now has a stated direction of flow, and a lesion fills veins against it only where it reverses the flow. The superior petrosal sinus, which filled along less than half its length in the fistula views, now fills along all of it; the left insular veins fill before the deep middle cerebral vein they drain into.' },
   { date: '2026-12-08', section: 'skullbase', kind: 'correction', prs: [79],

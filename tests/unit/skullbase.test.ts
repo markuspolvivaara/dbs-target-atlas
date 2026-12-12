@@ -1438,6 +1438,22 @@ describe('the legend of the tumour and herniation views, on both models', async 
     expect(rows('v3', 'meningioma_petroclival')).toMatchObject({ hindbrain: 7, ventricle: 1, artery: 7 });
     expect(rows('v1', 'koos_iv')).toMatchObject({ hindbrain: 7, ventricle: 1, nerve: 9, artery: 5 });
   });
+  it('a part and its moved copy are selected as one: the plan names each with the other (only the copy lit until 12 December 2026)', () => {
+    let pairs = 0;
+    for (const [model, { groups, scene }] of Object.entries(models)) {
+      for (const g of groups.SB_GROUPS) {
+        const p = scene.skullPlan(g.id, null);
+        const drawn = (g.keepLeft ?? []).filter(([part]) => p.onlySide?.get(part) === 'L');
+        const want = new Map(drawn.flatMap(([part, copy]): [string, string[]][] => [[copy, [part]], [part, [copy]]]));
+        expect(p.together ?? new Map(), `${model} ${g.id}`).toEqual(want);
+        pairs += drawn.length;
+      }
+    }
+    expect(pairs).toBeGreaterThan(20);
+    const v3 = models.v3.scene.skullPlan('koos_iv', 'tb_anterior_inferior_cerebellar_artery__koos_4');
+    expect(v3.together?.get('tb_anterior_inferior_cerebellar_artery__koos_4')).toEqual(['tb_anterior_inferior_cerebellar_artery']);
+    expect(models.v1.scene.skullPlan('koos_iv', null).together?.get('sb_anterior_inferior_cerebellar_artery')).toEqual(['sb_anterior_inferior_cerebellar_artery__koos_4']);
+  });
 });
 
 describe('v3 tumours drawn by rule: Knosp, Koos and meningioma sites', async () => {

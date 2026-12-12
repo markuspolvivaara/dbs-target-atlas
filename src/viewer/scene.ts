@@ -45,6 +45,9 @@ export interface ScenePlan {
   /** structures drawn on one side only: a skull base tumour view's untouched half of a part whose moved copy holds the
    * other half (the site audit's MC-18) */
   onlySide?: Map<string, 'L' | 'R'>;
+  /** structures drawn as one with another, by id: selecting one outlines and lights the others with it (a skull base
+   * tumour view's moved copy and the untouched half of its part beside it, see onlySide) */
+  together?: Map<string, string[]>;
   /** camera 'aim': the camera's place and target, exactly (RAS mm) */
   aim?: { position: V3; target: V3 };
   /** what a section draws by rule as its own objects (Viewer.setOverlay), by id and name: listed in the text version

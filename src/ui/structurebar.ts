@@ -12,6 +12,8 @@ import { h } from './h';
 export interface BarViewer {
   shownIds(): string[];
   nameOf(id: string): string | null;
+  /** the structure with what is drawn as one with it (a skull base tumour view's moved copy and its part's half) */
+  together(id: string): string[];
   onApply(f: (s: ViewState) => void): void;
 }
 
@@ -52,7 +54,8 @@ export function structureBar(viewer: BarViewer, stage: HTMLElement, update: (fn:
       return;
     }
     const sel = s.sel;
-    hid = viewer.shownIds().filter((x) => x !== sel && !s!.hidden.includes(x));
+    const own = viewer.together(sel);
+    hid = viewer.shownIds().filter((x) => !own.includes(x) && !s!.hidden.includes(x));
     only4 = sel;
     update((st) => { st.hidden = [...st.hidden, ...hid]; });
   });
@@ -63,9 +66,10 @@ export function structureBar(viewer: BarViewer, stage: HTMLElement, update: (fn:
     if (!id) return;
     const v = Number(range.value) / 100;
     out.textContent = `${range.value}%`;
+    const own = viewer.together(id);
     update((st) => {
       const o = { ...(st.opacity ?? {}) };
-      if (v >= 0.995) delete o[id]; else o[id] = v;
+      for (const x of own) if (v >= 0.995) delete o[x]; else o[x] = v;
       if (Object.keys(o).length) st.opacity = o; else delete st.opacity;
     });
   });

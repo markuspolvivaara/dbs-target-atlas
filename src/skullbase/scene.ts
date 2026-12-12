@@ -44,14 +44,17 @@ export function skullPlan(grpId: string, sel: string | null, also: readonly stri
   }
   // a tumour view: the untouched left half of each part whose moved copy holds the right half only
   const onlySide = new Map<string, 'L' | 'R'>();
+  // (the two halves are one structure to the reader: selecting either lights both)
+  const together = new Map<string, string[]>();
   for (const [part, copy] of g.keepLeft ?? []) {
     const look = looks.get(copy);
     if (!look || look === 'hidden') continue;
     looks.set(part, look);
     onlySide.set(part, 'L');
+    together.set(copy, [part]).set(part, [copy]);
   }
   return {
-    title: g.name, accent: 'ctx', looks, tracts, parcels: new Map(), onlySide,
+    title: g.name, accent: 'ctx', looks, tracts, parcels: new Map(), onlySide, together,
     markers: [...lmIds].map((id) => ({ targetId: id, primary: true })),
     camera: g.camera,
     focusIds: g.focusIds ?? (g.focus ? [] : g.structures.filter((id) => SB.get(id)?.type === 'bone')),
