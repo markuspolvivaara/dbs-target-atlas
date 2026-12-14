@@ -37,6 +37,8 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-14', section: 'skullbase', kind: 'correction', prs: [88],
+    text: 'Skull base: the tonsillar herniation view has been taken out. The uncal and subfalcine views could not be drawn convincingly on this model, and herniation will be shown as a full set or not at all.' },
   { date: '2026-12-14', section: 'skullbase-v1', kind: 'correction', prs: [87],
     text: 'On the simpler skull base model, the superior, anterior inferior and posterior inferior cerebellar arteries are drawn again as round tubes along their own courses, instead of flattened bars. The drawn tumours now keep exactly clear of the arteries, so these arteries no longer run partly inside them, and tumour volumes changed by at most 3 %.' },
   { date: '2026-12-14', section: 'brainstem', kind: 'correction', prs: [86],

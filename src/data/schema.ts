@@ -224,6 +224,8 @@ export const ManifestStructureSchema = z.object({
    *  `pushedFrom`, `copySides` and one morph target named for the view's shape: at 0 the part as it is, at 1 the shape
    *  drawn by rule) or a guide drawn for it (McRae's line) */
   herniationView: z.string().optional(),
+  /** skull base v3: which of the three cisterns taken from the CT this is (category 'cistern'; skullbase_v3_cisterns.py) */
+  cistern: z.enum(['suprasellar', 'interpeduncular', 'prepontine']).optional(),
   /** a copy's source: the structure's own file it was made from (shipped) */
   pushedFrom: z.string().optional(),
   /** skull base: the halves a tumour view's moved copy holds, where it holds both (a midline tumour's vessels); without

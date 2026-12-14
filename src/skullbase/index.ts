@@ -11,6 +11,8 @@ import { SB_MODEL, type SbModel } from './model';
 import { TRIGEMINAL } from './trigeminal';
 import { HERNIATION, HN_TONSILLAR } from './herniation';
 import { HERNIATION_SHELVED, TONSILLAR_SECTIONS } from './herniation-text';
+import { CISTERNS, crossCheckCisterns } from './cisterns';
+import { CS_BORDERS, CS_SOURCES } from './cisterns-text';
 
 /**
  * Skull-base section data. Three models share the section's code: the Z-Anatomy model (BodyParts3D, CC BY-SA;
@@ -109,7 +111,7 @@ const RegionSchema = z.object({
 });
 export const REGIONS = z.array(RegionSchema).parse(regionsJson);
 
-export type Kind = 'bone' | 'soft' | 'artery' | 'vein' | 'nerve' | 'labyrinth' | 'ossicle' | 'membrane' | 'brain' | 'hindbrain' | 'ventricle' | 'removed' | 'triangle' | 'tumour' | 'guide';
+export type Kind = 'bone' | 'soft' | 'artery' | 'vein' | 'nerve' | 'labyrinth' | 'ossicle' | 'membrane' | 'brain' | 'hindbrain' | 'ventricle' | 'removed' | 'triangle' | 'tumour' | 'guide' | 'cistern';
 export const kindOf = (m: ManifestStructure): Kind => (m.category ?? 'bone') as Kind;
 /** structures that belong to a surgical approach (a cut bone, or the bone removed): drawn only in that approach's view */
 export const isApproachPart = (m: ManifestStructure): boolean => !!m.approach;
@@ -463,5 +465,8 @@ export function crossCheckSb(): string[] {
     // (the card's references are not in the shared list while the view is shelved: nothing shows them)
     if (!HERNIATION_SHELVED) for (const cl of TONSILLAR_SECTIONS.flatMap((x) => x.claims)) for (const r of cl.refIds) if (!APPROACH_REF.has(r)) errs.push(`herniation: unknown refId ${r}`);
   } else if (SB_MANIFEST.structures.some((s) => s.herniationView)) errs.push(`herniation: the ${SB_MODEL} model has herniation copies but no report`);
+  // the cisterns taken from the CT (v3 only): the report's checks, each cistern in the manifest, its cards' references
+  errs.push(...crossCheckCisterns(CISTERNS, SB_MANIFEST.structures));
+  if (CISTERNS) for (const cl of [...Object.values(CS_BORDERS), ...Object.values(CS_SOURCES)].flat()) for (const r of cl.refIds) if (!APPROACH_REF.has(r)) errs.push(`cisterns: unknown refId ${r}`);
   return errs;
 }

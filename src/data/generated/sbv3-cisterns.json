@@ -1,0 +1,356 @@
+{
+ "rules": {
+  "R1": {
+   "through": [
+    "dorsum",
+    "pcpL",
+    "pcpR"
+   ],
+   "normal": [
+    0.0393,
+    0.948,
+    0.3157
+   ]
+  },
+  "R2": {
+   "through": [
+    "dorsum",
+    "ponsUpper"
+   ],
+   "normal": [
+    -0.0,
+    0.0197,
+    0.9998
+   ]
+  },
+  "R3": {
+   "z": -15.54
+  },
+  "suprasellarX": [
+   -5.64,
+   6.27
+  ],
+  "interpeduncularX": [
+   -8.44,
+   8.38
+  ],
+  "prepontineX": [
+   -10.1,
+   10.7
+  ],
+  "points": {
+   "dorsum": [
+    -0.17,
+    -4.36,
+    7.07
+   ],
+   "pcpR": [
+    8.38,
+    -5.52,
+    9.49
+   ],
+   "pcpL": [
+    -8.44,
+    -4.98,
+    9.96
+   ],
+   "acpR": [
+    11.18,
+    0.64,
+    8.62
+   ],
+   "acpL": [
+    -12.16,
+    3.57,
+    10.56
+   ],
+   "apexR": [
+    10.7,
+    -7.5,
+    -2.34
+   ],
+   "apexL": [
+    -10.1,
+    -7.57,
+    -1.72
+   ],
+   "ponsUpper": [
+    -1.84,
+    -15.36,
+    7.29
+   ],
+   "ponsLower": [
+    0.68,
+    -19.61,
+    -15.54
+   ]
+  }
+ },
+ "params": {
+  "blurMm": 1.0,
+  "fluidHU": 20.0,
+  "streakHU": -10.0,
+  "brightHU": 120.0,
+  "minPartVoxels": 27,
+  "gridMm": 0.5,
+  "smoothMm": 0.5,
+  "faces": 3000,
+  "ringMm": 1.0,
+  "ringN": 12,
+  "runsMinMm": 2.0,
+  "fluidShareMin": 0.85,
+  "tissueShareMax": 0.03,
+  "entryTolMm": 0.3,
+  "borderTolMm": 0.05
+ },
+ "fluid": {
+  "cropMl": 6.012,
+  "streakVoxels": 2721,
+  "streakKept": 2083,
+  "streakPasses": 43
+ },
+ "top": {
+  "chiasmZ": 15.48,
+  "poolBY": 3.0
+ },
+ "leftOut": {
+  "aboveCapMl": 0.114,
+  "poolBMl": 0.068,
+  "besideCarotidsToAnteriorClinoidsMl": 0.115
+ },
+ "parts": {
+  "suprasellar": {
+   "largestMl": 0.316,
+   "allPartsMl": 0.316,
+   "otherPartsVoxels": []
+  },
+  "interpeduncular": {
+   "largestMl": 0.477,
+   "allPartsMl": 0.571,
+   "otherPartsVoxels": [
+    464,
+    286
+   ]
+  },
+  "prepontine": {
+   "largestMl": 1.298,
+   "allPartsMl": 1.299,
+   "otherPartsVoxels": [
+    13
+   ]
+  }
+ },
+ "checks": {
+  "suprasellar": {
+   "volumeMl": 0.279,
+   "watertight": true,
+   "triangles": 3000,
+   "vertices": 1496,
+   "voxels": 3409,
+   "fluidShare": 0.91,
+   "tissueShare": 0.0,
+   "medianHU": 13.8,
+   "streakShare": 0.0,
+   "intoMm": {
+    "bone": 0.0,
+    "fitted brain": 0.02,
+    "fitted hindbrain": 0.0
+   },
+   "vesselsNervesMm": {},
+   "vesselsNervesMaxMm": 0.0,
+   "outsideZoneMm": 0.0,
+   "top": {
+    "upFacingAreaMm2": 153.1,
+    "capAreaMm2": 10.1,
+    "fluidEdge": 0.934,
+    "chiasmHeight": 0.066
+   }
+  },
+  "interpeduncular": {
+   "volumeMl": 0.472,
+   "watertight": true,
+   "triangles": 3000,
+   "vertices": 1500,
+   "voxels": 5031,
+   "fluidShare": 0.968,
+   "tissueShare": 0.0012,
+   "medianHU": 13.6,
+   "streakShare": 0.022,
+   "intoMm": {
+    "bone": 0.0,
+    "fitted brain": 0.22,
+    "fitted hindbrain": 0.0
+   },
+   "vesselsNervesMm": {},
+   "vesselsNervesMaxMm": 0.0,
+   "outsideZoneMm": 0.0,
+   "top": {
+    "upFacingAreaMm2": 109.6,
+    "capAreaMm2": 0.0,
+    "fluidEdge": 1.0,
+    "chiasmHeight": 0.0
+   }
+  },
+  "prepontine": {
+   "volumeMl": 1.21,
+   "watertight": true,
+   "triangles": 3000,
+   "vertices": 1498,
+   "voxels": 12645,
+   "fluidShare": 0.919,
+   "tissueShare": 0.009,
+   "medianHU": 9.6,
+   "streakShare": 0.083,
+   "intoMm": {
+    "bone": 0.0,
+    "fitted brain": 0.0,
+    "fitted hindbrain": 0.01
+   },
+   "vesselsNervesMm": {},
+   "vesselsNervesMaxMm": 0.0,
+   "outsideZoneMm": 0.0
+  },
+  "overlap": {
+   "interpeduncular/suprasellar": {
+    "depthMm": 0.0,
+    "sharedVoxels": 182
+   },
+   "interpeduncular/prepontine": {
+    "depthMm": 0.0,
+    "sharedVoxels": 240
+   },
+   "prepontine/suprasellar": {
+    "depthMm": 0.0,
+    "sharedVoxels": 0
+   }
+  }
+ },
+ "contents": {
+  "sb_basilar_artery": {
+   "name": "Basilar artery",
+   "category": "artery",
+   "mm": {
+    "interpeduncular": {
+     "L": 2.0,
+     "R": 10.5
+    },
+    "prepontine": {
+     "L": 1.0,
+     "R": 26.5
+    }
+   }
+  },
+  "sb_posterior_cerebral_artery_p1_p2": {
+   "name": "Posterior cerebral artery (P1–P2)",
+   "category": "artery",
+   "mm": {
+    "interpeduncular": {
+     "L": 1.0
+    }
+   }
+  },
+  "sb_posterior_communicating_artery": {
+   "name": "Posterior communicating artery",
+   "category": "artery",
+   "mm": {
+    "interpeduncular": {
+     "R": 2.0
+    }
+   }
+  },
+  "sb_superior_cerebellar_artery": {
+   "name": "Superior cerebellar artery",
+   "category": "artery",
+   "mm": {
+    "interpeduncular": {
+     "L": 3.0
+    }
+   }
+  },
+  "tb_abducens_nerve_vi": {
+   "name": "Abducens nerve (VI)",
+   "category": "nerve",
+   "mm": {
+    "prepontine": {
+     "L": 3.0
+    }
+   }
+  },
+  "tb_lateral_pontine_branches_of_basilar_artery": {
+   "name": "Lateral pontine branches of basilar artery",
+   "category": "artery",
+   "mm": {
+    "prepontine": {
+     "L": 1.0,
+     "R": 1.0
+    }
+   }
+  },
+  "tb_medial_pontine_branches_of_basilar_artery": {
+   "name": "Medial pontine branches of basilar artery",
+   "category": "artery",
+   "mm": {
+    "prepontine": {
+     "L": 5.5,
+     "R": 2.0
+    }
+   }
+  },
+  "tb_oculomotor_nerve_iii": {
+   "name": "Oculomotor nerve (III)",
+   "category": "nerve",
+   "mm": {
+    "interpeduncular": {
+     "L": 3.5,
+     "R": 2.0
+    },
+    "prepontine": {
+     "R": 2.0
+    }
+   }
+  },
+  "tb_optic_chiasm": {
+   "name": "Optic chiasm",
+   "category": "nerve",
+   "mm": {
+    "suprasellar": {
+     "L": 0.5
+    }
+   }
+  },
+  "tb_optic_nerve_ii": {
+   "name": "Optic nerve (II)",
+   "category": "nerve",
+   "mm": {
+    "suprasellar": {
+     "L": 1.5
+    }
+   }
+  },
+  "tb_pituitary_stalk": {
+   "name": "Pituitary stalk",
+   "category": "soft",
+   "mm": {
+    "suprasellar": {
+     "L": 6.5,
+     "R": 8.5
+    }
+   }
+  },
+  "tb_trochlear_nerve_iv": {
+   "name": "Trochlear nerve (IV)",
+   "category": "nerve",
+   "mm": {
+    "prepontine": {
+     "L": 3.5,
+     "R": 3.5
+    }
+   }
+  }
+ },
+ "chiasmCtHeight": {
+  "z": 15.48,
+  "columns": 157
+ },
+ "fails": []
+}

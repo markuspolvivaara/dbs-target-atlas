@@ -9,6 +9,8 @@ import { PERC_SUMMARY } from './trigeminal-text';
 import { HERNIATION_SHELVED, TONSILLAR_SUMMARY } from './herniation-text';
 import { TRIGEMINAL, type NeedlePath } from './trigeminal';
 import { HERNIATION, HN_SAGITTAL_CUT_X, HN_TONSILLAR, hnPose } from './herniation';
+import { CISTERNS } from './cisterns';
+import { CISTERNS_SUMMARY } from './cisterns-text';
 
 /**
  * Groups of the skull-base page, all derived from the model itself: measured neighbourhoods of key
@@ -310,9 +312,28 @@ function temporalGroups(): SbGroup[] {
       ghost: byName('Cavernous sinus'), shell: byName('Walls of the cavernous sinus'),
       landmarks: lm('Superior orbital fissure', 'Foramen rotundum', 'Foramen ovale', 'Foramen lacerum', 'Optic canal'),
     },
+    ...cisternGroups(),
     ...tumours,
     ...herniationGroups(),
   ];
+}
+
+/** The cisterns taken from this CT (v3 only; pipeline/skullbase_v3_cisterns.py, the owner's decisions of 14 December
+ * 2026): a system of its own, so that the cisterns are drawn in no other view (hidden unless this view is chosen, or
+ * added to another system with it); see-through, with the bone see-through and the vessels and nerves that run through or
+ * past them. Each cistern's card (skullbase-atlas.ts) gives its rules, what was measured in it and what the sources say. */
+function cisternGroups(): SbGroup[] {
+  if (!CISTERNS) return [];
+  const byName = (...ns: string[]) => [...new Set(ns.flatMap((n) => OWN.filter((s) => s.name === n).map((s) => s.id)))];
+  const cs = OWN.filter((s) => kindOf(s) === 'cistern').map((s) => s.id);
+  return [{
+    id: 'cisterns', kind: 'system', name: 'Cisterns', camera: 'lateral', hemi: 'both', cutAbove: null, boneLook: 'shell', focus: null, radius: 35,
+    focusIds: cs, description: CISTERNS_SUMMARY,
+    structures: [...cs, ...byName('Basilar artery', 'Internal carotid artery', 'Posterior communicating artery', 'Posterior cerebral artery (P1–P2)',
+      'Superior cerebellar artery', 'Anterior cerebral artery (A1–A2)', 'Anterior communicating artery', 'Optic nerve (II)', 'Optic chiasm', 'Optic tract',
+      'Oculomotor nerve (III)', 'Trochlear nerve (IV)', 'Abducens nerve (VI)', 'Pituitary stalk')],
+    ghost: cs, landmarks: [],
+  }];
 }
 
 /** The tumours (v3, and v1 on Z-Anatomy's model): each grade (or site) a view of its own, drawn in the view that suits it;

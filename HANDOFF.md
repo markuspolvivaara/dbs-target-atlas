@@ -3,6 +3,17 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Skull base: three cisterns from the CT (desktop, 2026-12-14)
+- **What:** a new, hidden-by-default "Cisterns" view on the default model (v3): the suprasellar, interpeduncular and prepontine cisterns, drawn where this patient's CT shows fluid (1 mm blur, under 20 HU, inside the cranial cavity and outside bone, vessels, nerves and the fitted brain and brainstem). Their borders with one another are rules chosen by the owner, each stated on its card; the traced third-ventricle floor was dropped, and the suprasellar top is where the fluid ends, capped by a plane at the chiasm's CT height (15.48 mm). Each card lists what was measured running through it (a structure counts where at least half of a ring of 12 points, 1 mm outside its centre line, lies in the cistern). The Sources page has a "The cisterns view" paragraph (owner-approved wording).
+- **Volumes (mesh ml):** suprasellar 0.279, interpeduncular 0.472, prepontine 1.210. Finalize 1398/1398.
+- **Where:** `pipeline/skullbase_v3_cisterns.py` (output `src/data/generated/sbv3-cisterns.json`, three cs_*.glb); cards in `src/skullbase/cisterns-text.ts`; reader and checks in `src/skullbase/cisterns.ts`; test `tests/unit/skullbase-cisterns.test.ts`.
+- **Left out (on purpose):** fluid above the cap 0.114 ml (of it the pool in front of y 3, 0.068 ml); fluid between the ICA inner walls and the anterior clinoids 0.115 ml (the carotid cistern); the lamina terminalis cistern.
+- **Runs (this desktop, after rebase onto main with PR 88):** tsc clean; lint 0 errors (834 warnings); vitest 695 passed, 4 skipped, 0 failed (699, 45 files); build; Playwright (CI=1, 2 workers) 267 passed, 1 skipped, 0 failed (268).
+- **MacBook:** no new picture baselines: smoke.spec.ts has no cisterns picture. The view was not added to the picture tests.
+- **Open follow-up:** the trochlear nerve's course in front of the upper pons is a separate job.
+- **Not checked:** card layout, dark theme and phone width were read as text only.
+- **"What changed":** PR 88's entry and MERGED row are in this branch; this branch's own entry and MERGED row are owed in the next pull request. Draft: "Skull base: three cisterns (suprasellar, interpeduncular and prepontine) are drawn where this patient’s CT shows fluid, in a new Cisterns view; their borders with one another are stated rules, and each card lists what was measured running through it."
+
 ## Skull base: the brain herniation view shelved (desktop, 2026-12-14)
 - **Decision:** the owner's ("I'd rather have none than a few"): the uncal and subfalcine views could not be drawn convincingly, so the whole brain herniation view (the tonsillar one included) is shelved.
 - **The switch:** the constant `HERNIATION_SHELVED` in `src/skullbase/herniation-text.ts`. Setting it to `false` brings the tonsillar view back.
