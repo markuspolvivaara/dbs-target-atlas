@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { meshSoup, morphSoup, nodeMeans, nodeMorphs } from './glb';
 import { HerniationSchema, type Tonsillar } from '../../src/skullbase/herniation';
-import { HN_REFS, TONSILLAR_NOT_SHOWN, TONSILLAR_SECTIONS } from '../../src/skullbase/herniation-text';
+import { HERNIATION_SHELVED, HN_REFS, TONSILLAR_NOT_SHOWN, TONSILLAR_SECTIONS } from '../../src/skullbase/herniation-text';
 import { APPROACH_REF } from '../../src/skullbase/approaches';
 import { SB_GROUPS } from '../../src/skullbase/groups';
 import { decodeSkull as decodeV1, MORPH_PARAMS } from '../../src/skullbase/state';
@@ -334,7 +334,7 @@ async function v3Modules() {
 }
 
 describe('tonsillar herniation: the view', () => {
-  it('v3: drawn with its copies in place of their parts, the guide, the slider at full, the left half cut away', async () => {
+  it.skipIf(HERNIATION_SHELVED)('v3: drawn with its copies in place of their parts, the guide, the slider at full, the left half cut away', async () => {
     const { index: I, groups: G, scene: SC, herniation: H } = await v3Modules();
     expect(I.crossCheckSb()).toEqual([]);
     expect(G.crossCheckGroups()).toEqual([]);
@@ -374,7 +374,7 @@ describe('tonsillar herniation: the view', () => {
       for (const id of own) expect(p.looks.get(id), `${g.id} ${id}`).toBe('hidden');
     }
   });
-  it('v3: a link\'s sel= does not draw a copy or the guide outside its view, nor a tumour view\'s copy outside its own', async () => {
+  it.skipIf(HERNIATION_SHELVED)('v3: a link\'s sel= does not draw a copy or the guide outside its view, nor a tumour view\'s copy outside its own', async () => {
     const { groups: G, scene: SC, state: St } = await v3Modules();
     const other = 'telovelar';
     expect(G.SB_GROUP.has(other)).toBe(true);
@@ -419,7 +419,7 @@ describe('tonsillar herniation: the view', () => {
     const plain = manifest.structures.find((s) => s.type === 'soft' && !s.pushedFrom && !s.herniationView && !s.approach && !G.SB_GROUP.get(other)!.structures.includes(s.id))!;
     expect(SC.skullPlan(other, plain.id).looks.get(plain.id), plain.id).toBe('primary');
   });
-  it('v3: the link g=herniation_tonsillar&to=100 round-trips; the view opens at full; the shape stays out of other views', async () => {
+  it.skipIf(HERNIATION_SHELVED)('v3: the link g=herniation_tonsillar&to=100 round-trips; the view opens at full; the shape stays out of other views', async () => {
     const { state: St } = await v3Modules();
     expect(MORPH_PARAMS.tonsillar).toBe('to');
     expect(new Set(Object.values(MORPH_PARAMS)).size).toBe(Object.keys(MORPH_PARAMS).length);
@@ -442,11 +442,26 @@ describe('tonsillar herniation: the view', () => {
     expect(St.decodeSkull('#/atlas?g=telovelar&to=100').morphs).not.toHaveProperty('tonsillar');
     expect(St.encodeSkull(St.decodeSkull('#/atlas?g=telovelar&to=100'))).not.toContain('to=');
   });
+  // while the view is shelved (HERNIATION_SHELVED, 14 December 2026): not in the list, and an old link opens the default view
+  it.skipIf(!HERNIATION_SHELVED)('v3: while shelved, no herniation view is listed, and an old link to it opens the default view without its shape', async () => {
+    const { groups: G, state: St } = await v3Modules();
+    expect(G.SB_GROUPS.filter((g) => g.kind === 'herniation')).toEqual([]);
+    expect(G.SB_GROUP.has(VIEW)).toBe(false);
+    expect(G.crossCheckGroups()).toEqual([]);
+    const s = St.decodeSkull(`#/atlas?g=${VIEW}&to=100&sel=pf_tonsil__hn_tonsillar`);
+    expect(s.grp).toBe(G.DEFAULT_GROUP);
+    expect(s.morphs).toEqual({});
+    expect(St.encodeSkull(s)).not.toContain(VIEW);
+    // no view draws a copy or the guide, so none of their meshes is fetched
+    const ids = new Set(manifest.structures.filter((x) => x.herniationView).map((x) => x.id));
+    expect(ids.size).toBeGreaterThan(0);
+    for (const g of G.SB_GROUPS) for (const id of g.structures) expect(ids.has(id), `${g.id} ${id}`).toBe(false);
+  });
   it('v1 (this file\'s default model) has no herniation view; a link to it opens the default view', () => {
     expect(SB_GROUPS.filter((g) => g.kind === 'herniation')).toEqual([]);
     expect(decodeV1('#/atlas?g=herniation_tonsillar&to=100').grp).not.toBe(VIEW);
   });
-  it('the card cites references that exist, asks for the measured read-out, and its references are in the shared list', () => {
+  it.skipIf(HERNIATION_SHELVED)('the card cites references that exist, asks for the measured read-out, and its references are in the shared list', () => {
     for (const c of TONSILLAR_SECTIONS.flatMap((x) => x.claims)) for (const r of c.refIds) expect(APPROACH_REF.has(r), r).toBe(true);
     for (const r of HN_REFS) expect(APPROACH_REF.get(r.id)).toBe(r);
     expect(TONSILLAR_SECTIONS.map((x) => x.measured).filter(Boolean)).toEqual(['hnTonsillar']);

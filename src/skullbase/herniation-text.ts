@@ -11,6 +11,16 @@
  */
 import type { ApproachRef, ApproachSection } from './approaches';
 
+/**
+ * The brain herniation view is shelved (the owner's decision of 14 December 2026: the uncal and subfalcine views could not
+ * be drawn convincingly, "I'd rather have none than a few"). While true, the tonsillar view is not in the view list, its
+ * slider, card, legend items and Sources note are not shown, its meshes are not fetched, and an old link to it opens the
+ * model's default view. Its code, pipeline step, meshes, manifest items and tests stay: set this to false to bring the
+ * tonsillar view back. (It lives here, not in herniation.ts, so that the references list can read it without loading
+ * the report; herniation.ts re-exports it.)
+ */
+export const HERNIATION_SHELVED = true;
+
 const doi = (d: string) => `https://doi.org/${d}`;
 /** the references the tonsillar card adds to APPROACH_REFS (bruneau2008 is already there) */
 export const HN_REFS: ApproachRef[] = [

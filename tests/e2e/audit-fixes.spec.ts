@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { openFold } from './fold';
+import { HERNIATION_SHELVED } from '../../src/skullbase/herniation-text';
 
 /**
  * Regression tests for the fixes that followed the audit of November 2026 (audit/README.md on the audit branch). Each
@@ -2507,7 +2508,26 @@ const hnFile = () => JSON.parse(readFileSync(new URL('../../src/data/generated/s
 /** where the view puts a camera of the report's: 1.6 times as far back along its line of sight (herniation.ts hnPose) */
 const hnPos = (p: HnPose) => p.target.map((x, k) => x + (p.position[k] - x) * 1.6);
 
-test('tonsillar herniation (v3): opens at full with its slider called an illustration, the copies for the parts, its card, the view from behind and the link', async ({ page }) => {
+// the brain herniation view is shelved (HERNIATION_SHELVED, the owner's decision of 14 December 2026): an old link opens
+// the default view, nothing of it is listed, and the page has no error; the tests below run again when it is turned back
+test('skull base v3: the shelved herniation view is not listed, and an old link to it opens the default view without an error', async ({ page }) => {
+  test.skip(!HERNIATION_SHELVED, 'the view is back');
+  const g = guard(page);
+  const fetched: string[] = [];
+  page.on('request', (r) => { if (/hn_tonsillar|hn_mcrae/.test(r.url())) fetched.push(r.url()); });
+  await open(page, './skullbase/#/atlas?g=herniation_tonsillar&to=100');
+  expect(new URL(page.url()).hash).not.toContain('herniation_tonsillar');
+  await expect(page.locator('.grp-chips[aria-label="Herniation"]')).toHaveCount(0);
+  await expect(page.locator('#sb-m-tonsillar')).toHaveCount(0);
+  await expect(page.getByText('Tonsillar herniation')).toHaveCount(0);
+  await page.keyboard.press('?');
+  await expect(page.locator('dialog.help')).not.toContainText('Herniation view');
+  expect(fetched).toEqual([]);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+(HERNIATION_SHELVED ? test.skip : test)('tonsillar herniation (v3): opens at full with its slider called an illustration, the copies for the parts, its card, the view from behind and the link', async ({ page }) => {
   const g = guard(page);
   const H = hnFile().tonsillar;
   const hash = () => decodeURIComponent(new URL(page.url()).hash);

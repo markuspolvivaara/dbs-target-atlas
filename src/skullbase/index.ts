@@ -10,7 +10,7 @@ import { TB_NOTES } from './temporal';
 import { SB_MODEL, type SbModel } from './model';
 import { TRIGEMINAL } from './trigeminal';
 import { HERNIATION, HN_TONSILLAR } from './herniation';
-import { TONSILLAR_SECTIONS } from './herniation-text';
+import { HERNIATION_SHELVED, TONSILLAR_SECTIONS } from './herniation-text';
 
 /**
  * Skull-base section data. Three models share the section's code: the Z-Anatomy model (BodyParts3D, CC BY-SA;
@@ -460,7 +460,8 @@ export function crossCheckSb(): string[] {
     for (const s of copies) if (!H.copies.some((c) => c.id === s.id)) errs.push(`herniation: the copy ${s.id} is not in the report`);
     const guide = SB.get(HN_TONSILLAR.guide);
     if (!guide || guide.category !== 'guide' || guide.herniationView !== HN_TONSILLAR.view) errs.push(`herniation: no guide ${HN_TONSILLAR.guide} for the view`);
-    for (const cl of TONSILLAR_SECTIONS.flatMap((x) => x.claims)) for (const r of cl.refIds) if (!APPROACH_REF.has(r)) errs.push(`herniation: unknown refId ${r}`);
+    // (the card's references are not in the shared list while the view is shelved: nothing shows them)
+    if (!HERNIATION_SHELVED) for (const cl of TONSILLAR_SECTIONS.flatMap((x) => x.claims)) for (const r of cl.refIds) if (!APPROACH_REF.has(r)) errs.push(`herniation: unknown refId ${r}`);
   } else if (SB_MANIFEST.structures.some((s) => s.herniationView)) errs.push(`herniation: the ${SB_MODEL} model has herniation copies but no report`);
   return errs;
 }

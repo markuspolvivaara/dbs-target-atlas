@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { INDICATIONS } from '../../src/data/indications';
 import { GROUPS } from '../../src/tracts/content';
+import { HERNIATION_SHELVED } from '../../src/skullbase/herniation-text';
 import { readFileSync } from 'node:fs';
 import { openFold } from './fold';
 
@@ -614,7 +615,7 @@ for (const id of SB_V3_GROUPS) {
 }
 
 // the newer views (their macOS baselines taken on the MacBook, 2026-12-07)
-for (const id of ['orbitozygomatic', 'far_lateral', 'kawase', 'knosp_3b', 'koos_iv', 'meningioma_petroclival', 'trigeminal_mvd', 'trigeminal_percutaneous', 'herniation_tonsillar']) {
+for (const id of ['orbitozygomatic', 'far_lateral', 'kawase', 'knosp_3b', 'koos_iv', 'meningioma_petroclival', 'trigeminal_mvd', 'trigeminal_percutaneous', ...(HERNIATION_SHELVED ? [] : ['herniation_tonsillar'])]) {
   test(`skull base (temporal bone) ${id}: renders and matches the visual baseline`, async ({ page }) => {
     const gd = guard(page);
     await page.goto(`./skullbase/#/atlas?g=${id}`);

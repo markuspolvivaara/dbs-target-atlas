@@ -2,7 +2,7 @@ import { APPROACH_GEOM, DEFINITIONS, LANDMARKS, SB_MANIFEST, SB_MODEL, V3_FIT } 
 import { APPROACH_REF, APPROACH_REFS, type ApproachClaim } from '../skullbase/approaches';
 import { SB_GROUP } from '../skullbase/groups';
 import { needleRoomText, TRIGEMINAL } from '../skullbase/trigeminal';
-import { HERNIATION } from '../skullbase/herniation';
+import { HERNIATION, HERNIATION_SHELVED } from '../skullbase/herniation';
 import { V1_NO_MVD, V1_NO_PERC } from '../skullbase/trigeminal-text';
 
 /** the model's own landmarks, without the points the trigeminal neuralgia views add (described in their own section) */
@@ -267,7 +267,7 @@ function tnSources(): HTMLElement[] {
 /** The Sources page's note on the tonsillar herniation view (v3 only): how McRae's line and the shape are drawn. */
 function hnSources(): HTMLElement[] {
   const t = HERNIATION?.tonsillar;
-  if (!t) return [];
+  if (!t || HERNIATION_SHELVED) return [];
   return [h('section', { class: 'card', id: 'herniation' },
     h('h2', {}, 'The tonsillar herniation view'),
     h('p', {}, `McRae’s line is drawn from the basion, the clivus’s lowest point, to the opisthion, the point of the foramen magnum’s posterior rim nearest the basion, both found on this CT’s occipital bone as drawn, in a slab along its midline (${t.mcraeLengthMm} mm long here; pipeline/skullbase_v3_herniation.py). Below it means below the plane that holds the line and the left–right axis, measured square to that plane.`),
