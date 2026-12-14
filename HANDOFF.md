@@ -3,6 +3,16 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Skull base: the brain herniation view shelved (desktop, 2026-12-14)
+- **Decision:** the owner's ("I'd rather have none than a few"): the uncal and subfalcine views could not be drawn convincingly, so the whole brain herniation view (the tonsillar one included) is shelved.
+- **The switch:** the constant `HERNIATION_SHELVED` in `src/skullbase/herniation-text.ts`. Setting it to `false` brings the tonsillar view back.
+- **Stays in the repo:** the code, the pipeline step, the six herniation meshes (917,576 bytes, still shipped in dist but not fetched), and the tests, which skip through the constant.
+- **Untouched:** the spine's disc herniation.
+- **Visible changes:** the help dialog loses its two herniation rows; the Sources page no longer shows the herniation section and its 15 references.
+- **Runs (this desktop):** tsc clean; lint 0 errors (833 warnings, as before); vitest 687 passed, 4 skipped (691, 44 files); build; Playwright (CI=1, 2 workers) 267 passed, 1 skipped, 0 failed (268).
+- **MacBook:** the `skullv3-herniation_tonsillar.png` baseline (smoke.spec.ts, the skull base v3 pictures) is now skipped: no retake needed.
+- **"What changed":** PR 87's entry and MERGED row are in this branch; this branch's own entry and MERGED row are owed in the next pull request after it merges.
+
 ## Skull base v1: the cerebellar arteries as round tubes; tumours keep exactly clear (desktop, 2026-12-14)
 - **What:** `skullbase_v1_pfossa.py` routes the superior, anterior inferior and posterior inferior cerebellar arteries with `vessel_route.py` on Z-Anatomy's own lines after the cerebellum's clearance and sweeps round tubes (the 8 base pf_*.glb are unchanged). `skullbase_v1_vessels.py` carries their rings whole; `skullbase_v3_tumours.ring_push` moves their Koos copies ring by ring.
 - **Exact channel:** v1's tumour masks cut the 0.4 mm keep-clear channel exactly (`Grid.artery_clearance`): from centre lines (carotids, the three re-drawn arteries) or mesh surfaces (other arteries), at voxel centres. The old voxel channel left the resting tubes up to 0.75 mm inside Koos III/IV and the posterior meningiomas; now 0 vertices. The tumours step takes about 10 min (was 2.5).
