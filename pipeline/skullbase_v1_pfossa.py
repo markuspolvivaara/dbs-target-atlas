@@ -16,19 +16,21 @@ own bone or arteries at rest (the pons into the clivus), it is first pushed clea
 (skullbase_pfossa.clear). Shapes, not simulations of the tissue.
 
 Z-Anatomy's cerebellar arteries run inside its cerebellum in places: they are moved out onto its surface first
-(onto_surface), and the hindbrain is kept under Z-Anatomy's own tentorium as off bone. The floor of the fourth ventricle
+(onto_surface), as the hindbrain's clearance input only (the hindbrain is kept off those lines); once it is cleared, the
+arteries themselves are drawn from Z-Anatomy's own lines, re-drawn where their tubes enter the hindbrain (route_arteries,
+vessel_route.py's router, as on Skull base v3); and the hindbrain is kept under Z-Anatomy's own tentorium as off bone. The floor of the fourth ventricle
 gets Skull base v3's landmarks over Z-Anatomy's own cranial nerve nuclei (rhomboid).
 
 Writes pipeline/data/build/skullbase/pf_*.glb, the carried arteries' sb_*.glb again (with the shapes) and pfossa.json (the manifest's items, texts and the shapes' report).
 """
 from __future__ import annotations
 
+import copy
 import json
 import sys
 from pathlib import Path
 
 import numpy as np
-import scipy.sparse as sp
 import trimesh
 from scipy import ndimage
 from scipy.spatial import cKDTree
@@ -261,75 +263,213 @@ def _bend_radius(P: np.ndarray) -> np.ndarray:
     return np.where(ang > 1e-6, 0.5 * (la + lb) / np.maximum(2 * np.sin(ang / 2), 1e-9), 1e9)
 
 
+# ---------------------------------------------------------------- the cerebellar arteries, re-drawn (vessel_route.py)
+# Until December 2026 onto_surface pushed each centre-line point of these arteries out of the cerebellum on its own, along
+# the distance field's gradient: neighbouring points went to different sides of a fold, 3 to 11 mm apart, and the tube
+# swept round the torn line was a run of straight bars and kinks (the PICA's longest edge 7.3 / 8.3 mm, the SCA's
+# 11.3 / 10.0 mm); out_of then pushed each tube vertex on its own, at rest and in each shape, and flattened the tubes
+# (the right AICA in the far lateral view 19.8 % flat, its rings down to a twentieth as wide one way as the other). Now,
+# as on Skull base v3 (vessel_route.py): only a stretch whose tube enters the hindbrain is re-drawn, through free space
+# PATH_MM off it; a branch starts where it started on its parent; in each shape the rest line is carried with the
+# cerebellum, re-drawn against the hindbrain as posed, and swept with the rest frames. Nothing is pushed vertex by vertex.
+CARRY_LINE_SIGMA = 1.6       # a centre line's carry smoothed along it (Gaussian, points): about the spread carry_arteries'
+                             # CARRY_SMOOTH rounds of averaging over the tube's mesh gave a cross-section's move
+BONE_IN_MM = 0.25            # (the routed report) a tube vertex counts as in the bone from this deep (as Skull base v3's
+                             # skullbase_v3_clearance.BONE_IN_MM)
+
+
+def _rr(r):
+    """A run's radii as its tube is drawn (and routed): at least skullbase_build.TUBE_MIN_RADIUS_MM."""
+    return np.maximum(np.asarray(r, float), SB.TUBE_MIN_RADIUS_MM)
+
+
+def _rmax(r) -> float:
+    """A run's largest tube radius, rounded up as Router.clear rounds it (vessel_route.RADIUS_STEP_MM)."""
+    import vessel_route as VR
+    return float(np.ceil(float(_rr(r).max()) / VR.RADIUS_STEP_MM - 1e-9) * VR.RADIUS_STEP_MM)
+
+
+def bone_sd(lo: np.ndarray, shape: tuple) -> np.ndarray:
+    """v1's bone (skull_bone.npz, as V1Fossa reads it: occupancy over 0.4; the bone itself, not the outside of the cranial
+    cavity nor the tentorium) on a routing grid: its signed distance, positive inside (vessel_route's sign)."""
+    import vessel_route as VR
+    c = np.load(BUILD / "skull_bone.npz")
+    b, a = c["b"].astype(np.float32), c["a"]
+    d = np.diag(a)[:3]
+
+    def occupied(P):
+        return ndimage.map_coordinates(b, ((P - a[:3, 3]) / d).T, order=1, mode="constant", cval=0.0) - 0.4
+    return VR.signed_distance(VR.bone_inside(lo, shape, SURFACE_STEP, occupied), SURFACE_STEP).astype(np.float32)
+
+
+def router(parts: dict, shift: dict | None = None):
+    """vessel_route's router against v1's hindbrain (every part filled by parity on its own; shift: a shape's move of each
+    part's vertices), v1's bone blocking it, on hindbrain_field's own grid (its vertices and 6 mm round them, SURFACE_STEP):
+    most of Z-Anatomy's parts are not closed, and a parity fill of an open surface depends on where the grid's rays pass,
+    so on a grid of its own the router saw a hindbrain up to 1.2 mm off the one the step's check reads."""
+    import vessel_route as VR
+    from skullbase_brain import fill
+    allv = np.vstack([p[0] + (shift[n] if shift else 0) for n, p in parts.items()])
+    lo = allv.min(0) - 6
+    shape = tuple(np.ceil((allv.max(0) + 6 - lo) / SURFACE_STEP).astype(int) + 1)
+    solid = np.zeros(shape, bool)
+    for n, p in parts.items():
+        solid |= fill(p[0] + (shift[n] if shift else 0), p[1], lo, shape, SURFACE_STEP)
+    return VR.Router(-SBB.sdf(solid, SURFACE_STEP), bone_sd(lo, shape), lo, SURFACE_STEP)
+
+
+BAR_MM = 1.5            # (route_arteries) two neighbouring points of a course further apart than this: a gap re-drawn
+
+
+def route_arteries(ex: dict, rt) -> dict:
+    """The cerebellar arteries' (CARRIED) courses (Z-Anatomy's own lines, as main gives them) re-drawn round the cleared
+    hindbrain with vessel_route's router: each gap between neighbouring points longer than BAR_MM re-drawn as the
+    router's path between its two ends (Router.path: through free space PATH_MM off the hindbrain, out of the bone); then each stretch whose tube
+    enters the hindbrain re-drawn (Router.clear), each run's first point held (the trunk's start on the vertebral or
+    basilar artery, a branch's on its parent); each run resampled evenly (vessel_route.resample) and smoothed by the
+    router's own smoothing (ends held, no point taken into the hindbrain or the bone); the branches put back on their
+    parents (vessel_route.attach_branches), and each run resampled evenly again. The lines are changed in ex (the tubes are built from them). Returns {artery:
+    how far the course moved from Z-Anatomy's points (their distance from the new line: median, 95th percentile,
+    largest, mm), and the bars re-drawn}."""
+    import vessel_route as VR
+    out = {}
+    for key, ln in ex["lines"].items():
+        if key.rsplit(".", 1)[0] not in CARRIED:
+            continue
+        raw = [(np.array(R, float)[:, :3], np.array(R, float)[:, 3]) for R in ln["runs"]]
+        runs, bars = [], 0
+        for P, r in raw:
+            Q, rq = [P[:1]], [r[:1]]
+            for i in range(1, len(P)):
+                if np.linalg.norm(P[i] - P[i - 1]) > BAR_MM:
+                    bars += 1
+                    path = rt.path(P[i - 1], P[i], np.vstack([P[i - 1], P[i]]), _rmax(r[i - 1:i + 1]))[1:-1]
+                    Q.append(path)
+                    rq.append(np.interp(np.linspace(0, 1, len(path) + 2)[1:-1], [0, 1], r[i - 1:i + 1]))
+                Q.append(P[i:i + 1])
+                rq.append(r[i:i + 1])
+            Q, rq = np.vstack(Q), np.concatenate(rq)
+            Q = rt.clear(Q, _rr(rq), hold_start=True)
+            Q, rq = VR.resample(Q, rq)
+            runs.append((rt.smooth(Q, _rmax(rq)), rq))
+        runs = VR.attach_branches(runs, raw, rt, _rr)
+        # (resampled again: Router.clear keeps a re-drawn stretch's number of points, so where attach_branches re-draws a
+        # branch's first stretch along a longer path its points lie far apart: 6.7 mm on the left SCA's third run)
+        runs = [VR.resample(P, r) for P, r in runs]
+        # (how far the course moved: each of Z-Anatomy's points' distance from the new line, as Skull base v3 reports
+        # its routed courses' moves, skullbase_v3.moved_from)
+        d = cKDTree(np.vstack([P for P, _ in runs])).query(np.vstack([P0 for P0, _ in raw]))[0]
+        ln["runs"] = [np.c_[P, r].round(3).tolist() for P, r in runs]
+        out[key] = {"medianMm": round(float(np.median(d)), 2), "p95Mm": round(float(np.percentile(d, 95)), 2),
+                    "maxMm": round(float(d.max()), 2), "barsRedrawn": bars}
+    return out
+
+
+SHAPE_NAMES = ("telovelar", "retrosigmoid", "farLateral", "farLateralBack")
+
+
 def carry_arteries(ex: dict, parts: dict, moves: dict, rs_moves: dict, fl_moves: dict, flb_moves: dict) -> dict:
-    """Z-Anatomy draws the cerebellar arteries' branches on the cerebellum's surface: each one's tube (CARRIED; as
-    skullbase_build.py wrote it) given the shapes' morph targets, each tube vertex moved as the hindbrain's nearest
-    vertex is (its mean over CARRY_K of them), in full within CARRY_NEAR_MM of the hindbrain, fading to nothing at
-    CARRY_FAR_MM. The brainstem does not move, so where an artery runs along it, it stays; the trunks (vertebral,
-    basilar) and the posterior cerebral artery (above the tentorium) are not carried. Returns {artery: its largest move, mm}."""
-    import skullbase_build as SBld
+    """The cerebellar arteries (CARRIED) as tubes with the shapes' morph targets (vessel_route.route_poses): each run's
+    centre line (as skullbase_build.py thins it for its tube) carried with the cerebellum as each shape moves it (each
+    point as the hindbrain's nearest vertices move, their mean over CARRY_K, in full within CARRY_NEAR_MM of the hindbrain,
+    fading to nothing at CARRY_FAR_MM, smoothed along the line), re-drawn against the hindbrain as the shape poses it, and
+    swept round with the rest frames, eight-sided. The far lateral view's second shape is posed with the first (its
+    target is stored as the difference from the first, as the viewer adds the two). The brainstem does not move, so where
+    an artery runs along it, it stays. Returns {artery: its largest move, mm}."""
+    import vessel_route as VR
     P = np.vstack([parts[n][0] for n in parts])
-    D = np.vstack([np.c_[moves[n], rs_moves[n], fl_moves[n], flb_moves[n]] for n in parts])
+    D = {"telovelar": np.vstack([moves[n] for n in parts]), "retrosigmoid": np.vstack([rs_moves[n] for n in parts]),
+         "farLateral": np.vstack([fl_moves[n] for n in parts]),
+         "farLateralBack": np.vstack([fl_moves[n] + flb_moves[n] for n in parts])}
+    shift = {"telovelar": moves, "retrosigmoid": rs_moves, "farLateral": fl_moves,
+             "farLateralBack": {n: fl_moves[n] + flb_moves[n] for n in parts}}
     tree = cKDTree(P)
-    # the hindbrain at rest and as each shape poses it, its distance field: the carried tubes are pushed out of it where
-    # the nearest-vertex carry left them inside (the shapes move the cerebellum unevenly near an artery). The far
-    # lateral view's second shape is used with the first: its pose is the two together
-    sh = {n: np.c_[moves[n], rs_moves[n], fl_moves[n], flb_moves[n]] for n in parts}
-    rest = hindbrain_field({n: (parts[n][0], parts[n][1]) for n in parts})
-    posed = [hindbrain_field({n: (parts[n][0] + sh[n][:, 3 * k:3 * k + 3] + (sh[n][:, 6:9] if k == 3 else 0), parts[n][1])
-                              for n in parts}) for k in range(4)]
+
+    def carry(Q, sh):
+        d, j = tree.query(Q, k=CARRY_K)
+        w = np.clip((CARRY_FAR_MM - d.mean(1)) / (CARRY_FAR_MM - CARRY_NEAR_MM), 0, 1)
+        M = D[sh][j].mean(1) * w[:, None]
+        return ndimage.gaussian_filter1d(M, CARRY_LINE_SIGMA, axis=0, mode="nearest") if len(Q) > 2 else M
+    rest_rt = router(parts)
+    routers = {}
+
+    def router_for(sh):
+        if sh not in routers:
+            routers[sh] = router(parts, shift[sh])
+        return routers[sh]
+    rest_f = hindbrain_field({n: (parts[n][0], parts[n][1]) for n in parts})
+    posed_f = {sh: hindbrain_field({n: (parts[n][0] + shift[sh][n], parts[n][1]) for n in parts}) for sh in SHAPE_NAMES}
     out = {}
     for base in sorted({n.rsplit(".", 1)[0] for n, ln in ex["lines"].items() if ln.get("kind") == "artery"} & set(CARRIED)):
-        f = BUILD / f"{SBld.slug(base)}.glb"
-        nodes = []
-        for name in ("L", "R"):         # (its tube built again from its lines, as skullbase_build.py builds it)
-            vs, ns, ts, off = [], [], [], 0
-            for run in ex["lines"].get(f"{base}.{name.lower()}", {}).get("runs", []):
-                v_, n_, t_ = SBld.tube(np.array(run, float))
-                if len(t_):
-                    vs.append(v_); ns.append(n_); ts.append(t_ + off); off += len(v_)
-            if not ts:
+        f = BUILD / f"{SB.slug(base)}.glb"
+        nodes, rep, big = [], {}, 0.0
+        for name in ("L", "R"):
+            runs = ex["lines"].get(f"{base}.{name.lower()}", {}).get("runs", [])
+            rest = [(R_[:, :3], R_[:, 3]) for R_ in (SB.resample(np.array(run, float)) for run in runs)]
+            rest = [(Q, r) for Q, r in rest if len(Q) >= 2]
+            if not rest:
                 continue
-            pos, nrm, tri = np.vstack(vs), np.vstack(ns), np.vstack(ts)
-            A = BD.adjacency(np.array(tri, int), len(pos)) + sp.identity(len(pos))
-            deg = np.asarray(A.sum(1)).ravel()[:, None]
-            pos = pos + out_of(pos, *rest, A, deg)       # (at rest too, where the path's bends were eased)
-            d, j = tree.query(pos, k=CARRY_K)
-            w = np.clip((CARRY_FAR_MM - d.mean(1)) / (CARRY_FAR_MM - CARRY_NEAR_MM), 0, 1)
-            M = D[j].mean(1) * w[:, None]
-            # (each cross-section moved as one: the moves averaged over the tube's own mesh, CARRY_SMOOTH rounds)
-            for _ in range(CARRY_SMOOTH):
-                M = (A @ M) / deg
-            for k, (lo_, sd_, gr_) in enumerate(posed):
-                base_ = pos + M[:, 3 * k:3 * k + 3] + (M[:, 6:9] if k == 3 else 0)
-                M[:, 3 * k:3 * k + 3] += out_of(base_, lo_, sd_, gr_, A, deg)
-            nodes.append({"name": name, "positions": pos, "normals": nrm, "indices": np.array(tri, int), "mode": TRIANGLES, "M": M})
+            V, F = VR.tube_nodes(rest, _rr)
+            shp, dep, touched = VR.route_poses(rest, router_for, carry, _rr, _rr, True, rest_rt)
+            full = {sh: shp[sh] for sh in SHAPE_NAMES}
+            n0 = PF.normals(V, F)
+            stored = {sh: full[sh] - (full["farLateral"] if sh == "farLateralBack" else 0) for sh in SHAPE_NAMES}
+            nrm = {sh: PF.normals(V + full[sh], F) - (PF.normals(V + full["farLateral"], F) if sh == "farLateralBack" else n0)
+                   for sh in SHAPE_NAMES}
+            nodes.append({"name": name, "positions": V, "normals": n0, "indices": F, "mode": TRIANGLES,
+                          "targets": [{"name": sh, "positions": stored[sh], "normals": nrm[sh]} for sh in SHAPE_NAMES]})
+            rep[name] = routed_report(rest, V, F, full, dep, touched, rest_rt, rest_f, posed_f)
+            big = max([big] + [float(np.linalg.norm(full[sh], axis=1).max()) for sh in SHAPE_NAMES])
         # how much of the tube lies inside the hindbrain (more than 0.3 mm), at rest and as each shape poses it
-        def inside(X, fld):
-            v = ndimage.map_coordinates(fld[1], ((X - fld[0]) / SURFACE_STEP).T, order=1, mode="nearest")
-            return [round(float(np.mean(v < -0.3)), 4), round(float(max(0.0, -v.min())), 2)]
-        IN_HINDBRAIN[base] = {nd["name"]: {"rest": inside(nd["positions"], rest),
-                                           **{nm: inside(nd["positions"] + nd["M"][:, 3 * k:3 * k + 3] + (nd["M"][:, 6:9] if k == 3 else 0), posed[k])
-                                              for k, nm in enumerate(("telovelar", "retrosigmoid", "farLateral", "farLateralBack"))}}
-                              for nd in nodes}
-        big = max((float(np.linalg.norm(nd["M"], axis=1).max()) for nd in nodes), default=0.0)
-        if big < CARRY_MIN_MM:
-            continue
-        for nd in nodes:
-            M = nd.pop("M")
-            # (a tube's normals barely turn under a move this smooth: kept)
-            nd["targets"] = [{"name": "telovelar", "positions": M[:, :3], "normals": np.zeros_like(M[:, :3])},
-                             {"name": "retrosigmoid", "positions": M[:, 3:6], "normals": np.zeros_like(M[:, :3])},
-                             {"name": "farLateral", "positions": M[:, 6:9], "normals": np.zeros_like(M[:, :3])},
-                             {"name": "farLateralBack", "positions": M[:, 9:], "normals": np.zeros_like(M[:, :3])}]
-        write_glb(f, nodes, {"id": SBld.slug(base)})
+        IN_HINDBRAIN[base] = {s: {pose: [r_["hindbrainShareOver03"], r_["hindbrainDeepestMm"]] for pose, r_ in rep[s]["poses"].items()}
+                              for s in rep}
+        ROUTED_REPORT[base] = rep
+        write_glb(f, nodes, {"id": SB.slug(base)})
         out[base] = round(big, 2)
     return out
 
 
+def routed_report(rest: list, V: np.ndarray, F: np.ndarray, full: dict, dep: dict, touched: dict, rt, rest_f: tuple,
+                  posed_f: dict) -> dict:
+    """A routed course's tube at rest and in each shape (posed in full): its shape (vessel_route.shape_measures), its share
+    more than 0.3 mm inside the hindbrain and how deep (hindbrain_field, as the check reads it), its share more than
+    BONE_IN_MM inside v1's bone and how deep, how far each branch's first ring lies from its parent's centre line (and how
+    far outside the parent's tube: negative, inside it) and the trunk's first ring from where it starts at rest (the rings' centres, from the tube: vessel_route.stations); with
+    route_poses' departures from the carried line and the share each shape leaves untouched."""
+    import vessel_route as VR
+    tb = VR.stations(V, F)
+    att = VR.parents(rest)
+
+    def seg_dist(p, C, r):
+        """p's distance from the line C, and how far that lies outside its tube (radii r at C's points)."""
+        a, b = C[:-1], C[1:]
+        t = np.clip(((p - a) * (b - a)).sum(1) / np.maximum(((b - a) ** 2).sum(1), 1e-12), 0, 1)
+        d = np.linalg.norm(a + t[:, None] * (b - a) - p, axis=1)
+        i = int(d.argmin())
+        return float(d[i]), float(d[i] - ((1 - t[i]) * r[i] + t[i] * r[i + 1]))
+    start0 = tb["cl"][tb["st_runs"][0][0]]
+    poses = {}
+    for pose in ("rest",) + SHAPE_NAMES:
+        X = V + (full[pose] if pose != "rest" else 0)
+        sd = (rest_f if pose == "rest" else posed_f[pose])
+        s_ = ndimage.map_coordinates(sd[1], ((X - sd[0]) / SURFACE_STEP).T, order=1, mode="nearest")
+        b_ = rt.at(rt.sd_b, X)
+        C = VR.stations(X, F)["cl"]
+        runs_c = [C[idx] for idx in tb["st_runs"]]
+        gaps = [seg_dist(runs_c[i][0], runs_c[k], _rr(rest[k][1])) for i, k, _ in att]
+        poses[pose] = {**VR.shape_measures(X, F),
+                       "hindbrainShareOver03": round(float(np.mean(s_ < -0.3)), 4), "hindbrainDeepestMm": round(float(max(0.0, -s_.min())), 2),
+                       "boneShare": round(float(np.mean(b_ > BONE_IN_MM)), 4), "boneDeepestMm": round(float(max(0.0, b_.max())), 2),
+                       "branchGapMaxMm": round(max((g for g, _ in gaps), default=0.0), 3),
+                       "branchOutsideParentMm": round(max((o for _, o in gaps), default=-1.0), 3),
+                       "trunkStartMovedMm": round(float(np.linalg.norm(runs_c[0][0] - start0)), 3),
+                       **(dep.get(pose, {}) if pose != "rest" else {})}
+    return {"poses": poses, "touched": touched}
+
+
 def hindbrain_field(parts: dict) -> tuple:
-    """The hindbrain's parts (each by parity, as onto_surface fills them) as one solid, its signed distance (positive
-    outside) and gradient, on a SURFACE_STEP grid."""
+    """The hindbrain's parts (each by parity) as one solid, its signed distance (positive outside) and gradient, on a
+    SURFACE_STEP grid."""
     import skullbase_brain as SBB2
     from skullbase_brain import fill
     allv = np.vstack([v for v, _ in parts.values()])
@@ -342,38 +482,12 @@ def hindbrain_field(parts: dict) -> tuple:
     return lo, sd, np.stack(np.gradient(sd, SURFACE_STEP))
 
 
-def out_of(Q: np.ndarray, lo: np.ndarray, sd: np.ndarray, grad: np.ndarray, A, deg) -> np.ndarray:
-    """A carried tube's vertices (Q, as posed) pushed out of the posed hindbrain to SURFACE_GAP_MM, the push spread over
-    the tube's own mesh (so a cross-section moves as one; a vertex's push may only grow), POSED_ROUNDS rounds."""
-    def at(F, X):
-        return ndimage.map_coordinates(F, ((X - lo) / SURFACE_STEP).T, order=1, mode="nearest")
-    Dp = np.zeros_like(Q)
-    for _ in range(POSED_ROUNDS):
-        X = Q + Dp
-        s_ = at(sd, X)
-        bad = s_ < SURFACE_GAP_MM
-        if not bad.any():
-            break
-        g = np.stack([at(grad[k], X) for k in range(3)], 1)
-        g /= np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
-        step = np.zeros_like(Q)
-        step[bad] = ((SURFACE_GAP_MM - s_)[bad] + 0.05)[:, None] * g[bad]
-        for _ in range(POSED_SMOOTH):
-            sm = (A @ step) / deg
-            step = np.where((np.linalg.norm(sm, axis=1) >= np.linalg.norm(step, axis=1))[:, None], sm, step)
-        Dp = Dp + step
-    return Dp
-
-
 IN_HINDBRAIN: dict = {}  # (carry_arteries: per artery and side, per pose, [share of the tube > 0.3 mm in, deepest mm])
-POSED_ROUNDS = 8
-POSED_SMOOTH = 6
+ROUTED_REPORT: dict = {}  # (carry_arteries: per artery and side, routed_report)
 CARRIED = ("Superior cerebellar artery", "Anterior inferior cerebellar artery", "Posterior inferior cerebellar artery")
 CARRY_K = 4
-CARRY_SMOOTH = 12
 CARRY_NEAR_MM = 2.0
 CARRY_FAR_MM = 5.0
-CARRY_MIN_MM = 0.5      # (an artery moved less than this anywhere is left as it is)
 
 
 def main() -> int:
@@ -385,17 +499,23 @@ def main() -> int:
         v, t = np.array(m["verts"], float), np.array(m["tris"], int)
         t = t[:, ::-1].copy() if PF.signed_volume(v, t) < 0 else t
         parts[n] = (v, t, PF.side_of(n, v))
-    # the cerebellar arteries out of the cerebellum onto its surface first (the hindbrain is then kept off them)
+    # the cerebellar arteries out of the cerebellum onto its surface first (onto_surface), as the hindbrain's clearance
+    # input only: the hindbrain is kept off these lines, and its shapes off them (V1Fossa holds them). The arteries
+    # themselves are drawn from Z-Anatomy's own lines, re-drawn round the hindbrain once it is cleared (below)
+    zlines = {k: copy.deepcopy(ln["runs"]) for k, ln in ex["lines"].items() if k.rsplit(".", 1)[0] in CARRIED}
     surf = onto_surface(ex, parts)
     fs = V1Fossa(ex)
     in_bone = {n: int((fs.bone(v, grad=False) < 0).sum()) for n, (v, _, _) in parts.items()}
     # Z-Anatomy's hindbrain reaches into its own bone in places (the pons into the clivus): pushed clear as v3 clears its
     # fitted one (skullbase_pfossa.clear: off bone by BONE_GAP_MM and off the drawn arteries, the pushes spread)
     rc = PF.clear(parts, fs)
-    # the arteries again onto the hindbrain's surface as cleared: the clearance moves it (out of the bone, up to some
-    # 9 mm), back over arteries already moved out of it, and its own check reads the hindbrain's vertices, between which
-    # a thin artery passes (half of the PICA lay inside the cerebellum, up to 4.7 mm deep)
-    surf_after = onto_surface(ex, parts)
+    # the arteries themselves: Z-Anatomy's own lines again, each stretch whose tube enters the hindbrain as cleared re-drawn
+    # round it and the bone (route_arteries, vessel_route.py's router), the rest of the course kept. (Until December 2026
+    # onto_surface's lines were drawn, pushed out again after the clearance point by point: that tore them into straight
+    # bars, neighbouring points 3 to 11 mm apart, and the tubes swept round them were flat in places)
+    for k, runs in zlines.items():
+        ex["lines"][k]["runs"] = runs
+    routed = route_arteries(ex, router(parts))
     # the retrosigmoid corridor from v1's own meatus to v1's own craniotomy
     PF.BUILD = BUILD
     PF.meatus_r = meatus_r
@@ -454,7 +574,8 @@ def main() -> int:
               "farLateral": PF.far_lateral_report(parts, fl_moves, fs),
               "farLateralBack": PF.far_lateral_back_report(parts, flb_moves, fs),
               "inBoneAtRest": in_bone, "clear": rc, "trigeminalRoot": root.round(2).tolist(), "carried": carried,
-              "ontoSurface": surf, "ontoSurfaceAfterClear": surf_after, "arteriesInHindbrain": IN_HINDBRAIN}
+              "ontoSurface": surf, "arteriesInHindbrain": IN_HINDBRAIN,
+              "routedFromZAnatomy": routed, "routedCourses": ROUTED_REPORT}
     from modifications import record
     record("sb", "skullbase_v1_pfossa", "the cerebellar arteries onto the cerebellum's surface; the hindbrain pushed off bone, the tentorium and "
            "the arteries; the arteries carried with the telovelar, retrosigmoid and far lateral shapes",
