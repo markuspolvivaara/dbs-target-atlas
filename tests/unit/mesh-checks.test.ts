@@ -200,13 +200,13 @@ describe('nerves and vessels against the skull-base bone they are drawn with', (
     const ss = sbv3Manifest.structures;
     // the CT's bones are pieces of one surface: closed only together
     const bone = joined(await Promise.all(bonesOf(ss).map((s) => soup(s.file))));
-    // in a bony canal or groove, so in the drawn bone: the facial nerve, the chorda tympani, the nerves in the
-    // internal acoustic meatus, the greater petrosal nerve
-    const inCanal = new Set(['Facial nerve (VII)', 'Chorda tympani', 'Nerves in the internal acoustic meatus (VII, VIII)', 'Greater petrosal nerve']);
+    // in a bony canal or groove, so in the drawn bone: the facial nerve, the chorda tympani, the vestibulocochlear nerve
+    // (drawn through the internal acoustic meatus since December 2026), the greater petrosal nerve
+    const inCanal = new Set(['Facial nerve (VII)', 'Chorda tympani', 'Vestibulocochlear nerve (VIII)', 'Greater petrosal nerve']);
     // in the cisterns, the cavernous sinus and the orbit's fissure: V2 and VI ran 14 to 21 mm under the bone surface
     // (60 % and 27 % of their surface in bone) until the skull was carved round them
     const open = new Set(['Oculomotor nerve (III)', 'Trochlear nerve (IV)', 'Trigeminal nerve (V)', 'Ophthalmic nerve (V1)', 'Maxillary nerve (V2)',
-      'Abducens nerve (VI)', 'Vestibulocochlear nerve (VIII)', 'Optic chiasm', 'Optic tract']);
+      'Abducens nerve (VI)', 'Optic chiasm', 'Optic tract']);
     const nerves = ss.filter((s) => s.category === 'nerve' && plain(s));
     for (const n of open) expect(nerves.map((s) => s.name), n).toContain(n);
     const bad: string[] = [];

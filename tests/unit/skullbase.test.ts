@@ -7,7 +7,7 @@ import { meshSoup, nodeExtentsX, nodeMeans, nodeMorphs, pointsInside } from './g
 import sbModifications from '../../src/data/generated/sb-modifications.json';
 import { FORAMEN_CONTENTS } from '../../src/skullbase/foramina';
 import { atOpeningNote, inBoneNote } from '../../src/ui/skullbase-atlas';
-import { TB_NOTES, TB_REF, TB_REFS } from '../../src/skullbase/temporal';
+import { TB_NOTES, TB_NOTES_V3, TB_REF, TB_REFS } from '../../src/skullbase/temporal';
 import { APPROACH_REF, APPROACH_REFS, APPROACHES, CAVERNOUS_INFO, ENDONASAL_INFO } from '../../src/skullbase/approaches';
 import { CS_BORDERS, CS_SOURCES } from '../../src/skullbase/cisterns-text';
 import { PERC_SECTIONS } from '../../src/skullbase/trigeminal-text';
@@ -576,11 +576,11 @@ describe('the temporal-bone model (v3: OpenEar specimen registered onto the CT)'
   });
   it('notes name things the model shows, and cite references that exist', () => {
     const names = new Set([...v3.structures.map((s) => s.name), ...lms.map((l) => l.name)]);
-    for (const [name, claims] of Object.entries(TB_NOTES)) {
+    for (const [name, claims] of [...Object.entries(TB_NOTES), ...Object.entries(TB_NOTES_V3)]) {
       expect(names.has(name), name).toBe(true);
       for (const c of claims) for (const r of c.refIds) expect(TB_REF.has(r), r).toBe(true);
     }
-    const used = new Set(Object.values(TB_NOTES).flat().flatMap((c) => c.refIds));
+    const used = new Set([...Object.values(TB_NOTES), ...Object.values(TB_NOTES_V3)].flat().flatMap((c) => c.refIds));
     expect(TB_REFS.map((r) => r.id).filter((r) => !used.has(r))).toEqual([]);
   });
 });
@@ -1493,7 +1493,8 @@ describe('the legend of the tumour and herniation views, on both models', async 
     expect(views).toBeGreaterThan(20);
     expect(folded).toBeGreaterThan(0);
     const rows = (model: 'v1' | 'v3', id: string) => Object.fromEntries(models[model].scene.legendRows(models[model].scene.skullPlan(id, null), models[model].groups.SB_GROUP.get(id)).map((r) => [r.kind, r.listed.length]));
-    expect(rows('v3', 'koos_iv')).toMatchObject({ hindbrain: 7, ventricle: 1, nerve: 11, artery: 7 });
+    // (nerve 11 until December 2026: the meatus's contents as one label are no longer drawn, VII and VIII run through it)
+    expect(rows('v3', 'koos_iv')).toMatchObject({ hindbrain: 7, ventricle: 1, nerve: 10, artery: 7 });
     expect(rows('v3', 'meningioma_petroclival')).toMatchObject({ hindbrain: 7, ventricle: 1, artery: 7 });
     expect(rows('v1', 'koos_iv')).toMatchObject({ hindbrain: 7, ventricle: 1, nerve: 9, artery: 5 });
   });

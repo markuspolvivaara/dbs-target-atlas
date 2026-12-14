@@ -162,7 +162,7 @@ KW_FRONT_SHARE = 2 / 3      # ... two thirds of it in front of the external audi
 KW_KEEP_MM = {              # the petrous apex drilled within the rhomboid, down to the inferior petrosal sinus, kept this far
     "Internal carotid artery (petrous and lacerum parts)": 1.5,      # off what must not be entered (illustrative margins)
     "Scala tympani": 1.5, "Scala vestibuli, vestibule and semicircular canals": 1.5,
-    "Nerves in the internal acoustic meatus (VII, VIII)": 1.0, "Facial nerve (VII)": 1.5,
+    "Vestibulocochlear nerve (VIII)": 1.0, "Facial nerve (VII)": 1.5,     # (the nerves of the meatus, drawn through it)
     "Mandibular nerve (V3)": 1.0, "Trigeminal ganglion": 1.0, "Greater petrosal nerve": 0.5, "Abducens nerve (VI)": 1.0,
 }
 if PROFILE == "v1":         # (v1's names for them: Z-Anatomy draws the carotid whole, the labyrinth as its cochlea and

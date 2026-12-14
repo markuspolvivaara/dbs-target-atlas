@@ -796,8 +796,13 @@ def write_outputs(ct: CT, ears: dict, fits: dict, cross: dict) -> None:
     carry_lines(ex2)
     porus = {s: porus_point(ears[s]["parts"][IAM][0]) for s in ("L", "R")}
     roots = {s: np.array(r, float) for s, r in json.loads((BUILD / "pfossa.json").read_text())["report"]["trigeminalRoots"].items()}
+    # VII and VIII drawn on through the meatus (skullbase_v3_meatal.py): the specimen's canal contents (not drawn), its
+    # labelled labyrinth and its facial nerve give the canal's axis and the nerves' ends
+    meatus = {s: {"mass": ears[s]["parts"][IAM][0], "cochlea": ears[s]["parts"]["Scala tympani"][0],
+                  "vestibule": ears[s]["parts"]["Scala vestibuli, vestibule and semicircular canals"][0],
+                  "facial": ears[s]["facial"]["line"]} for s in ("L", "R")}
     base = BASE.build(ex2, ct.fossa, ct.R, porus, {s: ears[s]["parts"][SPEC_CAROTID][0] for s in ("L", "R")}, roots,
-                      hindbrain_clearance())
+                      hindbrain_clearance(), meatus)
     # this patient's own carotid (traced in the CT) as a point cloud of its surface, for clearances
     carotid_surface = {}
     for s in ("L", "R"):
@@ -830,6 +835,8 @@ def write_outputs(ct: CT, ears: dict, fits: dict, cross: dict) -> None:
     for name, cat, tok, faces, _ in PARTS:
         if name == SPEC_CAROTID:    # drawn from this patient's own lumen instead (below); the specimen's only guides it
             continue
+        if name == IAM:             # the canal's contents as one label: not drawn (the owner's choice of 14 December 2026);
+            continue                # VII and VIII are drawn through the canal instead (skullbase_v3_meatal.py)
         sides = {s: ears[s]["parts"][name] for s in ("L", "R") if name in ears[s]["parts"]}
         if len(sides) < 2:
             continue
@@ -837,7 +844,7 @@ def write_outputs(ct: CT, ears: dict, fits: dict, cross: dict) -> None:
         nodes, cent = [], {}
         for s, (v, t) in sorted(sides.items()):
             n_ = mesh_normals(v, t)
-            if name == "Facial nerve (VII)":     # with its routed cisternal part, brainstem to the meatus
+            if name == "Facial nerve (VII)":     # with its routed cisternal part, brainstem through the meatus to its fundus
                 r_ = base["routes"][(name, s)]
                 tv, tn, tt = tube_mesh(r_["path"], r_["radius"])
                 v, n_, t = np.vstack([v, tv]), np.vstack([n_, tn]), np.vstack([t, tt + len(v)])
@@ -852,8 +859,7 @@ def write_outputs(ct: CT, ears: dict, fits: dict, cross: dict) -> None:
             "cranialNerve": 7 if "Facial" in name or "Chorda" in name else 8 if name == IAM else None,
             "derivation": f"Segmented in OpenEar specimen {SPECIMEN} (cone-beam CT and micro-slicing, 0.125 mm) and carried onto "
                           "each temporal bone of this CT by the specimen's registration (the left ear mirrored)."
-                          + (" Its cisternal part, from the brainstem to the internal acoustic meatus, is routed through this CT "
-                             "from the fitted Z-Anatomy course (approximate)." if name == "Facial nerve (VII)" else ""),
+                          + (" " + facial_note(base["meatal"]) if name == "Facial nerve (VII)" else ""),
             "centroid": {"L": cent["L"], "R": cent["R"]},
         })
     # the greater petrosal nerve, rule-built
@@ -890,6 +896,20 @@ def write_outputs(ct: CT, ears: dict, fits: dict, cross: dict) -> None:
             fresh_routes[f"{name}|{s}|P"] = r_["path"]
             fresh_routes[f"{name}|{s}|r"] = np.full(len(r_["path"]), float(r_["radius"]))
             v, n_, t = tube_mesh(cavernous_splice(name, s, r_["path"]), r_["radius"])
+            if "divisions" in r_:
+                # VIII's cochlear and vestibular nerves from its division in the meatus, before the trunk's tube (which
+                # stays last in the node: skullbase_v3_roots.py and skullbase_v3_tumours.py read the tube at the end)
+                import skullbase_v3_meatal as MEATAL
+                pv, pn, pt = [], [], []
+                for dn, dP in r_["divisions"].items():
+                    dv, dn_, dt = tube_mesh(dP, MEATAL.RADIUS[dn])
+                    pt.append(dt + sum(len(x) for x in pv))
+                    pv.append(dv)
+                    pn.append(dn_)
+                pv.append(v)
+                pn.append(n_)
+                pt.append(t + sum(len(x) for x in pv[:-1]))
+                v, n_, t = np.vstack(pv), np.vstack(pn), np.vstack(pt)
             nodes.append({"name": s, "positions": v, "normals": n_, "indices": t, "mode": TRIANGLES})
             cent[s] = r_["path"].mean(0).round(2).tolist()
         sid = SB.slug(name).replace("sb_", "tb_", 1)
@@ -905,10 +925,13 @@ def write_outputs(ct: CT, ears: dict, fits: dict, cross: dict) -> None:
             "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the "
                           "least-cost path near that course that cannot cross bone except through an opening, so it passes the "
                           "skull base where this CT has its foramen. "
-                          + "; ".join(f"{'right' if s_ == 'R' else 'left'}: {rep_[s_]['lengthMm']} mm drawn, at most "
+                          + "; ".join(f"{'right' if s_ == 'R' else 'left'}: {rep_[s_]['lengthMm']} mm "
+                                      f"{ROUTED_TO_PORUS if name == 'Vestibulocochlear nerve (VIII)' else 'drawn'}, at most "
                                       f"{rep_[s_]['maxFromFittedMm']} mm from the fitted course, {rep_[s_]['boneCrossedMm']} mm through "
                                       "bone the mask closes" for s_ in ("R", "L"))
-                          + ". Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base."
+                          + (". Its cisternal course is approximate (the brainstem is not in the CT); " + vestibulocochlear_note(base["meatal"])
+                             if name == "Vestibulocochlear nerve (VIII)" else
+                             ". Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base.")
                           + (TRIGEMINAL_NOTE if name == "Trigeminal nerve (V)" else
                              division_note(name, {s_: base["trigeminal"][s_]["report"] for s_ in ("R", "L")}) if name in BASE.TG_BRANCHES else ""),
             "centroid": {"L": cent["L"], "R": cent["R"]},
@@ -1119,7 +1142,7 @@ def write_outputs(ct: CT, ears: dict, fits: dict, cross: dict) -> None:
         "dataset": {"name": dataset["name"], "licence": dataset["licence"], "url": dataset["url"],
                     "note": "The bone and the labelled vessels are one adult's CT angiogram (TopBrain case 011); the cervical carotids, "
                             "jugular veins and optic nerves are TotalSegmentator's segmentations of it. The temporal bone's contents "
-                            "(facial nerve, chorda tympani, cochleovestibular nerve, perilymphatic spaces, ossicles, tympanic membrane, "
+                            "(facial nerve, chorda tympani, perilymphatic spaces, ossicles, tympanic membrane, "
                             "petrous carotid) are a real ear's: OpenEar specimen ALPHA, registered onto each temporal bone of this CT, the "
                             "left ear mirrored. The cranial nerves are routed through this CT's foramina from the Z-Anatomy model fitted "
                             "onto it (their cisternal courses approximate). The greater petrosal nerve is drawn by rule. "
@@ -1136,7 +1159,7 @@ def write_outputs(ct: CT, ears: dict, fits: dict, cross: dict) -> None:
     (GEN / f"{PREFIX}-manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
     (GEN / f"{PREFIX}-landmarks.json").write_text(json.dumps(landmarks, indent=1, ensure_ascii=False))
     (GEN / f"{PREFIX}-fit.json").write_text(json.dumps({"fit": fits, "crossCheck": cross, "facialSegmentsMm": seglen, "relationsMm": relations,
-                                                   "nerves": base["report"], "nerveChecks": base["checks"],
+                                                   "nerves": base["report"], "nerveChecks": base["checks"], "meatal": base["meatal"],
                                                    "sinuses": {s_: base["sinuses"][s_]["report"] for s_ in ("R", "L")},
                                                    "petrosal": petrosal,
                                                    "fittedCourses": fitted_courses(base),
@@ -1183,6 +1206,48 @@ def write_outputs(ct: CT, ears: dict, fits: dict, cross: dict) -> None:
             defs[n] = d
     (GEN / f"{PREFIX}-definitions.json").write_text(json.dumps(defs, indent=1, ensure_ascii=False))
     print("v3:", len(items), "structures,", len(landmarks), "landmarks,", len(defs), "definitions; facial segments", seglen)
+
+
+ROUTED_TO_PORUS = "routed to the meatus' opening"
+
+
+def _mm(x: float) -> str:
+    return f"{x:.1f}"
+
+
+def facial_note(meatal: dict) -> str:
+    """The facial nerve's card: its routed cisternal part and its part in the meatus (skullbase_v3_meatal.py), with the
+    numbers of this build (meatal: side -> the meatal report, as the fit report holds it)."""
+    import skullbase_v3_meatal as MEATAL
+    R, L = meatal["R"], meatal["L"]
+    return ("Its cisternal part, from the brainstem to the internal acoustic meatus, is routed through this CT from the fitted "
+            "Z-Anatomy course (approximate). From the meatus' opening it is drawn on through the canal as this CT shows it, in the "
+            "canal's anterosuperior quadrant (Sarı 2024; Dolovac 2026), to where the canal, as this CT shows it, no longer has room "
+            f"for it beside the cochlear and vestibular nerves: {_mm(R['endMm'])} mm (right) and {_mm(L['endMm'])} mm (left) from the opening. Drawn round, "
+            f"{MEATAL.R_VII:.2f} mm in radius: the cross-section Reimann 2024 measured inside the canal on 3 T MRI "
+            f"({MEATAL.AREA_MM2['facial']:.2f} mm², the nerve's largest), carried along the cisternal part unchanged. Between that "
+            f"end and the specimen's facial nerve a stretch of {_mm(R['facialEndToSpecimenMm'])} mm (right) and "
+            f"{_mm(L['facialEndToSpecimenMm'])} mm (left) is not drawn: this CT does not show the canal it runs in.")
+
+
+def vestibulocochlear_note(meatal: dict) -> str:
+    """The vestibulocochlear nerve's card, after its routed part: on through the meatus, divided (skullbase_v3_meatal.py)."""
+    import skullbase_v3_meatal as MEATAL
+    R, L = meatal["R"], meatal["L"]
+    A = MEATAL.AREA_MM2
+    return ("from the meatus' opening it is drawn on through the canal as this CT shows it (its bone a wall; where the canal is "
+            "open behind, within the outline of the specimen's canal contents), never overlapping the facial nerve. Drawn round, "
+            f"its trunk {MEATAL.R_VIII:.2f} mm in radius: a derived calibre, not a measured one (the round section of its vestibular "
+            f"and cochlear nerves' areas added, {A['vestibular']:.2f} + {A['cochlear']:.2f} mm²). At the canal's mid-length "
+            f"({_mm(R['splitMm'])} mm in on the right, {_mm(L['splitMm'])} on the left; Mei 2019: near its mid-portion) it divides "
+            f"into the cochlear nerve ({MEATAL.R_COCH:.2f} mm, {A['cochlear']:.2f} mm²) in front and the vestibular nerve "
+            f"({MEATAL.R_VEST:.2f} mm, {A['vestibular']:.2f} mm²) behind (Sarı 2024), which run towards the cochlea and the "
+            "vestibule as the registered OpenEar ear labels them and end where the canal, as this CT shows it, no longer has room "
+            f"for them: {_mm(R['endMm'])} mm (right) and {_mm(L['endMm'])} mm (left) from the opening. The areas are Reimann "
+            "2024's, measured inside the canal on 3 T MRI and carried along the cisternal part unchanged; for the cochlear nerve "
+            f"the paper gives {A['cochlear']:.2f} mm² in its abstract and table and 1.12 mm² in its text, for the same ten "
+            f"normal-hearing ears, and {A['cochlear']:.2f} is drawn. The vestibular nerve's superior and inferior divisions part "
+            "near the canal's lateral end (Péporté 2026), which this CT does not resolve: one vestibular nerve is drawn.")
 
 
 def ganglion_derivation(tgr: dict) -> str:
@@ -1670,6 +1735,30 @@ def validate() -> int:
             check(r["boneCrossedMm"] <= 2.0, f"{nerve} {s}: crosses {r['boneCrossedMm']} mm of bone")
             # (the accessory nerve is led along the vagus nerve's route at the jugular foramen: measured from that guide)
             check(r.get("maxFromGuideMm", r["maxFromFittedMm"]) <= 8.0, f"{nerve} {s}: {r.get('maxFromGuideMm', r['maxFromFittedMm'])} mm from its fitted course")
+    # VII and VIII through the internal acoustic meatus (skullbase_v3_meatal.py): never overlapping (touching allowed),
+    # off the bone mask by the model's tolerance, inside the canal's contents where it is open, VII in the anterosuperior
+    # quadrant from VIII's division on, no turn sharper than the model allows a nerve, drawn at the sourced calibre; the
+    # canal's contents as one label not drawn
+    import skullbase_v3_meatal as MEATAL
+    check(set(fit.get("meatal", {})) == {"R", "L"}, "the meatal report is missing")
+    for s_, r in fit.get("meatal", {}).items():
+        for pair, gap in r["surfaceGapMinMm"].items():
+            check(gap >= 0, f"meatus {s_}: {pair} overlap by {-gap:.3f} mm")
+        for n_, parts in r["bone"].items():
+            for part, b in parts.items():
+                check(b["innerInBone"] == 0, f"meatus {s_}: {n_} ({part}) more than {MEATAL.BONE_TOL_MM} mm into the bone mask at {b['atMm']} mm")
+        check(r["centresOutside"] == 0, f"meatus {s_}: {r['centresOutside']} centres outside the canal's contents")
+        check(r["facialAnterosuperiorShare"] == 1.0, f"meatus {s_}: VII in the anterosuperior quadrant in {r['facialAnterosuperiorShare']} of the sections")
+        check(max(r["turnMaxDeg"].values()) <= ENTRY_TURN_MAX_DEG, f"meatus {s_}: a turn of {max(r['turnMaxDeg'].values())} deg")
+        check(0 < r["splitMm"] < r["endMm"], f"meatus {s_}: divides at {r['splitMm']}, ends at {r['endMm']} mm")
+    check(not any(it["name"] == IAM for it in m["structures"]), "the canal's contents as one label are listed")
+    from skullbase_v3_roots import tube_part
+    from glb import read_glb_full
+    for f_, want in (("tb_facial_nerve_vii.glb", MEATAL.R_VII), ("tb_vestibulocochlear_nerve_viii.glb", MEATAL.R_VIII)):
+        if (BUILD / f_).exists():
+            for s_, nd in read_glb_full(BUILD / f_).items():
+                tp = tube_part(np.asarray(nd["positions"], float))
+                check(tp is not None and abs(float(np.median(tp[2])) - want) < 0.01, f"{f_} {s_}: tube radius {None if tp is None else round(float(np.median(tp[2])), 3)}, not {want:.3f}")
     ck = fit["nerveChecks"]
     systems = {"Middle meningeal artery": "Middle meningeal artery", "Proximal lateral striate branches": "Middle cerebral artery",
                "Medial pontine branches of basilar artery": "Basilar artery", "Anterior spinal artery": "Vertebral artery",

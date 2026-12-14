@@ -3,9 +3,11 @@ themselves, and the vessels the CT shows at the skull base.
 
 Nerves (skullbase_nerves.route): each nerve's fitted Z-Anatomy course (Skull base v2) gives where it leaves the brainstem
 and which way it runs; the path drawn is the least-cost route through the CT near that course, which cannot pass bone
-except through an opening. VII and VIII end at the internal acoustic meatus' opening of the registered OpenEar ear
-(skullbase_v3), whose own facial nerve continues through the temporal bone. Each nerve is drawn to just past the skull
-base (MAX_MM along its fitted course).
+except through an opening. VII and VIII are routed to the internal acoustic meatus' opening of the registered OpenEar
+ear (skullbase_v3) and drawn on through the meatus to its fundus as this CT shows it (skullbase_v3_meatal.py: VIII
+divided into its cochlear and vestibular nerves), at the calibre measured in the meatus (Reimann 2024); the specimen's
+own facial nerve continues through the temporal bone. Each other nerve is drawn to just past the skull base (MAX_MM
+along its fitted course).
 
 Foramina: where a routed nerve is most closely surrounded by bone (the bone mask within ENCLOSE_MM of its path); the
 foramen lacerum and the foramen magnum from the through-holes of the cranial floor seen from above; the carotid canal's
@@ -26,6 +28,7 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 import skullbase_nerves as NV
+import skullbase_v3_meatal as MEATAL
 
 ROOT = Path(__file__).resolve().parent
 CT_BUILD = ROOT / "data" / "build" / "skullbase-ct"
@@ -53,6 +56,9 @@ NERVES = [
     ("Hypoglossal nerve (XII)", 12, [("Hypoglossal nerve (XII)", 0)], 40),
 ]
 ARTERIES = [("Middle meningeal artery", [("Middle meningeal artery", 0)], None)]
+# VII and VIII drawn at the calibre Reimann 2024 measured in the internal acoustic canal, carried along the cisternal part
+# (skullbase_v3_meatal.py: VIII's is derived, the round section of its vestibular and cochlear areas added)
+MEATAL_RADIUS = {"Facial nerve (VII)": MEATAL.R_VII, "Vestibulocochlear nerve (VIII)": MEATAL.R_VIII}
 # foramen landmark <- the route it is taken from (and a window on the route, frame mm, where needed)
 FORAMEN_OF = {
     "Optic canal": ("Optic nerve (II)", None),
@@ -482,11 +488,13 @@ def optic_guide(F: np.ndarray, T: np.ndarray) -> np.ndarray:
 
 
 def build(ex: dict, ct_fossa: np.ndarray, ct_R: np.ndarray, porus: dict, carotid_guide: dict, roots: dict,
-          clear=None) -> dict:
+          clear=None, meatus: dict | None = None) -> dict:
     """Routes, foramina, vessels and checks. porus: side -> the internal acoustic meatus' opening (frame mm) of the
     OpenEar ear; carotid_guide: side -> the registered specimen's petrous carotid (points, frame mm); roots: side -> where
     the trigeminal nerve leaves the fitted pons (skullbase_pfossa.py); clear: (points, radii) -> points, the faded and
-    continued arteries' final courses moved out of the fitted hindbrain."""
+    continued arteries' final courses moved out of the fitted hindbrain; meatus: side -> the registered OpenEar ear's
+    canal contents, cochlea, vestibule and facial nerve's centre line, for VII and VIII through the meatus
+    (skullbase_v3_meatal.py: their routes then run on from the porus to the fundus, VIII divided)."""
     g = NV.Grid()
     routes, report = {}, {}
     # the sigmoid and transverse sinuses first: the nerves of the jugular foramen are routed round the sigmoid sinus
@@ -526,6 +534,8 @@ def build(ex: dict, ct_fossa: np.ndarray, ct_R: np.ndarray, porus: dict, carotid
                 raise SystemExit(f"{name} {side}: no route")
             dev = cKDTree(F[:, :3]).query(P)[0]
             r = float(max(np.median(F[:, 3]), NV.MIN_RADIUS_MM if hasattr(NV, "MIN_RADIUS_MM") else 0.3))
+            if name in MEATAL_RADIUS:     # VII and VIII: the calibre measured in the meatus (skullbase_v3_meatal.py)
+                r = MEATAL_RADIUS[name]
             routes[(name, side)] = {"path": P, "radius": r, "cn": cn}
             report.setdefault(name, {})[side] = {"lengthMm": round(float(np.linalg.norm(np.diff(P, axis=0), axis=1).sum()), 1),
                                                  "boneCrossedMm": round(NV.bone_crossed_mm(g, P), 1),
@@ -534,6 +544,15 @@ def build(ex: dict, ct_fossa: np.ndarray, ct_R: np.ndarray, porus: dict, carotid
                 # (the accessory nerve, led beside the vagus nerve: how far it lies from its own fitted course or, where
                 # that is nearer, from the vagus nerve's route)
                 report[name][side]["maxFromGuideMm"] = round(float(np.minimum(dev, cKDTree(near_x).query(P)[0]).max()), 1)
+    # VII and VIII on through the internal acoustic meatus to its fundus (skullbase_v3_meatal.py)
+    meatal = {}
+    if meatus is not None:
+        mt = MEATAL.build(g, porus, meatus, routes)
+        for s_ in ("R", "L"):
+            routes[("Facial nerve (VII)", s_)]["path"] = mt[s_]["VII"]
+            routes[("Vestibulocochlear nerve (VIII)", s_)]["path"] = mt[s_]["VIII"]
+            routes[("Vestibulocochlear nerve (VIII)", s_)]["divisions"] = {"cochlear": mt[s_]["cochlear"], "vestibular": mt[s_]["vestibular"]}
+            meatal[s_] = mt[s_]["report"]
     # the optic nerve: drawn as thick as TotalSegmentator's segmentation of it (its volume over its length)
     landmarks, checks = [], {}
     for side, rel in (("R", "head_glands_cavities/optic_nerve_right"), ("L", "head_glands_cavities/optic_nerve_left")):
@@ -617,8 +636,9 @@ def build(ex: dict, ct_fossa: np.ndarray, ct_R: np.ndarray, porus: dict, carotid
                           "from": ["Internal carotid artery (cervical part)"],
                           "how": "The top of the internal carotid artery as TotalSegmentator segments it in this CT, where it enters the "
                                  "carotid canal."})
-        landmarks.append({"name": "Internal acoustic meatus", "side": side, "ras": porus[side], "from": ["Nerves in the internal acoustic meatus (VII, VIII)"],
-                          "how": "The medial end of the canal's contents in the registered OpenEar ear: the meatus' opening."})
+        landmarks.append({"name": "Internal acoustic meatus", "side": side, "ras": porus[side], "from": [],
+                          "how": "The medial end of the canal's contents as the registered OpenEar ear labels them (that label is not drawn): "
+                                 "the meatus' opening."})
     # the floor's openings: foramen ovale (a check), foramen lacerum and foramen magnum
     holes = floor_holes(g)
     big = max(holes, key=lambda h: h["area"])
@@ -637,7 +657,7 @@ def build(ex: dict, ct_fossa: np.ndarray, ct_R: np.ndarray, porus: dict, carotid
                               "how": f"The opening of the cranial floor beside the sella, medial to the foramen ovale, seen from above "
                                      f"({h['area']:.0f} mm²), at its rim's height."})
     smalls = small_arteries(g, ex, ct_fossa, ct_R, clear)
-    return {"routes": routes, "report": report, "landmarks": landmarks, "checks": checks, "sinuses": sinuses, "trigeminal": tri,
+    return {"routes": routes, "report": report, "landmarks": landmarks, "checks": checks, "sinuses": sinuses, "trigeminal": tri, "meatal": meatal,
             "carotids": carotids, "small": smalls}
 
 

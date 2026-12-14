@@ -226,7 +226,7 @@
  "kawase": {
   "name": "Anterior petrosectomy (Kawase)",
   "side": "R",
-  "how": "A right temporal flap drawn 40 × 32 mm (1280 mm² seen from the side as drawn; Signoretti 2025 measured a mean 1272 mm²; the bone removed, the drilled apex with it, covers about 1566 mm² seen from the side), its base at the middle fossa floor's level (the tegmen, as located on this CT), two thirds of it in front of the external auditory canal and one third behind (Flores-Justa 2021; the canal's line taken from the registered ear's tympanic membrane), cut down flush with the floor. Then the petrous apex drilled within the rhomboid of four landmarks (Signoretti 2025): the petrous apex, where the greater petrosal nerve meets V3 (seen from above), the geniculate ganglion and the arcuate eminence (the bone over the superior semicircular canal, from the registered ear), seen from above and drilled straight down to the level of the inferior petrosal sinus, the ridge and the pyramid behind it taken through to the posterior fossa's dura (up to 12 mm behind the line from the apex to the eminence, from the apex to the porus: not medial to the apex, not behind the internal acoustic canal), kept 1.5 mm off the internal carotid artery (petrous and lacerum parts), 1.5 mm off the scala tympani, 1.5 mm off the scala vestibuli, vestibule and semicircular canals, 1 mm off the nerves in the internal acoustic meatus (VII, VIII), 1.5 mm off the facial nerve (VII), 1 mm off the mandibular nerve (V3), 1 mm off the trigeminal ganglion, 0.5 mm off the greater petrosal nerve, 1 mm off the abducens nerve (VI) (the margins illustrative): 2.59 ml (Signoretti 2025: 2.83 ± 0.28 cm³). On this model the arcuate eminence lies 10.5 mm from the geniculate ganglion, that 14.5 mm from the nerves' meeting, that 16.4 mm from the petrous apex, and the apex 34.1 mm (straight) from the eminence.",
+  "how": "A right temporal flap drawn 40 × 32 mm (1280 mm² seen from the side as drawn; Signoretti 2025 measured a mean 1272 mm²; the bone removed, the drilled apex with it, covers about 1581 mm² seen from the side), its base at the middle fossa floor's level (the tegmen, as located on this CT), two thirds of it in front of the external auditory canal and one third behind (Flores-Justa 2021; the canal's line taken from the registered ear's tympanic membrane), cut down flush with the floor. Then the petrous apex drilled within the rhomboid of four landmarks (Signoretti 2025): the petrous apex, where the greater petrosal nerve meets V3 (seen from above), the geniculate ganglion and the arcuate eminence (the bone over the superior semicircular canal, from the registered ear), seen from above and drilled straight down to the level of the inferior petrosal sinus, the ridge and the pyramid behind it taken through to the posterior fossa's dura (up to 12 mm behind the line from the apex to the eminence, from the apex to the porus: not medial to the apex, not behind the internal acoustic canal), kept 1.5 mm off the internal carotid artery (petrous and lacerum parts), 1.5 mm off the scala tympani, 1.5 mm off the scala vestibuli, vestibule and semicircular canals, 1 mm off the vestibulocochlear nerve (VIII), 1.5 mm off the facial nerve (VII), 1 mm off the mandibular nerve (V3), 1 mm off the trigeminal ganglion, 0.5 mm off the greater petrosal nerve, 1 mm off the abducens nerve (VI) (the margins illustrative): 2.6 ml (Signoretti 2025: 2.83 ± 0.28 cm³). On this model the arcuate eminence lies 10.5 mm from the geniculate ganglion, that 14.5 mm from the nerves' meeting, that 16.4 mm from the petrous apex, and the apex 34.1 mm (straight) from the eminence.",
   "removedMl": 8.4,
   "bones": [
    "sb_appr_kawase__occipital_bone",
@@ -247,10 +247,10 @@
    "ggToMeetMm": 14.5,
    "meetToApexMm": 16.4,
    "apexToAeMm": 34.1,
-   "drilledMl": 2.59,
+   "drilledMl": 2.6,
    "flapMm2": 1280,
-   "faceOnMm2": 1611,
-   "sideMm2": 1566
+   "faceOnMm2": 1614,
+   "sideMm2": 1581
   },
   "corners": [
    [

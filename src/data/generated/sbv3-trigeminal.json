@@ -68,25 +68,25 @@
    },
    {
     "name": "Superior cerebellar artery (fitted course)",
-    "toRootMm": 4.35,
+    "toRootMm": 4.44,
     "where": "above the root at its entry"
    },
    {
     "name": "Anterior inferior cerebellar artery",
-    "toRootMm": 16.51,
+    "toRootMm": 16.5,
     "where": "below the root at its entry"
    }
   ],
   "nerves": [
    {
     "name": "Facial nerve (VII)",
-    "fromRootMm": 17.25,
-    "belowMm": 13.19
+    "fromRootMm": 17.31,
+    "belowMm": 13.17
    },
    {
     "name": "Vestibulocochlear nerve (VIII)",
-    "fromRootMm": 20.3,
-    "belowMm": 15.09
+    "fromRootMm": 20.21,
+    "belowMm": 14.95
    }
   ]
  },

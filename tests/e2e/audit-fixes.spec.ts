@@ -475,7 +475,9 @@ test('skull base: the cranial floor lists each nerve once; no landmark of the at
   const g = guard(page);
   await open(page, './skullbase/#/atlas?g=floor');
   const panel = await page.locator('.panel').innerText();
-  for (const name of ['Chorda tympani', 'Greater petrosal nerve', 'Nerves in the internal acoustic meatus']) expect(panel.split(name).length - 1, name).toBe(1);
+  for (const name of ['Chorda tympani', 'Greater petrosal nerve']) expect(panel.split(name).length - 1, name).toBe(1);
+  // (the meatus's contents as one label are no longer drawn: VII and VIII run through it, December 2026)
+  expect(panel).not.toContain('Nerves in the internal acoustic meatus');
   for (const model of ['skullbase-v1', 'skullbase-ct']) {
     await open(page, `./${model}/#/atlas?g=bone_occipital_bone`);
     const text = await page.locator('.panel').innerText();

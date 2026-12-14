@@ -923,5 +923,40 @@
   "url": "https://doi.org/10.4103/0974-8237.193270",
   "pmid": "27891029",
   "pmcid": "PMC5111321"
+ },
+ "reimann2024": {
+  "citation": "Reimann K, Klose U, Ehrenpfordt U, Thangavelu K, Schulze M. Detection of reduced diameter of the cochlear nerve in long-term deaf patients quantified with semiautomatic measurement of nerve cross-sectional area using 3T MRI data. Otol Neurotol Open. 2024;4(1):e047. doi:10.1097/ONO.0000000000000047.",
+  "doi": "10.1097/ONO.0000000000000047",
+  "url": "https://doi.org/10.1097/ONO.0000000000000047",
+  "pmid": "38533346",
+  "pmcid": "PMC10962875"
+ },
+ "mei2019": {
+  "citation": "Mei X, Schart-Morén N, Li H, Ladak HM, Agrawal S, Behr R, et al. Three-dimensional imaging of the human internal acoustic canal and arachnoid cistern: a synchrotron study with clinical implications. J Anat. 2019;234(3):316-326. doi:10.1111/joa.12926.",
+  "doi": "10.1111/joa.12926",
+  "url": "https://doi.org/10.1111/joa.12926",
+  "pmid": "30565214",
+  "pmcid": "PMC6365480"
+ },
+ "sari2024": {
+  "citation": "Sarı E, Nteli Chatzioglou G, Temirbekov D, Aliyeva A, Öztürk A, Gürses IA. The variations of osseous structure of the internal acoustic canal: an anatomical study. Braz J Otorhinolaryngol. 2024;90(3):101414. doi:10.1016/j.bjorl.2024.101414.",
+  "doi": "10.1016/j.bjorl.2024.101414",
+  "url": "https://doi.org/10.1016/j.bjorl.2024.101414",
+  "pmid": "38492307",
+  "pmcid": "PMC10955313"
+ },
+ "dolovac2026": {
+  "citation": "Dolovac RB, Lai L, Jones J, Ovenden C, Kam J, Arena G, et al. The fundal cerebrospinal fluid cap in vestibular schwannoma surgery: a predictor of outcome after the retrosigmoid approach. Neurosurg Rev. 2026;49(1):391. doi:10.1007/s10143-026-04305-x.",
+  "doi": "10.1007/s10143-026-04305-x",
+  "url": "https://doi.org/10.1007/s10143-026-04305-x",
+  "pmid": "42067635",
+  "pmcid": "PMC13134987"
+ },
+ "peporte2026": {
+  "citation": "Péporté ARJ, Kostova J, Andreisek G, Schön F, Wagner F. Does endolymphatic hydrops affect cochlear and vestibular nerve volumes? An MRI-based morphometric study. Front Neurol. 2026;17:1819407. doi:10.3389/fneur.2026.1819407.",
+  "doi": "10.3389/fneur.2026.1819407",
+  "url": "https://doi.org/10.3389/fneur.2026.1819407",
+  "pmid": "42028210",
+  "pmcid": "PMC13099288"
  }
 }

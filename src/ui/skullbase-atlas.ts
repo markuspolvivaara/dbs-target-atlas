@@ -12,7 +12,7 @@ import { NEEDLE_TOKEN, needleObjects } from './skullbase-needle';
 import { APPROACH, APPROACH_REF, CAVERNOUS_INFO, ENDONASAL_INFO, INSULA, triangleClaims, V1_CAVERNOUS_NOT_SHOWN, V1_ENDONASAL_NOT_SHOWN, V1_TEXT, type ApproachClaim, type ApproachSection } from '../skullbase/approaches';
 import { measuredOn, TUMOUR_FAMILY, TUMOURS, tumourGroupId, type TumourFamily } from '../skullbase/tumours';
 import { CAVERNOUS } from '../skullbase/cavernous';
-import { TB_NOTES, TB_REF } from '../skullbase/temporal';
+import { TB_NOTES, TB_NOTES_V3, TB_REF } from '../skullbase/temporal';
 import { encodeSkull, stepState } from '../skullbase/state';
 import { TOUR, TOURS, type Tour } from '../skullbase/tours';
 import { combinedCut, FLOOR_CUT_MM, SB_GROUP, SB_GROUPS, viewGroup, type SbGroup } from '../skullbase/groups';
@@ -160,8 +160,9 @@ export function surgicalKeyRows(): [string, string][] {
   ];
 }
 /** a list of sourced notes */
-const notesList = (name: string) => (TB_NOTES[name] ?? []).length
-  ? h('ul', { class: 'evidence' }, ...TB_NOTES[name].map((c) => h('li', {}, c.text, ' ', refLinksFrom(TB_REF, c.refIds))))
+const notesOf = (name: string) => [...(TB_NOTES[name] ?? []), ...(SB_MODEL === 'v3' ? TB_NOTES_V3[name] ?? [] : [])];
+const notesList = (name: string) => notesOf(name).length
+  ? h('ul', { class: 'evidence' }, ...notesOf(name).map((c) => h('li', {}, c.text, ' ', refLinksFrom(TB_REF, c.refIds))))
   : null;
 const nameOf = (id: string) => SB.get(id)?.name ?? LM.get(id)?.name ?? id;
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];

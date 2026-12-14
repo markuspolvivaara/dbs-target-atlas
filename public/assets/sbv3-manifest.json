@@ -1830,7 +1830,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_facial_nerve_vii.cleared.glb",
-   "bytes": 106440,
+   "bytes": 107288,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -1849,17 +1849,17 @@
    "category": "nerve",
    "layer": "tracts",
    "cranialNerve": 7,
-   "derivation": "Segmented in OpenEar specimen ALPHA (cone-beam CT and micro-slicing, 0.125 mm) and carried onto each temporal bone of this CT by the specimen's registration (the left ear mirrored). Its cisternal part, from the brainstem to the internal acoustic meatus, is routed through this CT from the fitted Z-Anatomy course (approximate). Cut at the brainstem's surface: its routed course began 3.6 mm inside the fitted brainstem (skullbase_v3_roots.py).",
+   "derivation": "Segmented in OpenEar specimen ALPHA (cone-beam CT and micro-slicing, 0.125 mm) and carried onto each temporal bone of this CT by the specimen's registration (the left ear mirrored). Its cisternal part, from the brainstem to the internal acoustic meatus, is routed through this CT from the fitted Z-Anatomy course (approximate). From the meatus' opening it is drawn on through the canal as this CT shows it, in the canal's anterosuperior quadrant (Sarı 2024; Dolovac 2026), to where the canal, as this CT shows it, no longer has room for it beside the cochlear and vestibular nerves: 11.0 mm (right) and 13.8 mm (left) from the opening. Drawn round, 0.58 mm in radius: the cross-section Reimann 2024 measured inside the canal on 3 T MRI (1.04 mm², the nerve's largest), carried along the cisternal part unchanged. Between that end and the specimen's facial nerve a stretch of 4.9 mm (right) and 3.7 mm (left) is not drawn: this CT does not show the canal it runs in. Cut at the brainstem's surface: its routed course began 3.6 mm inside the fitted brainstem (skullbase_v3_roots.py).",
    "centroid": {
     "L": [
-     -39.97,
-     -22.8,
-     -16.06
+     -39.87,
+     -22.78,
+     -15.96
     ],
     "R": [
-     38.68,
-     -23.53,
-     -19.03
+     38.74,
+     -23.5,
+     -18.98
     ]
    },
    "clearedFrom": "assets/skullbase-v3/tb_facial_nerve_vii.glb"
@@ -1900,45 +1900,6 @@
      42.13,
      -24.52,
      -23.36
-    ]
-   }
-  },
-  {
-   "id": "tb_nerves_in_the_internal_acoustic_meatus_vii_viii",
-   "name": "Nerves in the internal acoustic meatus (VII, VIII)",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase-v3/tb_nerves_in_the_internal_acoustic_meatus_vii_viii.glb",
-   "bytes": 74008,
-   "colour": {
-    "token": "sbNerve",
-    "light": "#B08A00",
-    "dark": "#E8C547"
-   },
-   "dataset": "openear",
-   "source": "OpenEar temporal bone ALPHA (Sieber et al. 2019)",
-   "licence": "CC BY 4.0",
-   "citation": [
-    "Sieber D, Erfurt P, John S, Ribeiro dos Santos G, Schurzig D, Sørensen MS, Lenarz T. The OpenEar library of 3D models of the human temporal bone based on computed tomography and micro-slicing. Sci Data. 2019;6:180297. doi:10.1038/sdata.2018.297."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1038/sdata.2018.297"
-   ],
-   "refIds": [],
-   "category": "nerve",
-   "layer": "tracts",
-   "cranialNerve": 8,
-   "derivation": "Segmented in OpenEar specimen ALPHA (cone-beam CT and micro-slicing, 0.125 mm) and carried onto each temporal bone of this CT by the specimen's registration (the left ear mirrored).",
-   "centroid": {
-    "L": [
-     -28.57,
-     -21.99,
-     -10.21
-    ],
-    "R": [
-     28.6,
-     -21.99,
-     -12.09
     ]
    }
   },
@@ -2590,7 +2551,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_vestibulocochlear_nerve_viii.cleared.glb",
-   "bytes": 6452,
+   "bytes": 8008,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -2611,17 +2572,17 @@
    "category": "nerve",
    "layer": "tracts",
    "cranialNerve": 8,
-   "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 20.7 mm drawn, at most 4.4 mm from the fitted course, 0.0 mm through bone the mask closes; left: 16.4 mm drawn, at most 4.3 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); drawn to just past the skull base. Cut at the brainstem's surface: its routed course began 1.4 mm inside the fitted brainstem (skullbase_v3_roots.py).",
+   "derivation": "Its course from the Z-Anatomy model fitted onto this CT (Skull base v2), routed through the CT: the least-cost path near that course that cannot cross bone except through an opening, so it passes the skull base where this CT has its foramen. right: 20.7 mm routed to the meatus' opening, at most 4.4 mm from the fitted course, 0.0 mm through bone the mask closes; left: 16.4 mm routed to the meatus' opening, at most 4.3 mm from the fitted course, 0.0 mm through bone the mask closes. Its cisternal course is approximate (the brainstem is not in the CT); from the meatus' opening it is drawn on through the canal as this CT shows it (its bone a wall; where the canal is open behind, within the outline of the specimen's canal contents), never overlapping the facial nerve. Drawn round, its trunk 0.98 mm in radius: a derived calibre, not a measured one (the round section of its vestibular and cochlear nerves' areas added, 1.78 + 1.23 mm²). At the canal's mid-length (5.5 mm in on the right, 7.0 on the left; Mei 2019: near its mid-portion) it divides into the cochlear nerve (0.63 mm, 1.23 mm²) in front and the vestibular nerve (0.75 mm, 1.78 mm²) behind (Sarı 2024), which run towards the cochlea and the vestibule as the registered OpenEar ear labels them and end where the canal, as this CT shows it, no longer has room for them: 11.0 mm (right) and 13.8 mm (left) from the opening. The areas are Reimann 2024's, measured inside the canal on 3 T MRI and carried along the cisternal part unchanged; for the cochlear nerve the paper gives 1.23 mm² in its abstract and table and 1.12 mm² in its text, for the same ten normal-hearing ears, and 1.23 is drawn. The vestibular nerve's superior and inferior divisions part near the canal's lateral end (Péporté 2026), which this CT does not resolve: one vestibular nerve is drawn. Cut at the brainstem's surface: its routed course began 1.4 mm inside the fitted brainstem (skullbase_v3_roots.py).",
    "centroid": {
     "L": [
-     -15.51,
-     -26.6,
-     -10.73
+     -23.1,
+     -24.12,
+     -10.35
     ],
     "R": [
-     15.63,
-     -26.47,
-     -13.45
+     21.11,
+     -24.36,
+     -12.39
     ]
    },
    "clearedFrom": "assets/skullbase-v3/tb_vestibulocochlear_nerve_viii.glb"
@@ -5846,7 +5807,7 @@
    "name": "Occipital bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_kawase__occipital_bone.glb",
-   "bytes": 505392,
+   "bytes": 505396,
    "refIds": [],
    "category": "bone",
    "approach": "kawase",
@@ -5860,7 +5821,7 @@
     ],
     "R": [
      22.24,
-     -57.07,
+     -57.06,
      -21.48
     ]
    }
@@ -5891,7 +5852,7 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_kawase__parietal_bone.glb",
-   "bytes": 592972,
+   "bytes": 592816,
    "refIds": [],
    "category": "bone",
    "approach": "kawase",
@@ -5905,8 +5866,8 @@
     ],
     "R": [
      40.82,
-     -41.75,
-     57.5
+     -41.77,
+     57.51
     ]
    }
   },
@@ -5936,7 +5897,7 @@
    "name": "Sphenoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_kawase__sphenoid_bone.glb",
-   "bytes": 437468,
+   "bytes": 437768,
    "refIds": [],
    "category": "bone",
    "approach": "kawase",
@@ -5950,7 +5911,7 @@
     ],
     "R": [
      20.43,
-     8.02,
+     8.01,
      -5.56
     ]
    }
@@ -5981,7 +5942,7 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_kawase__temporal_bone.glb",
-   "bytes": 790976,
+   "bytes": 791860,
    "refIds": [],
    "category": "bone",
    "approach": "kawase",
@@ -5994,7 +5955,7 @@
      -12.6
     ],
     "R": [
-     45.09,
+     45.07,
      -21.57,
      -16.81
     ]
@@ -6006,7 +5967,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/sb_appr_kawase__removed.glb",
-   "bytes": 253500,
+   "bytes": 253292,
    "colour": {
     "token": "sbRemoved",
     "light": "#5F81DD",
@@ -6021,17 +5982,17 @@
    "category": "removed",
    "approach": "kawase",
    "layer": "nuclei",
-   "derivation": "The bone the anterior petrosectomy (kawase) removes: 8.4 ml. A right temporal flap drawn 40 × 32 mm (1280 mm² seen from the side as drawn; Signoretti 2025 measured a mean 1272 mm²; the bone removed, the drilled apex with it, covers about 1566 mm² seen from the side), its base at the middle fossa floor's level (the tegmen, as located on this CT), two thirds of it in front of the external auditory canal and one third behind (Flores-Justa 2021; the canal's line taken from the registered ear's tympanic membrane), cut down flush with the floor. Then the petrous apex drilled within the rhomboid of four landmarks (Signoretti 2025): the petrous apex, where the greater petrosal nerve meets V3 (seen from above), the geniculate ganglion and the arcuate eminence (the bone over the superior semicircular canal, from the registered ear), seen from above and drilled straight down to the level of the inferior petrosal sinus, the ridge and the pyramid behind it taken through to the posterior fossa's dura (up to 12 mm behind the line from the apex to the eminence, from the apex to the porus: not medial to the apex, not behind the internal acoustic canal), kept 1.5 mm off the internal carotid artery (petrous and lacerum parts), 1.5 mm off the scala tympani, 1.5 mm off the scala vestibuli, vestibule and semicircular canals, 1 mm off the nerves in the internal acoustic meatus (VII, VIII), 1.5 mm off the facial nerve (VII), 1 mm off the mandibular nerve (V3), 1 mm off the trigeminal ganglion, 0.5 mm off the greater petrosal nerve, 1 mm off the abducens nerve (VI) (the margins illustrative): 2.59 ml (Signoretti 2025: 2.83 ± 0.28 cm³). On this model the arcuate eminence lies 10.5 mm from the geniculate ganglion, that 14.5 mm from the nerves' meeting, that 16.4 mm from the petrous apex, and the apex 34.1 mm (straight) from the eminence.",
+   "derivation": "The bone the anterior petrosectomy (kawase) removes: 8.4 ml. A right temporal flap drawn 40 × 32 mm (1280 mm² seen from the side as drawn; Signoretti 2025 measured a mean 1272 mm²; the bone removed, the drilled apex with it, covers about 1581 mm² seen from the side), its base at the middle fossa floor's level (the tegmen, as located on this CT), two thirds of it in front of the external auditory canal and one third behind (Flores-Justa 2021; the canal's line taken from the registered ear's tympanic membrane), cut down flush with the floor. Then the petrous apex drilled within the rhomboid of four landmarks (Signoretti 2025): the petrous apex, where the greater petrosal nerve meets V3 (seen from above), the geniculate ganglion and the arcuate eminence (the bone over the superior semicircular canal, from the registered ear), seen from above and drilled straight down to the level of the inferior petrosal sinus, the ridge and the pyramid behind it taken through to the posterior fossa's dura (up to 12 mm behind the line from the apex to the eminence, from the apex to the porus: not medial to the apex, not behind the internal acoustic canal), kept 1.5 mm off the internal carotid artery (petrous and lacerum parts), 1.5 mm off the scala tympani, 1.5 mm off the scala vestibuli, vestibule and semicircular canals, 1 mm off the vestibulocochlear nerve (VIII), 1.5 mm off the facial nerve (VII), 1 mm off the mandibular nerve (V3), 1 mm off the trigeminal ganglion, 0.5 mm off the greater petrosal nerve, 1 mm off the abducens nerve (VI) (the margins illustrative): 2.6 ml (Signoretti 2025: 2.83 ± 0.28 cm³). On this model the arcuate eminence lies 10.5 mm from the geniculate ganglion, that 14.5 mm from the nerves' meeting, that 16.4 mm from the petrous apex, and the apex 34.1 mm (straight) from the eminence.",
    "centroid": {
     "L": [
-     47.16,
-     -12.74,
-     -2.46
+     47.15,
+     -12.81,
+     -2.5
     ],
     "R": [
-     47.16,
-     -12.74,
-     -2.46
+     47.15,
+     -12.81,
+     -2.5
     ]
    }
   },
@@ -7439,7 +7400,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_facial_nerve_vii__koos_2.glb",
-   "bytes": 53768,
+   "bytes": 53904,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -7458,17 +7419,17 @@
    "category": "nerve",
    "layer": "tracts",
    "cranialNerve": 7,
-   "derivation": "Segmented in OpenEar specimen ALPHA (cone-beam CT and micro-slicing, 0.125 mm) and carried onto each temporal bone of this CT by the specimen's registration (the left ear mirrored). Its cisternal part, from the brainstem to the internal acoustic meatus, is routed through this CT from the fitted Z-Anatomy course (approximate). Cut at the brainstem's surface: its routed course began 3.6 mm inside the fitted brainstem (skullbase_v3_roots.py). In this view, where it ran through the vestibular schwannoma drawn here it is moved forwards round it onto its anterior surface (Choi 2014: there in 5 of 11 tumours at surgery, anteroinferior in 3, anterosuperior in 2, posteroinferior in 1) (skullbase_v3_tumours.py; at most 1.8 mm), its course in the meatus kept: a shape, not a simulation.",
+   "derivation": "Segmented in OpenEar specimen ALPHA (cone-beam CT and micro-slicing, 0.125 mm) and carried onto each temporal bone of this CT by the specimen's registration (the left ear mirrored). Its cisternal part, from the brainstem to the internal acoustic meatus, is routed through this CT from the fitted Z-Anatomy course (approximate). From the meatus' opening it is drawn on through the canal as this CT shows it, in the canal's anterosuperior quadrant (Sarı 2024; Dolovac 2026), to where the canal, as this CT shows it, no longer has room for it beside the cochlear and vestibular nerves: 11.0 mm (right) and 13.8 mm (left) from the opening. Drawn round, 0.58 mm in radius: the cross-section Reimann 2024 measured inside the canal on 3 T MRI (1.04 mm², the nerve's largest), carried along the cisternal part unchanged. Between that end and the specimen's facial nerve a stretch of 4.9 mm (right) and 3.7 mm (left) is not drawn: this CT does not show the canal it runs in. Cut at the brainstem's surface: its routed course began 3.6 mm inside the fitted brainstem (skullbase_v3_roots.py). In this view, where it ran through the vestibular schwannoma drawn here it is moved forwards round it onto its anterior surface (Choi 2014: there in 5 of 11 tumours at surgery, anteroinferior in 3, anterosuperior in 2, posteroinferior in 1) (skullbase_v3_tumours.py; at most 3.4 mm), its course in the meatus kept: a shape, not a simulation.",
    "centroid": {
     "L": [
-     -39.97,
-     -22.8,
-     -16.06
+     -39.87,
+     -22.78,
+     -15.96
     ],
     "R": [
-     38.68,
-     -23.5,
-     -19.03
+     38.76,
+     -23.47,
+     -18.99
     ]
    },
    "replaces": "tb_facial_nerve_vii",
@@ -7699,7 +7660,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_facial_nerve_vii__koos_3.glb",
-   "bytes": 53600,
+   "bytes": 53964,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -7718,17 +7679,17 @@
    "category": "nerve",
    "layer": "tracts",
    "cranialNerve": 7,
-   "derivation": "Segmented in OpenEar specimen ALPHA (cone-beam CT and micro-slicing, 0.125 mm) and carried onto each temporal bone of this CT by the specimen's registration (the left ear mirrored). Its cisternal part, from the brainstem to the internal acoustic meatus, is routed through this CT from the fitted Z-Anatomy course (approximate). Cut at the brainstem's surface: its routed course began 3.6 mm inside the fitted brainstem (skullbase_v3_roots.py). In this view, where it ran through the vestibular schwannoma drawn here it is moved forwards round it onto its anterior surface (Choi 2014: there in 5 of 11 tumours at surgery, anteroinferior in 3, anterosuperior in 2, posteroinferior in 1), drawn thinned and flattened where it lies on it (Starnoni 2020: the nerve thins over large tumours; the band's shape illustrative) (skullbase_v3_tumours.py; at most 10.0 mm), its course in the meatus kept: a shape, not a simulation.",
+   "derivation": "Segmented in OpenEar specimen ALPHA (cone-beam CT and micro-slicing, 0.125 mm) and carried onto each temporal bone of this CT by the specimen's registration (the left ear mirrored). Its cisternal part, from the brainstem to the internal acoustic meatus, is routed through this CT from the fitted Z-Anatomy course (approximate). From the meatus' opening it is drawn on through the canal as this CT shows it, in the canal's anterosuperior quadrant (Sarı 2024; Dolovac 2026), to where the canal, as this CT shows it, no longer has room for it beside the cochlear and vestibular nerves: 11.0 mm (right) and 13.8 mm (left) from the opening. Drawn round, 0.58 mm in radius: the cross-section Reimann 2024 measured inside the canal on 3 T MRI (1.04 mm², the nerve's largest), carried along the cisternal part unchanged. Between that end and the specimen's facial nerve a stretch of 4.9 mm (right) and 3.7 mm (left) is not drawn: this CT does not show the canal it runs in. Cut at the brainstem's surface: its routed course began 3.6 mm inside the fitted brainstem (skullbase_v3_roots.py). In this view, where it ran through the vestibular schwannoma drawn here it is moved forwards round it onto its anterior surface (Choi 2014: there in 5 of 11 tumours at surgery, anteroinferior in 3, anterosuperior in 2, posteroinferior in 1), drawn thinned and flattened where it lies on it (Starnoni 2020: the nerve thins over large tumours; the band's shape illustrative) (skullbase_v3_tumours.py; at most 10.2 mm), its course in the meatus kept: a shape, not a simulation.",
    "centroid": {
     "L": [
-     -39.97,
-     -22.8,
-     -16.06
+     -39.87,
+     -22.78,
+     -15.96
     ],
     "R": [
-     38.75,
-     -23.39,
-     -19.04
+     38.79,
+     -23.41,
+     -18.97
     ]
    },
    "replaces": "tb_facial_nerve_vii",
@@ -8407,7 +8368,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_facial_nerve_vii__koos_4.glb",
-   "bytes": 53492,
+   "bytes": 53888,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -8426,17 +8387,17 @@
    "category": "nerve",
    "layer": "tracts",
    "cranialNerve": 7,
-   "derivation": "Segmented in OpenEar specimen ALPHA (cone-beam CT and micro-slicing, 0.125 mm) and carried onto each temporal bone of this CT by the specimen's registration (the left ear mirrored). Its cisternal part, from the brainstem to the internal acoustic meatus, is routed through this CT from the fitted Z-Anatomy course (approximate). Cut at the brainstem's surface: its routed course began 3.6 mm inside the fitted brainstem (skullbase_v3_roots.py). In this view, where it ran through the vestibular schwannoma drawn here it is moved forwards round it onto its anterior surface (Choi 2014: there in 5 of 11 tumours at surgery, anteroinferior in 3, anterosuperior in 2, posteroinferior in 1), drawn thinned and flattened where it lies on it (Starnoni 2020: the nerve thins over large tumours; the band's shape illustrative) (skullbase_v3_tumours.py; at most 7.1 mm), its course in the meatus kept: a shape, not a simulation.",
+   "derivation": "Segmented in OpenEar specimen ALPHA (cone-beam CT and micro-slicing, 0.125 mm) and carried onto each temporal bone of this CT by the specimen's registration (the left ear mirrored). Its cisternal part, from the brainstem to the internal acoustic meatus, is routed through this CT from the fitted Z-Anatomy course (approximate). From the meatus' opening it is drawn on through the canal as this CT shows it, in the canal's anterosuperior quadrant (Sarı 2024; Dolovac 2026), to where the canal, as this CT shows it, no longer has room for it beside the cochlear and vestibular nerves: 11.0 mm (right) and 13.8 mm (left) from the opening. Drawn round, 0.58 mm in radius: the cross-section Reimann 2024 measured inside the canal on 3 T MRI (1.04 mm², the nerve's largest), carried along the cisternal part unchanged. Between that end and the specimen's facial nerve a stretch of 4.9 mm (right) and 3.7 mm (left) is not drawn: this CT does not show the canal it runs in. Cut at the brainstem's surface: its routed course began 3.6 mm inside the fitted brainstem (skullbase_v3_roots.py). In this view, where it ran through the vestibular schwannoma drawn here it is moved forwards round it onto its anterior surface (Choi 2014: there in 5 of 11 tumours at surgery, anteroinferior in 3, anterosuperior in 2, posteroinferior in 1), drawn thinned and flattened where it lies on it (Starnoni 2020: the nerve thins over large tumours; the band's shape illustrative) (skullbase_v3_tumours.py; at most 7.4 mm), its course in the meatus kept: a shape, not a simulation.",
    "centroid": {
     "L": [
-     -39.97,
-     -22.8,
-     -16.06
+     -39.87,
+     -22.78,
+     -15.96
     ],
     "R": [
-     38.81,
+     38.82,
      -23.43,
-     -19.05
+     -18.97
     ]
    },
    "replaces": "tb_facial_nerve_vii",
@@ -9026,7 +8987,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tm_men_petroclival.glb",
-   "bytes": 141200,
+   "bytes": 146068,
    "colour": {
     "token": "sbTumour",
     "light": "#7A9A01",
@@ -9040,17 +9001,17 @@
    "refIds": [],
    "category": "tumour",
    "schematic": true,
-   "derivation": "Drawn by rule (skullbase_v3_tumours.py), not a patient's tumour: on the dura of the petroclival junction on the right, a third of the way from the petrous apex to the jugular foramen. A ball 28 mm across (an illustrative size), its centre 0.55 of its radius off the bone, so that the bone cuts it to a broad base on the dura; kept 0.4 mm off this CT's arteries and 0.3 mm off the cranial nerves' routes, which run through it in channels. 8.28 ml.",
+   "derivation": "Drawn by rule (skullbase_v3_tumours.py), not a patient's tumour: on the dura of the petroclival junction on the right, a third of the way from the petrous apex to the jugular foramen. A ball 28 mm across (an illustrative size), its centre 0.55 of its radius off the bone, so that the bone cuts it to a broad base on the dura; kept 0.4 mm off this CT's arteries and 0.3 mm off the cranial nerves' routes, which run through it in channels. 8.21 ml.",
    "centroid": {
     "R": [
-     7.52,
-     -22.34,
-     -10.09
+     7.72,
+     -22.51,
+     -10.18
     ],
     "L": [
-     7.52,
-     -22.34,
-     -10.09
+     7.72,
+     -22.51,
+     -10.18
     ]
    },
    "tumour": {
@@ -9199,7 +9160,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/pf_pons__men_petroclival.glb",
-   "bytes": 47756,
+   "bytes": 47752,
    "colour": {
     "token": "sbBrainstem",
     "light": "#51474C",
@@ -9230,7 +9191,7 @@
     ],
     "R": [
      2.26,
-     -32.17,
+     -32.16,
      -3.72
     ]
    },
@@ -9244,7 +9205,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/pf_medulla__men_petroclival.glb",
-   "bytes": 100768,
+   "bytes": 100748,
    "colour": {
     "token": "sbBrainstem",
     "light": "#51474C",
@@ -9274,8 +9235,8 @@
      -25.09
     ],
     "R": [
-     -0.45,
-     -32.66,
+     -0.43,
+     -32.64,
      -24.13
     ]
    },
@@ -9319,8 +9280,8 @@
      -13.84
     ],
     "R": [
-     0.56,
-     -40.42,
+     0.58,
+     -40.41,
      -13.81
     ]
    },
@@ -9364,9 +9325,9 @@
      -10.72
     ],
     "R": [
-     14.66,
-     -32.92,
-     -16.81
+     14.65,
+     -32.9,
+     -16.8
     ]
    },
    "replaces": "tb_anterior_inferior_cerebellar_artery",
@@ -9383,7 +9344,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/tb_lateral_pontine_branches_of_basilar_artery__men_petroclival.glb",
-   "bytes": 14212,
+   "bytes": 14208,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -9413,9 +9374,9 @@
      -6.46
     ],
     "R": [
-     14.04,
-     -16.34,
-     -3.93
+     14.08,
+     -16.41,
+     -3.96
     ]
    },
    "replaces": "tb_lateral_pontine_branches_of_basilar_artery",
@@ -9462,9 +9423,9 @@
      -2.04
     ],
     "R": [
-     6.61,
-     -10.7,
-     0.7
+     6.64,
+     -10.72,
+     0.69
     ]
    },
    "replaces": "tb_medial_pontine_branches_of_basilar_artery",
@@ -9501,7 +9462,7 @@
    "id": "tb_posterior_inferior_cerebellar_artery_fitted_course__men_petroclival",
    "name": "Posterior inferior cerebellar artery (fitted course)",
    "file": "assets/skullbase-v3/tb_posterior_inferior_cerebellar_artery_fitted_course__men_petroclival.glb",
-   "bytes": 187640,
+   "bytes": 187632,
    "system": "Vertebral artery",
    "morph": true,
    "derivation": "The model's typical course on from this CT's PICA origin: a run drawn from the end of the labelled origin round the outside of the brainstem (11.0 mm on the right, 11.5 mm on the left) to the start of the Z-Anatomy PICA's trunk, then that trunk (lateral to the medulla, round the tonsil) and the branches that start on it, fitted onto this CT (the whole-skull fit, then the posterior fossa's) and kept clear of the fitted cerebellum and brainstem. It moves with the cerebellum in the telovelar and retrosigmoid views. Its course is approximate, not this patient's: this CT's own PICAs loop medially from long, tortuous vertebral arteries. Where this course ran into the fitted brainstem or cerebellum, that stretch is re-drawn round them, 0.3 mm off their surface (vessel_route.py); in each shape of the brain it is carried with the cerebellum and re-drawn the same way. In this view, where it ran through the meningioma drawn here it is moved out of it, away from its middle, onto its surface (skullbase_v3_tumours.py; at most 1.7 mm): a shape, not a simulation.",
@@ -10016,7 +9977,7 @@
   "name": "TopBrain 2025 CT angiogram (case 011) with OpenEar temporal bone ALPHA registered onto it",
   "licence": "TopBrain data: open use with attribution, non-commercial (University Hospital Zurich); OpenEar: CC BY 4.0; the nerves' courses derive from Z-Anatomy: CC BY-SA 4.0 (BodyParts3D CC BY-SA 2.1 Japan); definitions Wikipedia CC BY-SA 3.0 (as shipped with Z-Anatomy); TotalSegmentator segmentations (Apache-2.0 models); the surgical view's template brain: Lead-DBS, GPL-3.0 (FreeSurfer labels: research use)",
   "url": "https://zenodo.org/records/1473724",
-  "note": "The bone and the labelled vessels are one adult's CT angiogram (TopBrain case 011); the cervical carotids, jugular veins and optic nerves are TotalSegmentator's segmentations of it. The temporal bone's contents (facial nerve, chorda tympani, cochleovestibular nerve, perilymphatic spaces, ossicles, tympanic membrane, petrous carotid) are a real ear's: OpenEar specimen ALPHA, registered onto each temporal bone of this CT, the left ear mirrored. The cranial nerves are routed through this CT's foramina from the Z-Anatomy model fitted onto it (their cisternal courses approximate). The greater petrosal nerve is drawn by rule. The surgical view's brain is a template (the Lead-DBS MNI 2009b pial surface, GPL-3.0) fitted into this CT, and its craniotomy is cut out of the CT's bone by rule.",
+  "note": "The bone and the labelled vessels are one adult's CT angiogram (TopBrain case 011); the cervical carotids, jugular veins and optic nerves are TotalSegmentator's segmentations of it. The temporal bone's contents (facial nerve, chorda tympani, perilymphatic spaces, ossicles, tympanic membrane, petrous carotid) are a real ear's: OpenEar specimen ALPHA, registered onto each temporal bone of this CT, the left ear mirrored. The cranial nerves are routed through this CT's foramina from the Z-Anatomy model fitted onto it (their cisternal courses approximate). The greater petrosal nerve is drawn by rule. The surgical view's brain is a template (the Lead-DBS MNI 2009b pial surface, GPL-3.0) fitted into this CT, and its craniotomy is cut out of the CT's bone by rule.",
   "attribution": [
    "OpenEar library (Sieber D, Erfurt P, John S, et al.), specimen ALPHA: segmentations - https://zenodo.org/records/1473724 - CC BY 4.0",
    "TopBrain 2025 challenge data (University Hospital Zurich): CT angiogram and vessel labels of case topcow_ct_011 - https://topbrain2025.grand-challenge.org, https://zenodo.org/records/16878417 - open use, source given, non-commercial",
