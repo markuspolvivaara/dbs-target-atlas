@@ -419,6 +419,8 @@ export const BsManifestSchema = z.object({
     aanInVentricleMaxShare: z.number(), aanInVentricleWorst: z.string(),
     widths: z.array(z.object({ part: z.string(), z: z.number(), yMm: z.number(), modelMm: z.number(), templateMm: z.number().nullable() })).min(1),
     drawnWidths: z.array(z.object({ part: z.string(), z: z.number(), yMm: z.number(), modelMm: z.number(), templateMm: z.number().nullable() })).min(1),
+    /** each artery's tube against the brainstem's solids (midbrain, crus, pons, medulla): its deepest vertex, mm (negative: clear) */
+    arteriesInSolids: z.array(z.object({ artery: z.string(), side: z.string(), routed: z.boolean(), vertices: z.number(), inside: z.number(), deepestMm: z.number() })).min(1),
     /** the tracts of the HCP-YA atlas, by structure id and side */
     tracts: z.record(z.string(), z.object({ L: TractFitSchema, R: TractFitSchema })),
   }),

@@ -103,6 +103,11 @@ export async function meshSoup(file: string): Promise<{ P: Float64Array; T: Uint
  * moved a hair off the lattice the files' quantization puts them on, so that a ray does not run along an edge.
  */
 export function pointsInside(Q: Float64Array, P: Float64Array, T: Uint32Array, cell = 2): number {
+  return insideMask(Q, P, T, cell).reduce((a, b) => a + b, 0);
+}
+
+/** Which of the points Q lie inside the closed surface (P, T): 1 inside, 0 outside, by pointsInside's rule. */
+export function insideMask(Q: Float64Array, P: Float64Array, T: Uint32Array, cell = 2): Uint8Array {
   const nt = T.length / 3;
   let y0 = Infinity, z0 = Infinity, y1 = -Infinity, z1 = -Infinity, x0 = Infinity, x1 = -Infinity;
   for (let i = 0; i < P.length; i += 3) {
@@ -120,7 +125,7 @@ export function pointsInside(Q: Float64Array, P: Float64Array, T: Uint32Array, c
     const za = cz(Math.min(P[a + 2], P[b + 2], P[c + 2])), zb = cz(Math.max(P[a + 2], P[b + 2], P[c + 2]));
     for (let j = ya; j <= yb; j++) for (let k = za; k <= zb; k++) buckets[j * nz + k].push(t);
   }
-  let inside = 0;
+  const inside = new Uint8Array(Q.length / 3);
   for (let q = 0; q < Q.length; q += 3) {
     const x = Q[q], y = Q[q + 1] + 1.37e-4, z = Q[q + 2] + 0.71e-4;
     if (x < x0 || x > x1 || y < y0 || y > y1 || z < z0 || z > z1) continue;
@@ -134,7 +139,7 @@ export function pointsInside(Q: Float64Array, P: Float64Array, T: Uint32Array, c
       const hit = (w0 * P[a] + w1 * P[b] + w2 * P[c]) / (w0 + w1 + w2);
       if (hit > x) crossings++;
     }
-    if (crossings % 2 === 1) inside++;
+    if (crossings % 2 === 1) inside[q / 3] = 1;
   }
   return inside;
 }

@@ -31,6 +31,11 @@ describe('brainstem data', () => {
     expect(f.drawnWidths).toHaveLength(3);
     for (const w of [...f.widths, ...f.drawnWidths]) expect(w.templateMm, `${w.part} z ${w.z}: the template has fluid on both sides`).not.toBeNull();
     for (const w of [...f.widths, ...f.drawnWidths]) if (w.templateMm) expect(w.modelMm / w.templateMm, `${w.part} z ${w.z}`).toBeGreaterThan(0.8), expect(w.modelMm / w.templateMm, `${w.part} z ${w.z}`).toBeLessThan(1.25);
+    // the arteries against the brainstem's solids, as the build measured them (brainstem_build.py ARTERY_IN_MM and
+    // ARTERY_IN_OTHER_MM): the posterior cerebral artery routed round the crus (until December 2026 1.7 mm into it)
+    expect(f.arteriesInSolids).toHaveLength(13);
+    for (const a of f.arteriesInSolids) expect(a.deepestMm, `${a.artery} ${a.side}`).toBeLessThanOrEqual(a.artery === 'Posterior cerebral artery' ? 0.1 : 1.25);
+    expect(f.arteriesInSolids.filter((a) => a.routed).map((a) => a.artery)).toEqual(['Posterior cerebral artery', 'Posterior cerebral artery']);
     // the fitted model is kept symmetric (the AAN atlas is MNI-native, its own midline at x = 0.5)
     for (const s of BS_MANIFEST.structures.filter((x) => x.dataset === 'zanatomy')) {
       const c = s.centroid!;
