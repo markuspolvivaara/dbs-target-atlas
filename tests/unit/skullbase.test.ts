@@ -10,7 +10,7 @@ import { atOpeningNote, inBoneNote } from '../../src/ui/skullbase-atlas';
 import { TB_NOTES, TB_REF, TB_REFS } from '../../src/skullbase/temporal';
 import { APPROACH_REF, APPROACH_REFS, APPROACHES, CAVERNOUS_INFO, ENDONASAL_INFO } from '../../src/skullbase/approaches';
 import { PERC_SECTIONS } from '../../src/skullbase/trigeminal-text';
-import { TONSILLAR_SECTIONS } from '../../src/skullbase/herniation-text';
+import { HERNIATION_SHELVED, TONSILLAR_SECTIONS } from '../../src/skullbase/herniation-text';
 import { TRIGEMINAL } from '../../src/skullbase/trigeminal';
 
 describe('skull-base data (Z-Anatomy export)', () => {
@@ -1200,9 +1200,11 @@ describe('v3 surgical view: the pterional craniotomy and the template brain fitt
     expect(G3.SB_GROUP.get('trigeminal_percutaneous')!.aim).toEqual(tn.needle.views.overview);
     // the tonsillar herniation view (its own row, after the tumours): its sagittal camera from sbv3-herniation.json
     const hn = (await import('../../src/data/generated/sbv3-herniation.json')).default as unknown as { tonsillar: { cameras: { sagittal: { position: number[]; target: number[] } } } };
-    expect(G3.SB_GROUPS.filter((g) => g.kind === 'herniation').map((g) => [g.id, g.camera])).toEqual([['herniation_tonsillar', 'aim']]);
-    const { hnPose } = await import('../../src/skullbase/herniation');
-    expect(S3.skullPlan('herniation_tonsillar', null).aim).toEqual(hnPose(hn.tonsillar.cameras.sagittal));
+    expect(G3.SB_GROUPS.filter((g) => g.kind === 'herniation').map((g) => [g.id, g.camera])).toEqual(HERNIATION_SHELVED ? [] : [['herniation_tonsillar', 'aim']]);
+    if (!HERNIATION_SHELVED) {
+      const { hnPose } = await import('../../src/skullbase/herniation');
+      expect(S3.skullPlan('herniation_tonsillar', null).aim).toEqual(hnPose(hn.tonsillar.cameras.sagittal));
+    }
     expect(S3.skullPlan('trigeminal_mvd', null).aim).toEqual(tn.mvd.camera);
     expect(S3.skullPlan('trigeminal_percutaneous', null).drawn).toEqual([{ id: 'tn_needle', name: 'Needle path (drawn by rule)' }]);
     expect(S3.skullPlan('retrosigmoid', null).aim).toBeUndefined();
@@ -1227,7 +1229,7 @@ describe('v3 surgical view: the pterional craniotomy and the template brain fitt
   it('sourced content: references exist and are used, context structures exist', async () => {
     const { TUMOURS } = await import('../../src/skullbase/tumours');
     const tumourClaims = TUMOURS.flatMap((t) => [...t.sections.flatMap((x) => x.claims), ...t.grades.flatMap((g) => [g.definition, ...(g.notes ?? [])])]);
-    const used = new Set([...[...APPROACHES, ENDONASAL_INFO, CAVERNOUS_INFO, { sections: PERC_SECTIONS }, { sections: TONSILLAR_SECTIONS }].flatMap((a) => a.sections.flatMap((x) => x.claims)), ...tumourClaims].flatMap((c) => c.refIds));
+    const used = new Set([...[...APPROACHES, ENDONASAL_INFO, CAVERNOUS_INFO, { sections: PERC_SECTIONS }, { sections: HERNIATION_SHELVED ? [] : TONSILLAR_SECTIONS }].flatMap((a) => a.sections.flatMap((x) => x.claims)), ...tumourClaims].flatMap((c) => c.refIds));
     for (const r of used) expect(APPROACH_REF.has(r), r).toBe(true);
     expect(APPROACH_REFS.map((r) => r.id).filter((r) => !used.has(r))).toEqual([]);
     for (const a of APPROACHES) for (const n of a.context) expect(v3.structures.some((s) => s.name === n), n).toBe(true);

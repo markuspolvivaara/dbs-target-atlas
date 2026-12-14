@@ -6,7 +6,7 @@ import { CAVERNOUS } from './cavernous';
 import { TUMOUR_FIT, TUMOURS, tumourGroupId, type TumourFamily } from './tumours';
 import { APPROACH_GEOM, isApproachPart, kindOf, LANDMARKS, REGIONS, SB, SB_MANIFEST, SB_MODEL } from './index';
 import { PERC_SUMMARY } from './trigeminal-text';
-import { TONSILLAR_SUMMARY } from './herniation-text';
+import { HERNIATION_SHELVED, TONSILLAR_SUMMARY } from './herniation-text';
 import { TRIGEMINAL, type NeedlePath } from './trigeminal';
 import { HERNIATION, HN_SAGITTAL_CUT_X, HN_TONSILLAR, hnPose } from './herniation';
 
@@ -180,7 +180,7 @@ function percutaneousGroup(): SbGroup | null {
  * behind and below. An illustration, not a simulation. */
 function herniationGroups(): SbGroup[] {
   const H = HERNIATION?.tonsillar;
-  if (!H) return [];
+  if (!H || HERNIATION_SHELVED) return [];
   const { view, name, morph, guide } = HN_TONSILLAR;
   const copies = new Map(PUSHED.filter((s) => s.herniationView === view && s.replaces).map((s) => [s.replaces!, s.id]));
   const byName = (...ns: string[]) => [...new Set(ns.flatMap((n) => OWN.filter((s) => s.name === n).map((s) => s.id)))];

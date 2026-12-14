@@ -88,6 +88,7 @@ export type Tonsillar = Herniation['tonsillar'];
 
 const PAGE = SB_MODEL === 'v3' ? await import('./data-v3') : null;
 /** The page's model's herniation geometry (v3 only; null on v1 and v2). */
+export { HERNIATION_SHELVED } from './herniation-text';
 export const HERNIATION: Herniation | null = PAGE ? HerniationSchema.parse(PAGE.default.herniation) : null;
 
 /** The tonsillar herniation view: its group id, its shape (the copies' morph target and the slider) and its guide. */

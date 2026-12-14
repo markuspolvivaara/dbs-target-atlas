@@ -4,7 +4,7 @@ import type { Hemi, LayerKey } from '../state';
 import { APPROACH_GEOM, definitionFor, geomOf, isApproachPart, kindOf, LANDMARKS, LM, NOT_YET_SHOWN, REGIONS, SB, SB_MANIFEST, SB_MODEL, V1_FIT, V3_FIT, type Landmark, type SbModel } from '../skullbase';
 import { NEEDLE_ID, NEEDLE_NAME, needleRoomText, TRIGEMINAL } from '../skullbase/trigeminal';
 import { PERC_NOT_SHOWN, PERC_SECTIONS } from '../skullbase/trigeminal-text';
-import { HERNIATION, hnMm as mm2, hnPose, type Tonsillar } from '../skullbase/herniation';
+import { HERNIATION, HERNIATION_SHELVED, hnMm as mm2, hnPose, type Tonsillar } from '../skullbase/herniation';
 import { TONSILLAR_NOT_SHOWN, TONSILLAR_SECTIONS } from '../skullbase/herniation-text';
 import { NEEDLE_TOKEN, needleObjects } from './skullbase-needle';
 import { APPROACH, APPROACH_REF, CAVERNOUS_INFO, ENDONASAL_INFO, INSULA, triangleClaims, V1_CAVERNOUS_NOT_SHOWN, V1_ENDONASAL_NOT_SHOWN, V1_TEXT, type ApproachClaim, type ApproachSection } from '../skullbase/approaches';
@@ -148,13 +148,13 @@ export function surgicalKeyRows(): [string, string][] {
   // (a herniation view's shapes only on the model that has them: v3)
   const herniationKey = (k: string) => Object.values(MORPH_UI).some((m) => m.scope === 'herniation' && m.key.toUpperCase() === k);
   for (const m of Object.values(MORPH_UI)) {
-    if (m.scope === 'herniation' && !HERNIATION) continue;
+    if (m.scope === 'herniation' && (!HERNIATION || HERNIATION_SHELVED)) continue;
     const k = m.key.toUpperCase();
     by.set(k, [...new Set([...(by.get(k) ?? []), m.label.charAt(0).toLowerCase() + m.label.slice(1)])]);
   }
   return [
     ...[...by].sort(([a], [b]) => a.localeCompare(b)).map(([k, labels]): [string, string] => [k, `${herniationKey(k) ? 'Herniation view' : 'Surgical view'}: ${labels.join('; ')} (on / off)`]),
-    ['[  ]', 'Surgical or herniation view: its first shape by a tenth'],
+    ['[  ]', HERNIATION && !HERNIATION_SHELVED ? 'Surgical or herniation view: its first shape by a tenth' : 'Surgical view: its first shape by a tenth'],
   ];
 }
 /** a list of sourced notes */

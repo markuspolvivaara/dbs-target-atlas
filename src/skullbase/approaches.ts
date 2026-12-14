@@ -1,7 +1,7 @@
 import type { CameraPreset } from '../data/schema';
 import type { SbModel } from './model';
 import { MVD_NOT_SHOWN, MVD_SECTIONS, MVD_SUMMARY, TN_REFS } from './trigeminal-text';
-import { HN_REFS } from './herniation-text';
+import { HERNIATION_SHELVED, HN_REFS } from './herniation-text';
 
 /**
  * Skull base v3's surgical views: the right pterional, lateral supraorbital (LSO) and parasagittal (interhemispheric)
@@ -242,7 +242,8 @@ export const APPROACH_REFS: ApproachRef[] = [
   // the trigeminal neuralgia cards' (trigeminal-text.ts)
   ...TN_REFS,
   // the tonsillar herniation card's (herniation-text.ts)
-  ...HN_REFS,
+  // (none while the view is shelved: nothing cites them)
+  ...(HERNIATION_SHELVED ? [] : HN_REFS),
 ];
 export const APPROACH_REF = new Map(APPROACH_REFS.map((r) => [r.id, r]));
 
