@@ -3,6 +3,16 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Skull base v1: the cerebellar arteries as round tubes; tumours keep exactly clear (desktop, 2026-12-14)
+- **What:** `skullbase_v1_pfossa.py` routes the superior, anterior inferior and posterior inferior cerebellar arteries with `vessel_route.py` on Z-Anatomy's own lines after the cerebellum's clearance and sweeps round tubes (the 8 base pf_*.glb are unchanged). `skullbase_v1_vessels.py` carries their rings whole; `skullbase_v3_tumours.ring_push` moves their Koos copies ring by ring.
+- **Exact channel:** v1's tumour masks cut the 0.4 mm keep-clear channel exactly (`Grid.artery_clearance`): from centre lines (carotids, the three re-drawn arteries) or mesh surfaces (other arteries), at voxel centres. The old voxel channel left the resting tubes up to 0.75 mm inside Koos III/IV and the posterior meningiomas; now 0 vertices. The tumours step takes about 10 min (was 2.5).
+- **Checks:** routed-course bounds (V1_ROUTE_*); copy count <= shipped (V1_LEFT_MAX 8/12/6) with a 3 mm buried-tube self-check (TM.check, vitest). Pending the owner: right PICA far-lateral branch starts 0.12 mm outside its parent (exception 0.15 mm in V1_ROUTE_EXCEPT).
+- **Junction measure** unchanged (the old one passes). Baselines: retake skull-arteries on the MacBook (maybe floor / near-*).
+- **Volumes (ml, shipped -> new):** Koos I 0.15 -> 0.15; II 0.36 -> 0.35; III 5.65 -> 5.62; IV 13.74 -> 13.68. Meningiomas: olfactory 9.57 -> 9.45; tuberculum 1.42 -> 1.41; petroclival 8.28 -> 8.17; foramen magnum 11.43 -> 11.37. Knosp 0 1.11 -> 1.11; 1 1.21 -> 1.20; 2 1.24 -> 1.24; 3A 1.45 -> 1.45 (all still grade as drawn).
+- **Runs:** finalize 743/743; tsc clean; lint 0 errors; vitest 690/690 (44 files); Playwright 268 passed, 0 failed, 0 skipped (CI=1, 2 workers).
+- **Not checked:** no pictures were taken of the changed views (look at the posterior fossa arteries and the Koos III/IV views before relying on them); the vagus nerve's Koos IV copy has 51 vertices left inside (40 before; no check bounds nerve copies); v3 was not rebuilt (its code path is unchanged by reading).
+- **"What changed":** PR 86's entry and MERGED row are in this branch; this branch's own entry (draft in NOTES-3.txt) is owed after it merges.
+
 ## Brainstem: the posterior cerebral artery round the crus (desktop, 2026-12-12)
 After the peduncle refit (PR 85) the brainstem view's PCA lay up to 1.7 mm inside the crus (build field 1.75/1.70 mm,
 exact 1.65; 101-102 of 1892 tube vertices per side) and 0.5 mm in the midbrain at a branch end.
