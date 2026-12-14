@@ -96,14 +96,14 @@
      "lateral": -2.7
     },
     "encasedShare": 0.0,
-    "ml": 1.21
+    "ml": 1.2
    },
    "2": {
     "grade": "2",
     "pastMm": {
-     "medial": 2.9,
-     "intercarotid": 0.9,
-     "lateral": -1.0
+     "medial": 2.8,
+     "intercarotid": 0.8,
+     "lateral": -1.1
     },
     "encasedShare": 0.0,
     "ml": 1.24
@@ -137,7 +137,7 @@
    "extrameatalMaxMm": 11.0,
    "toBrainstemMm": 0.9,
    "fromBoneMm": 0.5,
-   "ml": 0.36,
+   "ml": 0.35,
    "push": {
     "pointsInside": 168,
     "leftInside": 0,
@@ -146,9 +146,9 @@
    },
    "nerves": {
     "Facial nerve (VII)": {
-     "pointsInside": 26,
+     "pointsInside": 23,
      "leftInside": 0,
-     "maxMovedMm": 2.8
+     "maxMovedMm": 2.7
     }
    },
    "vessels": {}
@@ -160,15 +160,15 @@
     -16.5
    ],
    "diameterMm": 25.0,
-   "extrameatalMaxMm": 26.8,
+   "extrameatalMaxMm": 26.6,
    "toBrainstemMm": -5.0,
    "fromBoneMm": 2.3,
-   "ml": 5.65,
+   "ml": 5.62,
    "push": {
-    "pointsInside": 4186,
+    "pointsInside": 4137,
     "leftInside": 0,
-    "rounds": 56,
-    "maxMovedMm": 30.55
+    "rounds": 81,
+    "maxMovedMm": 29.02
    },
    "nerves": {
     "Accessory nerve (XI)": {
@@ -177,22 +177,31 @@
      "maxMovedMm": 2.7
     },
     "Anterior inferior cerebellar artery": {
-     "pointsInside": 48,
-     "leftInside": 8,
-     "maxMovedMm": 2.1
+     "pointsInside": 0,
+     "leftInside": 1,
+     "maxMovedMm": 1.3,
+     "leftDepthMm": [
+      -0.24,
+      -0.24,
+      -0.24
+     ],
+     "selfCheck": {
+      "shiftMm": 3.0,
+      "counted": 280
+     }
     },
     "Facial nerve (VII)": {
-     "pointsInside": 78,
+     "pointsInside": 75,
      "leftInside": 0,
      "maxMovedMm": 4.0
     },
     "Glossopharyngeal nerve (IX)": {
-     "pointsInside": 82,
+     "pointsInside": 78,
      "leftInside": 0,
      "maxMovedMm": 4.0
     },
     "Vagus nerve (X)": {
-     "pointsInside": 138,
+     "pointsInside": 128,
      "leftInside": 0,
      "maxMovedMm": 2.3
     }
@@ -206,46 +215,64 @@
     -16.5
    ],
    "diameterMm": 34.0,
-   "extrameatalMaxMm": 33.2,
+   "extrameatalMaxMm": 32.8,
    "toBrainstemMm": -9.0,
    "fromBoneMm": 3.4,
-   "ml": 13.74,
+   "ml": 13.68,
    "push": {
-    "pointsInside": 8401,
+    "pointsInside": 8333,
     "leftInside": 0,
-    "rounds": 15,
-    "maxMovedMm": 44.29
+    "rounds": 26,
+    "maxMovedMm": 45.07
    },
    "nerves": {
     "Accessory nerve (XI)": {
-     "pointsInside": 100,
+     "pointsInside": 99,
      "leftInside": 0,
      "maxMovedMm": 2.7
     },
     "Anterior inferior cerebellar artery": {
-     "pointsInside": 54,
-     "leftInside": 12,
-     "maxMovedMm": 0.6
+     "pointsInside": 0,
+     "leftInside": 1,
+     "maxMovedMm": 2.6,
+     "leftDepthMm": [
+      -0.23,
+      -0.23,
+      -0.23
+     ],
+     "selfCheck": {
+      "shiftMm": 3.0,
+      "counted": 298
+     }
     },
     "Facial nerve (VII)": {
-     "pointsInside": 106,
+     "pointsInside": 103,
      "leftInside": 0,
      "maxMovedMm": 6.9
     },
     "Glossopharyngeal nerve (IX)": {
-     "pointsInside": 296,
-     "leftInside": 18,
-     "maxMovedMm": 13.5
+     "pointsInside": 210,
+     "leftInside": 8,
+     "maxMovedMm": 8.7
     },
     "Posterior inferior cerebellar artery": {
-     "pointsInside": 26,
-     "leftInside": 6,
-     "maxMovedMm": 1.8
+     "pointsInside": 0,
+     "leftInside": 3,
+     "maxMovedMm": 2.3,
+     "leftDepthMm": [
+      -0.18,
+      -0.14,
+      -0.14
+     ],
+     "selfCheck": {
+      "shiftMm": 3.0,
+      "counted": 229
+     }
     },
     "Vagus nerve (X)": {
-     "pointsInside": 272,
-     "leftInside": 40,
-     "maxMovedMm": 11.8
+     "pointsInside": 269,
+     "leftInside": 51,
+     "maxMovedMm": 11.3
     }
    },
    "vessels": {}
@@ -264,17 +291,17 @@
     18.04
    ],
    "diameterRuleMm": 30.0,
-   "ml": 9.57,
+   "ml": 9.45,
    "normal": [
     0.0,
     -0.38,
     0.92
    ],
    "push": {
-    "pointsInside": 316,
+    "pointsInside": 313,
     "leftInside": 0,
     "rounds": 5,
-    "maxMovedMm": 17.25
+    "maxMovedMm": 17.33
    },
    "vessels": {}
   },
@@ -290,7 +317,7 @@
     10.84
    ],
    "diameterRuleMm": 20.0,
-   "ml": 1.42,
+   "ml": 1.41,
    "normal": [
     0.0,
     -0.82,
@@ -316,17 +343,17 @@
     -14.79
    ],
    "diameterRuleMm": 28.0,
-   "ml": 8.28,
+   "ml": 8.17,
    "normal": [
     -0.8,
     -0.58,
     0.15
    ],
    "push": {
-    "pointsInside": 3731,
+    "pointsInside": 3625,
     "leftInside": 0,
     "rounds": 5,
-    "maxMovedMm": 23.27
+    "maxMovedMm": 23.38
    },
    "vessels": {}
   },
@@ -342,17 +369,17 @@
     -39.35
    ],
    "diameterRuleMm": 30.0,
-   "ml": 11.43,
+   "ml": 11.37,
    "normal": [
     -0.89,
     -0.44,
     0.07
    ],
    "push": {
-    "pointsInside": 906,
+    "pointsInside": 881,
     "leftInside": 0,
-    "rounds": 4,
-    "maxMovedMm": 15.44
+    "rounds": 5,
+    "maxMovedMm": 15.68
    },
    "vessels": {}
   }

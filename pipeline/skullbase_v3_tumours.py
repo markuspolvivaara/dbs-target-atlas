@@ -264,8 +264,8 @@ class Grid:
     def dist(self, mask: np.ndarray) -> np.ndarray:
         return ndimage.distance_transform_edt(~mask, sampling=STEP)
 
-    def of(self, kinds=(), names=(), sides=("L", "R")) -> np.ndarray:
-        out = np.zeros(self.shape, bool)
+    def items(self, kinds=(), names=(), sides=("L", "R")):
+        """The manifest's structures of these kinds or names near this grid (the ones `of` rasterises)."""
         hi = self.lo + STEP * (np.array(self.shape) - 1)
         for it in self.man:
             if not ((it.get("category") in kinds) or it["name"] in names) or it.get("pushedFrom") or it["id"].startswith("tm_"):
@@ -275,6 +275,11 @@ class Grid:
             c = np.array([v for s, v in it["centroid"].items() if s in sides] or [[0, 0, 0]])
             if not np.any(np.all((c > self.lo - 80) & (c < hi + 80), 1)):
                 continue
+            yield it
+
+    def of(self, kinds=(), names=(), sides=("L", "R")) -> np.ndarray:
+        out = np.zeros(self.shape, bool)
+        for it in self.items(kinds, names, sides):
             out |= mesh_mask(file_of(it), self.lo, self.shape, sides)
         return out
 
@@ -285,8 +290,88 @@ class Grid:
             return art | self.of(kinds=("artery",))
         return art | self.of(names=("Internal carotid artery (petrous and lacerum parts)", "Internal carotid artery (cervical part)"))
 
+    def artery_clearance(self, lines=()) -> np.ndarray:
+        """v1: each grid point's distance (mm) from the nearest of its arteries' surfaces, 0 inside one (EXACT_EDGE_MM
+        below), measured at the voxel centres: from the centre lines of the internal carotids (the label's), of the
+        re-drawn cerebellar arteries (V1_ROUTED: each ring's centre, its radius the farthest of its vertices) and of
+        `lines` ((points, radii): the Knosp step's traced cavernous carotid), each a chain of capsules (the distance to each
+        segment less the radius interpolated there); from every other artery's mesh surface (its triangles subdivided to
+        EXACT_EDGE_MM, the distance to the nearest point less EXACT_EDGE_MM / sqrt 3, so never more than the true one),
+        0 inside it (its mask, `of`)."""
+        import skullbase_build as SB
+        import vessel_route as VR
+        d = np.full(self.shape, np.inf, np.float32)
+        chains = [(A[:, :3], A[:, 3]) for A in _V1["ica"].values()] + [(np.asarray(c, float), np.asarray(r, float)) for c, r in lines]
+        hi = self.lo + STEP * (np.array(self.shape) - 1)
+        reach = EXACT_REACH_MM
+        for it in self.items(kinds=("artery",)):
+            nodes = read_glb_full(file_of(it))
+            if it["name"] in V1_ROUTED:
+                for s, nd in nodes.items():
+                    tb = VR.stations(nd["positions"], nd["indices"])
+                    C = tb["cl"]
+                    R = np.zeros(len(C))
+                    np.maximum.at(R, tb["st"], np.linalg.norm(nd["positions"] - C[tb["st"]], axis=1))
+                    chains += [(C[idx], R[idx]) for idx in tb["st_runs"]]
+                continue
+            d[mesh_mask(file_of(it), self.lo, self.shape)] = 0.0
+            for s, nd in nodes.items():
+                V, F = np.asarray(nd["positions"], float), np.asarray(nd["indices"], int).reshape(-1, 3)
+                near = np.all((V[F] >= self.lo - reach - 5.0) & (V[F] <= hi + reach + 5.0), axis=(1, 2))
+                if not near.any():
+                    continue
+                Vs, _ = trimesh.remesh.subdivide_to_size(V, F[near], max_edge=EXACT_EDGE_MM, max_iter=20)
+                Vs = Vs[np.all((Vs >= self.lo - reach - 1.0) & (Vs <= hi + reach + 1.0), 1)]
+                if not len(Vs):
+                    continue
+                i0 = np.clip(np.floor((Vs.min(0) - reach - 1.0 - self.lo) / STEP).astype(int), 0, np.array(self.shape) - 1)
+                i1 = np.clip(np.ceil((Vs.max(0) + reach + 1.0 - self.lo) / STEP).astype(int) + 1, 0, np.array(self.shape))
+                sl = tuple(slice(i, j) for i, j in zip(i0, i1))
+                X = self.P[sl]
+                q, _ = cKDTree(Vs).query(X.reshape(-1, 3), distance_upper_bound=reach + 1.0)
+                d[sl] = np.minimum(d[sl], np.maximum(q - EXACT_EDGE_MM / np.sqrt(3.0), 0.0).reshape(X.shape[:3]).astype(np.float32))
+        for C, R in chains:
+            capsules(d, self.P, self.lo, C, R, reach)
+        return d
+
     def at(self, p) -> tuple:
         return tuple(np.clip(np.rint((np.asarray(p) - self.lo) / STEP).astype(int), 0, np.array(self.shape) - 1))
+
+
+# v1's tumours keep VESSEL_KEEP_MM off its arteries exactly (December 2026): the channel round each artery is cut from
+# its centre line (the radius there + VESSEL_KEEP_MM) or, for an artery drawn as a mesh, from its surface, measured at the
+# voxel centres (Grid.artery_clearance). It was cut from the arteries' voxels (Grid.arteries, a distance transform on
+# the grid), which came out narrower than the tube + VESSEL_KEEP_MM: the re-drawn cerebellar arteries lay up to 0.55 mm
+# inside the Koos tumours at rest. v3 keeps its voxel channel.
+EXACT_EDGE_MM = 0.05                 # an artery mesh's triangles subdivided to this for the distance to its surface
+EXACT_REACH_MM = 1.5                 # the distance measured this far out (beyond: no artery near)
+
+
+def capsules(d: np.ndarray, P: np.ndarray, lo: np.ndarray, C: np.ndarray, R: np.ndarray, reach: float) -> None:
+    """d lowered, in place, to each grid point's distance from a centre line's tube: for each segment, the distance to it
+    less the radius interpolated at the nearest point (a single point: a ball), within `reach` of the tube."""
+    shape = np.array(d.shape)
+    segs = [(0, 0)] if len(C) == 1 else list(zip(range(len(C) - 1), range(1, len(C))))
+    for a, b in segs:
+        r_hi = max(R[a], R[b]) + reach
+        i0 = np.clip(np.floor((np.minimum(C[a], C[b]) - r_hi - lo) / STEP).astype(int), 0, shape - 1)
+        i1 = np.clip(np.ceil((np.maximum(C[a], C[b]) + r_hi - lo) / STEP).astype(int) + 1, 0, shape)
+        if np.any(i1 <= i0):
+            continue
+        sl = tuple(slice(i, j) for i, j in zip(i0, i1))
+        X = P[sl]
+        ab = C[b] - C[a]
+        t = np.clip(((X - C[a]) @ ab) / max(float(ab @ ab), 1e-12), 0.0, 1.0)
+        dist = np.linalg.norm(X - (C[a] + t[..., None] * ab), axis=-1) - (R[a] + t * (R[b] - R[a]))
+        d[sl] = np.minimum(d[sl], np.maximum(dist, 0.0))
+
+
+def artery_keep(gr: "Grid") -> np.ndarray:
+    """Where a tumour keeps off the arteries: within VESSEL_KEEP_MM of them (v1: exactly, EXACT_EDGE_MM above; v3: of
+    their voxels)."""
+    if V1:
+        return gr.artery_clearance() <= VESSEL_KEEP_MM
+    return gr.dist(gr.arteries()) <= VESSEL_KEEP_MM
 
 
 def signed(mask: np.ndarray) -> np.ndarray:
@@ -419,14 +504,18 @@ def knosp(man: list) -> dict:
     ica = np.array(cav["carotid"]["R"]["line"])
     ica_r = np.array(cav["carotid"]["R"]["radius"])
     above = P[..., 2] > c1[1]            # (the compartments: above or below the cavernous carotid's centre on the section)
-    art = gr.arteries()
-    for s in ("R", "L"):     # the cavernous carotid as v3 traces it, with the label
-        line = np.array(cav["carotid"][s]["line"])
-        r = np.array(cav["carotid"][s]["radius"])
-        d, i = cKDTree(line).query(P.reshape(-1, 3))
-        art |= (d <= r[i]).reshape(gr.shape)
     nerves = gr.of(kinds=("nerve",))
-    d_art, d_nerve = gr.dist(art), gr.dist(nerves)
+    if V1:      # (exact, from the centre lines and surfaces: EXACT_EDGE_MM above; the traced carotid with them)
+        d_art = gr.artery_clearance([(cav["carotid"][s]["line"], cav["carotid"][s]["radius"]) for s in ("R", "L")])
+    else:
+        art = gr.arteries()
+        for s in ("R", "L"):     # the cavernous carotid as v3 traces it, with the label
+            line = np.array(cav["carotid"][s]["line"])
+            r = np.array(cav["carotid"][s]["radius"])
+            d, i = cKDTree(line).query(P.reshape(-1, 3))
+            art |= (d <= r[i]).reshape(gr.shape)
+        d_art = gr.dist(art)
+    d_nerve = gr.dist(nerves)
     keep_out = gr.bone | (d_nerve <= NERVE_KEEP_MM)
     body = ellipsoid(P, (0.0, gc[1], gc[2] + ADENOMA_UP_MM), ADENOMA_AXES_MM)
     z_lobe = float(hyp[:, 2].min() + LOBE_AXES_MM[2]) if V1 else z_mid
@@ -590,7 +679,6 @@ def koos(man: list) -> dict:
     in_search = np.all((P >= search[:, 0] - 1e-6) & (P <= search[:, 1] + 1e-6), -1)
     stem = gr.of(names=STEM, sides=("R",))
     brain_ = gr.of(kinds=("brain",), sides=("R",))
-    art = gr.arteries()
     along = (P - fundus) @ axis
     if V1:      # (Z-Anatomy's temporal bone has no meatal lumen: the canal drawn by rule and taken out of the bone)
         drawn = (seg_dist(P, fundus, porus + PORUS_PAST_MM * axis) <= V1_CANAL_MM) & (along >= -0.5) & (((P - porus) @ axis) <= PORUS_PAST_MM)
@@ -601,7 +689,7 @@ def koos(man: list) -> dict:
     l, _ = ndimage.label(canal)
     mid = l[gr.at((fundus + porus) / 2)]
     canal = l == mid if mid else largest(canal)
-    keep = gr.dist(art) <= VESSEL_KEEP_MM      # (the nerves are moved round it: displaced_nerves)
+    keep = artery_keep(gr)      # (the nerves are moved round it: displaced_nerves)
     out, rep, ways = {"1": smoothed(canal) & ~gr.bone & ~keep}, {}, {}
     rep["1"] = {"ml": round(float(out["1"].sum()) * STEP ** 3 / 1000, 2), "canalMm": round(float(np.linalg.norm(porus - fundus)), 1),
               "porusToBrainstemMm": round(float(d_stem[gr.at(porus)]), 1)}
@@ -732,9 +820,8 @@ def meningioma(site: str, man: list) -> dict:
         if d_bone[gr.at(c)] >= R * MENINGIOMA_RISE * 0.8:
             break
         c = c + 0.5 * n
-    art = gr.arteries()
     nerves = gr.of(kinds=("nerve",))
-    keep = (gr.dist(art) <= VESSEL_KEEP_MM) | (gr.dist(nerves) <= NERVE_KEEP_MM)
+    keep = artery_keep(gr) | (gr.dist(nerves) <= NERVE_KEEP_MM)
     # inside the dura: within MENINGIOMA_INTRADURAL_MM of the fitted brain (the cisterns round it), not bone
     brain_all = gr.of(kinds=("brain", "hindbrain", "ventricle"))
     # and on the brain's side of the plane through the site square to its way out (not round the bone's edge)
@@ -991,6 +1078,64 @@ def displaced_nerves(g: str, tumour: np.ndarray, gr: Grid, man: list, porus: np.
     return items, rep
 
 
+V1_ROUTED = ("Superior cerebellar artery", "Anterior inferior cerebellar artery", "Posterior inferior cerebellar artery")
+# (v1: skullbase_v1_pfossa.CARRIED, drawn as swept tubes by vessel_route.py; displaced_meshes moves them ring by ring)
+
+
+def ring_push(V0: np.ndarray, F: np.ndarray, sd: np.ndarray, grad: list, sample, porus: np.ndarray, axis: np.ndarray):
+    """v1's re-drawn cerebellar arteries (V1_ROUTED: swept tubes, vessel_route.sweep) moved out of a tumour as
+    displaced_meshes moves a nerve, but ring by ring: each ring's centre (vessel_route.stations) pushed the shortest way
+    out until the ring (its radius) lies NERVE_GAP_MM off the tumour, the push spread along its run (a normalised
+    Gaussian of arc length, NERVE_SIGMA_MM), the rings beyond the porus only, for up to NERVE_ROUNDS rounds; each vertex
+    moved as its ring's centre, so the tube stays round (vertex by vertex, the AICA's copy in Koos III was 5.5 % flat).
+    Returns the moved vertices and the vertices that needed moving at first (displaced_meshes' count)."""
+    import vessel_route as VR
+    tb = VR.stations(V0, F)
+    st, C0 = tb["st"], tb["cl"]
+    R = np.zeros(len(C0))
+    np.maximum.at(R, st, np.linalg.norm(V0 - C0[st], axis=1))
+    out_canal = ((C0 - porus) @ axis) > 0.5
+    ac = np.zeros(len(C0))
+    for idx in tb["st_runs"]:
+        ac[idx] = VR.arc(C0[idx])
+    W = [np.exp(-((ac[idx][:, None] - ac[idx][None]) ** 2) / (2 * NERVE_SIGMA_MM ** 2)) for idx in tb["st_runs"]]
+    C = C0.copy()
+    moved0 = int(((NERVE_GAP_MM - sample(sd, V0) > 0) & out_canal[st]).sum())
+    for _ in range(NERVE_ROUNDS):
+        depth = R + NERVE_GAP_MM - sample(sd, C)
+        need = (depth > 0) & out_canal
+        if not need.any():
+            break
+        gv = np.stack([sample(gg, C) for gg in grad], 1)
+        D = np.where(need[:, None], gv / (np.linalg.norm(gv, axis=1, keepdims=True) + 1e-9) * (depth + 0.1)[:, None], 0.0)
+        step_ = np.zeros_like(C)
+        for idx, w in zip(tb["st_runs"], W):
+            src = need[idx]
+            if not src.any():
+                continue
+            num = w[:, src] @ D[idx][src]
+            den = w[:, src].sum(1)
+            step_[idx] = num / np.maximum(den, 1.0)[:, None]
+        step_[~out_canal] = 0
+        C = C + step_
+    return V0 + (C - C0)[st], moved0
+
+
+# v1's re-drawn cerebellar arteries in the Koos views: each copy's vertices "left inside" its tumour (displaced_meshes'
+# count: beyond the porus, less than NERVE_GAP_MM - 0.05 off its surface or in it) held to the counts shipped before the
+# arteries were re-drawn (V1_LEFT_MAX; any other grade and artery: none). A self-check pushes the resting tube
+# BURIED_SELFTEST_MM towards the tumour's centre (a tube buried in it) and requires the count to find it, over the bound.
+BURIED_SELFTEST_MM = 3.0
+V1_LEFT_MAX = {("3", "Anterior inferior cerebellar artery"): 8, ("4", "Anterior inferior cerebellar artery"): 12,
+               ("4", "Posterior inferior cerebellar artery"): 6}
+#                                    (shipped before December 2026)
+
+
+def _depths(v: np.ndarray) -> list:
+    """Depths below the tumour's surface (mm; negative: outside it): median, 95th percentile, largest."""
+    return [round(float(np.median(v)), 2), round(float(np.percentile(v, 95)), 2), round(float(v.max()), 2)] if len(v) else []
+
+
 def displaced_meshes(g: str, tumour: np.ndarray, gr: Grid, man: list, porus: np.ndarray, axis: np.ndarray) -> tuple[list, dict]:
     """v1: displaced_nerves for Z-Anatomy's nerves, which are meshes (not tubes): each vertex beyond the porus within
     NERVE_GAP_MM of the tumour or inside it moved out (the facial nerve forwards, FACIAL_WAY, onto its anterior surface;
@@ -1016,11 +1161,16 @@ def displaced_meshes(g: str, tumour: np.ndarray, gr: Grid, man: list, porus: np.
         facial = it["name"] == "Facial nerve (VII)"
         X = V0.copy()
         moved0 = None
-        nb = cKDTree(V0).query_ball_point(V0, 3 * NERVE_SIGMA_MM)
-        rows = np.repeat(np.arange(len(V0)), [len(n) for n in nb])
-        cols = np.concatenate([np.asarray(n, int) for n in nb])
-        w = np.exp(-((V0[rows] - V0[cols]) ** 2).sum(1) / (2 * NERVE_SIGMA_MM ** 2))
-        for _ in range(NERVE_ROUNDS):
+        if it["name"] in V1_ROUTED:
+            # (the cerebellar arteries re-drawn by vessel_route.py, skullbase_v1_pfossa.py: swept tubes, moved ring by ring)
+            X, moved0 = ring_push(V0, nd["indices"], sd, grad, sample, porus, axis)
+            nb = ()
+        else:
+            nb = cKDTree(V0).query_ball_point(V0, 3 * NERVE_SIGMA_MM)
+            rows = np.repeat(np.arange(len(V0)), [len(n) for n in nb])
+            cols = np.concatenate([np.asarray(n, int) for n in nb])
+            w = np.exp(-((V0[rows] - V0[cols]) ** 2).sum(1) / (2 * NERVE_SIGMA_MM ** 2))
+        for _ in range(NERVE_ROUNDS if len(nb) else 0):
             depth = NERVE_GAP_MM - sample(sd, X)
             need = (depth > 0) & out_canal
             if moved0 is None:
@@ -1054,7 +1204,18 @@ def displaced_meshes(g: str, tumour: np.ndarray, gr: Grid, man: list, porus: np.
         moved = np.linalg.norm(X - V0, axis=1)
         if moved.max() < 0.2:
             continue
-        left = int(((NERVE_GAP_MM - sample(sd, X) > 0.05) & out_canal).sum())
+        counted = (NERVE_GAP_MM - sample(sd, X) > 0.05) & out_canal
+        left = int(counted.sum())
+        chan = {}
+        if V1 and it["name"] in V1_ROUTED:
+            # the self-check (BURIED_SELFTEST_MM above): the resting tube pushed towards the tumour's centre, into its solid,
+            # must be counted as inside, over the bound
+            ctr = np.asarray(Q_CENTRE.get(g, X.mean(0)), float)
+            way = (ctr - V0.mean(0)) / max(np.linalg.norm(ctr - V0.mean(0)), 1e-9)
+            Xb = V0 + BURIED_SELFTEST_MM * way
+            cb = (NERVE_GAP_MM - sample(sd, Xb) > 0.05) & out_canal
+            chan = {"leftDepthMm": _depths(-sample(sd, X[counted])),
+                    "selfCheck": {"shiftMm": BURIED_SELFTEST_MM, "counted": int(cb.sum())}}
         node_R = {"name": "R", "positions": X, "normals": trimesh.Trimesh(X, nd["indices"], process=False).vertex_normals,
                   "indices": nd["indices"], "mode": TRIANGLES}
         if nd.get("targets"):
@@ -1071,9 +1232,12 @@ def displaced_meshes(g: str, tumour: np.ndarray, gr: Grid, man: list, porus: np.
                       "tumourView": f"koos_{g}", "centroid": cent,
                       "derivation": it["derivation"].rstrip() + f" In this view, where it ran through the vestibular schwannoma drawn here it is "
                       f"{what} (skullbase_v3_tumours.py; at most {moved.max():.1f} mm), its course in the meatus kept: a shape, not a simulation."})
-        rep[it["name"]] = {"pointsInside": moved0, "leftInside": left, "maxMovedMm": round(float(moved.max()), 1)}
+        rep[it["name"]] = {"pointsInside": moved0, "leftInside": left, "maxMovedMm": round(float(moved.max()), 1), **chan}
     print("  nerves koos", g, rep)
     return items, rep
+
+
+Q_CENTRE: dict = {}     # (main: each Koos ball's centre, for displaced_meshes' self-check)
 
 
 VESSEL_INSIDE_SHARE = 0.0            # a fitted artery with more than this share of its vertices in a tumour (any) is moved out
@@ -1243,6 +1407,7 @@ def main() -> int:
                                    way=Q["ways"][g], names_still=STEM + ("Fourth ventricle",) if g in ("2", "3") else ())
             items += cp
             Q["report"][g]["push"] = rp
+            Q_CENTRE[g] = Q["report"][g].get("centre")
             dn, rn = (displaced_meshes if V1 else displaced_nerves)(g, mask, gr, man, Q["porus"], Q["axis"])
             items += dn
             Q["report"][g]["nerves"] = rn
@@ -1313,6 +1478,17 @@ def check(structures: list, prefix: str = "sbv3") -> list[tuple[bool, str]]:
         out.append((r["extrameatalMaxMm"] < 20 if g == "2" else r["extrameatalMaxMm"] < 30 if g == "3" else r["extrameatalMaxMm"] > 30,
                     f"Koos {g}: {r['extrameatalMaxMm']} mm outside the meatus"))
         out.append((r["push"].get("leftInside", 0) <= 20, f"Koos {g}: {r['push'].get('leftInside')} points left inside"))
+        if prefix == "sb":     # (skullbase_build.validate imports this module without SB_PROFILE)
+            # v1's re-drawn cerebellar arteries' copies (V1_LEFT_MAX, BURIED_SELFTEST_MM above)
+            for a in V1_ROUTED:
+                n_ = (r.get("nerves") or {}).get(a)
+                if not n_:
+                    continue
+                cap = V1_LEFT_MAX.get((g, a), 0)
+                out.append((n_["leftInside"] <= cap, f"Koos {g}, {a}: {n_['leftInside']} copy vertices left inside (at most {cap})"))
+                sc = n_.get("selfCheck", {})
+                out.append((sc.get("counted", 0) > cap, f"Koos {g}, {a}: the self-check (the resting tube {sc.get('shiftMm')} mm "
+                                                         f"into the tumour) counts {sc.get('counted')} vertices inside, not more than {cap}"))
     for site, r in rep["meningioma"].items():
         out.append((r.get("push", {}).get("leftInside", 0) <= 20, f"{site}: {r.get('push', {}).get('leftInside')} points left inside"))
     ids = {s["id"] for s in structures}

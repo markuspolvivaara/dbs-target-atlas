@@ -433,7 +433,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/skullbase/sb_anterior_inferior_cerebellar_artery.glb",
-   "bytes": 25520,
+   "bytes": 27492,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -450,29 +450,22 @@
    ],
    "refIds": [],
    "category": "artery",
-   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In the telovelar and retrosigmoid views it is carried with the cerebellum it lies on, as the cerebellum's shapes move it (skullbase_v1_pfossa.py). Corrected position (skullbase_v1_vessels.py): moved with the basilar artery off the clivus where it lies near it (up to 0.89 mm, less with distance from it, none 8 mm from it), so it meets it where it did.",
+   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In the telovelar and retrosigmoid views it is carried with the cerebellum it lies on, as the cerebellum's shapes move it (skullbase_v1_pfossa.py). Corrected position (skullbase_v1_vessels.py): moved with the basilar artery off the clivus where it lies near it (up to 0.59 mm, less with distance from it, none 8 mm from it), so it meets it where it did.",
    "centroid": {
     "L": [
      -18.07,
-     -30.74,
-     -13.8
+     -30.73,
+     -13.81
     ],
     "R": [
      18.07,
-     -30.73,
+     -30.72,
      -13.81
     ]
    },
    "system": "Basilar artery",
    "intracranialFraction": 1.0,
-   "morph": true,
-   "inBone": {
-    "share": 0.065,
-    "deepestMm": 1.8,
-    "bones": [
-     "Occipital bone"
-    ]
-   }
+   "morph": true
   },
   {
    "id": "sb_anterior_intercavernous_sinus",
@@ -2959,7 +2952,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/skullbase/sb_posterior_inferior_cerebellar_artery.glb",
-   "bytes": 124732,
+   "bytes": 154244,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -2991,14 +2984,7 @@
    },
    "system": "Vertebral artery",
    "intracranialFraction": 1.0,
-   "morph": true,
-   "inBone": {
-    "share": 0.079,
-    "deepestMm": 2.6,
-    "bones": [
-     "Occipital bone"
-    ]
-   }
+   "morph": true
   },
   {
    "id": "sb_posterior_intercavernous_sinus",
@@ -3603,7 +3589,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/skullbase/sb_superior_cerebellar_artery.glb",
-   "bytes": 56272,
+   "bytes": 63252,
    "colour": {
     "token": "sbArtery",
     "light": "#C0392B",
@@ -3620,16 +3606,16 @@
    ],
    "refIds": [],
    "category": "artery",
-   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In the telovelar and retrosigmoid views it is carried with the cerebellum it lies on, as the cerebellum's shapes move it (skullbase_v1_pfossa.py). Corrected position (skullbase_v1_vessels.py): moved with the basilar artery off the clivus where it lies near it (up to 1.26 mm, less with distance from it, none 8 mm from it), so it meets it where it did.",
+   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In the telovelar and retrosigmoid views it is carried with the cerebellum it lies on, as the cerebellum's shapes move it (skullbase_v1_pfossa.py). Corrected position (skullbase_v1_vessels.py): moved with the basilar artery off the clivus where it lies near it (up to 1.07 mm, less with distance from it, none 8 mm from it), so it meets it where it did.",
    "centroid": {
     "L": [
      -18.9,
-     -51.43,
+     -51.42,
      6.23
     ],
     "R": [
      18.9,
-     -51.43,
+     -51.42,
      6.23
     ]
    },
@@ -5088,2221 +5074,6 @@
    "triangle": {
     "group": "posterior"
    }
-  },
-  {
-   "id": "tm_knosp_0",
-   "name": "Pituitary adenoma (Knosp 0)",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/tm_knosp_0.glb",
-   "bytes": 32600,
-   "colour": {
-    "token": "sbTumour",
-    "light": "#7A9A01",
-    "dark": "#B5D334"
-   },
-   "dataset": "rule",
-   "source": "Drawn by rule on the Z-Anatomy model",
-   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "tumour",
-   "schematic": true,
-   "derivation": "Drawn by rule to show Knosp grade 0 on the right (skullbase_v3_tumours.py), not a patient's tumour: an ellipsoid over the sella, kept medial to the medial tangent. 1.11 ml.",
-   "centroid": {
-    "L": [
-     -3.31,
-     2.35,
-     8.93
-    ],
-    "R": [
-     3.3,
-     2.36,
-     8.95
-    ]
-   },
-   "tumour": {
-    "family": "knosp",
-    "grade": "0"
-   }
-  },
-  {
-   "id": "tm_knosp_1",
-   "name": "Pituitary adenoma (Knosp 1)",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/tm_knosp_1.glb",
-   "bytes": 37708,
-   "colour": {
-    "token": "sbTumour",
-    "light": "#7A9A01",
-    "dark": "#B5D334"
-   },
-   "dataset": "rule",
-   "source": "Drawn by rule on the Z-Anatomy model",
-   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "tumour",
-   "schematic": true,
-   "derivation": "Drawn by rule to show Knosp grade 1 on the right (skullbase_v3_tumours.py), not a patient's tumour: an ellipsoid over the sella and a lobe towards the right cavernous sinus level with the gland's lower part (Z-Anatomy's cavernous carotid runs in the sphenoid's body below its cavernous sinus, so the level between the two arteries is bone), cut back past the medial tangent but short of the intercarotid line. 1.21 ml.",
-   "centroid": {
-    "L": [
-     -3.31,
-     2.35,
-     8.93
-    ],
-    "R": [
-     4.72,
-     3.08,
-     8.1
-    ]
-   },
-   "tumour": {
-    "family": "knosp",
-    "grade": "1"
-   }
-  },
-  {
-   "id": "tm_knosp_2",
-   "name": "Pituitary adenoma (Knosp 2)",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/tm_knosp_2.glb",
-   "bytes": 39420,
-   "colour": {
-    "token": "sbTumour",
-    "light": "#7A9A01",
-    "dark": "#B5D334"
-   },
-   "dataset": "rule",
-   "source": "Drawn by rule on the Z-Anatomy model",
-   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "tumour",
-   "schematic": true,
-   "derivation": "Drawn by rule to show Knosp grade 2 on the right (skullbase_v3_tumours.py), not a patient's tumour: an ellipsoid over the sella and a lobe towards the right cavernous sinus level with the gland's lower part (Z-Anatomy's cavernous carotid runs in the sphenoid's body below its cavernous sinus, so the level between the two arteries is bone), cut back past the intercarotid line but short of the lateral tangent. 1.24 ml.",
-   "centroid": {
-    "L": [
-     -3.31,
-     2.35,
-     8.93
-    ],
-    "R": [
-     5.34,
-     3.28,
-     7.86
-    ]
-   },
-   "tumour": {
-    "family": "knosp",
-    "grade": "2"
-   }
-  },
-  {
-   "id": "tm_knosp_3a",
-   "name": "Pituitary adenoma (Knosp 3A)",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/tm_knosp_3a.glb",
-   "bytes": 49844,
-   "colour": {
-    "token": "sbTumour",
-    "light": "#7A9A01",
-    "dark": "#B5D334"
-   },
-   "dataset": "rule",
-   "source": "Drawn by rule on the Z-Anatomy model",
-   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "tumour",
-   "schematic": true,
-   "derivation": "Drawn by rule to show Knosp grade 3A on the right (skullbase_v3_tumours.py), not a patient's tumour: grade 2's shape with the right cavernous sinus as modelled here added above the cavernous carotid (its superior compartment), within 5 mm of the section: lateral to the lateral tangent, above the artery. (Grades 3B and 4 are not drawn on this model: below the cavernous carotid, and round it, lies the sphenoid's bone, not the sinus.) 1.45 ml.",
-   "centroid": {
-    "L": [
-     -3.31,
-     2.35,
-     8.93
-    ],
-    "R": [
-     8.63,
-     3.46,
-     5.98
-    ]
-   },
-   "tumour": {
-    "family": "knosp",
-    "grade": "3A"
-   }
-  },
-  {
-   "id": "tm_knosp_lines",
-   "name": "Knosp lines",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/tm_knosp_lines.glb",
-   "bytes": 6144,
-   "colour": {
-    "token": "sbGuide",
-    "light": "#1F2A36",
-    "dark": "#F2F4F7"
-   },
-   "dataset": "rule",
-   "source": "Drawn by rule on the Z-Anatomy model",
-   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "guide",
-   "schematic": true,
-   "derivation": "Drawn on the coronal section through Z-Anatomy's own cavernous and supraclinoid carotid (its centre line with the radius it draws, as a lumen; the plane 6.5 mm in front of the hypophysial fossa, where the label shows both and each is largest): the medial tangent along both arteries' medial walls, the intercarotid line through their centres and the lateral tangent along their lateral walls, each cross-section taken as a circle of its area (the two circles drawn).",
-   "centroid": {
-    "R": [
-     12.43,
-     6.3,
-     0.21
-    ],
-    "L": [
-     12.43,
-     6.3,
-     0.21
-    ]
-   }
-  },
-  {
-   "id": "tm_koos_1",
-   "name": "Vestibular schwannoma (Koos I)",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/tm_koos_1.glb",
-   "bytes": 11664,
-   "colour": {
-    "token": "sbTumour",
-    "light": "#7A9A01",
-    "dark": "#B5D334"
-   },
-   "dataset": "rule",
-   "source": "Drawn by rule on the Z-Anatomy model",
-   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "tumour",
-   "schematic": true,
-   "derivation": "Drawn by rule to show Koos grade I on the right (skullbase_v3_tumours.py), not a patient's tumour: the internal acoustic meatus drawn by rule (Z-Anatomy's temporal bone is solid along the vestibulocochlear nerve: it has no meatal lumen), within 2 mm of the line from the fundus to the porus (an illustrative width), up to 0.5 mm past the porus, taken out of the bone. 0.15 ml.",
-   "centroid": {
-    "R": [
-     26.44,
-     -19.81,
-     -11.09
-    ],
-    "L": [
-     26.44,
-     -19.81,
-     -11.09
-    ]
-   },
-   "tumour": {
-    "family": "koos",
-    "grade": "I"
-   }
-  },
-  {
-   "id": "tm_koos_2",
-   "name": "Vestibular schwannoma (Koos II)",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/tm_koos_2.glb",
-   "bytes": 21828,
-   "colour": {
-    "token": "sbTumour",
-    "light": "#7A9A01",
-    "dark": "#B5D334"
-   },
-   "dataset": "rule",
-   "source": "Drawn by rule on the Z-Anatomy model",
-   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "tumour",
-   "schematic": true,
-   "derivation": "Drawn by rule to show Koos grade II on the right (skullbase_v3_tumours.py), not a patient's tumour: the meatus and a ball in the cerebellopontine angle, its surface at the porus and a neck joining them, kept 0.5 mm off the brainstem (a drawing choice, to keep it apart from grade III, which reaches it): 9 mm across, as large as the model's angle allows there (Z-Anatomy's brainstem lies 4.1 mm from the porus). 0.36 ml.",
-   "centroid": {
-    "R": [
-     23.88,
-     -23.04,
-     -11.84
-    ],
-    "L": [
-     23.88,
-     -23.04,
-     -11.84
-    ]
-   },
-   "tumour": {
-    "family": "koos",
-    "grade": "II"
-   }
-  },
-  {
-   "id": "pf_cerebellar_hemisphere__koos_2",
-   "name": "Cerebellar hemisphere",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_cerebellar_hemisphere__koos_2.glb",
-   "bytes": 322164,
-   "colour": {
-    "token": "sbBrain",
-    "light": "#9E625E",
-    "dark": "#A86A66"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": true,
-   "centroid": {
-    "L": [
-     -19.56,
-     -55.43,
-     -9.94
-    ],
-    "R": [
-     19.35,
-     -57.05,
-     -11.0
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: anterior quadrangular lobule, posterior quadrangular lobule, superior semilunar lobule, inferior semilunar lobule, gracile lobule, biventral lobule, flocculus, peduncle of flocculus, wing of central lobule); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.1 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_cerebellar_hemisphere",
-   "pushedFrom": "assets/skullbase/pf_cerebellar_hemisphere.glb",
-   "tumourView": "koos_2"
-  },
-  {
-   "id": "pf_tonsil__koos_2",
-   "name": "Tonsil of cerebellum",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_tonsil__koos_2.glb",
-   "bytes": 29580,
-   "colour": {
-    "token": "sbTonsil",
-    "light": "#7D6DFF",
-    "dark": "#6262C3"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": true,
-   "centroid": {
-    "L": [
-     -11.26,
-     -48.85,
-     -21.82
-    ],
-    "R": [
-     11.15,
-     -49.18,
-     -22.17
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: tonsil of cerebellum); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.1 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_tonsil",
-   "pushedFrom": "assets/skullbase/pf_tonsil.glb",
-   "tumourView": "koos_2"
-  },
-  {
-   "id": "pf_superior_cerebellar_peduncle__koos_2",
-   "name": "Superior cerebellar peduncle",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_superior_cerebellar_peduncle__koos_2.glb",
-   "bytes": 38468,
-   "colour": {
-    "token": "sbBrainstem",
-    "light": "#51474C",
-    "dark": "#92929D"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": false,
-   "centroid": {
-    "L": [
-     -7.7,
-     -42.88,
-     -3.25
-    ],
-    "R": [
-     8.79,
-     -49.85,
-     -5.88
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: superior cerebellar peduncle); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.1 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_superior_cerebellar_peduncle",
-   "pushedFrom": "assets/skullbase/pf_superior_cerebellar_peduncle.glb",
-   "tumourView": "koos_2"
-  },
-  {
-   "id": "sb_facial_nerve_vii__koos_2",
-   "name": "Facial nerve (VII)",
-   "aliases": [],
-   "type": "tube",
-   "file": "assets/skullbase/sb_facial_nerve_vii__koos_2.glb",
-   "bytes": 46452,
-   "colour": {
-    "token": "sbNerve",
-    "light": "#B08A00",
-    "dark": "#E8C547"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "nerve",
-   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved forwards round it onto its anterior surface (Choi 2014: there in 5 of 11 tumours at surgery, anteroinferior in 3, anterosuperior in 2, posteroinferior in 1) (skullbase_v3_tumours.py; at most 2.8 mm), its course in the meatus kept: a shape, not a simulation.",
-   "centroid": {
-    "L": [
-     -43.68,
-     9.65,
-     -30.65
-    ],
-    "R": [
-     44.27,
-     13.75,
-     -30.92
-    ]
-   },
-   "cranialNerve": 7,
-   "intracranialFraction": 0.39,
-   "replaces": "sb_facial_nerve_vii",
-   "pushedFrom": "assets/skullbase/sb_facial_nerve_vii.glb",
-   "tumourView": "koos_2"
-  },
-  {
-   "id": "tm_koos_3",
-   "name": "Vestibular schwannoma (Koos III)",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/tm_koos_3.glb",
-   "bytes": 125372,
-   "colour": {
-    "token": "sbTumour",
-    "light": "#7A9A01",
-    "dark": "#B5D334"
-   },
-   "dataset": "rule",
-   "source": "Drawn by rule on the Z-Anatomy model",
-   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "tumour",
-   "schematic": true,
-   "derivation": "Drawn by rule to show Koos grade III on the right (skullbase_v3_tumours.py), not a patient's tumour: the meatus and a ball 25 mm across in the angle, its surface at the porus and a neck joining them, reaching the brainstem and moulded against it (cut at its surface where it would reach up to 8 mm in: touching it, not moving it; the model's angle leaves no room for a ball this size that only touches it), placed as far from the brainstem as that allows; the cerebellum pushed aside. 5.65 ml.",
-   "centroid": {
-    "R": [
-     24.14,
-     -33.06,
-     -14.74
-    ],
-    "L": [
-     24.14,
-     -33.06,
-     -14.74
-    ]
-   },
-   "tumour": {
-    "family": "koos",
-    "grade": "III"
-   }
-  },
-  {
-   "id": "pf_cerebellar_hemisphere__koos_3",
-   "name": "Cerebellar hemisphere",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_cerebellar_hemisphere__koos_3.glb",
-   "bytes": 322516,
-   "colour": {
-    "token": "sbBrain",
-    "light": "#9E625E",
-    "dark": "#A86A66"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": true,
-   "centroid": {
-    "L": [
-     -19.56,
-     -55.43,
-     -9.94
-    ],
-    "R": [
-     20.78,
-     -58.9,
-     -11.86
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: anterior quadrangular lobule, posterior quadrangular lobule, superior semilunar lobule, inferior semilunar lobule, gracile lobule, biventral lobule, flocculus, peduncle of flocculus, wing of central lobule); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 30.55 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_cerebellar_hemisphere",
-   "pushedFrom": "assets/skullbase/pf_cerebellar_hemisphere.glb",
-   "tumourView": "koos_3"
-  },
-  {
-   "id": "pf_tonsil__koos_3",
-   "name": "Tonsil of cerebellum",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_tonsil__koos_3.glb",
-   "bytes": 29676,
-   "colour": {
-    "token": "sbTonsil",
-    "light": "#7D6DFF",
-    "dark": "#6262C3"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": true,
-   "centroid": {
-    "L": [
-     -11.26,
-     -48.85,
-     -21.82
-    ],
-    "R": [
-     12.24,
-     -50.93,
-     -22.9
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: tonsil of cerebellum); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 30.55 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_tonsil",
-   "pushedFrom": "assets/skullbase/pf_tonsil.glb",
-   "tumourView": "koos_3"
-  },
-  {
-   "id": "pf_vermis__koos_3",
-   "name": "Vermis",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_vermis__koos_3.glb",
-   "bytes": 33772,
-   "colour": {
-    "token": "sbBrain",
-    "light": "#9E625E",
-    "dark": "#A86A66"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": true,
-   "centroid": {
-    "L": [
-     -2.67,
-     -58.46,
-     -4.86
-    ],
-    "R": [
-     2.76,
-     -60.28,
-     -5.05
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: lingula of cerebellum, central lobule, culmen, declive, folium of vermis, tuber of vermis, pyramis of vermis, uvula of vermis, nodule of vermis); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 30.55 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_vermis",
-   "pushedFrom": "assets/skullbase/pf_vermis.glb",
-   "tumourView": "koos_3"
-  },
-  {
-   "id": "pf_superior_cerebellar_peduncle__koos_3",
-   "name": "Superior cerebellar peduncle",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_superior_cerebellar_peduncle__koos_3.glb",
-   "bytes": 39676,
-   "colour": {
-    "token": "sbBrainstem",
-    "light": "#51474C",
-    "dark": "#92929D"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": false,
-   "centroid": {
-    "L": [
-     -7.7,
-     -42.88,
-     -3.25
-    ],
-    "R": [
-     8.54,
-     -49.56,
-     -6.86
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: superior cerebellar peduncle); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 30.55 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_superior_cerebellar_peduncle",
-   "pushedFrom": "assets/skullbase/pf_superior_cerebellar_peduncle.glb",
-   "tumourView": "koos_3"
-  },
-  {
-   "id": "sb_accessory_nerve_xi__koos_3",
-   "name": "Accessory nerve (XI)",
-   "aliases": [],
-   "type": "tube",
-   "file": "assets/skullbase/sb_accessory_nerve_xi__koos_3.glb",
-   "bytes": 16616,
-   "colour": {
-    "token": "sbNerve",
-    "light": "#B08A00",
-    "dark": "#E8C547"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "nerve",
-   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 2.7 mm), its course in the meatus kept: a shape, not a simulation.",
-   "centroid": {
-    "L": [
-     -23.39,
-     -31.73,
-     -49.43
-    ],
-    "R": [
-     25.73,
-     -30.74,
-     -53.83
-    ]
-   },
-   "cranialNerve": 11,
-   "intracranialFraction": 0.52,
-   "replaces": "sb_accessory_nerve_xi",
-   "pushedFrom": "assets/skullbase/sb_accessory_nerve_xi.glb",
-   "tumourView": "koos_3"
-  },
-  {
-   "id": "sb_anterior_inferior_cerebellar_artery__koos_3",
-   "name": "Anterior inferior cerebellar artery",
-   "aliases": [],
-   "type": "tube",
-   "file": "assets/skullbase/sb_anterior_inferior_cerebellar_artery__koos_3.glb",
-   "bytes": 14808,
-   "colour": {
-    "token": "sbArtery",
-    "light": "#C0392B",
-    "dark": "#F07A6A"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "artery",
-   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In the telovelar and retrosigmoid views it is carried with the cerebellum it lies on, as the cerebellum's shapes move it (skullbase_v1_pfossa.py). Corrected position (skullbase_v1_vessels.py): moved with the basilar artery off the clivus where it lies near it (up to 0.89 mm, less with distance from it, none 8 mm from it), so it meets it where it did. In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 2.1 mm), its course in the meatus kept: a shape, not a simulation.",
-   "centroid": {
-    "L": [
-     -18.07,
-     -30.74,
-     -13.8
-    ],
-    "R": [
-     18.3,
-     -30.93,
-     -13.26
-    ]
-   },
-   "system": "Basilar artery",
-   "intracranialFraction": 1.0,
-   "morph": true,
-   "replaces": "sb_anterior_inferior_cerebellar_artery",
-   "pushedFrom": "assets/skullbase/sb_anterior_inferior_cerebellar_artery.glb",
-   "tumourView": "koos_3"
-  },
-  {
-   "id": "sb_facial_nerve_vii__koos_3",
-   "name": "Facial nerve (VII)",
-   "aliases": [],
-   "type": "tube",
-   "file": "assets/skullbase/sb_facial_nerve_vii__koos_3.glb",
-   "bytes": 46452,
-   "colour": {
-    "token": "sbNerve",
-    "light": "#B08A00",
-    "dark": "#E8C547"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "nerve",
-   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved forwards round it onto its anterior surface (Choi 2014: there in 5 of 11 tumours at surgery, anteroinferior in 3, anterosuperior in 2, posteroinferior in 1) (skullbase_v3_tumours.py; at most 4.0 mm), its course in the meatus kept: a shape, not a simulation.",
-   "centroid": {
-    "L": [
-     -43.68,
-     9.65,
-     -30.65
-    ],
-    "R": [
-     44.27,
-     13.78,
-     -30.92
-    ]
-   },
-   "cranialNerve": 7,
-   "intracranialFraction": 0.39,
-   "replaces": "sb_facial_nerve_vii",
-   "pushedFrom": "assets/skullbase/sb_facial_nerve_vii.glb",
-   "tumourView": "koos_3"
-  },
-  {
-   "id": "sb_glossopharyngeal_nerve_ix__koos_3",
-   "name": "Glossopharyngeal nerve (IX)",
-   "aliases": [],
-   "type": "tube",
-   "file": "assets/skullbase/sb_glossopharyngeal_nerve_ix__koos_3.glb",
-   "bytes": 17172,
-   "colour": {
-    "token": "sbNerve",
-    "light": "#B08A00",
-    "dark": "#E8C547"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "nerve",
-   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 4.0 mm), its course in the meatus kept: a shape, not a simulation.",
-   "centroid": {
-    "L": [
-     -19.19,
-     -26.12,
-     -41.83
-    ],
-    "R": [
-     22.78,
-     -22.35,
-     -51.15
-    ]
-   },
-   "cranialNerve": 9,
-   "intracranialFraction": 0.69,
-   "replaces": "sb_glossopharyngeal_nerve_ix",
-   "pushedFrom": "assets/skullbase/sb_glossopharyngeal_nerve_ix.glb",
-   "tumourView": "koos_3"
-  },
-  {
-   "id": "sb_vagus_nerve_x__koos_3",
-   "name": "Vagus nerve (X)",
-   "aliases": [],
-   "type": "tube",
-   "file": "assets/skullbase/sb_vagus_nerve_x__koos_3.glb",
-   "bytes": 16028,
-   "colour": {
-    "token": "sbNerve",
-    "light": "#B08A00",
-    "dark": "#E8C547"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "nerve",
-   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 2.3 mm), its course in the meatus kept: a shape, not a simulation.",
-   "centroid": {
-    "L": [
-     -16.39,
-     -20.39,
-     -41.35
-    ],
-    "R": [
-     16.69,
-     -20.61,
-     -44.45
-    ]
-   },
-   "cranialNerve": 10,
-   "intracranialFraction": 0.58,
-   "replaces": "sb_vagus_nerve_x",
-   "pushedFrom": "assets/skullbase/sb_vagus_nerve_x.glb",
-   "tumourView": "koos_3"
-  },
-  {
-   "id": "tm_koos_4",
-   "name": "Vestibular schwannoma (Koos IV)",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/tm_koos_4.glb",
-   "bytes": 195144,
-   "colour": {
-    "token": "sbTumour",
-    "light": "#7A9A01",
-    "dark": "#B5D334"
-   },
-   "dataset": "rule",
-   "source": "Drawn by rule on the Z-Anatomy model",
-   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "tumour",
-   "schematic": true,
-   "derivation": "Drawn by rule to show Koos grade IV on the right (skullbase_v3_tumours.py), not a patient's tumour: the meatus and a ball 34 mm across in the angle, its surface at the porus and a neck joining them, reaching 9-14 mm into where the brainstem lies: the brainstem and the cerebellum pushed aside. 13.74 ml.",
-   "centroid": {
-    "R": [
-     24.71,
-     -36.06,
-     -15.35
-    ],
-    "L": [
-     24.71,
-     -36.06,
-     -15.35
-    ]
-   },
-   "tumour": {
-    "family": "koos",
-    "grade": "IV"
-   }
-  },
-  {
-   "id": "pf_cerebellar_hemisphere__koos_4",
-   "name": "Cerebellar hemisphere",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_cerebellar_hemisphere__koos_4.glb",
-   "bytes": 322480,
-   "colour": {
-    "token": "sbBrain",
-    "light": "#9E625E",
-    "dark": "#A86A66"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": true,
-   "centroid": {
-    "L": [
-     -19.56,
-     -55.43,
-     -9.94
-    ],
-    "R": [
-     21.76,
-     -60.07,
-     -12.01
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: anterior quadrangular lobule, posterior quadrangular lobule, superior semilunar lobule, inferior semilunar lobule, gracile lobule, biventral lobule, flocculus, peduncle of flocculus, wing of central lobule); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 44.29 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_cerebellar_hemisphere",
-   "pushedFrom": "assets/skullbase/pf_cerebellar_hemisphere.glb",
-   "tumourView": "koos_4"
-  },
-  {
-   "id": "pf_tonsil__koos_4",
-   "name": "Tonsil of cerebellum",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_tonsil__koos_4.glb",
-   "bytes": 29772,
-   "colour": {
-    "token": "sbTonsil",
-    "light": "#7D6DFF",
-    "dark": "#6262C3"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": true,
-   "centroid": {
-    "L": [
-     -11.26,
-     -48.85,
-     -21.82
-    ],
-    "R": [
-     13.24,
-     -53.02,
-     -23.65
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: tonsil of cerebellum); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 44.29 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_tonsil",
-   "pushedFrom": "assets/skullbase/pf_tonsil.glb",
-   "tumourView": "koos_4"
-  },
-  {
-   "id": "pf_superior_cerebellar_peduncle__koos_4",
-   "name": "Superior cerebellar peduncle",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_superior_cerebellar_peduncle__koos_4.glb",
-   "bytes": 39196,
-   "colour": {
-    "token": "sbBrainstem",
-    "light": "#51474C",
-    "dark": "#92929D"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": false,
-   "centroid": {
-    "L": [
-     -7.7,
-     -42.88,
-     -3.25
-    ],
-    "R": [
-     8.12,
-     -43.77,
-     -3.65
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: superior cerebellar peduncle); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 44.29 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_superior_cerebellar_peduncle",
-   "pushedFrom": "assets/skullbase/pf_superior_cerebellar_peduncle.glb",
-   "tumourView": "koos_4"
-  },
-  {
-   "id": "pf_pons__koos_4",
-   "name": "Pons",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_pons__koos_4.glb",
-   "bytes": 47116,
-   "colour": {
-    "token": "sbBrainstem",
-    "light": "#51474C",
-    "dark": "#92929D"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": false,
-   "centroid": {
-    "L": [
-     -9.02,
-     -24.83,
-     -5.03
-    ],
-    "R": [
-     13.74,
-     -35.03,
-     -9.51
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: pons); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 44.29 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_pons",
-   "pushedFrom": "assets/skullbase/pf_pons.glb",
-   "tumourView": "koos_4"
-  },
-  {
-   "id": "pf_medulla__koos_4",
-   "name": "Medulla oblongata",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_medulla__koos_4.glb",
-   "bytes": 29440,
-   "colour": {
-    "token": "sbBrainstem",
-    "light": "#51474C",
-    "dark": "#92929D"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": false,
-   "centroid": {
-    "L": [
-     -5.64,
-     -34.78,
-     -26.73
-    ],
-    "R": [
-     9.9,
-     -45.1,
-     -31.17
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: medulla oblongata); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 44.29 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_medulla",
-   "pushedFrom": "assets/skullbase/pf_medulla.glb",
-   "tumourView": "koos_4"
-  },
-  {
-   "id": "pf_fourth_ventricle__koos_4",
-   "name": "Fourth ventricle",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_fourth_ventricle__koos_4.glb",
-   "bytes": 16816,
-   "colour": {
-    "token": "sbCsf",
-    "light": "#0B8D9D",
-    "dark": "#51EFEF"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "ventricle",
-   "layer": "cortex",
-   "morph": false,
-   "centroid": {
-    "L": [
-     -3.99,
-     -40.49,
-     -13.18
-    ],
-    "R": [
-     5.5,
-     -44.58,
-     -15.02
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: fourth ventricle); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 44.29 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_fourth_ventricle",
-   "pushedFrom": "assets/skullbase/pf_fourth_ventricle.glb",
-   "tumourView": "koos_4"
-  },
-  {
-   "id": "sb_accessory_nerve_xi__koos_4",
-   "name": "Accessory nerve (XI)",
-   "aliases": [],
-   "type": "tube",
-   "file": "assets/skullbase/sb_accessory_nerve_xi__koos_4.glb",
-   "bytes": 16612,
-   "colour": {
-    "token": "sbNerve",
-    "light": "#B08A00",
-    "dark": "#E8C547"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "nerve",
-   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 2.7 mm), its course in the meatus kept: a shape, not a simulation.",
-   "centroid": {
-    "L": [
-     -23.39,
-     -31.73,
-     -49.43
-    ],
-    "R": [
-     25.7,
-     -30.71,
-     -53.9
-    ]
-   },
-   "cranialNerve": 11,
-   "intracranialFraction": 0.52,
-   "replaces": "sb_accessory_nerve_xi",
-   "pushedFrom": "assets/skullbase/sb_accessory_nerve_xi.glb",
-   "tumourView": "koos_4"
-  },
-  {
-   "id": "sb_anterior_inferior_cerebellar_artery__koos_4",
-   "name": "Anterior inferior cerebellar artery",
-   "aliases": [],
-   "type": "tube",
-   "file": "assets/skullbase/sb_anterior_inferior_cerebellar_artery__koos_4.glb",
-   "bytes": 14808,
-   "colour": {
-    "token": "sbArtery",
-    "light": "#C0392B",
-    "dark": "#F07A6A"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "artery",
-   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In the telovelar and retrosigmoid views it is carried with the cerebellum it lies on, as the cerebellum's shapes move it (skullbase_v1_pfossa.py). Corrected position (skullbase_v1_vessels.py): moved with the basilar artery off the clivus where it lies near it (up to 0.89 mm, less with distance from it, none 8 mm from it), so it meets it where it did. In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 0.6 mm), its course in the meatus kept: a shape, not a simulation.",
-   "centroid": {
-    "L": [
-     -18.07,
-     -30.74,
-     -13.8
-    ],
-    "R": [
-     18.54,
-     -31.04,
-     -13.4
-    ]
-   },
-   "system": "Basilar artery",
-   "intracranialFraction": 1.0,
-   "morph": true,
-   "replaces": "sb_anterior_inferior_cerebellar_artery",
-   "pushedFrom": "assets/skullbase/sb_anterior_inferior_cerebellar_artery.glb",
-   "tumourView": "koos_4"
-  },
-  {
-   "id": "sb_facial_nerve_vii__koos_4",
-   "name": "Facial nerve (VII)",
-   "aliases": [],
-   "type": "tube",
-   "file": "assets/skullbase/sb_facial_nerve_vii__koos_4.glb",
-   "bytes": 46488,
-   "colour": {
-    "token": "sbNerve",
-    "light": "#B08A00",
-    "dark": "#E8C547"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "nerve",
-   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved forwards round it onto its anterior surface (Choi 2014: there in 5 of 11 tumours at surgery, anteroinferior in 3, anterosuperior in 2, posteroinferior in 1) (skullbase_v3_tumours.py; at most 6.9 mm), its course in the meatus kept: a shape, not a simulation.",
-   "centroid": {
-    "L": [
-     -43.68,
-     9.65,
-     -30.65
-    ],
-    "R": [
-     44.27,
-     13.87,
-     -30.92
-    ]
-   },
-   "cranialNerve": 7,
-   "intracranialFraction": 0.39,
-   "replaces": "sb_facial_nerve_vii",
-   "pushedFrom": "assets/skullbase/sb_facial_nerve_vii.glb",
-   "tumourView": "koos_4"
-  },
-  {
-   "id": "sb_glossopharyngeal_nerve_ix__koos_4",
-   "name": "Glossopharyngeal nerve (IX)",
-   "aliases": [],
-   "type": "tube",
-   "file": "assets/skullbase/sb_glossopharyngeal_nerve_ix__koos_4.glb",
-   "bytes": 17360,
-   "colour": {
-    "token": "sbNerve",
-    "light": "#B08A00",
-    "dark": "#E8C547"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "nerve",
-   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 13.5 mm), its course in the meatus kept: a shape, not a simulation.",
-   "centroid": {
-    "L": [
-     -19.19,
-     -26.12,
-     -41.83
-    ],
-    "R": [
-     22.71,
-     -22.83,
-     -52.75
-    ]
-   },
-   "cranialNerve": 9,
-   "intracranialFraction": 0.69,
-   "replaces": "sb_glossopharyngeal_nerve_ix",
-   "pushedFrom": "assets/skullbase/sb_glossopharyngeal_nerve_ix.glb",
-   "tumourView": "koos_4"
-  },
-  {
-   "id": "sb_posterior_inferior_cerebellar_artery__koos_4",
-   "name": "Posterior inferior cerebellar artery",
-   "aliases": [],
-   "type": "tube",
-   "file": "assets/skullbase/sb_posterior_inferior_cerebellar_artery__koos_4.glb",
-   "bytes": 73076,
-   "colour": {
-    "token": "sbArtery",
-    "light": "#C0392B",
-    "dark": "#F07A6A"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "artery",
-   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In the telovelar and retrosigmoid views it is carried with the cerebellum it lies on, as the cerebellum's shapes move it (skullbase_v1_pfossa.py). In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 1.8 mm), its course in the meatus kept: a shape, not a simulation.",
-   "centroid": {
-    "L": [
-     -24.91,
-     -63.04,
-     -21.64
-    ],
-    "R": [
-     24.79,
-     -65.15,
-     -22.61
-    ]
-   },
-   "system": "Vertebral artery",
-   "intracranialFraction": 1.0,
-   "morph": true,
-   "replaces": "sb_posterior_inferior_cerebellar_artery",
-   "pushedFrom": "assets/skullbase/sb_posterior_inferior_cerebellar_artery.glb",
-   "tumourView": "koos_4"
-  },
-  {
-   "id": "sb_vagus_nerve_x__koos_4",
-   "name": "Vagus nerve (X)",
-   "aliases": [],
-   "type": "tube",
-   "file": "assets/skullbase/sb_vagus_nerve_x__koos_4.glb",
-   "bytes": 16128,
-   "colour": {
-    "token": "sbNerve",
-    "light": "#B08A00",
-    "dark": "#E8C547"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "nerve",
-   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 11.8 mm), its course in the meatus kept: a shape, not a simulation.",
-   "centroid": {
-    "L": [
-     -16.39,
-     -20.39,
-     -41.35
-    ],
-    "R": [
-     15.63,
-     -19.15,
-     -44.75
-    ]
-   },
-   "cranialNerve": 10,
-   "intracranialFraction": 0.58,
-   "replaces": "sb_vagus_nerve_x",
-   "pushedFrom": "assets/skullbase/sb_vagus_nerve_x.glb",
-   "tumourView": "koos_4"
-  },
-  {
-   "id": "tm_men_olfactory",
-   "name": "Olfactory groove meningioma",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/tm_men_olfactory.glb",
-   "bytes": 179516,
-   "colour": {
-    "token": "sbTumour",
-    "light": "#7A9A01",
-    "dark": "#B5D334"
-   },
-   "dataset": "rule",
-   "source": "Drawn by rule on the Z-Anatomy model",
-   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "tumour",
-   "schematic": true,
-   "derivation": "Drawn by rule (skullbase_v3_tumours.py), not a patient's tumour: on the dura of the olfactory groove, at the midline between the foramen caecum and the sphenoidal yoke as located on Z-Anatomy's model. A ball 30 mm across (an illustrative size), its centre 0.55 of its radius off the bone, so that the bone cuts it to a broad base on the dura; kept 0.4 mm off Z-Anatomy's arteries and 0.3 mm off the cranial nerves' routes, which run through it in channels. 9.57 ml.",
-   "centroid": {
-    "L": [
-     -6.18,
-     26.52,
-     20.45
-    ],
-    "R": [
-     6.19,
-     26.54,
-     20.47
-    ]
-   },
-   "tumour": {
-    "family": "meningioma",
-    "grade": "olfactory"
-   }
-  },
-  {
-   "id": "br_frontal_lobe__men_olfactory",
-   "name": "Frontal lobe",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/br_frontal_lobe__men_olfactory.glb",
-   "bytes": 228960,
-   "colour": {
-    "token": "sbBrain",
-    "light": "#9E625E",
-    "dark": "#A86A66"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "brain",
-   "layer": "cortex",
-   "morph": true,
-   "derivation": "Z-Anatomy's cortex (BodyParts3D: its gyrus and sulcus patches, remade as closed surfaces about 0.25 mm outside them, the temporal lobe apart from the rest), by the lobe of each patch's Z-Anatomy collection; where it reached into this model's bone, pushed 1 mm inside the cranial cavity. Its shapes for the surgical views (the right Sylvian fissure opened, the frontal lobe lifted along the pterional and the lateral supraorbital corridors, the right hemisphere held off the falx) are Skull base v3's rules, run in this model's own cranial cavity (skullbase_v1_brain.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 17.25 mm): a shape, not a simulation of the tissue.",
-   "centroid": {
-    "L": [
-     -29.41,
-     2.93,
-     62.23
-    ],
-    "R": [
-     29.39,
-     2.98,
-     62.43
-    ]
-   },
-   "replaces": "br_frontal_lobe",
-   "pushedFrom": "assets/skullbase/br_frontal_lobe.glb",
-   "tumourView": "men_olfactory"
-  },
-  {
-   "id": "br_insula__men_olfactory",
-   "name": "Insula",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/br_insula__men_olfactory.glb",
-   "bytes": 203192,
-   "colour": {
-    "token": "sbInsula",
-    "light": "#4A3DA8",
-    "dark": "#8A7BE0"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "brain",
-   "layer": "cortex",
-   "morph": true,
-   "derivation": "Z-Anatomy's cortex (BodyParts3D: its gyrus and sulcus patches, remade as closed surfaces about 0.25 mm outside them, the temporal lobe apart from the rest), by the lobe of each patch's Z-Anatomy collection; where it reached into this model's bone, pushed 1 mm inside the cranial cavity. Z-Anatomy has no insular cortex: this is its circular sulcus of the insula, with its white matter of the telencephalon under the Sylvian fissure as the floor of the opened fissure, as far back and forward as Z-Anatomy's lateral fissure reaches. Its shapes for the surgical views (the right Sylvian fissure opened, the frontal lobe lifted along the pterional and the lateral supraorbital corridors, the right hemisphere held off the falx) are Skull base v3's rules, run in this model's own cranial cavity (skullbase_v1_brain.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 17.25 mm): a shape, not a simulation of the tissue.",
-   "centroid": {
-    "L": [
-     -44.1,
-     -12.89,
-     37.39
-    ],
-    "R": [
-     44.09,
-     -12.97,
-     37.5
-    ]
-   },
-   "replaces": "br_insula",
-   "pushedFrom": "assets/skullbase/br_insula.glb",
-   "tumourView": "men_olfactory"
-  },
-  {
-   "id": "tm_men_tuberculum",
-   "name": "Tuberculum sellae meningioma",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/tm_men_tuberculum.glb",
-   "bytes": 73400,
-   "colour": {
-    "token": "sbTumour",
-    "light": "#7A9A01",
-    "dark": "#B5D334"
-   },
-   "dataset": "rule",
-   "source": "Drawn by rule on the Z-Anatomy model",
-   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "tumour",
-   "schematic": true,
-   "derivation": "Drawn by rule (skullbase_v3_tumours.py), not a patient's tumour: on the dura of the tuberculum sellae as located on Z-Anatomy's model, the optic nerves and chiasm pushed aside. A ball 20 mm across (an illustrative size), its centre 0.55 of its radius off the bone, so that the bone cuts it to a broad base on the dura; kept 0.4 mm off Z-Anatomy's arteries and 0.3 mm off the cranial nerves' routes, which run through it in channels. 1.42 ml.",
-   "centroid": {
-    "L": [
-     -4.03,
-     1.82,
-     14.41
-    ],
-    "R": [
-     4.04,
-     1.83,
-     14.4
-    ]
-   },
-   "tumour": {
-    "family": "meningioma",
-    "grade": "tuberculum"
-   }
-  },
-  {
-   "id": "br_frontal_lobe__men_tuberculum",
-   "name": "Frontal lobe",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/br_frontal_lobe__men_tuberculum.glb",
-   "bytes": 227604,
-   "colour": {
-    "token": "sbBrain",
-    "light": "#9E625E",
-    "dark": "#A86A66"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "brain",
-   "layer": "cortex",
-   "morph": true,
-   "derivation": "Z-Anatomy's cortex (BodyParts3D: its gyrus and sulcus patches, remade as closed surfaces about 0.25 mm outside them, the temporal lobe apart from the rest), by the lobe of each patch's Z-Anatomy collection; where it reached into this model's bone, pushed 1 mm inside the cranial cavity. Its shapes for the surgical views (the right Sylvian fissure opened, the frontal lobe lifted along the pterional and the lateral supraorbital corridors, the right hemisphere held off the falx) are Skull base v3's rules, run in this model's own cranial cavity (skullbase_v1_brain.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 4.23 mm): a shape, not a simulation of the tissue.",
-   "centroid": {
-    "L": [
-     -29.41,
-     2.93,
-     62.23
-    ],
-    "R": [
-     29.39,
-     3.07,
-     62.21
-    ]
-   },
-   "replaces": "br_frontal_lobe",
-   "pushedFrom": "assets/skullbase/br_frontal_lobe.glb",
-   "tumourView": "men_tuberculum"
-  },
-  {
-   "id": "br_insula__men_tuberculum",
-   "name": "Insula",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/br_insula__men_tuberculum.glb",
-   "bytes": 191092,
-   "colour": {
-    "token": "sbInsula",
-    "light": "#4A3DA8",
-    "dark": "#8A7BE0"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "brain",
-   "layer": "cortex",
-   "morph": true,
-   "derivation": "Z-Anatomy's cortex (BodyParts3D: its gyrus and sulcus patches, remade as closed surfaces about 0.25 mm outside them, the temporal lobe apart from the rest), by the lobe of each patch's Z-Anatomy collection; where it reached into this model's bone, pushed 1 mm inside the cranial cavity. Z-Anatomy has no insular cortex: this is its circular sulcus of the insula, with its white matter of the telencephalon under the Sylvian fissure as the floor of the opened fissure, as far back and forward as Z-Anatomy's lateral fissure reaches. Its shapes for the surgical views (the right Sylvian fissure opened, the frontal lobe lifted along the pterional and the lateral supraorbital corridors, the right hemisphere held off the falx) are Skull base v3's rules, run in this model's own cranial cavity (skullbase_v1_brain.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 4.23 mm): a shape, not a simulation of the tissue.",
-   "centroid": {
-    "L": [
-     -44.1,
-     -12.89,
-     37.39
-    ],
-    "R": [
-     44.09,
-     -12.93,
-     37.41
-    ]
-   },
-   "replaces": "br_insula",
-   "pushedFrom": "assets/skullbase/br_insula.glb",
-   "tumourView": "men_tuberculum"
-  },
-  {
-   "id": "tm_men_petroclival",
-   "name": "Petroclival meningioma",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/tm_men_petroclival.glb",
-   "bytes": 174584,
-   "colour": {
-    "token": "sbTumour",
-    "light": "#7A9A01",
-    "dark": "#B5D334"
-   },
-   "dataset": "rule",
-   "source": "Drawn by rule on the Z-Anatomy model",
-   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "tumour",
-   "schematic": true,
-   "derivation": "Drawn by rule (skullbase_v3_tumours.py), not a patient's tumour: on the dura of the petroclival junction on the right, a third of the way from the petrous apex to the jugular foramen. A ball 28 mm across (an illustrative size), its centre 0.55 of its radius off the bone, so that the bone cuts it to a broad base on the dura; kept 0.4 mm off Z-Anatomy's arteries and 0.3 mm off the cranial nerves' routes, which run through it in channels. 8.28 ml.",
-   "centroid": {
-    "R": [
-     5.71,
-     -26.94,
-     -14.28
-    ],
-    "L": [
-     5.71,
-     -26.94,
-     -14.28
-    ]
-   },
-   "tumour": {
-    "family": "meningioma",
-    "grade": "petroclival"
-   }
-  },
-  {
-   "id": "pf_cerebellar_hemisphere__men_petroclival",
-   "name": "Cerebellar hemisphere",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_cerebellar_hemisphere__men_petroclival.glb",
-   "bytes": 321012,
-   "colour": {
-    "token": "sbBrain",
-    "light": "#9E625E",
-    "dark": "#A86A66"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": true,
-   "centroid": {
-    "L": [
-     -19.56,
-     -55.43,
-     -9.94
-    ],
-    "R": [
-     18.84,
-     -55.95,
-     -9.81
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: anterior quadrangular lobule, posterior quadrangular lobule, superior semilunar lobule, inferior semilunar lobule, gracile lobule, biventral lobule, flocculus, peduncle of flocculus, wing of central lobule); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.27 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_cerebellar_hemisphere",
-   "pushedFrom": "assets/skullbase/pf_cerebellar_hemisphere.glb",
-   "tumourView": "men_petroclival"
-  },
-  {
-   "id": "pf_tonsil__men_petroclival",
-   "name": "Tonsil of cerebellum",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_tonsil__men_petroclival.glb",
-   "bytes": 29784,
-   "colour": {
-    "token": "sbTonsil",
-    "light": "#7D6DFF",
-    "dark": "#6262C3"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": true,
-   "centroid": {
-    "L": [
-     -11.26,
-     -48.85,
-     -21.82
-    ],
-    "R": [
-     10.81,
-     -49.18,
-     -21.72
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: tonsil of cerebellum); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.27 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_tonsil",
-   "pushedFrom": "assets/skullbase/pf_tonsil.glb",
-   "tumourView": "men_petroclival"
-  },
-  {
-   "id": "pf_superior_cerebellar_peduncle__men_petroclival",
-   "name": "Superior cerebellar peduncle",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_superior_cerebellar_peduncle__men_petroclival.glb",
-   "bytes": 39168,
-   "colour": {
-    "token": "sbBrainstem",
-    "light": "#51474C",
-    "dark": "#92929D"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": false,
-   "centroid": {
-    "L": [
-     -7.7,
-     -42.88,
-     -3.25
-    ],
-    "R": [
-     7.31,
-     -43.16,
-     -3.18
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: superior cerebellar peduncle); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.27 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_superior_cerebellar_peduncle",
-   "pushedFrom": "assets/skullbase/pf_superior_cerebellar_peduncle.glb",
-   "tumourView": "men_petroclival"
-  },
-  {
-   "id": "pf_pons__men_petroclival",
-   "name": "Pons",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_pons__men_petroclival.glb",
-   "bytes": 47836,
-   "colour": {
-    "token": "sbBrainstem",
-    "light": "#51474C",
-    "dark": "#92929D"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": false,
-   "centroid": {
-    "L": [
-     -9.02,
-     -24.83,
-     -5.03
-    ],
-    "R": [
-     1.59,
-     -30.26,
-     -3.61
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: pons); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.27 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_pons",
-   "pushedFrom": "assets/skullbase/pf_pons.glb",
-   "tumourView": "men_petroclival"
-  },
-  {
-   "id": "pf_medulla__men_petroclival",
-   "name": "Medulla oblongata",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_medulla__men_petroclival.glb",
-   "bytes": 29156,
-   "colour": {
-    "token": "sbBrainstem",
-    "light": "#51474C",
-    "dark": "#92929D"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": false,
-   "centroid": {
-    "L": [
-     -5.64,
-     -34.78,
-     -26.73
-    ],
-    "R": [
-     -1.31,
-     -39.85,
-     -25.41
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: medulla oblongata); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.27 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_medulla",
-   "pushedFrom": "assets/skullbase/pf_medulla.glb",
-   "tumourView": "men_petroclival"
-  },
-  {
-   "id": "pf_fourth_ventricle__men_petroclival",
-   "name": "Fourth ventricle",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_fourth_ventricle__men_petroclival.glb",
-   "bytes": 16364,
-   "colour": {
-    "token": "sbCsf",
-    "light": "#0B8D9D",
-    "dark": "#51EFEF"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "ventricle",
-   "layer": "cortex",
-   "morph": false,
-   "centroid": {
-    "L": [
-     -3.99,
-     -40.49,
-     -13.18
-    ],
-    "R": [
-     -0.61,
-     -43.51,
-     -12.41
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: fourth ventricle); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.27 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_fourth_ventricle",
-   "pushedFrom": "assets/skullbase/pf_fourth_ventricle.glb",
-   "tumourView": "men_petroclival"
-  },
-  {
-   "id": "tm_men_foramen_magnum",
-   "name": "Foramen magnum meningioma",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/tm_men_foramen_magnum.glb",
-   "bytes": 177800,
-   "colour": {
-    "token": "sbTumour",
-    "light": "#7A9A01",
-    "dark": "#B5D334"
-   },
-   "dataset": "rule",
-   "source": "Drawn by rule on the Z-Anatomy model",
-   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
-   "citation": [],
-   "citationUrls": [],
-   "refIds": [],
-   "category": "tumour",
-   "schematic": true,
-   "derivation": "Drawn by rule (skullbase_v3_tumours.py), not a patient's tumour: on the dura of the foramen magnum's rim on the right, where the way from its centre towards the right occipital condyle meets the bone ({FM_RIM_IN_MM:g} mm above the rim's lowest edge: its anterolateral rim); the medulla and the cerebellum pushed aside. A ball 30 mm across (an illustrative size), its centre 0.55 of its radius off the bone, so that the bone cuts it to a broad base on the dura; kept 0.4 mm off Z-Anatomy's arteries and 0.3 mm off the cranial nerves' routes, which run through it in channels. 11.43 ml.",
-   "centroid": {
-    "R": [
-     7.94,
-     -39.82,
-     -38.59
-    ],
-    "L": [
-     7.94,
-     -39.82,
-     -38.59
-    ]
-   },
-   "tumour": {
-    "family": "meningioma",
-    "grade": "foramen_magnum"
-   }
-  },
-  {
-   "id": "pf_cerebellar_hemisphere__men_foramen_magnum",
-   "name": "Cerebellar hemisphere",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_cerebellar_hemisphere__men_foramen_magnum.glb",
-   "bytes": 367440,
-   "colour": {
-    "token": "sbBrain",
-    "light": "#9E625E",
-    "dark": "#A86A66"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": true,
-   "centroid": {
-    "L": [
-     -19.56,
-     -55.43,
-     -9.94
-    ],
-    "R": [
-     19.39,
-     -55.51,
-     -9.93
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: anterior quadrangular lobule, posterior quadrangular lobule, superior semilunar lobule, inferior semilunar lobule, gracile lobule, biventral lobule, flocculus, peduncle of flocculus, wing of central lobule); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 15.44 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_cerebellar_hemisphere",
-   "pushedFrom": "assets/skullbase/pf_cerebellar_hemisphere.glb",
-   "tumourView": "men_foramen_magnum"
-  },
-  {
-   "id": "pf_tonsil__men_foramen_magnum",
-   "name": "Tonsil of cerebellum",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_tonsil__men_foramen_magnum.glb",
-   "bytes": 20688,
-   "colour": {
-    "token": "sbTonsil",
-    "light": "#7D6DFF",
-    "dark": "#6262C3"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": true,
-   "centroid": {
-    "L": [
-     -11.26,
-     -48.85,
-     -21.82
-    ],
-    "R": [
-     8.35,
-     -50.29,
-     -21.58
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: tonsil of cerebellum); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 15.44 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_tonsil",
-   "pushedFrom": "assets/skullbase/pf_tonsil.glb",
-   "tumourView": "men_foramen_magnum"
-  },
-  {
-   "id": "pf_vermis__men_foramen_magnum",
-   "name": "Vermis",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_vermis__men_foramen_magnum.glb",
-   "bytes": 35024,
-   "colour": {
-    "token": "sbBrain",
-    "light": "#9E625E",
-    "dark": "#A86A66"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": true,
-   "centroid": {
-    "L": [
-     -2.67,
-     -58.46,
-     -4.86
-    ],
-    "R": [
-     2.54,
-     -59.39,
-     -4.44
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: lingula of cerebellum, central lobule, culmen, declive, folium of vermis, tuber of vermis, pyramis of vermis, uvula of vermis, nodule of vermis); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 15.44 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_vermis",
-   "pushedFrom": "assets/skullbase/pf_vermis.glb",
-   "tumourView": "men_foramen_magnum"
-  },
-  {
-   "id": "pf_pons__men_foramen_magnum",
-   "name": "Pons",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_pons__men_foramen_magnum.glb",
-   "bytes": 47656,
-   "colour": {
-    "token": "sbBrainstem",
-    "light": "#51474C",
-    "dark": "#92929D"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": false,
-   "centroid": {
-    "L": [
-     -9.02,
-     -24.83,
-     -5.03
-    ],
-    "R": [
-     9.01,
-     -24.84,
-     -5.02
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: pons); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 15.44 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_pons",
-   "pushedFrom": "assets/skullbase/pf_pons.glb",
-   "tumourView": "men_foramen_magnum"
-  },
-  {
-   "id": "pf_medulla__men_foramen_magnum",
-   "name": "Medulla oblongata",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_medulla__men_foramen_magnum.glb",
-   "bytes": 29512,
-   "colour": {
-    "token": "sbBrainstem",
-    "light": "#51474C",
-    "dark": "#92929D"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "hindbrain",
-   "layer": "cortex",
-   "morph": false,
-   "centroid": {
-    "L": [
-     -5.64,
-     -34.78,
-     -26.73
-    ],
-    "R": [
-     1.62,
-     -36.77,
-     -26.42
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: medulla oblongata); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 15.44 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_medulla",
-   "pushedFrom": "assets/skullbase/pf_medulla.glb",
-   "tumourView": "men_foramen_magnum"
-  },
-  {
-   "id": "pf_fourth_ventricle__men_foramen_magnum",
-   "name": "Fourth ventricle",
-   "aliases": [],
-   "type": "soft",
-   "file": "assets/skullbase/pf_fourth_ventricle__men_foramen_magnum.glb",
-   "bytes": 16472,
-   "colour": {
-    "token": "sbCsf",
-    "light": "#0B8D9D",
-    "dark": "#51EFEF"
-   },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D)",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
-   "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
-   ],
-   "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613"
-   ],
-   "refIds": [],
-   "category": "ventricle",
-   "layer": "cortex",
-   "morph": false,
-   "centroid": {
-    "L": [
-     -3.99,
-     -40.49,
-     -13.18
-    ],
-    "R": [
-     2.29,
-     -41.1,
-     -13.1
-    ]
-   },
-   "derivation": "Z-Anatomy's (BodyParts3D: fourth ventricle); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 15.44 mm): a shape, not a simulation of the tissue.",
-   "replaces": "pf_fourth_ventricle",
-   "pushedFrom": "assets/skullbase/pf_fourth_ventricle.glb",
-   "tumourView": "men_foramen_magnum"
   },
   {
    "aliases": [],
@@ -9608,6 +7379,2221 @@
    "pushedFrom": "assets/skullbase/br_temporal_lobe.glb",
    "forView": "subtemporal",
    "morph": true
+  },
+  {
+   "id": "tm_knosp_0",
+   "name": "Pituitary adenoma (Knosp 0)",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/tm_knosp_0.glb",
+   "bytes": 32600,
+   "colour": {
+    "token": "sbTumour",
+    "light": "#7A9A01",
+    "dark": "#B5D334"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule on the Z-Anatomy model",
+   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "category": "tumour",
+   "schematic": true,
+   "derivation": "Drawn by rule to show Knosp grade 0 on the right (skullbase_v3_tumours.py), not a patient's tumour: an ellipsoid over the sella, kept medial to the medial tangent. 1.11 ml.",
+   "centroid": {
+    "L": [
+     -3.31,
+     2.35,
+     8.93
+    ],
+    "R": [
+     3.3,
+     2.36,
+     8.95
+    ]
+   },
+   "tumour": {
+    "family": "knosp",
+    "grade": "0"
+   }
+  },
+  {
+   "id": "tm_knosp_1",
+   "name": "Pituitary adenoma (Knosp 1)",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/tm_knosp_1.glb",
+   "bytes": 37688,
+   "colour": {
+    "token": "sbTumour",
+    "light": "#7A9A01",
+    "dark": "#B5D334"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule on the Z-Anatomy model",
+   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "category": "tumour",
+   "schematic": true,
+   "derivation": "Drawn by rule to show Knosp grade 1 on the right (skullbase_v3_tumours.py), not a patient's tumour: an ellipsoid over the sella and a lobe towards the right cavernous sinus level with the gland's lower part (Z-Anatomy's cavernous carotid runs in the sphenoid's body below its cavernous sinus, so the level between the two arteries is bone), cut back past the medial tangent but short of the intercarotid line. 1.2 ml.",
+   "centroid": {
+    "L": [
+     -3.31,
+     2.35,
+     8.93
+    ],
+    "R": [
+     4.72,
+     3.08,
+     8.1
+    ]
+   },
+   "tumour": {
+    "family": "knosp",
+    "grade": "1"
+   }
+  },
+  {
+   "id": "tm_knosp_2",
+   "name": "Pituitary adenoma (Knosp 2)",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/tm_knosp_2.glb",
+   "bytes": 39320,
+   "colour": {
+    "token": "sbTumour",
+    "light": "#7A9A01",
+    "dark": "#B5D334"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule on the Z-Anatomy model",
+   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "category": "tumour",
+   "schematic": true,
+   "derivation": "Drawn by rule to show Knosp grade 2 on the right (skullbase_v3_tumours.py), not a patient's tumour: an ellipsoid over the sella and a lobe towards the right cavernous sinus level with the gland's lower part (Z-Anatomy's cavernous carotid runs in the sphenoid's body below its cavernous sinus, so the level between the two arteries is bone), cut back past the intercarotid line but short of the lateral tangent. 1.24 ml.",
+   "centroid": {
+    "L": [
+     -3.31,
+     2.35,
+     8.93
+    ],
+    "R": [
+     5.28,
+     3.24,
+     7.87
+    ]
+   },
+   "tumour": {
+    "family": "knosp",
+    "grade": "2"
+   }
+  },
+  {
+   "id": "tm_knosp_3a",
+   "name": "Pituitary adenoma (Knosp 3A)",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/tm_knosp_3a.glb",
+   "bytes": 49552,
+   "colour": {
+    "token": "sbTumour",
+    "light": "#7A9A01",
+    "dark": "#B5D334"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule on the Z-Anatomy model",
+   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "category": "tumour",
+   "schematic": true,
+   "derivation": "Drawn by rule to show Knosp grade 3A on the right (skullbase_v3_tumours.py), not a patient's tumour: grade 2's shape with the right cavernous sinus as modelled here added above the cavernous carotid (its superior compartment), within 5 mm of the section: lateral to the lateral tangent, above the artery. (Grades 3B and 4 are not drawn on this model: below the cavernous carotid, and round it, lies the sphenoid's bone, not the sinus.) 1.45 ml.",
+   "centroid": {
+    "L": [
+     -3.31,
+     2.35,
+     8.93
+    ],
+    "R": [
+     8.61,
+     3.43,
+     5.98
+    ]
+   },
+   "tumour": {
+    "family": "knosp",
+    "grade": "3A"
+   }
+  },
+  {
+   "id": "tm_knosp_lines",
+   "name": "Knosp lines",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/tm_knosp_lines.glb",
+   "bytes": 6144,
+   "colour": {
+    "token": "sbGuide",
+    "light": "#1F2A36",
+    "dark": "#F2F4F7"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule on the Z-Anatomy model",
+   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "category": "guide",
+   "schematic": true,
+   "derivation": "Drawn on the coronal section through Z-Anatomy's own cavernous and supraclinoid carotid (its centre line with the radius it draws, as a lumen; the plane 6.5 mm in front of the hypophysial fossa, where the label shows both and each is largest): the medial tangent along both arteries' medial walls, the intercarotid line through their centres and the lateral tangent along their lateral walls, each cross-section taken as a circle of its area (the two circles drawn).",
+   "centroid": {
+    "R": [
+     12.43,
+     6.3,
+     0.21
+    ],
+    "L": [
+     12.43,
+     6.3,
+     0.21
+    ]
+   }
+  },
+  {
+   "id": "tm_koos_1",
+   "name": "Vestibular schwannoma (Koos I)",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/tm_koos_1.glb",
+   "bytes": 11708,
+   "colour": {
+    "token": "sbTumour",
+    "light": "#7A9A01",
+    "dark": "#B5D334"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule on the Z-Anatomy model",
+   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "category": "tumour",
+   "schematic": true,
+   "derivation": "Drawn by rule to show Koos grade I on the right (skullbase_v3_tumours.py), not a patient's tumour: the internal acoustic meatus drawn by rule (Z-Anatomy's temporal bone is solid along the vestibulocochlear nerve: it has no meatal lumen), within 2 mm of the line from the fundus to the porus (an illustrative width), up to 0.5 mm past the porus, taken out of the bone. 0.15 ml.",
+   "centroid": {
+    "R": [
+     26.41,
+     -19.82,
+     -11.08
+    ],
+    "L": [
+     26.41,
+     -19.82,
+     -11.08
+    ]
+   },
+   "tumour": {
+    "family": "koos",
+    "grade": "I"
+   }
+  },
+  {
+   "id": "tm_koos_2",
+   "name": "Vestibular schwannoma (Koos II)",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/tm_koos_2.glb",
+   "bytes": 22044,
+   "colour": {
+    "token": "sbTumour",
+    "light": "#7A9A01",
+    "dark": "#B5D334"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule on the Z-Anatomy model",
+   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "category": "tumour",
+   "schematic": true,
+   "derivation": "Drawn by rule to show Koos grade II on the right (skullbase_v3_tumours.py), not a patient's tumour: the meatus and a ball in the cerebellopontine angle, its surface at the porus and a neck joining them, kept 0.5 mm off the brainstem (a drawing choice, to keep it apart from grade III, which reaches it): 9 mm across, as large as the model's angle allows there (Z-Anatomy's brainstem lies 4.1 mm from the porus). 0.35 ml.",
+   "centroid": {
+    "R": [
+     23.84,
+     -23.03,
+     -11.82
+    ],
+    "L": [
+     23.84,
+     -23.03,
+     -11.82
+    ]
+   },
+   "tumour": {
+    "family": "koos",
+    "grade": "II"
+   }
+  },
+  {
+   "id": "pf_cerebellar_hemisphere__koos_2",
+   "name": "Cerebellar hemisphere",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_cerebellar_hemisphere__koos_2.glb",
+   "bytes": 322164,
+   "colour": {
+    "token": "sbBrain",
+    "light": "#9E625E",
+    "dark": "#A86A66"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": true,
+   "centroid": {
+    "L": [
+     -19.56,
+     -55.43,
+     -9.94
+    ],
+    "R": [
+     19.35,
+     -57.05,
+     -11.0
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: anterior quadrangular lobule, posterior quadrangular lobule, superior semilunar lobule, inferior semilunar lobule, gracile lobule, biventral lobule, flocculus, peduncle of flocculus, wing of central lobule); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.1 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_cerebellar_hemisphere",
+   "pushedFrom": "assets/skullbase/pf_cerebellar_hemisphere.glb",
+   "tumourView": "koos_2"
+  },
+  {
+   "id": "pf_tonsil__koos_2",
+   "name": "Tonsil of cerebellum",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_tonsil__koos_2.glb",
+   "bytes": 29580,
+   "colour": {
+    "token": "sbTonsil",
+    "light": "#7D6DFF",
+    "dark": "#6262C3"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": true,
+   "centroid": {
+    "L": [
+     -11.26,
+     -48.85,
+     -21.82
+    ],
+    "R": [
+     11.15,
+     -49.18,
+     -22.17
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: tonsil of cerebellum); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.1 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_tonsil",
+   "pushedFrom": "assets/skullbase/pf_tonsil.glb",
+   "tumourView": "koos_2"
+  },
+  {
+   "id": "pf_superior_cerebellar_peduncle__koos_2",
+   "name": "Superior cerebellar peduncle",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_superior_cerebellar_peduncle__koos_2.glb",
+   "bytes": 38468,
+   "colour": {
+    "token": "sbBrainstem",
+    "light": "#51474C",
+    "dark": "#92929D"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": false,
+   "centroid": {
+    "L": [
+     -7.7,
+     -42.88,
+     -3.25
+    ],
+    "R": [
+     8.79,
+     -49.85,
+     -5.88
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: superior cerebellar peduncle); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.1 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_superior_cerebellar_peduncle",
+   "pushedFrom": "assets/skullbase/pf_superior_cerebellar_peduncle.glb",
+   "tumourView": "koos_2"
+  },
+  {
+   "id": "sb_facial_nerve_vii__koos_2",
+   "name": "Facial nerve (VII)",
+   "aliases": [],
+   "type": "tube",
+   "file": "assets/skullbase/sb_facial_nerve_vii__koos_2.glb",
+   "bytes": 46452,
+   "colour": {
+    "token": "sbNerve",
+    "light": "#B08A00",
+    "dark": "#E8C547"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "nerve",
+   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved forwards round it onto its anterior surface (Choi 2014: there in 5 of 11 tumours at surgery, anteroinferior in 3, anterosuperior in 2, posteroinferior in 1) (skullbase_v3_tumours.py; at most 2.7 mm), its course in the meatus kept: a shape, not a simulation.",
+   "centroid": {
+    "L": [
+     -43.68,
+     9.65,
+     -30.65
+    ],
+    "R": [
+     44.27,
+     13.75,
+     -30.92
+    ]
+   },
+   "cranialNerve": 7,
+   "intracranialFraction": 0.39,
+   "replaces": "sb_facial_nerve_vii",
+   "pushedFrom": "assets/skullbase/sb_facial_nerve_vii.glb",
+   "tumourView": "koos_2"
+  },
+  {
+   "id": "tm_koos_3",
+   "name": "Vestibular schwannoma (Koos III)",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/tm_koos_3.glb",
+   "bytes": 125568,
+   "colour": {
+    "token": "sbTumour",
+    "light": "#7A9A01",
+    "dark": "#B5D334"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule on the Z-Anatomy model",
+   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "category": "tumour",
+   "schematic": true,
+   "derivation": "Drawn by rule to show Koos grade III on the right (skullbase_v3_tumours.py), not a patient's tumour: the meatus and a ball 25 mm across in the angle, its surface at the porus and a neck joining them, reaching the brainstem and moulded against it (cut at its surface where it would reach up to 8 mm in: touching it, not moving it; the model's angle leaves no room for a ball this size that only touches it), placed as far from the brainstem as that allows; the cerebellum pushed aside. 5.62 ml.",
+   "centroid": {
+    "R": [
+     24.17,
+     -32.97,
+     -14.63
+    ],
+    "L": [
+     24.17,
+     -32.97,
+     -14.63
+    ]
+   },
+   "tumour": {
+    "family": "koos",
+    "grade": "III"
+   }
+  },
+  {
+   "id": "pf_cerebellar_hemisphere__koos_3",
+   "name": "Cerebellar hemisphere",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_cerebellar_hemisphere__koos_3.glb",
+   "bytes": 322240,
+   "colour": {
+    "token": "sbBrain",
+    "light": "#9E625E",
+    "dark": "#A86A66"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": true,
+   "centroid": {
+    "L": [
+     -19.56,
+     -55.43,
+     -9.94
+    ],
+    "R": [
+     20.66,
+     -58.79,
+     -11.74
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: anterior quadrangular lobule, posterior quadrangular lobule, superior semilunar lobule, inferior semilunar lobule, gracile lobule, biventral lobule, flocculus, peduncle of flocculus, wing of central lobule); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 29.02 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_cerebellar_hemisphere",
+   "pushedFrom": "assets/skullbase/pf_cerebellar_hemisphere.glb",
+   "tumourView": "koos_3"
+  },
+  {
+   "id": "pf_tonsil__koos_3",
+   "name": "Tonsil of cerebellum",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_tonsil__koos_3.glb",
+   "bytes": 29676,
+   "colour": {
+    "token": "sbTonsil",
+    "light": "#7D6DFF",
+    "dark": "#6262C3"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": true,
+   "centroid": {
+    "L": [
+     -11.26,
+     -48.85,
+     -21.82
+    ],
+    "R": [
+     12.08,
+     -50.58,
+     -22.72
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: tonsil of cerebellum); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 29.02 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_tonsil",
+   "pushedFrom": "assets/skullbase/pf_tonsil.glb",
+   "tumourView": "koos_3"
+  },
+  {
+   "id": "pf_vermis__koos_3",
+   "name": "Vermis",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_vermis__koos_3.glb",
+   "bytes": 33724,
+   "colour": {
+    "token": "sbBrain",
+    "light": "#9E625E",
+    "dark": "#A86A66"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": true,
+   "centroid": {
+    "L": [
+     -2.67,
+     -58.46,
+     -4.86
+    ],
+    "R": [
+     2.79,
+     -60.34,
+     -5.08
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: lingula of cerebellum, central lobule, culmen, declive, folium of vermis, tuber of vermis, pyramis of vermis, uvula of vermis, nodule of vermis); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 29.02 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_vermis",
+   "pushedFrom": "assets/skullbase/pf_vermis.glb",
+   "tumourView": "koos_3"
+  },
+  {
+   "id": "pf_superior_cerebellar_peduncle__koos_3",
+   "name": "Superior cerebellar peduncle",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_superior_cerebellar_peduncle__koos_3.glb",
+   "bytes": 39720,
+   "colour": {
+    "token": "sbBrainstem",
+    "light": "#51474C",
+    "dark": "#92929D"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": false,
+   "centroid": {
+    "L": [
+     -7.7,
+     -42.88,
+     -3.25
+    ],
+    "R": [
+     8.85,
+     -49.98,
+     -6.55
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: superior cerebellar peduncle); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 29.02 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_superior_cerebellar_peduncle",
+   "pushedFrom": "assets/skullbase/pf_superior_cerebellar_peduncle.glb",
+   "tumourView": "koos_3"
+  },
+  {
+   "id": "sb_accessory_nerve_xi__koos_3",
+   "name": "Accessory nerve (XI)",
+   "aliases": [],
+   "type": "tube",
+   "file": "assets/skullbase/sb_accessory_nerve_xi__koos_3.glb",
+   "bytes": 16620,
+   "colour": {
+    "token": "sbNerve",
+    "light": "#B08A00",
+    "dark": "#E8C547"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "nerve",
+   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 2.7 mm), its course in the meatus kept: a shape, not a simulation.",
+   "centroid": {
+    "L": [
+     -23.39,
+     -31.73,
+     -49.43
+    ],
+    "R": [
+     25.73,
+     -30.74,
+     -53.83
+    ]
+   },
+   "cranialNerve": 11,
+   "intracranialFraction": 0.52,
+   "replaces": "sb_accessory_nerve_xi",
+   "pushedFrom": "assets/skullbase/sb_accessory_nerve_xi.glb",
+   "tumourView": "koos_3"
+  },
+  {
+   "id": "sb_anterior_inferior_cerebellar_artery__koos_3",
+   "name": "Anterior inferior cerebellar artery",
+   "aliases": [],
+   "type": "tube",
+   "file": "assets/skullbase/sb_anterior_inferior_cerebellar_artery__koos_3.glb",
+   "bytes": 16904,
+   "colour": {
+    "token": "sbArtery",
+    "light": "#C0392B",
+    "dark": "#F07A6A"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "artery",
+   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In the telovelar and retrosigmoid views it is carried with the cerebellum it lies on, as the cerebellum's shapes move it (skullbase_v1_pfossa.py). Corrected position (skullbase_v1_vessels.py): moved with the basilar artery off the clivus where it lies near it (up to 0.59 mm, less with distance from it, none 8 mm from it), so it meets it where it did. In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 1.3 mm), its course in the meatus kept: a shape, not a simulation.",
+   "centroid": {
+    "L": [
+     -18.07,
+     -30.73,
+     -13.81
+    ],
+    "R": [
+     17.97,
+     -30.0,
+     -12.9
+    ]
+   },
+   "system": "Basilar artery",
+   "intracranialFraction": 1.0,
+   "morph": true,
+   "replaces": "sb_anterior_inferior_cerebellar_artery",
+   "pushedFrom": "assets/skullbase/sb_anterior_inferior_cerebellar_artery.glb",
+   "tumourView": "koos_3"
+  },
+  {
+   "id": "sb_facial_nerve_vii__koos_3",
+   "name": "Facial nerve (VII)",
+   "aliases": [],
+   "type": "tube",
+   "file": "assets/skullbase/sb_facial_nerve_vii__koos_3.glb",
+   "bytes": 46452,
+   "colour": {
+    "token": "sbNerve",
+    "light": "#B08A00",
+    "dark": "#E8C547"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "nerve",
+   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved forwards round it onto its anterior surface (Choi 2014: there in 5 of 11 tumours at surgery, anteroinferior in 3, anterosuperior in 2, posteroinferior in 1) (skullbase_v3_tumours.py; at most 4.0 mm), its course in the meatus kept: a shape, not a simulation.",
+   "centroid": {
+    "L": [
+     -43.68,
+     9.65,
+     -30.65
+    ],
+    "R": [
+     44.27,
+     13.78,
+     -30.92
+    ]
+   },
+   "cranialNerve": 7,
+   "intracranialFraction": 0.39,
+   "replaces": "sb_facial_nerve_vii",
+   "pushedFrom": "assets/skullbase/sb_facial_nerve_vii.glb",
+   "tumourView": "koos_3"
+  },
+  {
+   "id": "sb_glossopharyngeal_nerve_ix__koos_3",
+   "name": "Glossopharyngeal nerve (IX)",
+   "aliases": [],
+   "type": "tube",
+   "file": "assets/skullbase/sb_glossopharyngeal_nerve_ix__koos_3.glb",
+   "bytes": 17164,
+   "colour": {
+    "token": "sbNerve",
+    "light": "#B08A00",
+    "dark": "#E8C547"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "nerve",
+   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 4.0 mm), its course in the meatus kept: a shape, not a simulation.",
+   "centroid": {
+    "L": [
+     -19.19,
+     -26.12,
+     -41.83
+    ],
+    "R": [
+     22.77,
+     -22.33,
+     -51.14
+    ]
+   },
+   "cranialNerve": 9,
+   "intracranialFraction": 0.69,
+   "replaces": "sb_glossopharyngeal_nerve_ix",
+   "pushedFrom": "assets/skullbase/sb_glossopharyngeal_nerve_ix.glb",
+   "tumourView": "koos_3"
+  },
+  {
+   "id": "sb_vagus_nerve_x__koos_3",
+   "name": "Vagus nerve (X)",
+   "aliases": [],
+   "type": "tube",
+   "file": "assets/skullbase/sb_vagus_nerve_x__koos_3.glb",
+   "bytes": 16028,
+   "colour": {
+    "token": "sbNerve",
+    "light": "#B08A00",
+    "dark": "#E8C547"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "nerve",
+   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 2.3 mm), its course in the meatus kept: a shape, not a simulation.",
+   "centroid": {
+    "L": [
+     -16.39,
+     -20.39,
+     -41.35
+    ],
+    "R": [
+     16.66,
+     -20.65,
+     -44.47
+    ]
+   },
+   "cranialNerve": 10,
+   "intracranialFraction": 0.58,
+   "replaces": "sb_vagus_nerve_x",
+   "pushedFrom": "assets/skullbase/sb_vagus_nerve_x.glb",
+   "tumourView": "koos_3"
+  },
+  {
+   "id": "tm_koos_4",
+   "name": "Vestibular schwannoma (Koos IV)",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/tm_koos_4.glb",
+   "bytes": 197864,
+   "colour": {
+    "token": "sbTumour",
+    "light": "#7A9A01",
+    "dark": "#B5D334"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule on the Z-Anatomy model",
+   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "category": "tumour",
+   "schematic": true,
+   "derivation": "Drawn by rule to show Koos grade IV on the right (skullbase_v3_tumours.py), not a patient's tumour: the meatus and a ball 34 mm across in the angle, its surface at the porus and a neck joining them, reaching 9-14 mm into where the brainstem lies: the brainstem and the cerebellum pushed aside. 13.68 ml.",
+   "centroid": {
+    "R": [
+     24.69,
+     -35.97,
+     -15.3
+    ],
+    "L": [
+     24.69,
+     -35.97,
+     -15.3
+    ]
+   },
+   "tumour": {
+    "family": "koos",
+    "grade": "IV"
+   }
+  },
+  {
+   "id": "pf_cerebellar_hemisphere__koos_4",
+   "name": "Cerebellar hemisphere",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_cerebellar_hemisphere__koos_4.glb",
+   "bytes": 322488,
+   "colour": {
+    "token": "sbBrain",
+    "light": "#9E625E",
+    "dark": "#A86A66"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": true,
+   "centroid": {
+    "L": [
+     -19.56,
+     -55.43,
+     -9.94
+    ],
+    "R": [
+     21.72,
+     -60.0,
+     -11.97
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: anterior quadrangular lobule, posterior quadrangular lobule, superior semilunar lobule, inferior semilunar lobule, gracile lobule, biventral lobule, flocculus, peduncle of flocculus, wing of central lobule); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 45.07 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_cerebellar_hemisphere",
+   "pushedFrom": "assets/skullbase/pf_cerebellar_hemisphere.glb",
+   "tumourView": "koos_4"
+  },
+  {
+   "id": "pf_tonsil__koos_4",
+   "name": "Tonsil of cerebellum",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_tonsil__koos_4.glb",
+   "bytes": 29752,
+   "colour": {
+    "token": "sbTonsil",
+    "light": "#7D6DFF",
+    "dark": "#6262C3"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": true,
+   "centroid": {
+    "L": [
+     -11.26,
+     -48.85,
+     -21.82
+    ],
+    "R": [
+     12.93,
+     -52.36,
+     -23.36
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: tonsil of cerebellum); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 45.07 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_tonsil",
+   "pushedFrom": "assets/skullbase/pf_tonsil.glb",
+   "tumourView": "koos_4"
+  },
+  {
+   "id": "pf_superior_cerebellar_peduncle__koos_4",
+   "name": "Superior cerebellar peduncle",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_superior_cerebellar_peduncle__koos_4.glb",
+   "bytes": 39228,
+   "colour": {
+    "token": "sbBrainstem",
+    "light": "#51474C",
+    "dark": "#92929D"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": false,
+   "centroid": {
+    "L": [
+     -7.7,
+     -42.88,
+     -3.25
+    ],
+    "R": [
+     8.12,
+     -43.77,
+     -3.65
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: superior cerebellar peduncle); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 45.07 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_superior_cerebellar_peduncle",
+   "pushedFrom": "assets/skullbase/pf_superior_cerebellar_peduncle.glb",
+   "tumourView": "koos_4"
+  },
+  {
+   "id": "pf_pons__koos_4",
+   "name": "Pons",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_pons__koos_4.glb",
+   "bytes": 47216,
+   "colour": {
+    "token": "sbBrainstem",
+    "light": "#51474C",
+    "dark": "#92929D"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": false,
+   "centroid": {
+    "L": [
+     -9.02,
+     -24.83,
+     -5.03
+    ],
+    "R": [
+     13.54,
+     -35.24,
+     -9.67
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: pons); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 45.07 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_pons",
+   "pushedFrom": "assets/skullbase/pf_pons.glb",
+   "tumourView": "koos_4"
+  },
+  {
+   "id": "pf_medulla__koos_4",
+   "name": "Medulla oblongata",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_medulla__koos_4.glb",
+   "bytes": 29652,
+   "colour": {
+    "token": "sbBrainstem",
+    "light": "#51474C",
+    "dark": "#92929D"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": false,
+   "centroid": {
+    "L": [
+     -5.64,
+     -34.78,
+     -26.73
+    ],
+    "R": [
+     8.9,
+     -45.68,
+     -31.73
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: medulla oblongata); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 45.07 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_medulla",
+   "pushedFrom": "assets/skullbase/pf_medulla.glb",
+   "tumourView": "koos_4"
+  },
+  {
+   "id": "pf_fourth_ventricle__koos_4",
+   "name": "Fourth ventricle",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_fourth_ventricle__koos_4.glb",
+   "bytes": 16824,
+   "colour": {
+    "token": "sbCsf",
+    "light": "#0B8D9D",
+    "dark": "#51EFEF"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "ventricle",
+   "layer": "cortex",
+   "morph": false,
+   "centroid": {
+    "L": [
+     -3.99,
+     -40.49,
+     -13.18
+    ],
+    "R": [
+     5.49,
+     -44.67,
+     -15.07
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: fourth ventricle); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 45.07 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_fourth_ventricle",
+   "pushedFrom": "assets/skullbase/pf_fourth_ventricle.glb",
+   "tumourView": "koos_4"
+  },
+  {
+   "id": "sb_accessory_nerve_xi__koos_4",
+   "name": "Accessory nerve (XI)",
+   "aliases": [],
+   "type": "tube",
+   "file": "assets/skullbase/sb_accessory_nerve_xi__koos_4.glb",
+   "bytes": 16616,
+   "colour": {
+    "token": "sbNerve",
+    "light": "#B08A00",
+    "dark": "#E8C547"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "nerve",
+   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 2.7 mm), its course in the meatus kept: a shape, not a simulation.",
+   "centroid": {
+    "L": [
+     -23.39,
+     -31.73,
+     -49.43
+    ],
+    "R": [
+     25.69,
+     -30.73,
+     -53.9
+    ]
+   },
+   "cranialNerve": 11,
+   "intracranialFraction": 0.52,
+   "replaces": "sb_accessory_nerve_xi",
+   "pushedFrom": "assets/skullbase/sb_accessory_nerve_xi.glb",
+   "tumourView": "koos_4"
+  },
+  {
+   "id": "sb_anterior_inferior_cerebellar_artery__koos_4",
+   "name": "Anterior inferior cerebellar artery",
+   "aliases": [],
+   "type": "tube",
+   "file": "assets/skullbase/sb_anterior_inferior_cerebellar_artery__koos_4.glb",
+   "bytes": 16908,
+   "colour": {
+    "token": "sbArtery",
+    "light": "#C0392B",
+    "dark": "#F07A6A"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "artery",
+   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In the telovelar and retrosigmoid views it is carried with the cerebellum it lies on, as the cerebellum's shapes move it (skullbase_v1_pfossa.py). Corrected position (skullbase_v1_vessels.py): moved with the basilar artery off the clivus where it lies near it (up to 0.59 mm, less with distance from it, none 8 mm from it), so it meets it where it did. In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 2.6 mm), its course in the meatus kept: a shape, not a simulation.",
+   "centroid": {
+    "L": [
+     -18.07,
+     -30.73,
+     -13.81
+    ],
+    "R": [
+     17.94,
+     -29.81,
+     -13.01
+    ]
+   },
+   "system": "Basilar artery",
+   "intracranialFraction": 1.0,
+   "morph": true,
+   "replaces": "sb_anterior_inferior_cerebellar_artery",
+   "pushedFrom": "assets/skullbase/sb_anterior_inferior_cerebellar_artery.glb",
+   "tumourView": "koos_4"
+  },
+  {
+   "id": "sb_facial_nerve_vii__koos_4",
+   "name": "Facial nerve (VII)",
+   "aliases": [],
+   "type": "tube",
+   "file": "assets/skullbase/sb_facial_nerve_vii__koos_4.glb",
+   "bytes": 46488,
+   "colour": {
+    "token": "sbNerve",
+    "light": "#B08A00",
+    "dark": "#E8C547"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "nerve",
+   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved forwards round it onto its anterior surface (Choi 2014: there in 5 of 11 tumours at surgery, anteroinferior in 3, anterosuperior in 2, posteroinferior in 1) (skullbase_v3_tumours.py; at most 6.9 mm), its course in the meatus kept: a shape, not a simulation.",
+   "centroid": {
+    "L": [
+     -43.68,
+     9.65,
+     -30.65
+    ],
+    "R": [
+     44.27,
+     13.87,
+     -30.92
+    ]
+   },
+   "cranialNerve": 7,
+   "intracranialFraction": 0.39,
+   "replaces": "sb_facial_nerve_vii",
+   "pushedFrom": "assets/skullbase/sb_facial_nerve_vii.glb",
+   "tumourView": "koos_4"
+  },
+  {
+   "id": "sb_glossopharyngeal_nerve_ix__koos_4",
+   "name": "Glossopharyngeal nerve (IX)",
+   "aliases": [],
+   "type": "tube",
+   "file": "assets/skullbase/sb_glossopharyngeal_nerve_ix__koos_4.glb",
+   "bytes": 17304,
+   "colour": {
+    "token": "sbNerve",
+    "light": "#B08A00",
+    "dark": "#E8C547"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "nerve",
+   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 8.7 mm), its course in the meatus kept: a shape, not a simulation.",
+   "centroid": {
+    "L": [
+     -19.19,
+     -26.12,
+     -41.83
+    ],
+    "R": [
+     22.82,
+     -22.96,
+     -52.58
+    ]
+   },
+   "cranialNerve": 9,
+   "intracranialFraction": 0.69,
+   "replaces": "sb_glossopharyngeal_nerve_ix",
+   "pushedFrom": "assets/skullbase/sb_glossopharyngeal_nerve_ix.glb",
+   "tumourView": "koos_4"
+  },
+  {
+   "id": "sb_posterior_inferior_cerebellar_artery__koos_4",
+   "name": "Posterior inferior cerebellar artery",
+   "aliases": [],
+   "type": "tube",
+   "file": "assets/skullbase/sb_posterior_inferior_cerebellar_artery__koos_4.glb",
+   "bytes": 101804,
+   "colour": {
+    "token": "sbArtery",
+    "light": "#C0392B",
+    "dark": "#F07A6A"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "artery",
+   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In the telovelar and retrosigmoid views it is carried with the cerebellum it lies on, as the cerebellum's shapes move it (skullbase_v1_pfossa.py). In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 2.3 mm), its course in the meatus kept: a shape, not a simulation.",
+   "centroid": {
+    "L": [
+     -24.91,
+     -63.04,
+     -21.64
+    ],
+    "R": [
+     23.89,
+     -65.25,
+     -22.96
+    ]
+   },
+   "system": "Vertebral artery",
+   "intracranialFraction": 1.0,
+   "morph": true,
+   "replaces": "sb_posterior_inferior_cerebellar_artery",
+   "pushedFrom": "assets/skullbase/sb_posterior_inferior_cerebellar_artery.glb",
+   "tumourView": "koos_4"
+  },
+  {
+   "id": "sb_vagus_nerve_x__koos_4",
+   "name": "Vagus nerve (X)",
+   "aliases": [],
+   "type": "tube",
+   "file": "assets/skullbase/sb_vagus_nerve_x__koos_4.glb",
+   "bytes": 16116,
+   "colour": {
+    "token": "sbNerve",
+    "light": "#B08A00",
+    "dark": "#E8C547"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "nerve",
+   "derivation": "Tube around the Z-Anatomy curve's centre line, with the radius Z-Anatomy models at each point (its curve bevel: modelled, not measured), at least 0.3 mm; cropped to the head. In this view, where it ran through the vestibular schwannoma drawn here it is moved the shortest way out of it, onto its surface (skullbase_v3_tumours.py; at most 11.3 mm), its course in the meatus kept: a shape, not a simulation.",
+   "centroid": {
+    "L": [
+     -16.39,
+     -20.39,
+     -41.35
+    ],
+    "R": [
+     15.93,
+     -19.31,
+     -44.68
+    ]
+   },
+   "cranialNerve": 10,
+   "intracranialFraction": 0.58,
+   "replaces": "sb_vagus_nerve_x",
+   "pushedFrom": "assets/skullbase/sb_vagus_nerve_x.glb",
+   "tumourView": "koos_4"
+  },
+  {
+   "id": "tm_men_olfactory",
+   "name": "Olfactory groove meningioma",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/tm_men_olfactory.glb",
+   "bytes": 183968,
+   "colour": {
+    "token": "sbTumour",
+    "light": "#7A9A01",
+    "dark": "#B5D334"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule on the Z-Anatomy model",
+   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "category": "tumour",
+   "schematic": true,
+   "derivation": "Drawn by rule (skullbase_v3_tumours.py), not a patient's tumour: on the dura of the olfactory groove, at the midline between the foramen caecum and the sphenoidal yoke as located on Z-Anatomy's model. A ball 30 mm across (an illustrative size), its centre 0.55 of its radius off the bone, so that the bone cuts it to a broad base on the dura; kept 0.4 mm off Z-Anatomy's arteries and 0.3 mm off the cranial nerves' routes, which run through it in channels. 9.45 ml.",
+   "centroid": {
+    "L": [
+     -6.1,
+     26.54,
+     20.47
+    ],
+    "R": [
+     6.11,
+     26.54,
+     20.48
+    ]
+   },
+   "tumour": {
+    "family": "meningioma",
+    "grade": "olfactory"
+   }
+  },
+  {
+   "id": "br_frontal_lobe__men_olfactory",
+   "name": "Frontal lobe",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/br_frontal_lobe__men_olfactory.glb",
+   "bytes": 228960,
+   "colour": {
+    "token": "sbBrain",
+    "light": "#9E625E",
+    "dark": "#A86A66"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "brain",
+   "layer": "cortex",
+   "morph": true,
+   "derivation": "Z-Anatomy's cortex (BodyParts3D: its gyrus and sulcus patches, remade as closed surfaces about 0.25 mm outside them, the temporal lobe apart from the rest), by the lobe of each patch's Z-Anatomy collection; where it reached into this model's bone, pushed 1 mm inside the cranial cavity. Its shapes for the surgical views (the right Sylvian fissure opened, the frontal lobe lifted along the pterional and the lateral supraorbital corridors, the right hemisphere held off the falx) are Skull base v3's rules, run in this model's own cranial cavity (skullbase_v1_brain.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 17.33 mm): a shape, not a simulation of the tissue.",
+   "centroid": {
+    "L": [
+     -29.41,
+     2.93,
+     62.23
+    ],
+    "R": [
+     29.39,
+     2.98,
+     62.43
+    ]
+   },
+   "replaces": "br_frontal_lobe",
+   "pushedFrom": "assets/skullbase/br_frontal_lobe.glb",
+   "tumourView": "men_olfactory"
+  },
+  {
+   "id": "br_insula__men_olfactory",
+   "name": "Insula",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/br_insula__men_olfactory.glb",
+   "bytes": 203196,
+   "colour": {
+    "token": "sbInsula",
+    "light": "#4A3DA8",
+    "dark": "#8A7BE0"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "brain",
+   "layer": "cortex",
+   "morph": true,
+   "derivation": "Z-Anatomy's cortex (BodyParts3D: its gyrus and sulcus patches, remade as closed surfaces about 0.25 mm outside them, the temporal lobe apart from the rest), by the lobe of each patch's Z-Anatomy collection; where it reached into this model's bone, pushed 1 mm inside the cranial cavity. Z-Anatomy has no insular cortex: this is its circular sulcus of the insula, with its white matter of the telencephalon under the Sylvian fissure as the floor of the opened fissure, as far back and forward as Z-Anatomy's lateral fissure reaches. Its shapes for the surgical views (the right Sylvian fissure opened, the frontal lobe lifted along the pterional and the lateral supraorbital corridors, the right hemisphere held off the falx) are Skull base v3's rules, run in this model's own cranial cavity (skullbase_v1_brain.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 17.33 mm): a shape, not a simulation of the tissue.",
+   "centroid": {
+    "L": [
+     -44.1,
+     -12.89,
+     37.39
+    ],
+    "R": [
+     44.09,
+     -12.97,
+     37.5
+    ]
+   },
+   "replaces": "br_insula",
+   "pushedFrom": "assets/skullbase/br_insula.glb",
+   "tumourView": "men_olfactory"
+  },
+  {
+   "id": "tm_men_tuberculum",
+   "name": "Tuberculum sellae meningioma",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/tm_men_tuberculum.glb",
+   "bytes": 73312,
+   "colour": {
+    "token": "sbTumour",
+    "light": "#7A9A01",
+    "dark": "#B5D334"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule on the Z-Anatomy model",
+   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "category": "tumour",
+   "schematic": true,
+   "derivation": "Drawn by rule (skullbase_v3_tumours.py), not a patient's tumour: on the dura of the tuberculum sellae as located on Z-Anatomy's model, the optic nerves and chiasm pushed aside. A ball 20 mm across (an illustrative size), its centre 0.55 of its radius off the bone, so that the bone cuts it to a broad base on the dura; kept 0.4 mm off Z-Anatomy's arteries and 0.3 mm off the cranial nerves' routes, which run through it in channels. 1.41 ml.",
+   "centroid": {
+    "L": [
+     -4.04,
+     1.83,
+     14.41
+    ],
+    "R": [
+     4.04,
+     1.84,
+     14.4
+    ]
+   },
+   "tumour": {
+    "family": "meningioma",
+    "grade": "tuberculum"
+   }
+  },
+  {
+   "id": "br_frontal_lobe__men_tuberculum",
+   "name": "Frontal lobe",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/br_frontal_lobe__men_tuberculum.glb",
+   "bytes": 227604,
+   "colour": {
+    "token": "sbBrain",
+    "light": "#9E625E",
+    "dark": "#A86A66"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "brain",
+   "layer": "cortex",
+   "morph": true,
+   "derivation": "Z-Anatomy's cortex (BodyParts3D: its gyrus and sulcus patches, remade as closed surfaces about 0.25 mm outside them, the temporal lobe apart from the rest), by the lobe of each patch's Z-Anatomy collection; where it reached into this model's bone, pushed 1 mm inside the cranial cavity. Its shapes for the surgical views (the right Sylvian fissure opened, the frontal lobe lifted along the pterional and the lateral supraorbital corridors, the right hemisphere held off the falx) are Skull base v3's rules, run in this model's own cranial cavity (skullbase_v1_brain.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 4.23 mm): a shape, not a simulation of the tissue.",
+   "centroid": {
+    "L": [
+     -29.41,
+     2.93,
+     62.23
+    ],
+    "R": [
+     29.39,
+     3.07,
+     62.21
+    ]
+   },
+   "replaces": "br_frontal_lobe",
+   "pushedFrom": "assets/skullbase/br_frontal_lobe.glb",
+   "tumourView": "men_tuberculum"
+  },
+  {
+   "id": "br_insula__men_tuberculum",
+   "name": "Insula",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/br_insula__men_tuberculum.glb",
+   "bytes": 191092,
+   "colour": {
+    "token": "sbInsula",
+    "light": "#4A3DA8",
+    "dark": "#8A7BE0"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "brain",
+   "layer": "cortex",
+   "morph": true,
+   "derivation": "Z-Anatomy's cortex (BodyParts3D: its gyrus and sulcus patches, remade as closed surfaces about 0.25 mm outside them, the temporal lobe apart from the rest), by the lobe of each patch's Z-Anatomy collection; where it reached into this model's bone, pushed 1 mm inside the cranial cavity. Z-Anatomy has no insular cortex: this is its circular sulcus of the insula, with its white matter of the telencephalon under the Sylvian fissure as the floor of the opened fissure, as far back and forward as Z-Anatomy's lateral fissure reaches. Its shapes for the surgical views (the right Sylvian fissure opened, the frontal lobe lifted along the pterional and the lateral supraorbital corridors, the right hemisphere held off the falx) are Skull base v3's rules, run in this model's own cranial cavity (skullbase_v1_brain.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 4.23 mm): a shape, not a simulation of the tissue.",
+   "centroid": {
+    "L": [
+     -44.1,
+     -12.89,
+     37.39
+    ],
+    "R": [
+     44.09,
+     -12.93,
+     37.41
+    ]
+   },
+   "replaces": "br_insula",
+   "pushedFrom": "assets/skullbase/br_insula.glb",
+   "tumourView": "men_tuberculum"
+  },
+  {
+   "id": "tm_men_petroclival",
+   "name": "Petroclival meningioma",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/tm_men_petroclival.glb",
+   "bytes": 176964,
+   "colour": {
+    "token": "sbTumour",
+    "light": "#7A9A01",
+    "dark": "#B5D334"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule on the Z-Anatomy model",
+   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "category": "tumour",
+   "schematic": true,
+   "derivation": "Drawn by rule (skullbase_v3_tumours.py), not a patient's tumour: on the dura of the petroclival junction on the right, a third of the way from the petrous apex to the jugular foramen. A ball 28 mm across (an illustrative size), its centre 0.55 of its radius off the bone, so that the bone cuts it to a broad base on the dura; kept 0.4 mm off Z-Anatomy's arteries and 0.3 mm off the cranial nerves' routes, which run through it in channels. 8.17 ml.",
+   "centroid": {
+    "R": [
+     5.75,
+     -26.92,
+     -14.27
+    ],
+    "L": [
+     5.75,
+     -26.92,
+     -14.27
+    ]
+   },
+   "tumour": {
+    "family": "meningioma",
+    "grade": "petroclival"
+   }
+  },
+  {
+   "id": "pf_cerebellar_hemisphere__men_petroclival",
+   "name": "Cerebellar hemisphere",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_cerebellar_hemisphere__men_petroclival.glb",
+   "bytes": 320916,
+   "colour": {
+    "token": "sbBrain",
+    "light": "#9E625E",
+    "dark": "#A86A66"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": true,
+   "centroid": {
+    "L": [
+     -19.56,
+     -55.43,
+     -9.94
+    ],
+    "R": [
+     18.88,
+     -55.92,
+     -9.81
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: anterior quadrangular lobule, posterior quadrangular lobule, superior semilunar lobule, inferior semilunar lobule, gracile lobule, biventral lobule, flocculus, peduncle of flocculus, wing of central lobule); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.38 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_cerebellar_hemisphere",
+   "pushedFrom": "assets/skullbase/pf_cerebellar_hemisphere.glb",
+   "tumourView": "men_petroclival"
+  },
+  {
+   "id": "pf_tonsil__men_petroclival",
+   "name": "Tonsil of cerebellum",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_tonsil__men_petroclival.glb",
+   "bytes": 29772,
+   "colour": {
+    "token": "sbTonsil",
+    "light": "#7D6DFF",
+    "dark": "#6262C3"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": true,
+   "centroid": {
+    "L": [
+     -11.26,
+     -48.85,
+     -21.82
+    ],
+    "R": [
+     10.78,
+     -49.2,
+     -21.72
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: tonsil of cerebellum); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.38 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_tonsil",
+   "pushedFrom": "assets/skullbase/pf_tonsil.glb",
+   "tumourView": "men_petroclival"
+  },
+  {
+   "id": "pf_superior_cerebellar_peduncle__men_petroclival",
+   "name": "Superior cerebellar peduncle",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_superior_cerebellar_peduncle__men_petroclival.glb",
+   "bytes": 39180,
+   "colour": {
+    "token": "sbBrainstem",
+    "light": "#51474C",
+    "dark": "#92929D"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": false,
+   "centroid": {
+    "L": [
+     -7.7,
+     -42.88,
+     -3.25
+    ],
+    "R": [
+     7.24,
+     -43.21,
+     -3.17
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: superior cerebellar peduncle); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.38 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_superior_cerebellar_peduncle",
+   "pushedFrom": "assets/skullbase/pf_superior_cerebellar_peduncle.glb",
+   "tumourView": "men_petroclival"
+  },
+  {
+   "id": "pf_pons__men_petroclival",
+   "name": "Pons",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_pons__men_petroclival.glb",
+   "bytes": 47836,
+   "colour": {
+    "token": "sbBrainstem",
+    "light": "#51474C",
+    "dark": "#92929D"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": false,
+   "centroid": {
+    "L": [
+     -9.02,
+     -24.83,
+     -5.03
+    ],
+    "R": [
+     1.6,
+     -30.24,
+     -3.61
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: pons); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.38 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_pons",
+   "pushedFrom": "assets/skullbase/pf_pons.glb",
+   "tumourView": "men_petroclival"
+  },
+  {
+   "id": "pf_medulla__men_petroclival",
+   "name": "Medulla oblongata",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_medulla__men_petroclival.glb",
+   "bytes": 29180,
+   "colour": {
+    "token": "sbBrainstem",
+    "light": "#51474C",
+    "dark": "#92929D"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": false,
+   "centroid": {
+    "L": [
+     -5.64,
+     -34.78,
+     -26.73
+    ],
+    "R": [
+     -1.32,
+     -39.86,
+     -25.41
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: medulla oblongata); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.38 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_medulla",
+   "pushedFrom": "assets/skullbase/pf_medulla.glb",
+   "tumourView": "men_petroclival"
+  },
+  {
+   "id": "pf_fourth_ventricle__men_petroclival",
+   "name": "Fourth ventricle",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_fourth_ventricle__men_petroclival.glb",
+   "bytes": 16356,
+   "colour": {
+    "token": "sbCsf",
+    "light": "#0B8D9D",
+    "dark": "#51EFEF"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "ventricle",
+   "layer": "cortex",
+   "morph": false,
+   "centroid": {
+    "L": [
+     -3.99,
+     -40.49,
+     -13.18
+    ],
+    "R": [
+     -0.62,
+     -43.51,
+     -12.4
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: fourth ventricle); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 23.38 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_fourth_ventricle",
+   "pushedFrom": "assets/skullbase/pf_fourth_ventricle.glb",
+   "tumourView": "men_petroclival"
+  },
+  {
+   "id": "tm_men_foramen_magnum",
+   "name": "Foramen magnum meningioma",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/tm_men_foramen_magnum.glb",
+   "bytes": 179732,
+   "colour": {
+    "token": "sbTumour",
+    "light": "#7A9A01",
+    "dark": "#B5D334"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule on the Z-Anatomy model",
+   "licence": "GPL-3.0 (the project's own drawing, on the Z-Anatomy model)",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "category": "tumour",
+   "schematic": true,
+   "derivation": "Drawn by rule (skullbase_v3_tumours.py), not a patient's tumour: on the dura of the foramen magnum's rim on the right, where the way from its centre towards the right occipital condyle meets the bone ({FM_RIM_IN_MM:g} mm above the rim's lowest edge: its anterolateral rim); the medulla and the cerebellum pushed aside. A ball 30 mm across (an illustrative size), its centre 0.55 of its radius off the bone, so that the bone cuts it to a broad base on the dura; kept 0.4 mm off Z-Anatomy's arteries and 0.3 mm off the cranial nerves' routes, which run through it in channels. 11.37 ml.",
+   "centroid": {
+    "R": [
+     7.92,
+     -39.8,
+     -38.59
+    ],
+    "L": [
+     7.92,
+     -39.8,
+     -38.59
+    ]
+   },
+   "tumour": {
+    "family": "meningioma",
+    "grade": "foramen_magnum"
+   }
+  },
+  {
+   "id": "pf_cerebellar_hemisphere__men_foramen_magnum",
+   "name": "Cerebellar hemisphere",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_cerebellar_hemisphere__men_foramen_magnum.glb",
+   "bytes": 367456,
+   "colour": {
+    "token": "sbBrain",
+    "light": "#9E625E",
+    "dark": "#A86A66"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": true,
+   "centroid": {
+    "L": [
+     -19.56,
+     -55.43,
+     -9.94
+    ],
+    "R": [
+     19.38,
+     -55.51,
+     -9.93
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: anterior quadrangular lobule, posterior quadrangular lobule, superior semilunar lobule, inferior semilunar lobule, gracile lobule, biventral lobule, flocculus, peduncle of flocculus, wing of central lobule); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 15.68 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_cerebellar_hemisphere",
+   "pushedFrom": "assets/skullbase/pf_cerebellar_hemisphere.glb",
+   "tumourView": "men_foramen_magnum"
+  },
+  {
+   "id": "pf_tonsil__men_foramen_magnum",
+   "name": "Tonsil of cerebellum",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_tonsil__men_foramen_magnum.glb",
+   "bytes": 20712,
+   "colour": {
+    "token": "sbTonsil",
+    "light": "#7D6DFF",
+    "dark": "#6262C3"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": true,
+   "centroid": {
+    "L": [
+     -11.26,
+     -48.85,
+     -21.82
+    ],
+    "R": [
+     8.2,
+     -50.36,
+     -21.57
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: tonsil of cerebellum); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 15.68 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_tonsil",
+   "pushedFrom": "assets/skullbase/pf_tonsil.glb",
+   "tumourView": "men_foramen_magnum"
+  },
+  {
+   "id": "pf_vermis__men_foramen_magnum",
+   "name": "Vermis",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_vermis__men_foramen_magnum.glb",
+   "bytes": 35024,
+   "colour": {
+    "token": "sbBrain",
+    "light": "#9E625E",
+    "dark": "#A86A66"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": true,
+   "centroid": {
+    "L": [
+     -2.67,
+     -58.46,
+     -4.86
+    ],
+    "R": [
+     2.55,
+     -59.39,
+     -4.44
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: lingula of cerebellum, central lobule, culmen, declive, folium of vermis, tuber of vermis, pyramis of vermis, uvula of vermis, nodule of vermis); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Its shapes for the surgical views (the tonsils drawn apart and the inferior vermis lifted; the right hemisphere drawn back from the petrous bone; the right tonsil and biventral lobule lifted) are Skull base v3's rules, run on this model (skullbase_v1_pfossa.py): shapes, not simulations of the tissue. Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 15.68 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_vermis",
+   "pushedFrom": "assets/skullbase/pf_vermis.glb",
+   "tumourView": "men_foramen_magnum"
+  },
+  {
+   "id": "pf_pons__men_foramen_magnum",
+   "name": "Pons",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_pons__men_foramen_magnum.glb",
+   "bytes": 47656,
+   "colour": {
+    "token": "sbBrainstem",
+    "light": "#51474C",
+    "dark": "#92929D"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": false,
+   "centroid": {
+    "L": [
+     -9.02,
+     -24.83,
+     -5.03
+    ],
+    "R": [
+     9.01,
+     -24.84,
+     -5.02
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: pons); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 15.68 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_pons",
+   "pushedFrom": "assets/skullbase/pf_pons.glb",
+   "tumourView": "men_foramen_magnum"
+  },
+  {
+   "id": "pf_medulla__men_foramen_magnum",
+   "name": "Medulla oblongata",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_medulla__men_foramen_magnum.glb",
+   "bytes": 29508,
+   "colour": {
+    "token": "sbBrainstem",
+    "light": "#51474C",
+    "dark": "#92929D"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "hindbrain",
+   "layer": "cortex",
+   "morph": false,
+   "centroid": {
+    "L": [
+     -5.64,
+     -34.78,
+     -26.73
+    ],
+    "R": [
+     1.59,
+     -36.78,
+     -26.42
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: medulla oblongata); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 15.68 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_medulla",
+   "pushedFrom": "assets/skullbase/pf_medulla.glb",
+   "tumourView": "men_foramen_magnum"
+  },
+  {
+   "id": "pf_fourth_ventricle__men_foramen_magnum",
+   "name": "Fourth ventricle",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase/pf_fourth_ventricle__men_foramen_magnum.glb",
+   "bytes": 16468,
+   "colour": {
+    "token": "sbCsf",
+    "light": "#0B8D9D",
+    "dark": "#51EFEF"
+   },
+   "dataset": "zanatomy",
+   "source": "Z-Anatomy (based on BodyParts3D)",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1093/nar/gkn613"
+   ],
+   "refIds": [],
+   "category": "ventricle",
+   "layer": "cortex",
+   "morph": false,
+   "centroid": {
+    "L": [
+     -3.99,
+     -40.49,
+     -13.18
+    ],
+    "R": [
+     2.27,
+     -41.1,
+     -13.1
+    ]
+   },
+   "derivation": "Z-Anatomy's (BodyParts3D: fourth ventricle); where it reached into or through this model's bone (out of its cranial cavity) or into an artery it draws, pushed clear (1 mm inside the cavity). Pushed aside by the tumour drawn in this view (skullbase_v3_tumours.py; at most 15.68 mm): a shape, not a simulation of the tissue.",
+   "replaces": "pf_fourth_ventricle",
+   "pushedFrom": "assets/skullbase/pf_fourth_ventricle.glb",
+   "tumourView": "men_foramen_magnum"
   }
  ],
  "arterySystems": [

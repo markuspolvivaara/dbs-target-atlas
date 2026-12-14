@@ -37,6 +37,8 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-14', section: 'brainstem', kind: 'correction', prs: [86],
+    text: 'The posterior cerebral artery ran up to 1.7 mm inside the base of the cerebral peduncle where it curves round the midbrain; it now runs round the peduncle’s surface.' },
   { date: '2026-12-12', section: 'brainstem', kind: 'correction', prs: [85],
     text: 'The bases of the cerebral peduncles stood 5–9 mm out into the cisterns, making the midbrain about 54 mm wide; they are now fitted to the template with the rest of the brainstem (40 mm at the same level).' },
   { date: '2026-12-12', section: 'brainstem', kind: 'correction', prs: [84],

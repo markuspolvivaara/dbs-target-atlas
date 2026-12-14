@@ -1034,6 +1034,37 @@ describe('v3 surgical view: the pterional craniotomy and the template brain fitt
       }
     }
   });
+  it('v1’s cerebellar arteries are round tubes in every shape, on their trees, hardly in bone', async () => {
+    // (until December 2026 a per-point push tore them into straight bars up to 11 mm long and flattened them in the
+    // shapes: the right AICA 19.8 % flat in the far lateral view; now re-drawn by vessel_route.py's router, with
+    // Skull base v3's bounds for its routed courses)
+    type Pose = { flatShare: number; longestEdgeMm: number; p10Roundness: number; degenerateFaces: number; boneShare: number;
+      branchOutsideParentMm: number; trunkStartMovedMm: number };
+    // (the accepted exceptions, pending the owner's confirmation: skullbase_build.py's V1_ROUTE_EXCEPT)
+    const except: Record<string, Partial<Pose>> = {
+      'Posterior inferior cerebellar artery R farLateral': { branchOutsideParentMm: 0.15 },
+    };
+    const pf = ((await import('../../src/data/generated/sb-v1fit.json')).default as unknown as { pfossa: {
+      routedCourses: Record<string, Record<string, { poses: Record<string, Pose> }>> } }).pfossa;
+    expect(Object.keys(pf.routedCourses).sort()).toEqual(['Anterior inferior cerebellar artery', 'Posterior inferior cerebellar artery', 'Superior cerebellar artery']);
+    for (const [a, sides] of Object.entries(pf.routedCourses)) {
+      expect(Object.keys(sides).sort(), a).toEqual(['L', 'R']);
+      for (const [sd, { poses }] of Object.entries(sides)) {
+        expect(Object.keys(poses).sort(), `${a} ${sd}`).toEqual(['farLateral', 'farLateralBack', 'rest', 'retrosigmoid', 'telovelar']);
+        for (const [pose, m] of Object.entries(poses)) {
+          const at = `${a} ${sd} ${pose}`;
+          const ex = except[at] ?? {};
+          expect(m.flatShare, `${at}: flat`).toBeLessThan(0.01);
+          expect(m.longestEdgeMm, `${at}: longest edge`).toBeLessThanOrEqual(ex.longestEdgeMm ?? 3.0);
+          expect(m.p10Roundness, `${at}: roundness`).toBeGreaterThanOrEqual(ex.p10Roundness ?? 0.6);
+          expect(m.degenerateFaces, `${at}: degenerate faces`).toBe(0);
+          expect(m.boneShare, `${at}: in bone`).toBeLessThanOrEqual(ex.boneShare ?? 0.05);
+          expect(m.branchOutsideParentMm, `${at}: a branch's start outside its parent's tube`).toBeLessThanOrEqual(ex.branchOutsideParentMm ?? 0);
+          expect(m.trunkStartMovedMm, `${at}: the trunk off its start`).toBeLessThanOrEqual(0.3);
+        }
+      }
+    }
+  });
   it('v1’s far lateral shapes: the tonsil lifted, the medulla opened, no more of the cerebellum in bone than at rest', async () => {
     type Fl = { inBoneAfter: number; inVesselAfter: number; maxMovedMm: number };
     const pf = ((await import('../../src/data/generated/sb-v1fit.json')).default as unknown as { pfossa: {
@@ -1393,6 +1424,29 @@ describe('v1 tumours: the same rules on the Z-Anatomy model, as far as it has ro
       expect(s.dataset, s.id).toBe('rule');
       expect(s.source, s.id).toBe('Drawn by rule on the Z-Anatomy model');
     }
+  });
+  it('v1’s re-drawn cerebellar arteries in the Koos views: no more of a copy left inside than shipped, and a buried copy is caught', async () => {
+    // (skullbase_v3_tumours.V1_LEFT_MAX: the counts shipped before December 2026, any other grade and artery none; the
+    // self-check, BURIED_SELFTEST_MM, moves the resting tube 3 mm towards the tumour's centre, into its solid, and the
+    // same count must find it there, over the bound)
+    type N = { leftInside: number; selfCheck?: { shiftMm: number; counted: number } };
+    const rep = (await import('../../src/data/generated/sb-tumours.json')).default as unknown as { koos: Record<string, { nerves?: Record<string, N> }> };
+    const max: Record<string, number> = {
+      '3 Anterior inferior cerebellar artery': 8, '4 Anterior inferior cerebellar artery': 12, '4 Posterior inferior cerebellar artery': 6,
+    };
+    let checked = 0;
+    for (const [g, r] of Object.entries(rep.koos)) {
+      for (const a of ['Superior cerebellar artery', 'Anterior inferior cerebellar artery', 'Posterior inferior cerebellar artery']) {
+        const n = r.nerves?.[a];
+        if (!n) continue;
+        const cap = max[`${g} ${a}`] ?? 0;
+        expect(n.leftInside, `Koos ${g}, ${a}: left inside`).toBeLessThanOrEqual(cap);
+        expect(n.selfCheck?.shiftMm, `Koos ${g}, ${a}: self-check`).toBe(3);
+        expect(n.selfCheck!.counted, `Koos ${g}, ${a}: the buried tube counted`).toBeGreaterThan(cap);
+        checked += 1;
+      }
+    }
+    expect(checked).toBeGreaterThanOrEqual(3);
   });
   it('a pushed or moved copy stands in for its part in its tumour view only', () => {
     const pushed = SB_MANIFEST.structures.filter((s) => s.pushedFrom && s.tumourView);
