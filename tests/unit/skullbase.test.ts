@@ -9,6 +9,7 @@ import { FORAMEN_CONTENTS } from '../../src/skullbase/foramina';
 import { atOpeningNote, inBoneNote } from '../../src/ui/skullbase-atlas';
 import { TB_NOTES, TB_REF, TB_REFS } from '../../src/skullbase/temporal';
 import { APPROACH_REF, APPROACH_REFS, APPROACHES, CAVERNOUS_INFO, ENDONASAL_INFO } from '../../src/skullbase/approaches';
+import { CS_BORDERS, CS_SOURCES } from '../../src/skullbase/cisterns-text';
 import { PERC_SECTIONS } from '../../src/skullbase/trigeminal-text';
 import { HERNIATION_SHELVED, TONSILLAR_SECTIONS } from '../../src/skullbase/herniation-text';
 import { TRIGEMINAL } from '../../src/skullbase/trigeminal';
@@ -498,7 +499,8 @@ describe('the temporal-bone model (v3: OpenEar specimen registered onto the CT)'
   it('every carried-over structure has both ears, on their sides; vessels are the CT model\'s own files, bone this model\'s', () => {
     // (the tumours, and the herniation views' copies and guide, have their own tests)
     for (const s of v3.structures.filter((x) => !x.id.startsWith('tm_') && !x.pushedFrom && !x.herniationView)) {
-      if (s.id.startsWith('tb_') || s.id.startsWith('br_') || s.id.startsWith('pf_')) {
+      // (the cisterns taken from the CT, skullbase_v3_cisterns.py, are this build's files too: skullbase-cisterns.test.ts)
+      if (s.id.startsWith('tb_') || s.id.startsWith('br_') || s.id.startsWith('pf_') || s.id.startsWith('cs_')) {
         if (s.id === 'tb_anterior_spinal_artery') {
           // its two halves run together down the front of the medulla, on the fitted medulla's midline (which is not
           // exactly the frame's): the left one left of the right one, the pair within 5 mm of the frame's midline
@@ -1229,7 +1231,8 @@ describe('v3 surgical view: the pterional craniotomy and the template brain fitt
   it('sourced content: references exist and are used, context structures exist', async () => {
     const { TUMOURS } = await import('../../src/skullbase/tumours');
     const tumourClaims = TUMOURS.flatMap((t) => [...t.sections.flatMap((x) => x.claims), ...t.grades.flatMap((g) => [g.definition, ...(g.notes ?? [])])]);
-    const used = new Set([...[...APPROACHES, ENDONASAL_INFO, CAVERNOUS_INFO, { sections: PERC_SECTIONS }, { sections: HERNIATION_SHELVED ? [] : TONSILLAR_SECTIONS }].flatMap((a) => a.sections.flatMap((x) => x.claims)), ...tumourClaims].flatMap((c) => c.refIds));
+    const used = new Set([...[...APPROACHES, ENDONASAL_INFO, CAVERNOUS_INFO, { sections: PERC_SECTIONS }, { sections: HERNIATION_SHELVED ? [] : TONSILLAR_SECTIONS }].flatMap((a) => a.sections.flatMap((x) => x.claims)), ...tumourClaims,
+      ...[...Object.values(CS_BORDERS), ...Object.values(CS_SOURCES)].flat()].flatMap((c) => c.refIds));
     for (const r of used) expect(APPROACH_REF.has(r), r).toBe(true);
     expect(APPROACH_REFS.map((r) => r.id).filter((r) => !used.has(r))).toEqual([]);
     for (const a of APPROACHES) for (const n of a.context) expect(v3.structures.some((s) => s.name === n), n).toBe(true);

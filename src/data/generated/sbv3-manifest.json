@@ -9895,6 +9895,110 @@
     ]
    },
    "derivation": "The line from the basion (the clivus's lowest point) to the opisthion (the point of the foramen magnum's posterior rim nearest the basion), both on the occipital bone as drawn here, on its midsagittal slab (36.4 mm long; skullbase_v3_herniation.py), drawn in two halves split at this CT's midline. In the tonsillar herniation view the tonsils' lowest points are measured below it."
+  },
+  {
+   "id": "cs_suprasellar_cistern",
+   "name": "Suprasellar (chiasmatic) cistern",
+   "aliases": [
+    "Chiasmatic cistern"
+   ],
+   "type": "soft",
+   "file": "assets/skullbase-v3/cs_suprasellar_cistern.glb",
+   "bytes": 17564,
+   "colour": {
+    "token": "sbCsf",
+    "light": "#0B8D9D",
+    "dark": "#51EFEF"
+   },
+   "dataset": "traced",
+   "source": "Taken from the fluid on the TopBrain CT, its borders by rule",
+   "licence": "GPL-3.0 (the project's own drawing, on the TopBrain CT)",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "category": "cistern",
+   "cistern": "suprasellar",
+   "derivation": "Cut at the midline (x = 0) into left and right halves. Taken from this CT (skullbase_v3_cisterns.py): what reads as fluid after a 1 mm blur (under 20 HU), inside the cranial cavity and outside the bone, the vessels, the nerves and the fitted brain and brainstem; voxels darker than -10 HU (streaks from the bone) count as fluid only where most of their neighbours are fluid. Its borders with the other cisterns are rules, since a CT does not show the arachnoid membranes between them. 0.279 ml as drawn; 91 % of its volume reads under 20 HU. Its top is where the fluid ends on this CT (93 % of its upward-facing area, the vessels and nerves taken out of it included); the rest (7 %) is capped level at the chiasm's height on this CT (15.48 mm), and the fluid above the cap is left out.",
+   "centroid": {
+    "L": [
+     -2.52,
+     0.41,
+     12.48
+    ],
+    "R": [
+     3.22,
+     0.56,
+     12.19
+    ]
+   }
+  },
+  {
+   "id": "cs_interpeduncular_cistern",
+   "name": "Interpeduncular cistern",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase-v3/cs_interpeduncular_cistern.glb",
+   "bytes": 18364,
+   "colour": {
+    "token": "sbCsf",
+    "light": "#0B8D9D",
+    "dark": "#51EFEF"
+   },
+   "dataset": "traced",
+   "source": "Taken from the fluid on the TopBrain CT, its borders by rule",
+   "licence": "GPL-3.0 (the project's own drawing, on the TopBrain CT)",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "category": "cistern",
+   "cistern": "interpeduncular",
+   "derivation": "Cut at the midline (x = 0) into left and right halves. Taken from this CT (skullbase_v3_cisterns.py): what reads as fluid after a 1 mm blur (under 20 HU), inside the cranial cavity and outside the bone, the vessels, the nerves and the fitted brain and brainstem; voxels darker than -10 HU (streaks from the bone) count as fluid only where most of their neighbours are fluid. Its borders with the other cisterns are rules, since a CT does not show the arachnoid membranes between them. 0.472 ml as drawn; 97 % of its volume reads under 20 HU.",
+   "centroid": {
+    "L": [
+     -4.65,
+     -9.42,
+     10.48
+    ],
+    "R": [
+     4.78,
+     -9.69,
+     10.48
+    ]
+   }
+  },
+  {
+   "id": "cs_prepontine_cistern",
+   "name": "Prepontine cistern",
+   "aliases": [],
+   "type": "soft",
+   "file": "assets/skullbase-v3/cs_prepontine_cistern.glb",
+   "bytes": 18048,
+   "colour": {
+    "token": "sbCsf",
+    "light": "#0B8D9D",
+    "dark": "#51EFEF"
+   },
+   "dataset": "traced",
+   "source": "Taken from the fluid on the TopBrain CT, its borders by rule",
+   "licence": "GPL-3.0 (the project's own drawing, on the TopBrain CT)",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "category": "cistern",
+   "cistern": "prepontine",
+   "derivation": "Cut at the midline (x = 0) into left and right halves. Taken from this CT (skullbase_v3_cisterns.py): what reads as fluid after a 1 mm blur (under 20 HU), inside the cranial cavity and outside the bone, the vessels, the nerves and the fitted brain and brainstem; voxels darker than -10 HU (streaks from the bone) count as fluid only where most of their neighbours are fluid. Its borders with the other cisterns are rules, since a CT does not show the arachnoid membranes between them. 1.21 ml as drawn; 92 % of its volume reads under 20 HU.",
+   "centroid": {
+    "L": [
+     -5.18,
+     -11.43,
+     -3.36
+    ],
+    "R": [
+     5.99,
+     -11.9,
+     -3.46
+    ]
+   }
   }
  ],
  "arterySystems": [

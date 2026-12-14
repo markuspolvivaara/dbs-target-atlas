@@ -3,6 +3,7 @@ import { APPROACH_REF, APPROACH_REFS, type ApproachClaim } from '../skullbase/ap
 import { SB_GROUP } from '../skullbase/groups';
 import { needleRoomText, TRIGEMINAL } from '../skullbase/trigeminal';
 import { HERNIATION, HERNIATION_SHELVED } from '../skullbase/herniation';
+import { CISTERNS } from '../skullbase/cisterns';
 import { V1_NO_MVD, V1_NO_PERC } from '../skullbase/trigeminal-text';
 
 /** the model's own landmarks, without the points the trigeminal neuralgia views add (described in their own section) */
@@ -198,6 +199,7 @@ function temporalSourcesPage() {
       h('p', {}, 'The middle cerebral artery’s M2 and M3 branches stay where the CT shows them, except where they lie on cortex that is moved: they rise with the frontal and parietal opercula as the fissure opens, and with the frontal lobe and insula as these are lifted (each point the mean movement of that cortex within 3 mm of it, other cortex counted as still).'))] : []),
     ...tnSources(),
     ...hnSources(),
+    ...csSources(),
     h('section', { class: 'card' },
       h('h2', {}, 'References'),
       h('p', {}, 'Every sourced note on the cards cites its source; each was checked against the open-access full text where the paper has one, and otherwise against its abstract. (The views’ descriptions and the notes on how something is drawn are the site’s own and cite nothing.)'),
@@ -272,6 +274,14 @@ function hnSources(): HTMLElement[] {
     h('h2', {}, 'The tonsillar herniation view'),
     h('p', {}, `McRae’s line is drawn from the basion, the clivus’s lowest point, to the opisthion, the point of the foramen magnum’s posterior rim nearest the basion, both found on this CT’s occipital bone as drawn, in a slab along its midline (${t.mcraeLengthMm} mm long here; pipeline/skullbase_v3_herniation.py). Below it means below the plane that holds the line and the left–right axis, measured square to that plane.`),
     h('p', {}, `The shape is an illustration drawn by rule, not a simulation: its amount is chosen (the tonsils’ lowest points ${t.descentMm} mm below McRae’s line at full, or a side as deep as it can go where the bone as drawn cuts its way down first${t.sideDepths ? `: here ${t.sideDepths.L.designMm} mm on the left and ${t.sideDepths.R.designMm} mm on the right` : ''}), not computed from pressure or tissue mechanics. It moves copies of the tonsils, the cerebellar hemispheres, the vermis and the posterior inferior cerebellar arteries, drawn in that view only, each with one shape its slider blends in: the tonsils down along the back of the medulla and against it, the cerebellum round them following less with distance (none ${t.params.reachMm} mm away), every point stopping short of the bone as drawn and of every structure near the copies (${t.params.wallsChecked} meshes: the brainstem, the fourth ventricle, the peduncles, the arteries, veins and nerves), which stay where they are. It is checked at ${t.params.checkedAt.map((x) => `${Math.round(x * 100)} %`).join(', ')} of the slider: no moved point in the bone that was not in it at rest, no structure entered, no triangle of the moved tissue turned over and no two neighbouring points of it coming together, the tonsils never inside the medulla, and the arteries outside the moved tonsils. The view’s card gives the rule and what it costs.`))];
+}
+
+/** The Sources page's note on the cisterns view (v3 only): how the three cisterns are taken from the CT. */
+function csSources(): HTMLElement[] {
+  if (!CISTERNS) return [];
+  return [h('section', { class: 'card', id: 'cisterns' },
+    h('h2', {}, 'The cisterns view'),
+    h('p', {}, 'The three cisterns are taken from this CT (pipeline/skullbase_v3_cisterns.py): what reads as fluid after a 1 mm blur (under 20 HU), inside the cranial cavity and outside the bone, the vessels, the nerves and the fitted brain and brainstem. Voxels darker than −10 HU, streaks from the petrous bones, count as fluid only where most of their neighbours do. A CT does not show the arachnoid membranes, so the borders between the cisterns are rules on the model’s landmarks, each stated on its card; the suprasellar cistern’s top is where the fluid ends on this CT, capped level at the chiasm’s height on this CT (15.48 mm). What runs through each cistern is measured: a structure counts where at least half of a ring of 12 points, 1 mm outside its centre line, lies in the cistern.'))];
 }
 
 export function skullSourcesPage() {

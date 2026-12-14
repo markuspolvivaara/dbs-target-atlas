@@ -1639,6 +1639,10 @@ def validate() -> int:
     import skullbase_v3_herniation as HN
     for ok, msg in HN.check(m["structures"]):
         check(ok, msg)
+    # the cisterns taken from the CT (skullbase_v3_cisterns.py)
+    import skullbase_v3_cisterns as CS
+    for ok, msg in CS.check(m["structures"]):
+        check(ok, msg)
     aps = json.loads((GEN / f"{PREFIX}-approaches.json").read_text())
     for it in m["structures"]:
         check((REPO / "public" / it["file"]).exists(), f"missing {it['file']}")

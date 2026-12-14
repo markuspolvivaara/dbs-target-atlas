@@ -6,6 +6,8 @@ import { NEEDLE_ID, NEEDLE_NAME, needleRoomText, TRIGEMINAL } from '../skullbase
 import { PERC_NOT_SHOWN, PERC_SECTIONS } from '../skullbase/trigeminal-text';
 import { HERNIATION, HERNIATION_SHELVED, hnMm as mm2, hnPose, type Tonsillar } from '../skullbase/herniation';
 import { TONSILLAR_NOT_SHOWN, TONSILLAR_SECTIONS } from '../skullbase/herniation-text';
+import { CISTERN_IDS, CISTERNS, measuredIn, type CisternId } from '../skullbase/cisterns';
+import { CISTERN_NOTE, CISTERNS_NOT_SHOWN, CS_BORDERS, CS_EXPECTED, CS_SOURCES } from '../skullbase/cisterns-text';
 import { NEEDLE_TOKEN, needleObjects } from './skullbase-needle';
 import { APPROACH, APPROACH_REF, CAVERNOUS_INFO, ENDONASAL_INFO, INSULA, triangleClaims, V1_CAVERNOUS_NOT_SHOWN, V1_ENDONASAL_NOT_SHOWN, V1_TEXT, type ApproachClaim, type ApproachSection } from '../skullbase/approaches';
 import { measuredOn, TUMOUR_FAMILY, TUMOURS, tumourGroupId, type TumourFamily } from '../skullbase/tumours';
@@ -43,8 +45,8 @@ const LAYERS: [LayerKey, string][] = [['nuclei', 'Bones'], ['tracts', 'Vessels a
 const KIND_LABEL = { bone: 'Bone', soft: 'Soft tissue', artery: 'Artery', vein: 'Vein or dural sinus', nerve: 'Nerve', labyrinth: 'Inner ear', ossicle: 'Ossicle', membrane: 'Membrane', ...(SB_MODEL === 'zanatomy'
     // (v1's brain, hindbrain and ventricle are Z-Anatomy's own, in its own skull: nothing fitted)
     ? { brain: 'Brain', hindbrain: 'Cerebellum and brainstem', ventricle: 'Ventricle' }
-    : { brain: 'Brain (fitted template)', hindbrain: 'Cerebellum and brainstem (fitted model)', ventricle: 'Ventricle (fitted model)' }), removed: 'Bone removed', triangle: 'Surgical triangle', tumour: 'Tumour (drawn by rule)', guide: 'Guide line' } as const;
-const KIND_PLURAL: Record<string, string> = { 'Tumour (drawn by rule)': 'Tumour (drawn by rule)', 'Guide line': 'Guide lines', 'Surgical triangle': 'Surgical triangles', 'Soft tissue': 'Soft tissue', Artery: 'Arteries', 'Vein or dural sinus': 'Veins and dural sinuses', Nerve: 'Nerves', Ossicle: 'Ossicles', Membrane: 'Membranes' };
+    : { brain: 'Brain (fitted template)', hindbrain: 'Cerebellum and brainstem (fitted model)', ventricle: 'Ventricle (fitted model)' }), removed: 'Bone removed', triangle: 'Surgical triangle', tumour: 'Tumour (drawn by rule)', guide: 'Guide line', cistern: 'Cistern (from this CT)' } as const;
+const KIND_PLURAL: Record<string, string> = { 'Cistern (from this CT)': 'Cisterns (from this CT)', 'Tumour (drawn by rule)': 'Tumour (drawn by rule)', 'Guide line': 'Guide lines', 'Surgical triangle': 'Surgical triangles', 'Soft tissue': 'Soft tissue', Artery: 'Arteries', 'Vein or dural sinus': 'Veins and dural sinuses', Nerve: 'Nerves', Ossicle: 'Ossicles', Membrane: 'Membranes' };
 const GROUP_ROWS: [SbGroup['kind'], string][] = SB_MODEL === 'v3'
   ? [['overview', 'Overview'], ['region', 'Each side'], ['system', 'Systems'], ['approach', 'Surgical views'], ['tumour', 'Tumours'], ['herniation', 'Herniation']]
   : SB_MODEL === 'zanatomy'
@@ -577,7 +579,7 @@ export class SkullbaseAtlasPage {
     // what the view is about, listed first (the trigeminal neuralgia views: the nerve, the arteries beside it): also in
     // the lists by kind below
     if (g.key?.length) pane.append(h('p', { class: 'chips-label' }, 'In focus'), h('div', { class: 'chips wrap sb-list sb-focus' }, ...g.key.map(entry)));
-    for (const k of ['tumour', 'guide', 'brain', 'removed', 'nerve', 'labyrinth', 'ossicle', 'membrane', 'artery', 'vein', 'triangle', 'soft'] as const) {
+    for (const k of ['cistern', 'tumour', 'guide', 'brain', 'removed', 'nerve', 'labyrinth', 'ossicle', 'membrane', 'artery', 'vein', 'triangle', 'soft'] as const) {
       const ids = g.structures.filter((id) => { const st = SB.get(id); return st && st.type !== 'bone' && kindOf(st) === k; });
       if (!ids.length) continue;
       pane.append(listHead(KIND_PLURAL[KIND_LABEL[k]] ?? KIND_LABEL[k], ids));
@@ -687,6 +689,7 @@ export class SkullbaseAtlasPage {
     if (lm) return this.landmarkCard(lm, close, defBlock, regions);
     if (!st) return h('p', {}, '');
     const k = kindOf(st);
+    if (k === 'cistern') return this.cisternCard(st, close);
     if (k === 'tumour' || k === 'guide') {
       return h('article', { class: 'card sel', style: `--accent: var(--c-${st.colour.token})` }, close,
         h('p', { class: 'eyebrow' }, KIND_LABEL[k]),
@@ -725,6 +728,41 @@ export class SkullbaseAtlasPage {
         st.atOpening ? tech('at-skull-base-measured', 'At the skull base (measured on this CT)', h('dd', {}, atOpeningNote(st.atOpening), ' ',
           h('a', { href: `../skullbase/#/atlas?g=floor&sel=${st.atOpening.routedId}` }, 'See the routed nerve in the default model'))) : null,
         st.type === 'bone' ? [h('dt', {}, 'Labelled landmarks'), h('dd', {}, `${LANDMARKS.filter((l) => l.bone === st.name).length}; open the bone’s group to see them.`)] : null,
+        ...tech('geometry', 'Geometry', h('dd', {}, `${st.source}. ${st.derivation} `, h('a', { href: '#/credits' }, 'Licence and attribution')))));
+  }
+
+  /** A cistern taken from this CT (v3): that it is the CT's fluid with its borders by rule, the rules with their sources,
+   * what was measured running through it, what the sources list and the measurement does not find, its volume and how
+   * much of it reads as fluid, the suprasellar top's shares, and what this CT does not show (cisterns-text.ts). */
+  private cisternCard(st: ManifestStructure, close: HTMLElement): HTMLElement {
+    const c = (CISTERN_IDS as readonly string[]).includes(String(st.cistern)) ? (st.cistern as CisternId) : null;
+    const k = c && CISTERNS ? CISTERNS.checks[c] : null;
+    const pct = (x: number) => `${Math.round(x * 100)} %`;
+    // (the report's own figures, as it gives them: 0.279 ml, 15.48 mm)
+    const num = (x: number) => String(x).replace('-', '−');
+    const m = c ? measuredIn(c) : { runs: [], touches: [] };
+    const found = new Set(m.runs.map((x) => x.name));
+    const missing = c ? CS_EXPECTED[c].filter((n) => !found.has(n)) : [];
+    const unlisted = c ? m.runs.map((x) => x.name).filter((n) => !CS_EXPECTED[c].includes(n)) : [];
+    const side = (x: { L?: number; R?: number }) => [x.L ? `left ${fmtMm(x.L)}` : '', x.R ? `right ${fmtMm(x.R)}` : ''].filter(Boolean).join(', ');
+    const t = k?.top;
+    return h('article', { class: 'card sel', style: `--accent: var(--c-${st.colour.token})` }, close,
+      h('p', { class: 'eyebrow' }, KIND_LABEL.cistern),
+      h('h2', {}, h('span', { class: 'swatch', style: `--c: var(--c-${st.colour.token})` }), st.name),
+      h('p', { class: 'aside schematic-note' }, CISTERN_NOTE),
+      h('dl', {},
+        c ? [h('dt', {}, 'Its borders (rules)'), h('dd', {}, this.claims(CS_BORDERS[c]))] : null,
+        c === 'suprasellar' && t ? [h('dt', {}, 'Its top (measured on this model)'), h('dd', {},
+          `Where the fluid ends on this CT (${pct(t.fluidEdge)} of its upper surface), capped level at the chiasm’s height on this CT, ${num(CISTERNS!.top.chiasmZ)} mm, for the rest (${pct(t.chiasmHeight)}).`)] : null,
+        [h('dt', {}, 'What runs through it (measured on this model)'), h('dd', {},
+          m.runs.length ? h('ul', { class: 'evidence' }, ...m.runs.map((x) => h('li', {}, `${x.name}: ${fmtMm(x.mm)} mm of its centre line (${side(x)})`))) : h('p', {}, 'Nothing measured.'),
+          m.touches.length ? h('p', { class: 'aside' }, `At its edge (under ${fmtMm(CISTERNS?.params.runsMinMm ?? 2)} mm): ${m.touches.map((x) => `${x.name} ${fmtMm(x.mm)} mm`).join('; ')}.`) : null,
+          missing.length ? h('p', { class: 'aside' }, `Listed by the sources but not measured running through it on this model: ${missing.join('; ')}.`) : null,
+          unlisted.length ? h('p', { class: 'aside' }, `Measured in this model; not listed by the sources: ${unlisted.join('; ')}.`) : null,
+          h('p', { class: 'aside' }, `A structure counts where at least half of a ring round its centre line, ${fmtMm(CISTERNS?.params.ringMm ?? 1)} mm outside it, lies in the cistern; the model’s arteries, nerves and the pituitary stalk are measured, not its veins.`))],
+        c ? [h('dt', {}, 'What the sources say'), h('dd', {}, this.claims(CS_SOURCES[c]))] : null,
+        k ? [h('dt', {}, 'Volume'), h('dd', {}, `${num(k.volumeMl)} ml as drawn; ${pct(k.fluidShare)} of it reads under ${num(CISTERNS!.params.fluidHU)} HU on this CT (blurred by ${num(CISTERNS!.params.blurMm)} mm).`)] : null,
+        [h('dt', {}, 'Not drawn'), h('dd', {}, CISTERNS_NOT_SHOWN)],
         ...tech('geometry', 'Geometry', h('dd', {}, `${st.source}. ${st.derivation} `, h('a', { href: '#/credits' }, 'Licence and attribution')))));
   }
 
