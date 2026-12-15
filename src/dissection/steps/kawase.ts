@@ -86,7 +86,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     ifMissing: [],
     options: [],
     atRisk: [],
-    camera: 'subtemporal', bone: 'before', morphs: {}, onModel: 'gspnMeatusAngle',
+    camera: 'subtemporal', bone: 'before', morphs: {},
     notShown: [
       'The rhomboid outline: the skull base module’s drawing on this model’s landmarks (its Kawase view), not a structure.',
       NO_RIDGE,
@@ -109,7 +109,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     ifMissing: [],
     options: [opt('The drilling unroofs the internal acoustic meatus and exposes its dura.', [FLORES, SEVGI], [{ ref: FLORES, label: 'Fig. 3D' }])],
     atRisk: AT_RISK,
-    camera: 'subtemporal', bone: 'before', morphs: {}, onModel: 'gspnMeatusAngle',
+    camera: 'subtemporal', bone: 'before', morphs: {},
     notShown: [
       NO_RIDGE,
       'The carotid genu as a point: not marked; the petrous carotid is drawn whole.',

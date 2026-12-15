@@ -513,7 +513,6 @@ legend { font-weight: 700; padding: 0 4px; }
 .dx-steps .dx-all { margin: 0 0 6px; font-size: 14px; }
 .dx-steps .dx-all a { border: 0; padding: 0; color: var(--link); text-decoration: underline; }
 .dx-station h3 { margin: 12px 0 2px; font-size: 1rem; }
-.dx-onmodel p { margin: 2px 0 6px; }
 .dx-step { border-left-color: var(--link); }
 .dx-step h2 { margin-top: 2px; }
 .dx-list { margin: 2px 0 0; }

@@ -3,7 +3,7 @@ import { SB_GROUP } from '../skullbase/groups';
 import { legendRows } from '../skullbase/scene';
 import { DISSECTION_APPROACH, DISSECTION_APPROACHES, DEFAULT_APPROACH, STATIONS, stepOf } from '../dissection';
 import { DISSECTION_REF } from '../dissection/references';
-import { dissectionScene, GSPN_IAC_SERIES, gspnMeatusAngle, gspnMeatusPoints, idsOnSide, nextStageStep, toRemoveOf, type DissectionPlan } from '../dissection/scene';
+import { dissectionScene, idsOnSide, nextStageStep, toRemoveOf, type DissectionPlan } from '../dissection/scene';
 import { encodeDissection, type DissectionState } from '../dissection/state';
 import type { Approach, FigRef, Sentence, Step, StepOption } from '../dissection/types';
 import { bindSwipe } from '../dissection/swipe';
@@ -294,7 +294,6 @@ export class DissectionAtlasPage {
       // "On this model": what the site already measures for this craniotomy, through the skull base module's own text
       step.bone !== 'before' && geom && sd === a.cutSide && step.find.some((f) => f.ids.some((id) => pieces.includes(id)))
         ? tech('how-drawn', 'On this model: how the craniotomy is drawn', h('dd', {}, craniotomyHow(geom))) : null,
-      ...this.onModel(step),
       h('dt', {}, 'Not shown'), h('dd', {}, h('ul', { class: 'dx-list' }, ...step.notShown.map((t) => h('li', {}, t)))));
     // (in the table display, the full step under its own title there: its text, sources and what is not shown)
     if (inTable) return h('div', { class: 'dx-step dx-tbl-full' }, dl);
@@ -307,23 +306,6 @@ export class DissectionAtlasPage {
         h('button', { type: 'button', class: 'btn', 'data-step': 'prev', disabled: step.n <= 1, onclick: () => this.go(step.n - 1) }, 'Previous'),
         h('button', { type: 'button', class: 'btn', 'data-step': 'next', disabled: step.n >= m, onclick: () => this.go(step.n + 1) }, 'Next'),
         h('button', { type: 'button', class: 'linklike', 'data-step': 'overview', onclick: () => this.go(0) }, 'Overview')));
-  }
-
-  /** A number this model gives for the step, computed in the page from its landmark points by the rule the card says. */
-  private onModel(step: Step): HTMLElement[] {
-    if (step.onModel !== 'gspnMeatusAngle') return [];
-    const sd = this.s.hemi === 'L' ? 'L' : 'R';
-    const deg = gspnMeatusAngle(sd);
-    if (deg === null) return [];
-    const p = gspnMeatusPoints(sd);
-    const how = (id: string) => LM.get(id)?.boneFrom ?? '';
-    const r = GSPN_IAC_SERIES;
-    const where = deg < r.min ? 'below' : deg > r.max ? 'above' : 'inside';
-    return [h('dt', {}, 'On this model'), h('dd', { class: 'dx-onmodel' },
-      h('p', {}, `The angle between the greater petrosal nerve and the internal acoustic meatus: ${deg}° on the ${SIDE_NAME[sd]} side of this model, both lines seen from above.`),
-      h('p', {}, `For comparison, in ${r.sides} cadaver sides the same two lines, in the horizontal plane, make ${r.mean} ± ${r.sd}°, range ${r.min}° to ${r.max}° `, refsWithFigs([r.ref], [{ ref: r.ref, label: r.table }]),
-        where === 'inside' ? '. This model’s value lies inside that range.' : `. This model’s value lies ${where} that range.`),
-      h('p', { class: 'aside' }, `How: both lines are projected onto the horizontal plane of the model’s frame (the scan’s axial plane), and the angle between the two projected directions is taken: the line from the geniculate ganglion to foramen lacerum (the nerve is drawn from the one towards the other) and the line from the fundus of the meatus to its opening, each between this model’s landmark points (the ganglion and the fundus ${how(p.ganglion)}, foramen lacerum and the opening ${how(p.lacerum)}). Computed on the model, not measured on a specimen.`))];
   }
 
   /** Before the step that removes the next stage of bone: which step takes it, and that it is outlined. */

@@ -185,33 +185,3 @@ export const dissectionScene: SceneSource<DissectionState, DissectionPlan> = {
   plan: dissectionPlan,
   planKey: (s) => `${s.entry ? 'entry' : s.approach}|${s.step}|${side(s)}|${s.calvarium ? 'calvarium' : s.specimen ? 'specimen' : 'brain'}|${s.sel}`,
 };
-
-/** The four landmark points of the angle between the greater petrosal nerve and the internal acoustic meatus, on one
- * side: the nerve's line from the geniculate ganglion to foramen lacerum (the nerve is drawn from the one towards the
- * other), the meatus's from its fundus to its opening. */
-export function gspnMeatusPoints(sd: 'L' | 'R'): { ganglion: string; lacerum: string; fundus: string; opening: string } {
-  const x = sd === 'L' ? 'l' : 'r';
-  return { ganglion: `lm_geniculate_ganglion_${x}`, lacerum: `lm_foramen_lacerum_${x}`, fundus: `lm_fundus_of_internal_acoustic_meatus_${x}`, opening: `lm_internal_acoustic_meatus_${x}` };
-}
-
-/**
- * The angle between the greater petrosal nerve and the internal acoustic meatus on this model, in whole degrees, seen
- * from above: both lines projected onto the horizontal plane of the model's frame (the axial plane, constant z), the
- * nerve's from the geniculate ganglion to foramen lacerum and the meatus's from its fundus to its opening, each between
- * the model's landmark points (gspnMeatusPoints); the angle between the two projected directions. (Nguyen HD 2026
- * measured its angles in the horizontal plane too, parallel to the middle fossa floor.) Null where a point is missing.
- */
-export function gspnMeatusAngle(sd: 'L' | 'R'): number | null {
-  const p = gspnMeatusPoints(sd);
-  const at = (id: string) => LM.get(id)?.ras;
-  const [g, l, f, o] = [at(p.ganglion), at(p.lacerum), at(p.fundus), at(p.opening)];
-  if (!g || !l || !f || !o) return null;
-  const u = [0, 1].map((i) => l[i] - g[i]), v = [0, 1].map((i) => o[i] - f[i]);
-  const dot = u[0] * v[0] + u[1] * v[1];
-  const c = dot / (Math.hypot(...u) * Math.hypot(...v));
-  return Math.round((Math.acos(Math.max(-1, Math.min(1, c))) * 180) / Math.PI);
-}
-
-/** The cadaver series the angle is set against: Nguyen HD 2026, Table 4, "GSPN–IAC angle": 42 sides, in the horizontal
- * plane; mean ± SD, range (src: .claude/dissection-module/refs/texts/nguyen2026.txt, line 69). */
-export const GSPN_IAC_SERIES = { ref: 'nguyenhd2026', table: 'Table 4', mean: 61.37, sd: 10.75, min: 42.44, max: 95.18, sides: 42 } as const;

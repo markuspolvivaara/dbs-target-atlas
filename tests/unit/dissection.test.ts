@@ -402,25 +402,6 @@ describe('skull base dissection: the 3D view of the other three approaches (mile
     }
     expect(plan('#/atlas?a=farlateral&st=2&h=R').warn).toEqual(['sb_vertebral_artery']);
   });
-
-  it('the angle between the greater petrosal nerve and the internal acoustic meatus is computed from the model’s four points seen from above, on each side', () => {
-    for (const sd of ['R', 'L'] as const) {
-      const p = scene.gspnMeatusPoints(sd);
-      for (const id of Object.values(p)) expect(index.LM.has(id), id).toBe(true);
-      const deg = scene.gspnMeatusAngle(sd)!;
-      expect(Number.isInteger(deg)).toBe(true);
-      expect(deg).toBeGreaterThan(0);
-      expect(deg).toBeLessThan(180);
-      // the same angle worked by hand from the points' coordinates, both lines projected onto the horizontal plane
-      // (x and y only: the model's frame has z up)
-      const at = (id: string) => index.LM.get(id)!.ras;
-      const u = [0, 1].map((i) => at(p.lacerum)[i] - at(p.ganglion)[i]), v = [0, 1].map((i) => at(p.opening)[i] - at(p.fundus)[i]);
-      const c = u.reduce((t, x, i) => t + x * v[i], 0) / (Math.hypot(...u) * Math.hypot(...v));
-      expect(deg).toBe(Math.round(Math.acos(c) * 180 / Math.PI));
-    }
-    // the cadaver series it is set against (Nguyen HD 2026, Table 4, GSPN–IAC: 61.37 ± 10.75°, 42.44° to 95.18°)
-    expect(scene.GSPN_IAC_SERIES).toMatchObject({ ref: 'nguyenhd2026', mean: 61.37, sd: 10.75, min: 42.44, max: 95.18 });
-  });
 });
 
 describe('the Beta set of modules', () => {

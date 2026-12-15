@@ -71,8 +71,6 @@ export interface Step {
   bone: BoneStage;
   /** how far round its landmarks the camera frames (mm; default 80 before the craniotomy, 45 after) */
   radius?: number;
-  /** a number this model gives for the step, computed in the page from its landmarks by a rule the card states */
-  onModel?: 'gspnMeatusAngle';
   /** the brain's shape at this step (a named morph target of the shipped model, 0..1), right side only */
   morphs: Record<string, number>;
   /** what the step names that the model does not have */

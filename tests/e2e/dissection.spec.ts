@@ -340,11 +340,6 @@ test('dissection: the entry page lists the four approaches by station; the supin
   await expect(page.locator('[data-camera="inside"] .long')).toHaveText('From inside');
   await expect(page.locator('[data-specimen]')).toBeVisible();
   await expect(page.locator('[data-calvarium]')).toBeHidden();
-  // the Kawase step on the model: the angle, computed here by the rule the card states
-  await page.goto('./dissection/#/atlas?a=kawase&st=3&h=R');
-  await settle(page);
-  await expect(page.locator('.dx-onmodel')).toContainText(/meatus: \d+° on the right side of this model/);
-  await expect(page.locator('.dx-onmodel')).toContainText('from the geniculate ganglion to foramen lacerum');
   expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
 });
