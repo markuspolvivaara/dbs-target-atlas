@@ -3,6 +3,14 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Skull base dissection, milestone 1: the retrosigmoid approach (desktop, 2026-12-15)
+- **What:** a new page `dissection/` (not linked from the home page, menu, Credits, Sources or "What changed" yet: milestone 6). The retrosigmoid approach as six steps of data (`src/dissection/steps/retrosigmoid.ts`), an overview and a step view on the skull base model v3 with the shared viewer: the step's landmarks highlighted and labelled, the rest dimmed; structures at risk in one warning style (`ScenePlan.warn`, token `sbAtRisk`) that shows through bone; specimen display (`sp=1`: vault cut at FLOOR_CUT_MM, brain hidden); "From inside" camera. Right side on the shipped craniotomy; left uncut, with one line saying so.
+- **Link:** `dissection/#/atlas?a=retrosigmoid&st=1..6&h=R|L&sp=1`.
+- **Report for the owner:** `.claude/dissection-module/M1-REPORT.txt` (every shipped sentence, open questions: no endpoint and no questions for this approach in the lab programme; no "to be removed" outline yet).
+- **Runs (this desktop):** tsc clean; lint 0 errors (847 warnings); vitest 715 passed, 4 skipped (719, 46 files); check:palette ok; build; Playwright (CI=1, 2 workers) 271 passed, 1 skipped, 0 failed (272).
+- **MacBook:** no new picture baselines (the new e2e test has no pictures). No skull base picture should change (the viewer change acts only with a plan's warn list).
+- **Not pushed, no pull request** (owner's word needed).
+
 ## Skull base: three cisterns from the CT (desktop, 2026-12-14)
 - **What:** a new, hidden-by-default "Cisterns" view on the default model (v3): the suprasellar, interpeduncular and prepontine cisterns, drawn where this patient's CT shows fluid (1 mm blur, under 20 HU, inside the cranial cavity and outside bone, vessels, nerves and the fitted brain and brainstem). Their borders with one another are rules chosen by the owner, each stated on its card; the traced third-ventricle floor was dropped, and the suprasellar top is where the fluid ends, capped by a plane at the chiasm's CT height (15.48 mm). Each card lists what was measured running through it (a structure counts where at least half of a ring of 12 points, 1 mm outside its centre line, lies in the cistern). The Sources page has a "The cisterns view" paragraph (owner-approved wording).
 - **Volumes (mesh ml):** suprasellar 0.279, interpeduncular 0.472, prepontine 1.210. Finalize 1398/1398.
