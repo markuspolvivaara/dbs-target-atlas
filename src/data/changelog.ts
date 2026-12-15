@@ -93,6 +93,8 @@ export const CHANGELOG: ChangeEntry[] = [
     text: 'The percutaneous route of the trigeminal neuralgia views is taken off this model: its trigeminal nerve runs about 12.6 mm above the petrous apex, and no straight line from the apex through the foramen ovale clears the bone. The default model shows the route.' },
   { date: '2026-12-01', section: 'skullbase', kind: 'correction', prs: [61],
     text: 'The default model’s tentorium has its free edge drawn round the midbrain, and the cerebrum and the cerebellum are fitted again on either side of it; no temporal cortex lies below the edge.' },
+  { date: '2026-12-15', section: 'site', kind: 'addition', prs: [91],
+    text: 'Skull base dissection (Beta): an At the table display with large type and step buttons, a printable page per approach, and an outline of the bone the next step removes.' },
   { date: '2026-12-15', section: 'site', kind: 'addition', prs: [90],
     text: 'A new Beta set of modules on the home page holds modules still being built. The first is Skull base dissection, a step-by-step companion to a cadaver lab, starting with the retrosigmoid approach.' },
   { date: '2026-12-14', section: 'skullbase', kind: 'addition', prs: [89],

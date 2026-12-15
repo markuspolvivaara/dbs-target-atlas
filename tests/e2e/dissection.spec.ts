@@ -312,7 +312,7 @@ for (const [id, name, m, first, last] of FIRST_LAST) {
   });
 }
 
-test('dissection: the entry page lists the four approaches by station; the supine ones look "From above", the prone ones "From inside"', async ({ page }) => {
+test('dissection: the entry page lists the four approaches by station; the supine ones have "Calvarium removed", the prone ones "Specimen" and "From inside"', async ({ page }) => {
   const g = guard(page);
   await page.goto('about:blank');
   await page.goto('./dissection/');
@@ -325,20 +325,98 @@ test('dissection: the entry page lists the four approaches by station; the supin
   await entry.locator('a', { hasText: 'Anterior petrosectomy (Kawase)' }).click();
   await expect(page.locator('.panel .dx-overview h2')).toHaveText('Anterior petrosectomy (Kawase)');
   expect(page.url()).toMatch(/[?&]a=kawase\b/);
-  await expect(page.locator('[data-camera="inside"]')).toHaveAttribute('data-aim', 'above');
-  await expect(page.locator('[data-camera="inside"] .long')).toHaveText('From above');
-  await page.locator('[data-camera="inside"]').click();
-  await expect.poll(async () => (await stepNow(page) as unknown as { specimen: boolean }).specimen).toBe(true);
+  // (the supine approaches: one button, "Calvarium removed", in place of "Specimen" and "From above")
+  await expect(page.locator('[data-calvarium]')).toBeVisible();
+  await expect(page.locator('[data-calvarium] .long')).toHaveText('Calvarium removed');
+  await expect(page.locator('[data-specimen]')).toBeHidden();
+  await expect(page.locator('[data-camera="inside"]')).toBeHidden();
+  await page.locator('[data-calvarium]').click();
+  await expect.poll(async () => (await stepNow(page) as unknown as { calvarium: boolean }).calvarium).toBe(true);
   // back to the list, then a prone approach
   await page.locator('.dx-all a').click();
   await expect(page.locator('.panel .dx-entry')).toBeVisible();
   await page.locator('.panel .dx-entry a', { hasText: 'Far lateral approach' }).click();
+  // (the prone approaches keep "Specimen" and "From inside")
   await expect(page.locator('[data-camera="inside"] .long')).toHaveText('From inside');
+  await expect(page.locator('[data-specimen]')).toBeVisible();
+  await expect(page.locator('[data-calvarium]')).toBeHidden();
   // the Kawase step on the model: the angle, computed here by the rule the card states
   await page.goto('./dissection/#/atlas?a=kawase&st=3&h=R');
   await settle(page);
   await expect(page.locator('.dx-onmodel')).toContainText(/meatus: \d+° on the right side of this model/);
   await expect(page.locator('.dx-onmodel')).toContainText('from the geniculate ganglion to foramen lacerum');
   expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+// ---------------------------------------------------------------- milestone 3: the calvarium removed (the supine approaches)
+
+type Atlas = { viewer: { plan: { looks: Map<string, string>; camera: string } }; state(): { calvarium: boolean; specimen: boolean; cutAbove: number | null; step: number; hemi: string; table: boolean } };
+const atlasNow = (page: Page) => page.evaluate(() => {
+  const a = (window as unknown as { __atlas: Atlas }).__atlas;
+  const looks = [...a.viewer.plan.looks].filter(([id, l]) => /^(br_|pf_)/.test(id) && l !== 'hidden').map(([id]) => id);
+  return { ...a.state(), camera: a.viewer.plan.camera, brainShown: looks.length };
+});
+
+for (const approach of ['clinoidectomy', 'kawase'] as const) for (const side of ['R', 'L'] as const) {
+  test(`dissection: ${approach} on the ${side === 'R' ? 'right' : 'left'}: a deep link opens with the calvarium removed (brain hidden, camera above), the button and Back return to the surgical view`, async ({ page }) => {
+    const g = guard(page);
+    await page.goto('about:blank');
+    await page.goto(`./dissection/#/atlas?a=${approach}&st=3&h=${side}&cv=1`);
+    await settle(page);
+    const btn = page.locator('[data-calvarium]');
+    await expect(btn.locator('.long')).toHaveText('Calvarium removed');
+    await expect(btn).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-specimen]')).toBeHidden();
+    await expect(page.locator('[data-camera="inside"]')).toBeHidden();
+    let now = await atlasNow(page);
+    expect([now.calvarium, now.cutAbove, now.camera, now.brainShown]).toEqual([true, 32, 'aim', 0]);
+    expect(await canvasColours(page)).toBeGreaterThan(40);
+    // a next step keeps the view; the link keeps it on a reload
+    await page.locator('.dx-nav [data-step="next"]').click();
+    await expect(page.locator('.panel .dx-step .eyebrow')).toContainText('Step 4 of 6');
+    expect(page.url()).toMatch(/[?&]cv=1\b/);
+    await page.reload();
+    await settle(page);
+    now = await atlasNow(page);
+    expect([now.step, now.calvarium, now.brainShown]).toEqual([4, true, 0]);
+    // the button returns to the surgical view (the brain back, the vault whole); a history entry
+    await btn.click();
+    await expect.poll(async () => (await atlasNow(page)).calvarium).toBe(false);
+    await settle(page);
+    now = await atlasNow(page);
+    expect([now.cutAbove, now.camera === 'aim', now.brainShown > 0]).toEqual([null, false, true]);
+    expect(page.url()).not.toMatch(/cv=1/);
+    await expect(btn).toHaveAttribute('aria-pressed', 'false');
+    await page.goBack();
+    await expect.poll(async () => (await atlasNow(page)).calvarium).toBe(true);
+    // at the table too: the button stays on the stage
+    await page.locator('[data-table]').click();
+    await expect(page.locator('body')).toHaveAttribute('data-dxtable', '1');
+    await expect(btn).toBeVisible();
+    await btn.click();
+    await expect.poll(async () => (await atlasNow(page)).calvarium).toBe(false);
+    await expect(page.locator('body')).toHaveAttribute('data-dxtable', '1');
+    await btn.click();
+    await expect.poll(async () => (await atlasNow(page)).calvarium).toBe(true);
+    expect(g.external).toEqual([]);
+    expect(g.errors).toEqual([]);
+  });
+}
+
+test('dissection: a prone approach has no calvarium view (a link’s cv=1 is dropped); an old supine link with sp=1 is the calvarium removed', async ({ page }) => {
+  const g = guard(page);
+  await page.goto('about:blank');
+  await page.goto('./dissection/#/atlas?a=retrosigmoid&st=3&h=R&cv=1');
+  await settle(page);
+  let now = await atlasNow(page);
+  expect([now.calvarium, now.specimen]).toEqual([false, false]);
+  await expect(page.locator('[data-calvarium]')).toBeHidden();
+  await expect(page.locator('[data-specimen]')).toBeVisible();
+  await page.goto('about:blank');
+  await page.goto('./dissection/#/atlas?a=kawase&st=3&h=R&sp=1');
+  await settle(page);
+  now = await atlasNow(page);
+  expect([now.calvarium, now.specimen, now.cutAbove]).toEqual([true, false, 32]);
   expect(g.errors).toEqual([]);
 });

@@ -8,7 +8,8 @@ import { DEFAULT_APPROACH, DISSECTION_APPROACH } from './index';
  *   #/atlas?a=retrosigmoid&st=3&h=R&sp=1&t=1&c=…&sel=…&lb=0
  * a = the approach (none: the entry page listing the four approaches by station), st = its step (none: the approach's
  * overview), h = the side (R or L; a step is done on one side),
- * sp=1 = the specimen display (vault open, brain hidden), t=1 = the "at the table" display (large type, big Previous /
+ * sp=1 = the specimen display (vault open, brain hidden; the prone approaches), cv=1 = the calvarium removed (the
+ * supine approaches: the vault open, the brain hidden and the camera above, in one), t=1 = the "at the table" display (large type, big Previous /
  * Next, little chrome), c = the camera, sel = a structure or landmark picked,
  * lb=0 = no name labels, ly = layers, hid = structures hidden.
  */
@@ -25,6 +26,9 @@ export interface DissectionState extends ViewState {
   /** the specimen display: the vault opened with the horizontal cut at a set height, the brain, brainstem and
    * cerebellum hidden (a lab's specimen has no brain) */
   specimen: boolean;
+  /** the supine approaches' view with the calvarium removed: the specimen display and the camera above the open vault
+   * in one (the prone approaches keep "Specimen" and "From inside") */
+  calvarium: boolean;
   /** the "at the table" display: the 3D view, the step's title, what to do and its limits in large type, big Previous /
    * Next at the screen's lower edge, the side switch; the rest one tap away */
   table: boolean;
@@ -41,7 +45,7 @@ export const DISSECTION_PRESETS = ['posteriorOblique', 'retrosigmoid', 'retrosig
 
 export function defaultDissectionState(): DissectionState {
   return {
-    page: 'atlas', entry: false, approach: DEFAULT_APPROACH, step: 0, specimen: false, table: false, labels: 'all', hemi: 'R', cam: { preset: null },
+    page: 'atlas', entry: false, approach: DEFAULT_APPROACH, step: 0, specimen: false, calvarium: false, table: false, labels: 'all', hemi: 'R', cam: { preset: null },
     layers: {
       nuclei: { on: true, opacity: 1 },
       tracts: { on: true, opacity: 1 },
@@ -65,6 +69,7 @@ export function encodeDissection(s: DissectionState): string {
   }
   p.set('h', s.hemi === 'L' ? 'L' : 'R');
   if (s.specimen) p.set('sp', '1');
+  if (s.calvarium) p.set('cv', '1');
   if (s.table) p.set('t', '1');
   encodeCamera(p, s.cam);
   if (s.sel) p.set('sel', s.sel);
@@ -92,6 +97,7 @@ export function decodeDissection(hash: string): DissectionState {
   // (one side at a time: a link with both sides, or none, opens the side the shipped craniotomy is cut on)
   s.hemi = p.get('h') === 'L' ? 'L' : 'R';
   s.specimen = p.get('sp') === '1';
+  s.calvarium = p.get('cv') === '1';
   s.table = p.get('t') === '1';
   decodeCamera(p, s, DISSECTION_PRESETS);
   const sel = p.get('sel');

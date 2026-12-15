@@ -7,8 +7,8 @@ import { both, find, lab, LUZZI, opt, PAYMAN, SEVGI, SPECIMEN_NOTE, src } from '
  *
  * The text is the lab programme's (the owner's prompt, .claude/dissection-module/PROMPT.md, "Prone 2"), cut into
  * sentences and otherwise kept as written: "posterior condylar canal" for the venous canal (the owner's wording), and
- * the vertebral artery's segment over C1 called its horizontal segment, as Luzzi 2022 names it, since "V3" may not
- * stand in the text (the wording test); step 7's question ("When does the condyle obscure a ventral target?") is left
+ * the vertebral artery's segment over C1 called "the V3 segment of the vertebral artery", the owner's phrase (his
+ * decision of 15 December 2026: the wording test allows exactly that phrase and no other "V3"); step 7's question ("When does the condyle obscure a ventral target?") is left
  * out with the other questions (the owner's decision of 15 December 2026). A sentence is 'sourced' only where the
  * support map (.claude/dissection-module/refs/REPORT.txt, statements P2.1.1 to P2.7.4) marks it fully supported by the
  * papers read in full. Figures are cited by their label, checked in the saved texts (refs/texts/).
@@ -29,7 +29,7 @@ const IX_XI = find('Glossopharyngeal, vagus and accessory nerves (IX–XI)', 'tb
 const XII = find('Hypoglossal nerve (XII)', 'tb_hypoglossal_nerve_xii');
 
 const LATER = 'C1, the suboccipital muscles and the vertebral artery over C1: a craniocervical model for this step comes in a later version.';
-const VA_RIGHT = 'The horizontal segment of the vertebral artery over C1: on the right this CT holds only the artery’s ascending part.';
+const VA_RIGHT = 'The V3 segment of the vertebral artery over C1: on the right this CT holds only the artery’s ascending part.';
 const CONDYLE = 'The opening as drawn also takes the posterior third of the right occipital condyle (the skull base module’s far lateral view); this lab’s opening stops behind the condyle, which this version does not draw on its own.';
 const NO_C1 = 'C1, its lateral mass and the atlanto-occipital joint: not in this model.';
 
@@ -38,7 +38,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     n: 1, title: 'The suboccipital triangle',
     do: [
       src('Rectus capitis posterior major superomedially, superior oblique superolaterally, inferior oblique inferolaterally.', [LUZZI, SEVGI]),
-      src('C1 posterior arch; the horizontal segment of the vertebral artery; the C1 root against the artery.', [LUZZI, PAYMAN]),
+      src('C1 posterior arch; the V3 segment of the vertebral artery; the C1 root against the artery.', [LUZZI, PAYMAN]),
       src('Suboccipital nerve (C1) and greater occipital nerve (C2).', [PAYMAN]),
     ],
     find: [VA],
@@ -58,7 +58,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
   {
     n: 2, title: 'The vertebral artery over C1',
     do: [
-      src('Horizontal segment in the groove on the posterior arch; venous plexus; lateral mass and atlanto-occipital joint.', [PAYMAN, SEVGI]),
+      src('Horizontal V3 segment of the vertebral artery in the groove on the posterior arch; venous plexus; lateral mass and atlanto-occipital joint.', [PAYMAN, SEVGI]),
       lab('The groove may be bridged; check CT.'),
     ],
     find: [VA],

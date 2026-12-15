@@ -3,7 +3,7 @@ import { SB_GROUP } from '../skullbase/groups';
 import { legendRows } from '../skullbase/scene';
 import { DISSECTION_APPROACH, DISSECTION_APPROACHES, DEFAULT_APPROACH, STATIONS, stepOf } from '../dissection';
 import { DISSECTION_REF } from '../dissection/references';
-import { dissectionScene, gspnMeatusAngle, gspnMeatusPoints, idsOnSide, nextStageStep, toRemoveOf, type DissectionPlan } from '../dissection/scene';
+import { dissectionScene, GSPN_IAC_SERIES, gspnMeatusAngle, gspnMeatusPoints, idsOnSide, nextStageStep, toRemoveOf, type DissectionPlan } from '../dissection/scene';
 import { encodeDissection, type DissectionState } from '../dissection/state';
 import type { Approach, FigRef, Sentence, Step, StepOption } from '../dissection/types';
 import { bindSwipe } from '../dissection/swipe';
@@ -97,6 +97,13 @@ export class DissectionAtlasPage {
         title: 'The step’s own view (0)',
         onclick: () => this.resetView(),
       }, h('span', { class: 'long' }, 'Step view'), h('span', { class: 'short', 'aria-hidden': 'true' }, 'Step')));
+    // the supine approaches' one view with the calvarium removed (the vault open, the brain hidden, the camera above, in
+    // one tap); on the stage at the table too. The prone approaches keep "Specimen" and "From inside".
+    const calvariumGroup = h('div', { class: 'tgroup dx-keep', role: 'group', 'aria-label': 'Calvarium', hidden: true }, h('button', {
+      type: 'button', class: 'tbtn', 'data-calvarium': '', 'aria-pressed': 'false',
+      title: 'Calvarium removed: the vault cut away, the brain hidden, looking down into the fossa on the side shown; tap again to return to the surgical view (S)',
+      onclick: () => this.update((s) => { s.calvarium = !s.calvarium; s.specimen = false; s.cam = { preset: null }; }, { camera: true }),
+    }, h('span', { class: 'long' }, 'Calvarium removed'), h('span', { class: 'short', 'aria-hidden': 'true' }, 'Calvarium')));
     const labelBtn = h('div', { class: 'tgroup' }, h('button', {
       type: 'button', class: 'tbtn', 'data-labels': '', 'aria-pressed': 'true', title: 'Name labels on or off (N)',
       onclick: () => this.update((s) => { s.labels = s.labels === 'off' ? 'all' : 'off'; }),
@@ -109,7 +116,7 @@ export class DissectionAtlasPage {
     }));
     const view = viewButtons(() => this.resetView());
     view.classList.add('dx-keep');
-    toolbar.append(tableGroup, sideGroup, display, labelBtn, view);
+    toolbar.append(tableGroup, sideGroup, calvariumGroup, display, labelBtn, view);
     this.gizmo.setAttribute('viewBox', '-40 -40 80 80');
     this.gizmo.setAttribute('class', 'gizmo');
     this.gizmo.setAttribute('aria-hidden', 'true');
@@ -163,18 +170,23 @@ export class DissectionAtlasPage {
     this.stage.querySelector('[data-specimen]')?.setAttribute('aria-pressed', String(s.specimen));
     const aimBtn = this.stage.querySelector<HTMLButtonElement>('[data-camera="inside"]')!;
     aimBtn.toggleAttribute('data-active', s.cam.preset === 'aim');
-    const above = DISSECTION_APPROACH.get(s.approach)?.station === 'supine' && !s.entry;
-    aimBtn.dataset.aim = above ? 'above' : 'inside';
-    aimBtn.title = above ? 'From above: the step seen from above through the open vault (turns the specimen display on)'
-      : 'From inside: the opening seen from within the open vault (turns the specimen display on)';
-    aimBtn.querySelector('.long')!.textContent = above ? 'From above' : 'From inside';
-    aimBtn.querySelector('.short')!.textContent = above ? 'Above' : 'Inside';
+    // (the supine approaches: one button, "Calvarium removed", in place of "Specimen" and "From above"; the prone ones
+    // keep "Specimen" and "From inside")
+    const supine = DISSECTION_APPROACH.get(s.approach)?.station === 'supine' && !s.entry;
+    this.stage.querySelector<HTMLElement>('[data-calvarium]')!.parentElement!.hidden = !supine;
+    this.stage.querySelector<HTMLElement>('[data-calvarium]')!.setAttribute('aria-pressed', String(s.calvarium));
+    this.stage.querySelector<HTMLElement>('[data-specimen]')!.hidden = supine;
+    aimBtn.hidden = supine;
+    aimBtn.dataset.aim = 'inside';
+    aimBtn.title = 'From inside: the opening seen from within the open vault (turns the specimen display on)';
+    aimBtn.querySelector('.long')!.textContent = 'From inside';
+    aimBtn.querySelector('.short')!.textContent = 'Inside';
     this.stage.querySelector('[data-labels]')?.setAttribute('aria-pressed', String(s.labels !== 'off'));
     this.syncTable(s.table);
     const tbtn = this.stage.querySelector<HTMLButtonElement>('[data-table]')!;
     tbtn.textContent = s.table ? 'Read through' : 'At the table';
     tbtn.title = s.table ? 'Read through: the full text with its sources, the legend and the site’s menus (T)' : 'At the table: one step at a time in large type, big Previous and Next, the screen kept on (T)';
-    const key = `${s.entry}|${s.approach}|${s.step}|${s.hemi}|${s.specimen}|${s.sel}|${s.table}`;
+    const key = `${s.entry}|${s.approach}|${s.step}|${s.hemi}|${s.specimen}|${s.calvarium}|${s.sel}|${s.table}`;
     if (key !== this.lastKey || !prev) {
       const stepChanged = !prev || prev.step !== s.step || prev.approach !== s.approach || prev.entry !== s.entry;
       this.lastKey = key;
@@ -305,9 +317,13 @@ export class DissectionAtlasPage {
     if (deg === null) return [];
     const p = gspnMeatusPoints(sd);
     const how = (id: string) => LM.get(id)?.boneFrom ?? '';
+    const r = GSPN_IAC_SERIES;
+    const where = deg < r.min ? 'below' : deg > r.max ? 'above' : 'inside';
     return [h('dt', {}, 'On this model'), h('dd', { class: 'dx-onmodel' },
-      h('p', {}, `The angle between the greater petrosal nerve and the internal acoustic meatus: ${deg}° on the ${SIDE_NAME[sd]} side of this model.`),
-      h('p', { class: 'aside' }, `How: the angle in space between the line from the geniculate ganglion to foramen lacerum (the nerve is drawn from the one towards the other) and the line from the fundus of the meatus to its opening, each between this model’s landmark points (the ganglion and the fundus ${how(p.ganglion)}, foramen lacerum and the opening ${how(p.lacerum)}). Computed on the model, not measured on a specimen.`))];
+      h('p', {}, `The angle between the greater petrosal nerve and the internal acoustic meatus: ${deg}° on the ${SIDE_NAME[sd]} side of this model, both lines seen from above.`),
+      h('p', {}, `For comparison, in ${r.sides} cadaver sides the same two lines, in the horizontal plane, make ${r.mean} ± ${r.sd}°, range ${r.min}° to ${r.max}° `, refsWithFigs([r.ref], [{ ref: r.ref, label: r.table }]),
+        where === 'inside' ? '. This model’s value lies inside that range.' : `. This model’s value lies ${where} that range.`),
+      h('p', { class: 'aside' }, `How: both lines are projected onto the horizontal plane of the model’s frame (the scan’s axial plane), and the angle between the two projected directions is taken: the line from the geniculate ganglion to foramen lacerum (the nerve is drawn from the one towards the other) and the line from the fundus of the meatus to its opening, each between this model’s landmark points (the ganglion and the fundus ${how(p.ganglion)}, foramen lacerum and the opening ${how(p.lacerum)}). Computed on the model, not measured on a specimen.`))];
   }
 
   /** Before the step that removes the next stage of bone: which step takes it, and that it is outlined. */
@@ -486,7 +502,13 @@ export class DissectionAtlasPage {
     if (k === '0') { this.resetView(); return true; }
     if (k === 'h' || k === 'H') { this.update((s) => { s.hemi = s.hemi === 'L' ? 'R' : 'L'; s.sel = null; s.cam = { preset: null }; }, { camera: true }); return true; }
     if (k === 'n' || k === 'N') { this.update((s) => { s.labels = s.labels === 'off' ? 'all' : 'off'; }); return true; }
-    if (k === 's' || k === 'S') { this.update((s) => { s.specimen = !s.specimen; }); return true; }
+    if (k === 's' || k === 'S') {
+      // (the supine approaches: the calvarium removed, with its camera; the prone ones: the specimen display)
+      const supine = !this.s.entry && DISSECTION_APPROACH.get(this.s.approach)?.station === 'supine';
+      if (supine) this.update((s) => { s.calvarium = !s.calvarium; s.specimen = false; s.cam = { preset: null }; }, { camera: true });
+      else this.update((s) => { s.specimen = !s.specimen; });
+      return true;
+    }
     if (k === 'Escape' && this.s.sel) { this.update((s) => { s.sel = null; }); return true; }
     return false;
   }

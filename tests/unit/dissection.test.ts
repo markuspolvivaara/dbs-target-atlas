@@ -92,9 +92,11 @@ describe('skull base dissection: the steps as data', () => {
     });
   });
 
-  it('the abbreviations the owner spells out are spelled out (OS, OC, V3; internal acoustic meatus)', () => {
+  it('the abbreviations the owner spells out are spelled out (OS, OC, V3; internal acoustic meatus); V3 only as "V3 segment of the vertebral artery"', () => {
     for (const s of ALL) for (const t of stepTexts(s)) {
-      expect(t, s.id).not.toMatch(/\b(OS|OC|V3|IAM|IAC)\b/);
+      expect(t, s.id).not.toMatch(/\b(OS|OC|IAM|IAC)\b/);
+      // (V3 only as the owner's phrase for the vertebral artery's segment over C1, never for the mandibular nerve)
+      expect(t, s.id).not.toMatch(/\bV3\b(?! segment of the vertebral artery)/);
       expect(t, s.id).not.toMatch(/internal auditory|acoustic canal/i);
     }
   });
@@ -216,6 +218,16 @@ describe('skull base dissection: the link', () => {
     expect(decodeDissection('#/atlas?a=retrosigmoid&st=3&sp=1').specimen).toBe(true);
     expect(decodeDissection('#/atlas?a=retrosigmoid&st=3').specimen).toBe(false);
   });
+  it('the calvarium removed (the supine approaches’ view) is cv=1, kept in the link with the step and the side', () => {
+    expect(decodeDissection('#/atlas?a=kawase&st=3&cv=1').calvarium).toBe(true);
+    expect(decodeDissection('#/atlas?a=kawase&st=3').calvarium).toBe(false);
+    for (const h of ['R', 'L']) {
+      const s = decodeDissection(`#/atlas?a=clinoidectomy&st=5&h=${h}&cv=1`);
+      expect(encodeDissection(s)).toMatch(/[?&]cv=1\b/);
+      expect(decodeDissection(encodeDissection(s))).toMatchObject({ approach: 'clinoidectomy', step: 5, hemi: h, calvarium: true });
+    }
+    expect(encodeDissection(decodeDissection('#/atlas?a=kawase&st=3'))).not.toMatch(/cv=/);
+  });
 });
 
 /** the dissection page's modules as its page loads them (the skull base model v3, as tours.test.ts loads it) */
@@ -235,7 +247,7 @@ describe('skull base dissection: the 3D view a step plans', async () => {
   const { scene, state, index } = await v3Modules();
   const plan = (hash: string) => {
     const s = state.decodeDissection(hash);
-    s.cutAbove = s.specimen ? scene.SPECIMEN_CUT_MM : null;
+    s.cutAbove = s.calvarium ? scene.CALVARIUM_CUT_MM : s.specimen ? scene.SPECIMEN_CUT_MM : null;
     return scene.dissectionPlan(s);
   };
   const REMOVED = 'sb_appr_retrosigmoid__removed';
@@ -293,7 +305,7 @@ describe('skull base dissection: the 3D view of the other three approaches (mile
   const { scene, state, index } = await v3Modules();
   const plan = (hash: string) => {
     const s = state.decodeDissection(hash);
-    s.cutAbove = s.specimen ? scene.SPECIMEN_CUT_MM : null;
+    s.cutAbove = s.calvarium ? scene.CALVARIUM_CUT_MM : s.specimen ? scene.SPECIMEN_CUT_MM : null;
     return scene.dissectionPlan(s);
   };
   const { DISSECTION_APPROACHES: APPROACHES } = await import('../../src/dissection');
@@ -309,6 +321,39 @@ describe('skull base dissection: the 3D view of the other three approaches (mile
       const up = p.aim!.position[2] - p.aim!.target[2];
       expect(up, `${a.id} ${st}${h}`).toBeGreaterThan(0);
     }
+  });
+
+  it('the calvarium removed: the vault cut above the floor, the brain hidden, the camera above looking down, front of the head up; the step’s drawing kept', () => {
+    const BRAIN = ['brain', 'hindbrain', 'ventricle'];
+    const lms = (ids: string[]) => ids.map((id) => index.LM.get(id)!.ras[2]);
+    // the cut stands above every landmark of the floor it has to leave, on both sides
+    const floor = ['anterior_clinoid_process', 'posterior_clinoid_process', 'lesser_wing', 'optic_canal', 'superior_orbital_fissure', 'foramen_rotundum', 'foramen_ovale', 'foramen_spinosum', 'arcuate_eminence', 'apex_of_petrous_part']
+      .flatMap((n) => ['r', 'l'].map((x) => `lm_${n}_${x}`));
+    expect(Math.min(...lms(floor))).toBeLessThan(scene.CALVARIUM_CUT_MM);
+    expect(Math.max(...lms(floor))).toBeLessThan(scene.CALVARIUM_CUT_MM - 5);
+    expect(scene.CALVARIUM_CUT_MM).toBeLessThanOrEqual(40);
+    for (const a of ['clinoidectomy', 'kawase']) for (const h of ['R', 'L']) for (const n of [1, 2, 3, 4, 5, 6]) {
+      const id = `${a} ${n}${h}`;
+      const plain = plan(`#/atlas?a=${a}&st=${n}&h=${h}`);
+      const cv = plan(`#/atlas?a=${a}&st=${n}&h=${h}&cv=1`);
+      for (const st of index.SB_MANIFEST.structures) if (BRAIN.includes(index.kindOf(st))) expect(cv.looks.get(st.id) ?? 'hidden', `${id} ${st.id}`).toBe('hidden');
+      // (the brain is there in the surgical view)
+      expect([...plain.looks].some(([sid, l]) => BRAIN.includes(index.kindOf(index.SB.get(sid)!)) && l !== 'hidden'), id).toBe(true);
+      // the camera: above the target, behind it (the front of the head up on the screen), the step's own camera without cv
+      expect(cv.camera, id).toBe('aim');
+      expect(plain.camera, id).not.toBe('aim');
+      expect(cv.aim!.position[2] - cv.aim!.target[2], id).toBeGreaterThan(100);
+      expect(cv.aim!.position[1], id).toBeLessThan(cv.aim!.target[1]);
+      expect(Math.abs(cv.aim!.position[0] - cv.aim!.target[0]), id).toBeLessThan(15);
+      // the step's own drawing is kept: the highlights, the warning style, the outline, the markers
+      expect([...cv.looks].filter(([sid, l]) => l === 'primary' && !BRAIN.includes(index.kindOf(index.SB.get(sid)!))).map(([sid]) => sid).sort(), id)
+        .toEqual([...plain.looks].filter(([sid, l]) => l === 'primary' && !BRAIN.includes(index.kindOf(index.SB.get(sid)!))).map(([sid]) => sid).sort());
+      expect(cv.warn, id).toEqual(plain.warn);
+      expect(cv.toRemove, id).toEqual(plain.toRemove);
+      expect(cv.markers, id).toEqual(plain.markers);
+    }
+    // the plan's key differs, so a toggle redraws
+    expect(scene.dissectionScene.planKey(state.decodeDissection('#/atlas?a=kawase&st=3&cv=1'))).not.toBe(scene.dissectionScene.planKey(state.decodeDissection('#/atlas?a=kawase&st=3')));
   });
 
   it('the clinoidectomy: the pterional craniotomy from step 1, the clinoid outlined until step 5 takes it; the left whole', () => {
@@ -358,7 +403,7 @@ describe('skull base dissection: the 3D view of the other three approaches (mile
     expect(plan('#/atlas?a=farlateral&st=2&h=R').warn).toEqual(['sb_vertebral_artery']);
   });
 
-  it('the angle between the greater petrosal nerve and the internal acoustic meatus is computed from the model’s four points, on each side', () => {
+  it('the angle between the greater petrosal nerve and the internal acoustic meatus is computed from the model’s four points seen from above, on each side', () => {
     for (const sd of ['R', 'L'] as const) {
       const p = scene.gspnMeatusPoints(sd);
       for (const id of Object.values(p)) expect(index.LM.has(id), id).toBe(true);
@@ -366,12 +411,15 @@ describe('skull base dissection: the 3D view of the other three approaches (mile
       expect(Number.isInteger(deg)).toBe(true);
       expect(deg).toBeGreaterThan(0);
       expect(deg).toBeLessThan(180);
-      // the same angle worked by hand from the points' coordinates
+      // the same angle worked by hand from the points' coordinates, both lines projected onto the horizontal plane
+      // (x and y only: the model's frame has z up)
       const at = (id: string) => index.LM.get(id)!.ras;
-      const u = [0, 1, 2].map((i) => at(p.lacerum)[i] - at(p.ganglion)[i]), v = [0, 1, 2].map((i) => at(p.opening)[i] - at(p.fundus)[i]);
+      const u = [0, 1].map((i) => at(p.lacerum)[i] - at(p.ganglion)[i]), v = [0, 1].map((i) => at(p.opening)[i] - at(p.fundus)[i]);
       const c = u.reduce((t, x, i) => t + x * v[i], 0) / (Math.hypot(...u) * Math.hypot(...v));
       expect(deg).toBe(Math.round(Math.acos(c) * 180 / Math.PI));
     }
+    // the cadaver series it is set against (Nguyen HD 2026, Table 4, GSPN–IAC: 61.37 ± 10.75°, 42.44° to 95.18°)
+    expect(scene.GSPN_IAC_SERIES).toMatchObject({ ref: 'nguyenhd2026', mean: 61.37, sd: 10.75, min: 42.44, max: 95.18 });
   });
 });
 

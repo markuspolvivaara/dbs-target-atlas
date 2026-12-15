@@ -20,7 +20,9 @@ import { BONE_STAGES, type Approach, type BoneStage, type Step } from './types';
  *   that piece is outlined in the "to be removed" colour (ScenePlan.toRemove); on the left, where no craniotomy is cut,
  *   the skull is whole at every step;
  * - the specimen display: the brain, brainstem and cerebellum hidden, the vault opened with the skull base module's
- *   horizontal cut (FLOOR_CUT_MM, its "cut away above the cranial floor").
+ *   horizontal cut (FLOOR_CUT_MM, its "cut away above the cranial floor");
+ * - the calvarium removed (the supine approaches): the same, with the camera above, looking down into the fossa of the
+ *   side shown (aboveAim) as the view's own camera.
  */
 
 export interface DissectionPlan extends SkullPlan { step: number }
@@ -28,6 +30,17 @@ export interface DissectionPlan extends SkullPlan { step: number }
 /** the vault's cut in the specimen display: the skull base module's own cut-away above the cranial floor (mm above the
  * hypophysial fossa) */
 export const SPECIMEN_CUT_MM = FLOOR_CUT_MM;
+
+/** The vault's cut with the calvarium removed (the supine approaches): 32 mm in the model's frame, whose zero is the
+ * hypophysial fossa (landmark z 0.4 mm). It has to leave the whole floor of the anterior and middle fossae, the clinoids
+ * and the petrous ridge. Measured on this model's meshes (the right side's upward-facing surfaces, normal z above 0.6,
+ * below 60 mm; the dissection module's M3 work of 15 December 2026): the frontal bone's orbital roof rises to 29.6 mm
+ * (at y 20 to 30 mm), the sphenoid's greater wing to 25.1 mm and the sphenoid's body to 17.4 mm; the temporal bone's
+ * middle fossa floor and petrous ridge stay below 0 mm. Landmarks (sbv3-landmarks.json): anterior clinoid 8.6 mm,
+ * lesser wing 17.0 mm, arcuate eminence -7.1 mm, apex of the petrous part -2.3 mm. The skull base module's own floor cut
+ * (22 mm, FLOOR_CUT_MM) would slice off the orbital roof's crest; this one stands 2.4 mm above it. Everything higher is
+ * vault (the frontal bone's inner wall, the squama, the parietal bone). */
+export const CALVARIUM_CUT_MM = 32;
 
 /** what the specimen display hides: a lab's specimen has no brain */
 const BRAIN_KINDS = new Set(['brain', 'hindbrain', 'ventricle']);
@@ -46,11 +59,12 @@ export function idsOnSide(ids: readonly string[], sd: 'L' | 'R', a: Approach): s
   });
 }
 
-/** The camera "from above": the vault open, looking down on the step's landmarks from above, a little behind and to
- * the side shown (the supine lab's second view). On the side shown; RAS mm. */
+/** The camera with the calvarium removed: looking down into the fossa of the side shown from above, a little behind, so
+ * that the front of the head is up on the screen and the floor reads as in the skull base module's cranial floor view
+ * (a sideways offset would turn the picture). On the side shown; RAS mm. */
 export function aboveAim(focus: V3, sd: 'L' | 'R'): { position: V3; target: V3 } {
-  const dir = [0.2 * (sd === 'L' ? -1 : 1), -0.3, 1];
-  const n = Math.hypot(...dir), dist = 160;
+  const dir = [0.04 * (sd === 'L' ? -1 : 1), -0.3, 1];
+  const n = Math.hypot(...dir), dist = 140;
   return { target: focus, position: focus.map((v, i) => Math.round((v + (dir[i] / n) * dist) * 10) / 10) as V3 };
 }
 
@@ -138,7 +152,7 @@ export function dissectionPlan(s: DissectionState): DissectionPlan {
     looks.set(id, findSet.has(id) ? 'primary' : 'context');
   }
   for (const id of find) if (SB.has(id) && SB.get(id)!.type !== 'bone' && !pieces.includes(id)) looks.set(id, 'primary');
-  if (s.specimen) for (const [id] of looks) if (BRAIN_KINDS.has(kindOf(SB.get(id)!))) looks.set(id, 'hidden');
+  if (s.specimen || s.calvarium) for (const [id] of looks) if (BRAIN_KINDS.has(kindOf(SB.get(id)!))) looks.set(id, 'hidden');
   const meshes = find.filter((id) => SB.has(id) && looks.get(id) !== 'hidden');
   const lms = find.filter((id) => LM.has(id));
   if (s.sel && LM.has(s.sel) && !lms.includes(s.sel)) lms.push(s.sel);
@@ -151,7 +165,8 @@ export function dissectionPlan(s: DissectionState): DissectionPlan {
     title: s.entry ? 'Skull base dissection: the approaches' : step ? `${a.name}, step ${step.n}: ${step.title}` : `${a.name}: overview`,
     looks,
     markers: lms.map((id) => ({ targetId: id, primary: true })),
-    camera: step?.camera ?? a.steps[0].camera,
+    // (with the calvarium removed the view's own camera is the one above the open vault)
+    camera: s.calvarium && !s.entry ? 'aim' : step?.camera ?? a.steps[0].camera,
     focusIds,
     minRadius: step?.radius ?? (!step || step.bone === 'before' ? 80 : 45),
     // (outlined and seen through bone; a selection takes their place while it is shown)
@@ -168,7 +183,7 @@ export function dissectionPlan(s: DissectionState): DissectionPlan {
 export const dissectionScene: SceneSource<DissectionState, DissectionPlan> = {
   catalog: skullScene.catalog,
   plan: dissectionPlan,
-  planKey: (s) => `${s.entry ? 'entry' : s.approach}|${s.step}|${side(s)}|${s.specimen ? 'specimen' : 'brain'}|${s.sel}`,
+  planKey: (s) => `${s.entry ? 'entry' : s.approach}|${s.step}|${side(s)}|${s.calvarium ? 'calvarium' : s.specimen ? 'specimen' : 'brain'}|${s.sel}`,
 };
 
 /** The four landmark points of the angle between the greater petrosal nerve and the internal acoustic meatus, on one
@@ -180,17 +195,23 @@ export function gspnMeatusPoints(sd: 'L' | 'R'): { ganglion: string; lacerum: st
 }
 
 /**
- * The angle between the greater petrosal nerve and the internal acoustic meatus on this model, in whole degrees: the
- * angle in space between the line from the geniculate ganglion to foramen lacerum and the line from the meatus's fundus
- * to its opening, each between the model's landmark points (gspnMeatusPoints). Null where a point is missing.
+ * The angle between the greater petrosal nerve and the internal acoustic meatus on this model, in whole degrees, seen
+ * from above: both lines projected onto the horizontal plane of the model's frame (the axial plane, constant z), the
+ * nerve's from the geniculate ganglion to foramen lacerum and the meatus's from its fundus to its opening, each between
+ * the model's landmark points (gspnMeatusPoints); the angle between the two projected directions. (Nguyen HD 2026
+ * measured its angles in the horizontal plane too, parallel to the middle fossa floor.) Null where a point is missing.
  */
 export function gspnMeatusAngle(sd: 'L' | 'R'): number | null {
   const p = gspnMeatusPoints(sd);
   const at = (id: string) => LM.get(id)?.ras;
   const [g, l, f, o] = [at(p.ganglion), at(p.lacerum), at(p.fundus), at(p.opening)];
   if (!g || !l || !f || !o) return null;
-  const u = [0, 1, 2].map((i) => l[i] - g[i]), v = [0, 1, 2].map((i) => o[i] - f[i]);
-  const dot = u.reduce((t, x, i) => t + x * v[i], 0);
+  const u = [0, 1].map((i) => l[i] - g[i]), v = [0, 1].map((i) => o[i] - f[i]);
+  const dot = u[0] * v[0] + u[1] * v[1];
   const c = dot / (Math.hypot(...u) * Math.hypot(...v));
   return Math.round((Math.acos(Math.max(-1, Math.min(1, c))) * 180) / Math.PI);
 }
+
+/** The cadaver series the angle is set against: Nguyen HD 2026, Table 4, "GSPN–IAC angle": 42 sides, in the horizontal
+ * plane; mean ± SD, range (src: .claude/dissection-module/refs/texts/nguyen2026.txt, line 69). */
+export const GSPN_IAC_SERIES = { ref: 'nguyenhd2026', table: 'Table 4', mean: 61.37, sd: 10.75, min: 42.44, max: 95.18, sides: 42 } as const;
