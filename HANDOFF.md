@@ -3,6 +3,16 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Skull base dissection, milestone 3: all four approaches, right side (desktop, 2026-12-15)
+- **Branch:** `feat/dissection-m3`, rebased on `origin/main` after PR 91 merged (same tree as feat/dissection-m2). Two local commits; not pushed, no pull request.
+- **What:** the extradural anterior clinoidectomy (`src/dissection/steps/clinoidectomy.ts`, 6 steps), the Kawase anterior petrosectomy (`kawase.ts`, 6) and the far lateral approach (`farlateral.ts`, 7) beside the retrosigmoid: 25 steps in the prompt's order, links `dissection/#/atlas?a=clinoidectomy|kawase|retrosigmoid|farlateral&st=n&h=R|L`. `dissection/` with no approach is an entry page listing them by station.
+- **Owner's decisions applied:** no `question` field anywhere; no retrosigmoid endpoint; partly supported, contradicted, "needs a source" and lab sentences are the lab's own text (no reference); what papers do differently is under "Optional" with its paper.
+- **3D:** bone stages on the shipped pieces only (`BoneStage` before / removed / clinoid; clinoid piece removed at clinoidectomy step 5, Kawase's single piece at step 5, far lateral piece at step 3); "From above" (supine) / "From inside" (prone); the "to be removed" outline is now depth-tested 15 mm nearer the camera (`outlineMaterial(..., nearerMm)`) so it no longer shows through the skull.
+- **On this model:** Kawase steps 3-4 show the angle between the greater petrosal nerve and the internal acoustic meatus computed from four landmarks (34° right, 37° left), rule on the card; owner to judge (far from 60°).
+- **Open for the owner:** "V3 segment of the vertebral artery" is written "horizontal segment" because the wording test forbids "V3"; the far lateral piece includes the posterior third of the condyle. All in `.claude/dissection-module/M3-REPORT.txt`.
+- **Runs (this desktop):** tsc clean; lint 0 errors (872 warnings); vitest 743 passed, 4 skipped (747, 47 files); check:palette ok; build; Playwright (CI=1, 2 workers) 286 passed, 1 skipped, 0 failed (287).
+- **MacBook:** no new picture baselines; none should change (the outline change acts only on the dissection page).
+
 ## Skull base dissection, milestone 2: at the table, history, outline, print (desktop, 2026-12-15)
 - **Branch:** `feat/dissection-m2`, rebased on `origin/main` after PR 90 merged (15 Dec); only milestone 2's commits remain.
 - **Owner's changes, 15 Dec:** the "Lab rule" mark is gone from every display (read-through, table, print, Sources page); the lab's own sentences are the step's default text with no mark (`kind` stays in the data and tests). What a paper does beyond the lab's default (`options`) shows under "Optional" with its reference: read-through, table display (large type after Limits, short reference label), print. Offline is deferred by the owner (measured only: retrosigmoid 58 files 9.24 MB; all four approaches about 95 files 15.1 MB).
