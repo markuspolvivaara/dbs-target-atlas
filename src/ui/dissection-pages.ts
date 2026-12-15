@@ -27,7 +27,7 @@ export function dissectionSourcesPage() {
     h('h1', {}, 'Sources'),
     h('section', { class: 'card' },
       h('h2', {}, 'References'),
-      h('p', {}, 'The steps’ statements that rest on a paper cite it; a statement marked “Lab rule” is the lab programme’s own instruction and cites none.'),
+      h('p', {}, 'The steps’ statements that rest on a paper cite it.'),
       h('ul', { class: 'refs' }, ...citedRefIds().map((id) => {
         const r = DISSECTION_REF.get(id)!;
         return h('li', {}, r.citation, ' ', link(r.url, 'DOI'),

@@ -214,16 +214,15 @@ export class DissectionAtlasPage {
     }, text);
   }
 
-  /** A sentence with its sources and figures, or marked as the lab's own rule. */
-  private sentence(x: Sentence | StepOption, lab = false): HTMLElement {
+  /** A sentence with its sources and figures (the lab's own sentences have none and carry no mark). */
+  private sentence(x: Sentence | StepOption): HTMLElement {
     const li = h('li', {}, x.text, ' ');
-    if (lab) li.append(h('span', { class: 'dx-lab' }, 'Lab rule'));
-    else li.append(refsWithFigs(x.refIds, x.fig ?? []));
+    li.append(refsWithFigs(x.refIds, x.fig ?? []));
     return li;
   }
 
   private sentences(list: Sentence[]): HTMLElement {
-    return h('ul', { class: 'evidence dx-list' }, ...list.map((x) => this.sentence(x, x.kind === 'lab')));
+    return h('ul', { class: 'evidence dx-list' }, ...list.map((x) => this.sentence(x)));
   }
 
   private stepCard(a: Approach, step: Step, inTable = false): HTMLElement {
@@ -239,7 +238,7 @@ export class DissectionAtlasPage {
         h('p', {}, h('span', { class: 'dx-risk-swatch', 'aria-hidden': 'true' }), `${step.atRisk.map(nameOf).join(', ')}: drawn in the warning colour, also where bone covers them.`))] : null,
       ...this.toRemoveLine(a, step),
       step.ifMissing.length ? [h('dt', {}, 'If it is missing'), h('dd', {}, this.sentences(step.ifMissing))] : null,
-      step.options.length ? [h('dt', {}, 'Optional, beyond the lab’s limit'), h('dd', {}, h('ul', { class: 'evidence dx-list' }, ...step.options.map((o) => this.sentence(o))))] : null,
+      step.options.length ? [h('dt', {}, 'Optional'), h('dd', {}, h('ul', { class: 'evidence dx-list' }, ...step.options.map((o) => this.sentence(o))))] : null,
       step.endpoint?.length ? [h('dt', {}, 'Endpoint'), h('dd', {}, this.sentences(step.endpoint))] : null,
       step.question ? [h('dt', {}, 'Question'), h('dd', {}, h('p', {}, step.question))] : null,
       step.specimenNote || s.specimen ? [h('dt', {}, 'Specimen'), h('dd', {}, this.sentences([step.specimenNote ?? SPECIMEN_NOTE]))] : null,
@@ -306,14 +305,14 @@ export class DissectionAtlasPage {
 
   /**
    * The approach on one printed page, from the same data: its steps with what to do, the landmarks, the limits and the
-   * endpoint, each sentence with its sources as short labels (or marked as the lab's rule). Shown only in print (the
+   * endpoint, each sentence with its sources as short labels (the lab's own sentences carry none), and the optional steps. Shown only in print (the
    * print styles hide the 3D view and the rest of the page).
    */
   private printSummary(a: Approach): HTMLElement[] {
     const sd = this.s.hemi === 'L' ? 'L' : 'R';
-    const short = (x: Sentence): string => x.kind === 'lab' ? 'Lab rule' : x.refIds.map((id) => DISSECTION_REF.get(id)?.shortLabel ?? id).join('; ');
-    const lines = (label: string, list: Sentence[]) => list.length ? h('p', { class: 'dx-pr-line' }, h('strong', {}, `${label}: `),
-      ...list.flatMap((x, i) => [i ? ' ' : '', x.text, ' ', h('span', { class: 'dx-pr-src' }, `(${short(x)})`)])) : null;
+    const short = (x: Sentence | StepOption): string => x.refIds.map((id) => DISSECTION_REF.get(id)?.shortLabel ?? id).join('; ');
+    const lines = (label: string, list: (Sentence | StepOption)[]) => list.length ? h('p', { class: 'dx-pr-line' }, h('strong', {}, `${label}: `),
+      ...list.flatMap((x, i) => [i ? ' ' : '', x.text, ...(x.refIds.length ? [' ', h('span', { class: 'dx-pr-src' }, `(${short(x)})`)] : [])])) : null;
     const refs = [...new Set(a.steps.flatMap((st) => [...st.do, ...st.limits, ...(st.endpoint ?? [])].flatMap((x) => x.refIds)))];
     return [
       h('h1', {}, `${a.name} · ${STATION[a.station]} · ${SIDE_NAME[sd]} side`),
@@ -323,6 +322,7 @@ export class DissectionAtlasPage {
         lines('Do', st.do),
         h('p', { class: 'dx-pr-line' }, h('strong', {}, 'Find: '), st.find.map((f) => f.label).join(' · ')),
         lines('Limits', st.limits),
+        lines('Optional', st.options),
         lines('Endpoint', st.endpoint ?? [])))),
       ...(refs.length ? [h('p', { class: 'dx-pr-refs' }, h('strong', {}, 'Sources: '), refs.map((id) => DISSECTION_REF.get(id)?.citation ?? id).join(' · '))] : [])];
   }
@@ -487,6 +487,9 @@ export class DissectionAtlasPage {
     const sd = s.hemi === 'L' ? 'L' : 'R';
     const m = a.steps.length;
     const big = (title: string, list: Sentence[]) => list.length ? [h('h3', {}, title), h('ul', { class: 'dx-tbl-list' }, ...list.map((x) => h('li', {}, x.text)))] : [];
+    // an option shows its paper as a short label (the table's text has no other marks)
+    const optional = (list: StepOption[]) => list.length ? [h('h3', {}, 'Optional'), h('ul', { class: 'dx-tbl-list' }, ...list.map((o) => h('li', {}, o.text, ' ',
+      h('span', { class: 'dx-tbl-src' }, `(${o.refIds.map((id) => DISSECTION_REF.get(id)?.shortLabel ?? id).join('; ')})`))))] : [];
     clear(this.tblText);
     this.tblText.append(
       h('p', { class: 'eyebrow' }, step ? `${a.name} · Step ${step.n} of ${m} · ${SIDE_NAME[sd]} side` : `${a.name} · ${m} steps · ${SIDE_NAME[sd]} side`),
@@ -496,6 +499,7 @@ export class DissectionAtlasPage {
       ...(step ? [
         ...big('Do', step.do),
         ...big('Limits', step.limits),
+        ...optional(step.options),
         ...[this.toRemoveNote(a, step)].filter((x): x is HTMLElement => !!x),
         ...(step.n === m ? big('Endpoint', step.endpoint ?? []) : []),
         h('details', { class: 'dx-tbl-more' }, h('summary', {}, 'The full step: landmarks, sources, what is not shown'), this.stepCard(a, step, true)),

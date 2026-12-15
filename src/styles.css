@@ -513,7 +513,6 @@ legend { font-weight: 700; padding: 0 4px; }
 .dx-step { border-left-color: var(--link); }
 .dx-step h2 { margin-top: 2px; }
 .dx-list { margin: 2px 0 0; }
-.dx-lab { display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; padding: 0 6px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
 .dx-find { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .dx-find .chip { min-height: 36px; padding: 5px 11px; font-size: 14px; }
 .dx-remove-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 3px solid var(--c-sbToRemove); box-sizing: border-box; }
@@ -545,6 +544,7 @@ body[data-dxtable] .dissection .dx-tbl-text {
 .dx-tbl-title { margin: 0 0 6px; font-size: clamp(1.5rem, 4.2vw, 2.1rem); line-height: 1.2; }
 .dx-tbl-text h3 { margin: 12px 0 2px; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .dx-tbl-list { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.dx-tbl-src { font-size: 0.8em; color: var(--muted); white-space: nowrap; }
 .dx-tbl-overview .linklike { font-size: inherit; min-height: 44px; }
 .dx-tbl-more { margin-top: 16px; font-size: 1rem; }
 .dx-tbl-text .dx-remove { margin: 12px 0 0; font-size: 1rem; color: var(--muted); }
