@@ -42,11 +42,11 @@ const PRESETS: [CameraPreset, string, string, string][] = [
   ...(SB_MODEL === 'v3' ? [['anterolateral', 'Surgical (anterolateral)', '6', 'Surg'] as [CameraPreset, string, string, string]] : []),
 ];
 const LAYERS: [LayerKey, string][] = [['nuclei', 'Bones'], ['tracts', 'Vessels and nerves'], ['cortex', 'Soft tissue'], ['targets', 'Landmarks']];
-const KIND_LABEL = { bone: 'Bone', soft: 'Soft tissue', artery: 'Artery', vein: 'Vein or dural sinus', nerve: 'Nerve', labyrinth: 'Inner ear', ossicle: 'Ossicle', membrane: 'Membrane', ...(SB_MODEL === 'zanatomy'
+export const KIND_LABEL = { bone: 'Bone', soft: 'Soft tissue', artery: 'Artery', vein: 'Vein or dural sinus', nerve: 'Nerve', labyrinth: 'Inner ear', ossicle: 'Ossicle', membrane: 'Membrane', ...(SB_MODEL === 'zanatomy'
     // (v1's brain, hindbrain and ventricle are Z-Anatomy's own, in its own skull: nothing fitted)
     ? { brain: 'Brain', hindbrain: 'Cerebellum and brainstem', ventricle: 'Ventricle' }
     : { brain: 'Brain (fitted template)', hindbrain: 'Cerebellum and brainstem (fitted model)', ventricle: 'Ventricle (fitted model)' }), removed: 'Bone removed', triangle: 'Surgical triangle', tumour: 'Tumour (drawn by rule)', guide: 'Guide line', cistern: 'Cistern (from this CT)' } as const;
-const KIND_PLURAL: Record<string, string> = { 'Cistern (from this CT)': 'Cisterns (from this CT)', 'Tumour (drawn by rule)': 'Tumour (drawn by rule)', 'Guide line': 'Guide lines', 'Surgical triangle': 'Surgical triangles', 'Soft tissue': 'Soft tissue', Artery: 'Arteries', 'Vein or dural sinus': 'Veins and dural sinuses', Nerve: 'Nerves', Ossicle: 'Ossicles', Membrane: 'Membranes' };
+export const KIND_PLURAL: Record<string, string> = { 'Cistern (from this CT)': 'Cisterns (from this CT)', 'Tumour (drawn by rule)': 'Tumour (drawn by rule)', 'Guide line': 'Guide lines', 'Surgical triangle': 'Surgical triangles', 'Soft tissue': 'Soft tissue', Artery: 'Arteries', 'Vein or dural sinus': 'Veins and dural sinuses', Nerve: 'Nerves', Ossicle: 'Ossicles', Membrane: 'Membranes' };
 const GROUP_ROWS: [SbGroup['kind'], string][] = SB_MODEL === 'v3'
   ? [['overview', 'Overview'], ['region', 'Each side'], ['system', 'Systems'], ['approach', 'Surgical views'], ['tumour', 'Tumours'], ['herniation', 'Herniation']]
   : SB_MODEL === 'zanatomy'
@@ -247,6 +247,12 @@ export function atOpeningNote(o: NonNullable<ManifestStructure['atOpening']>): s
     + (thin ? 'Bone shown below 400 HU is what this model’s rules add: thin bone next to solid bone (down to 170 HU, which takes in some of the contrast in the veins beside it) and the walls of the sinuses. ' : '')
     + 'Z-Anatomy’s curve, fitted onto this skull, does not follow the CT’s own canals. The default model routes this nerve through them on the same CT'
     + (apart ? `; where this course is in bone or air, that route lies a median ${apart} from it.` : '.');
+}
+
+/** How a surgical view's craniotomy is drawn and how much bone it removes, as the pipeline measured it on the model (its
+ * "How the craniotomy is drawn" fold; the skull base dissection's steps show the same text) */
+export function craniotomyHow(geom: NonNullable<ReturnType<typeof geomOf>>): string {
+  return `${geom.how} Bone removed: ${geom.removedMl} ml (right side), drawn see-through.`;
 }
 
 export class SkullbaseAtlasPage {
@@ -986,7 +992,7 @@ export class SkullbaseAtlasPage {
       ...(tour && this.s.tour !== tour.id ? [h('p', {}, h('button', { type: 'button', class: 'btn tour-start', onclick: () => { this.tourFocus = 'next'; this.goStep(tour, 1); } }, `Take the tour: ${tour.title}`))] : []),
       h('dl', {},
         ...ap.sections.map((x) => [h('dt', {}, x.title), h('dd', {}, this.claims(x.claims), measured(x.measured))]),
-        ...tech('how-drawn', ap.geom && ap.geom !== ap.id ? `How the craniotomy is drawn (the ${APPROACH.get(ap.geom)?.name.toLowerCase() ?? ap.geom}’s)` : 'How the craniotomy is drawn', h('dd', {}, geom.how, ` Bone removed: ${geom.removedMl} ml (right side), drawn see-through.`)),
+        ...tech('how-drawn', ap.geom && ap.geom !== ap.id ? `How the craniotomy is drawn (the ${APPROACH.get(ap.geom)?.name.toLowerCase() ?? ap.geom}’s)` : 'How the craniotomy is drawn', h('dd', {}, craniotomyHow(geom))),
         v1 ? tech('how-fitted', ap.brain === 'hindbrain' ? 'The cerebellum and brainstem' : 'The brain', h('dd', {}, ap.brain === 'hindbrain'
           ? `Z-Anatomy’s own (BodyParts3D), nothing fitted: where they reached into or through this model’s bone (out of its cranial cavity) or into the arteries it draws (${V1_FIT.pfossa.clear.inBoneBefore} and ${V1_FIT.pfossa.clear.inVesselBefore} of their points), pushed clear (${V1_FIT.pfossa.clear.inBoneAfter} and ${V1_FIT.pfossa.clear.inVesselAfter} left, at most ${fmtMm(V1_FIT.pfossa.clear.maxMovedMm)} mm moved). Its folia and lobules are the model’s.`
           : `Z-Anatomy’s own cortex (BodyParts3D), nothing fitted: its gyrus and sulcus patches (which overlap and cut through one another) remade as closed surfaces, the temporal lobe apart from the rest, each part keeping its lobe; the opercula are found along its middle cerebral artery’s course in the fissure, and with no insular cortex in the model, the opened fissure’s floor is its white matter; where it reached into this model’s bone (${V1_FIT.brain.clear.R.inBoneWayBefore} points on the right), pushed 1 mm inside the cranial cavity by a smooth field in small steps (${V1_FIT.brain.clear.R.inBoneWayAfter} left, at most ${fmtMm(V1_FIT.brain.clear.R.maxMovedMm)} mm moved). The cavity is this model’s skull, rasterised (${Math.round(V1_FIT.brain.cavityMl)} ml).`)) : null,

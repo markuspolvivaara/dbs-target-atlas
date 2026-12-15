@@ -7,6 +7,7 @@ import { decodeSpine, encodeSpine } from '../../src/spine/state';
 import { decodeTracts, encodeTracts } from '../../src/tracts/state';
 import { decodeVa, encodeVa } from '../../src/vascular/state';
 import { decodeVe, encodeVe } from '../../src/ventricles/state';
+import { decodeDissection, encodeDissection } from '../../src/dissection/state';
 import { okCamera } from '../../src/viewer/scene';
 
 /**
@@ -22,6 +23,7 @@ const SECTIONS: [string, (h: string) => { cam: unknown; opacity?: Record<string,
   ['vascular', decodeVa],
   ['skull base', decodeSkull],
   ['spine', decodeSpine],
+  ['skull base dissection', decodeDissection],
 ];
 
 describe('links that name no real view', () => {
@@ -65,6 +67,7 @@ describe('a measured distance in a link (the audit\'s UI-13)', () => {
     ['vascular', (h) => encodeVa(decodeVa(h))],
     ['skull base', (h) => encodeSkull(decodeSkull(h))],
     ['spine', (h) => encodeSpine(decodeSpine(h))],
+    ['skull base dissection', (h) => encodeDissection(decodeDissection(h))],
   ];
   const m = (hash: string) => new URLSearchParams(hash.split('?')[1] ?? '').get('m');
   it.each(ROUND)('%s: its two points survive the link, to a hundredth of a millimetre', (_name, round) => {

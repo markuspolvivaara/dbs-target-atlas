@@ -9,7 +9,9 @@ export const BRAND = {
 } as const;
 
 export interface Section {
-  id: 'dbs' | 'tracts' | 'skullbase' | 'cortex' | 'spine' | 'skullbase-v1' | 'skullbase-ct' | 'brainstem' | 'ventricles' | 'vascular';
+  id: 'dbs' | 'tracts' | 'skullbase' | 'cortex' | 'spine' | 'skullbase-v1' | 'skullbase-ct' | 'brainstem' | 'ventricles' | 'vascular'
+    // (the skull base dissection: its own page, not yet in SECTIONS, src/dissection-main.ts)
+    | 'dissection';
   name: string;
   /** path from the site root */
   path: string;

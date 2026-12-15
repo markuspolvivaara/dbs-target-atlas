@@ -198,6 +198,9 @@ for (const [view, list] of [['skull base v3: ear', ['sbBone', 'sbArtery', 'sbNer
   // the bone see-through, and McRae's line (purple, sbMembrane: at least ΔE00 14 from every colour here in both themes and
   // the three deficiencies; sbGuide is too close to sbCsf for a protanope in the dark theme, sbMedialWall to sbBrainstem)
   ['skull base v3: tonsillar herniation', ['sbBone', 'sbArtery', 'sbNerve', 'sbBrain', 'sbTonsil', 'sbBrainstem', 'sbCsf', 'sbMembrane']],
+  // the skull base dissection's steps (retrosigmoid): the retrosigmoid view's bone, vessels, nerves and posterior fossa
+  // contents, with the warning style of the structures at risk (an outline and x-ray in sbAtRisk, Viewer ScenePlan.warn)
+  ['skull base dissection: retrosigmoid', ['sbBone', 'sbArtery', 'sbVein', 'sbNerve', 'sbBrain', 'sbBrainstem', 'sbTonsil', 'sbCsf', 'sbAtRisk']],
   ['vascular: lesions', ['sbBone', 'sbArtery', 'sbVein', 'sbBrain', 'sbInsula', 'sbMedialWall', 'vaAneurysm', 'vaNidus', 'vaDevice']],
   ['cortex: functions', ['ctx', 'ctxA1', 'ctxACC', 'ctxBroca', 'ctxM1', 'ctxPM', 'ctxPMv', 'ctxPreSMA', 'ctxS1', 'ctxSMA', 'ctxV1', 'ctxVMPFC', 'ctxWernicke']]] as const) {
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
