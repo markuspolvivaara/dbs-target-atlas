@@ -1,19 +1,24 @@
+import { CLINOIDECTOMY } from './steps/clinoidectomy';
+import { FAR_LATERAL } from './steps/farlateral';
+import { KAWASE } from './steps/kawase';
 import { RETROSIGMOID } from './steps/retrosigmoid';
 import type { Approach, Step } from './types';
 
-/** The approaches built so far (milestone 1: the retrosigmoid approach). The prompt's order and stations come with the
- * other three in a later milestone. */
-export const DISSECTION_APPROACHES: Approach[] = [RETROSIGMOID];
+/** The four approaches, in the order and at the stations of the owner's prompt: supine, the extradural anterior
+ * clinoidectomy and the anterior petrosectomy (Kawase); prone, the retrosigmoid and the far lateral approach. */
+export const DISSECTION_APPROACHES: Approach[] = [CLINOIDECTOMY, KAWASE, RETROSIGMOID, FAR_LATERAL];
 export const DISSECTION_APPROACH: Map<string, Approach> = new Map(DISSECTION_APPROACHES.map((a) => [a.id, a]));
-export const DEFAULT_APPROACH = DISSECTION_APPROACHES[0].id;
+/** what a link naming no approach the module has opens (the first one built, as links have opened since milestone 1) */
+export const DEFAULT_APPROACH = RETROSIGMOID.id;
+export const STATIONS = ['supine', 'prone'] as const;
 
 /** An approach's step n (1 = the first), or undefined (0: the approach's overview). */
 export function stepOf(approach: string, n: number): Step | undefined {
   return DISSECTION_APPROACH.get(approach)?.steps[n - 1];
 }
 
-/** Every text a step shows (for the checks on the wording): its sentences, options, question and "Not shown". */
+/** Every text a step shows (for the checks on the wording): its sentences, options and "Not shown". */
 export function stepTexts(s: Step): string[] {
   return [s.title, ...[...s.do, ...s.limits, ...s.ifMissing, ...(s.endpoint ?? []), ...(s.specimenNote ? [s.specimenNote] : [])].map((x) => x.text),
-    ...s.options.map((o) => o.text), ...(s.question ? [s.question] : []), ...s.notShown, ...s.find.map((f) => f.label)];
+    ...s.options.map((o) => o.text), ...s.notShown, ...s.find.map((f) => f.label)];
 }

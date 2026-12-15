@@ -114,6 +114,10 @@ const WARN_WIDTH = 3.6;
 /** a plan's next stage of bone (ScenePlan.toRemove): the palette token of its outline, and the outline's width */
 const REMOVE_TOKEN = 'sbToRemove';
 const REMOVE_WIDTH = 3;
+/** ... and how far nearer the camera its outline is depth-tested (mm): more than the bone it is cut flush from is thick
+ * round it, so that the bone's own surface does not hide it, less than the distance to other bone in front of it, so
+ * that the outline does not show through the skull (seen "from inside" the open vault, milestone 2's open item) */
+const REMOVE_NEARER_MM = 15;
 
 /** Shared 3D viewer. What to draw comes from the section's SceneSource (catalogue + planner). */
 /** True when this browser can give the 3D viewer a WebGL context. */
@@ -239,8 +243,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   private warnMats = { halo: outlineMaterial(new THREE.Color('#c2410c'), this.outlineU, WARN_WIDTH) };
   private warnMasked: { all: THREE.MeshBasicMaterial; back: THREE.MeshBasicMaterial; halo: THREE.MeshBasicMaterial; ring: THREE.MeshBasicMaterial }[] = [];
   /** the outline of a plan's next stage of bone (ScenePlan.toRemove), one per stencil bit: its silhouette marked, then a
-   * band in the palette's "to be removed" colour round it, drawn whatever covers it (the piece lies flush in the bone
-   * it is cut from, whose surface would hide a depth-tested outline) */
+   * band in the palette's "to be removed" colour round it, depth-tested REMOVE_NEARER_MM nearer the camera (the piece
+   * lies flush in the bone it is cut from, whose surface would hide a plainly depth-tested outline) */
   private removeMasked: { all: THREE.MeshBasicMaterial; halo: THREE.MeshBasicMaterial }[] = [];
   private unsubPrefs: () => void;
   private endo: Endoscope | null = null;
@@ -832,9 +836,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
       const it = this.items.get(id);
       if (!it || it.kind !== 'mesh') continue;
       const i = masked++ % 8, bit = outlineMaskBit(i);
-      const set = (this.removeMasked[i] ??= { all: outlineMaskMaterial(bit, 'all'), halo: outlineMaterial(removeColour, this.outlineU, REMOVE_WIDTH, bit) });
+      const set = (this.removeMasked[i] ??= { all: outlineMaskMaterial(bit, 'all'), halo: outlineMaterial(removeColour, this.outlineU, REMOVE_WIDTH, bit, REMOVE_NEARER_MM) });
       set.halo.color.copy(removeColour);
-      set.halo.depthTest = false;
       for (const m of Object.values(set)) m.clippingPlanes = this.clipPlanes;
       for (const [side, node] of Object.entries(it.nodes) as [Side, THREE.Mesh | undefined][]) {
         if (!node?.parent || !this.sideVisible(side)) continue;

@@ -16,7 +16,7 @@ const SECTION = SECTIONS.find((x) => x.id === 'dissection')!;
 /** What follows from the approach, step, side and display: the vault's cut, the brain's shape, a selection the model has. */
 function sanitize(s: DissectionState): DissectionState {
   const a = DISSECTION_APPROACH.get(s.approach)!;
-  const step = stepOf(a.id, s.step);
+  const step = s.entry ? undefined : stepOf(a.id, s.step);
   if (!step) s.step = 0;
   if (s.hemi !== 'L') s.hemi = 'R';
   if (s.sel && !SB.has(s.sel) && !LM.has(s.sel)) s.sel = null;
@@ -39,12 +39,13 @@ bootSection({
   sanitize,
   linkFields: { a: 'approach', sel: 'sel' },
   // each step, side and display chosen on the page is a history entry: Back returns to the step before
-  historyFields: ['approach', 'step', 'hemi', 'specimen', 'table'],
+  historyFields: ['entry', 'approach', 'step', 'hemi', 'specimen', 'table'],
   atlas: (update) => (page = new DissectionAtlasPage(update)),
   // (the table display, and its wake lock, only on the atlas page)
   afterRender: (s) => page?.syncTable(s.page === 'atlas' && s.table),
   pages: () => ({ sources: dissectionSourcesPage(), credits: dissectionCreditsPage() }),
   atlasTitle: (s) => {
+    if (s.entry) return `Approaches (${s.hemi === 'L' ? 'left' : 'right'})`;
     const a = DISSECTION_APPROACH.get(s.approach)!;
     const st = stepOf(a.id, s.step);
     return `${a.name}: ${st ? `step ${st.n}, ${st.title}` : 'overview'} (${s.hemi === 'L' ? 'left' : 'right'})`;

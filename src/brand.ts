@@ -71,7 +71,7 @@ export const SECTIONS: Section[] = [
   // modules still being built, under Beta (after the others, whatever their order here)
   {
     id: 'dissection', name: 'Skull base dissection', path: 'dissection/', status: 'live', beta: true,
-    summary: 'A step-by-step companion to a cadaver dissection lab, on the skull base model: the retrosigmoid approach as six steps, with what to find and what is at risk in each.',
+    summary: 'A step-by-step companion to a cadaver dissection lab, on the skull base model: four approaches in 25 steps (the extradural anterior clinoidectomy and the Kawase anterior petrosectomy supine, the retrosigmoid and the far lateral approach prone), with what to find and what is at risk in each.',
   },
 ];
 

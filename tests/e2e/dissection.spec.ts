@@ -267,3 +267,78 @@ test('dissection: no "Lab rule" mark anywhere; a paper’s option shows under "O
   expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
 });
+
+// ---------------------------------------------------------------- milestone 3: the four approaches
+
+const FIRST_LAST: [string, string, number, string, string][] = [
+  ['clinoidectomy', 'Extradural anterior clinoidectomy', 6, 'The three attachments of the anterior clinoid', 'The clinoidal space'],
+  ['kawase', 'Anterior petrosectomy (Kawase)', 6, 'Foramina of the middle fossa floor', 'Beyond the window (reference view only)'],
+  ['retrosigmoid', 'Retrosigmoid approach', 6, 'Height of the window', 'Views through the opening'],
+  ['farlateral', 'Far lateral approach', 7, 'The suboccipital triangle', 'Condylar extension (comparison only)'],
+];
+
+for (const [id, name, m, first, last] of FIRST_LAST) {
+  test(`dissection: ${id}, its first and last step open by their links on both sides, read through and at the table`, async ({ page }) => {
+    const g = guard(page);
+    await page.goto('about:blank');
+    for (const [n, title] of [[1, first], [m, last]] as [number, string][]) for (const side of ['R', 'L'] as const) {
+      const sideName = side === 'R' ? 'right' : 'left';
+      await page.goto(`./dissection/#/atlas?a=${id}&st=${n}&h=${side}`);
+      await page.reload();
+      await settle(page);
+      const card = page.locator('.panel .dx-step');
+      await expect(card.locator('h2')).toHaveText(title);
+      await expect(card.locator('.eyebrow')).toContainText(`${name} · Step ${n} of ${m} · ${sideName} side`);
+      await expect(page.locator(`.toolbar [data-hemi="${side}"]`)).toHaveAttribute('aria-pressed', 'true');
+      await expect(card.locator('.dx-left')).toHaveCount(side === 'L' ? 1 : 0);
+      await expect(card.locator('dt', { hasText: /^Question$/ })).toHaveCount(0);
+      await expect(card.locator('dt', { hasText: /^Endpoint$/ })).toHaveCount(n === m && id !== 'retrosigmoid' ? 1 : 0);
+      await expect(page).toHaveTitle(new RegExp(`step ${n}, ${title.replace(/[()]/g, '\\$&')} \\(${sideName}\\)`));
+      expect(await canvasColours(page)).toBeGreaterThan(40);
+      // at the table: the same step, large text, the side shown
+      await page.goto(`./dissection/#/atlas?a=${id}&st=${n}&h=${side}&t=1`);
+      await page.reload();
+      await settle(page);
+      await expect(page.locator('body')).toHaveAttribute('data-dxtable', '1');
+      const text = page.locator('.dx-tbl-text');
+      await expect(text.locator('h2')).toHaveText(title);
+      await expect(text).toContainText(`Step ${n} of ${m} · ${sideName} side`);
+      await expect(page.locator(`.dx-tbl-side[data-hemi="${side}"]`)).toHaveAttribute('aria-pressed', 'true');
+      await expect(text.locator('h3', { hasText: /^Endpoint$/ })).toHaveCount(n === m && id !== 'retrosigmoid' ? 1 : 0);
+      expect(await canvasColours(page)).toBeGreaterThan(40);
+    }
+    expect(g.external).toEqual([]);
+    expect(g.errors).toEqual([]);
+  });
+}
+
+test('dissection: the entry page lists the four approaches by station; the supine ones look "From above", the prone ones "From inside"', async ({ page }) => {
+  const g = guard(page);
+  await page.goto('about:blank');
+  await page.goto('./dissection/');
+  await settle(page);
+  const entry = page.locator('.panel .dx-entry');
+  await expect(entry.locator('h2')).toHaveText('Approaches');
+  await expect(entry.locator('.dx-station h3')).toHaveText(['Supine', 'Prone']);
+  await expect(entry.locator('.dx-station').nth(0).locator('a')).toHaveText(['Extradural anterior clinoidectomy', 'Anterior petrosectomy (Kawase)']);
+  await expect(entry.locator('.dx-station').nth(1).locator('a')).toHaveText(['Retrosigmoid approach', 'Far lateral approach']);
+  await entry.locator('a', { hasText: 'Anterior petrosectomy (Kawase)' }).click();
+  await expect(page.locator('.panel .dx-overview h2')).toHaveText('Anterior petrosectomy (Kawase)');
+  expect(page.url()).toMatch(/[?&]a=kawase\b/);
+  await expect(page.locator('[data-camera="inside"]')).toHaveAttribute('data-aim', 'above');
+  await expect(page.locator('[data-camera="inside"] .long')).toHaveText('From above');
+  await page.locator('[data-camera="inside"]').click();
+  await expect.poll(async () => (await stepNow(page) as unknown as { specimen: boolean }).specimen).toBe(true);
+  // back to the list, then a prone approach
+  await page.locator('.dx-all a').click();
+  await expect(page.locator('.panel .dx-entry')).toBeVisible();
+  await page.locator('.panel .dx-entry a', { hasText: 'Far lateral approach' }).click();
+  await expect(page.locator('[data-camera="inside"] .long')).toHaveText('From inside');
+  // the Kawase step on the model: the angle, computed here by the rule the card states
+  await page.goto('./dissection/#/atlas?a=kawase&st=3&h=R');
+  await settle(page);
+  await expect(page.locator('.dx-onmodel')).toContainText(/meatus: \d+° on the right side of this model/);
+  await expect(page.locator('.dx-onmodel')).toContainText('from the geniculate ganglion to foramen lacerum');
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});

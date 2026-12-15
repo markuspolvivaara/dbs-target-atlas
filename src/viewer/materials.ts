@@ -97,8 +97,12 @@ export interface OutlineUniforms { uOutlinePx: { value: number }; uResolution: {
  * With `maskBit` (see `outlineMaskMaterial`) the outline is drawn only where that stencil bit is not set. A see-through
  * structure writes no depth, and a cut opens a solid one, so without the mask the hull's far side would fill the
  * see-through silhouette, or the cut opening, in the outline's colour.
+ *
+ * With `nearerMm`, the hull is depth-tested as if it lay that many millimetres nearer the camera (its place on the
+ * screen unchanged): a piece cut flush out of the bone round it keeps its outline over that bone's surface, while what
+ * stands further in front of it still covers the outline.
  */
-export function outlineMaterial(colour: THREE.Color, u: OutlineUniforms, widthScale: number, maskBit?: number): THREE.MeshBasicMaterial {
+export function outlineMaterial(colour: THREE.Color, u: OutlineUniforms, widthScale: number, maskBit?: number, nearerMm = 0): THREE.MeshBasicMaterial {
   const m = new THREE.MeshBasicMaterial({ color: colour.clone(), side: THREE.BackSide, depthWrite: false });
   if (maskBit) {
     // pass where (stencil & bit) != bit, i.e. the bit is not set; write nothing (keep)
@@ -113,16 +117,22 @@ export function outlineMaterial(colour: THREE.Color, u: OutlineUniforms, widthSc
     sh.uniforms.uOutlinePx = u.uOutlinePx;
     sh.uniforms.uResolution = u.uResolution;
     sh.uniforms.uScale = { value: widthScale };
+    sh.uniforms.uNearer = { value: nearerMm };
     sh.vertexShader = sh.vertexShader
-      .replace('void main() {', 'uniform float uOutlinePx;\nuniform float uScale;\nuniform vec2 uResolution;\nvoid main() {')
+      .replace('void main() {', 'uniform float uOutlinePx;\nuniform float uScale;\nuniform float uNearer;\nuniform vec2 uResolution;\nvoid main() {')
       .replace('#include <project_vertex>', /* glsl */ `#include <project_vertex>
+  if ( uNearer > 0.0 ) {
+    // (the depth of the point uNearer mm nearer the camera along the view axis; x and y as projected)
+    vec4 nearer = projectionMatrix * vec4( mvPosition.xyz + vec3( 0.0, 0.0, uNearer ), 1.0 );
+    gl_Position.z = nearer.z / nearer.w * gl_Position.w;
+  }
   {
     vec2 dir = ( projectionMatrix * vec4( normalize( normalMatrix * normal ), 0.0 ) ).xy;
     float len = length( dir );
     if ( len > 1e-6 ) gl_Position.xy += dir / len * uOutlinePx * uScale * 2.0 / uResolution * gl_Position.w;
   }`);
   };
-  m.customProgramCacheKey = () => `selection-outline-${widthScale}`;
+  m.customProgramCacheKey = () => `selection-outline-${widthScale}${nearerMm > 0 ? '-nearer' : ''}`;
   return m;
 }
 

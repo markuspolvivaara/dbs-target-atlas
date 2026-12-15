@@ -1,4 +1,5 @@
-import type { Approach, FigRef, FindItem, Sentence, Step, StepOption } from '../types';
+import type { Approach, Step, StepOption } from '../types';
+import { both, find, lab, NO_DURA, RR, SPECIMEN_NOTE, src } from './common';
 
 /**
  * Prone 1: the retrosigmoid approach, six steps (milestone 1 of the skull base dissection module).
@@ -6,18 +7,13 @@ import type { Approach, FigRef, FindItem, Sentence, Step, StepOption } from '../
  * The text is the lab programme's (the owner's prompt, .claude/dissection-module/PROMPT.md, "Prone 1"), cut into
  * sentences and otherwise kept as written. Each sentence's papers are those the support map found it in
  * (.claude/dissection-module/refs/REPORT.txt, statements P1.1.1 to P1.6.4), from the ten papers read in full only;
- * statements the map marks as the lab's own instruction, or whose supported part is not what the sentence asks, are
- * kind 'lab'. Figures and tables are cited by their label, checked in the saved texts (refs/texts/).
+ * statements the map does not mark fully supported are the lab's own text (kind 'lab', the owner's decision of 15
+ * December 2026). Figures and tables are cited by their label, checked in the saved texts (refs/texts/).
  * The `find` ids are quoted from src/data/generated/sbv3-manifest.json and sbv3-landmarks.json; what the model lacks
  * is listed under `notShown` (gap list: .claude/dissection-module/gaps/REPORT.txt, rows P1.1 to P1.6).
  */
 
-const src = (text: string, refIds: string[], fig?: FigRef[]): Sentence => ({ text, refIds, kind: 'sourced', ...(fig ? { fig } : {}) });
-const lab = (text: string): Sentence => ({ text, refIds: [], kind: 'lab' });
-const both = (name: string): string[] => [`lm_${name}_r`, `lm_${name}_l`];
-const find = (label: string, ...ids: string[]): FindItem => ({ label, ids });
-
-const RR = 'rodriguezrubio2021';
+export { SPECIMEN_NOTE };
 
 const TRANSVERSE = find('Transverse sinus', 'tb_transverse_sinus');
 const SIGMOID = find('Sigmoid sinus', 'tb_sigmoid_sinus');
@@ -33,18 +29,12 @@ const MUSCLES_OPTION: StepOption = {
   refIds: [RR], fig: [{ ref: RR, label: 'Fig. 1B' }],
 };
 
-/** The lab's statement for the specimen display (the owner's prompt: say it plainly where it matters). */
-export const SPECIMEN_NOTE: Sentence = lab('An empty posterior fossa exaggerates the working angle.');
-
-/** What no step of this approach can show on today's model. */
-const NO_DURA = 'The dura and the dural opening: the model has no dura.';
-
 const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
   {
     n: 1, title: 'Height of the window',
     do: [
       src('Mastoid tip and superior nuchal line; estimate the transverse and sigmoid sinuses.', [RR]),
-      src('A higher window for a trigeminal target, lower for the jugular foramen.', [RR], [{ ref: RR, label: 'Fig. 7' }, { ref: RR, label: 'Table 1' }]),
+      lab('A higher window for a trigeminal target, lower for the jugular foramen.'),
     ],
     find: [TRANSVERSE, SIGMOID, find('Groove for transverse sinus', ...both('groove_for_transverse_sinus')), TRIGEMINAL, JUGULAR],
     limits: [
@@ -112,7 +102,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     ifMissing: [],
     options: [],
     atRisk: ['tb_transverse_sinus', 'tb_sigmoid_sinus'],
-    camera: 'retrosigmoid', bone: 'removed', morphs: {},
+    camera: 'retrosigmoid', bone: 'removed', radius: 50, morphs: {},
     notShown: [
       'The mastoid air cells as their own structure: they are part of the bone as drawn.',
       NO_DURA,
@@ -121,8 +111,8 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
   {
     n: 5, title: 'Cranial nerve exits',
     do: [
-      src('Porus trigeminus; internal acoustic meatus (VII, VIII); jugular foramen (IX–XI); hypoglossal canal (XII).', [RR, 'payman2022'], [{ ref: RR, label: 'Table 1' }]),
-      src('The three neurovascular complexes with the superior cerebellar, anterior inferior and posterior inferior cerebellar arteries.', [RR], [{ ref: RR, label: 'Table 1' }]),
+      lab('Porus trigeminus; internal acoustic meatus (VII, VIII); jugular foramen (IX–XI); hypoglossal canal (XII).'),
+      lab('The three neurovascular complexes with the superior cerebellar, anterior inferior and posterior inferior cerebellar arteries.'),
     ],
     find: [
       MEATUS, JUGULAR, HYPOGLOSSAL_CANAL,
@@ -148,9 +138,9 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     n: 6, title: 'Views through the opening',
     do: [
       src('Upper: trigeminal nerve, superior petrosal vein, tentorium.', ['sevgi2026'], [{ ref: 'sevgi2026', label: 'Fig. 6B' }]),
-      src('Lower: IX–XI to the jugular foramen, XII to its canal near the vertebral artery.', ['sevgi2026', RR], [{ ref: 'sevgi2026', label: 'Fig. 6A' }, { ref: RR, label: 'Table 1' }]),
+      lab('Lower: IX–XI to the jugular foramen, XII to its canal near the vertebral artery.'),
       lab('Name what is missing in a specimen without brain.'),
-      src('Trace the line from the window to the jugular tubercle.', [RR], [{ ref: RR, label: 'Table 1' }]),
+      lab('Trace the line from the window to the jugular tubercle.'),
       lab('The same bony target is used after the lower exposure.'),
     ],
     find: [
@@ -176,7 +166,8 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
 ];
 
 export const RETROSIGMOID: Approach = {
-  id: 'retrosigmoid', name: 'Retrosigmoid approach', station: 'prone', view: 'retrosigmoid', cutSide: 'R',
+  id: 'retrosigmoid', name: 'Retrosigmoid approach', station: 'prone', view: 'retrosigmoid', geom: 'retrosigmoid', cutSide: 'R',
+  specimenNote: SPECIMEN_NOTE,
   frame: ['tb_transverse_sinus', 'tb_sigmoid_sinus'],
   steps: steps.map((s) => ({ ...s, id: `retrosigmoid-${s.n}`, approach: 'retrosigmoid', station: 'prone' })),
 };
