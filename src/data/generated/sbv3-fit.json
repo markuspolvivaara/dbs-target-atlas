@@ -1824,6 +1824,40 @@
      "insideAfter": 0.0
     }
    }
+  },
+  "meatus": {
+   "R": {
+    "lumenMl": 0.191,
+    "openedMl": 0.035,
+    "box": [
+     [
+      85,
+      179,
+      98
+     ],
+     [
+      132,
+      207,
+      126
+     ]
+    ]
+   },
+   "L": {
+    "lumenMl": 0.263,
+    "openedMl": 0.042,
+    "box": [
+     [
+      182,
+      165,
+      109
+     ],
+     [
+      232,
+      196,
+      136
+     ]
+    ]
+   }
   }
  },
  "drawnBone": {
@@ -2105,11 +2139,11 @@
   },
   "Facial nerve (VII)": {
    "L": {
-    "share": 0.971,
+    "share": 0.962,
     "deepestMm": 4.0
    },
    "R": {
-    "share": 0.949,
+    "share": 0.943,
     "deepestMm": 3.9
    }
   },
@@ -2225,12 +2259,12 @@
   },
   "Vestibulocochlear nerve (VIII)": {
    "L": {
-    "share": 0.152,
-    "deepestMm": 0.8
+    "share": 0.034,
+    "deepestMm": 0.4
    },
    "R": {
-    "share": 0.18,
-    "deepestMm": 0.7
+    "share": 0.034,
+    "deepestMm": 0.4
    }
   },
   "Glossopharyngeal nerve (IX)": {

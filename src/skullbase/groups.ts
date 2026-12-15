@@ -268,7 +268,7 @@ function temporalGroups(): SbGroup[] {
     },
     {
       ...base, id: 'inner_ear', kind: 'system', name: 'Inner ear', camera: 'lateral', hemi: 'R', focus: gen('R') ?? null, radius: 26,
-      description: 'The perilymphatic spaces of the cochlea, vestibule and semicircular canals, with the nerves of the internal acoustic meatus and the oval and round windows.',
+      description: 'The perilymphatic spaces of the cochlea, vestibule and semicircular canals, with the vestibulocochlear nerve and its cochlear and vestibular nerves, and the oval and round windows.',
       structures: byName('Scala tympani', 'Scala vestibuli, vestibule and semicircular canals', 'Vestibulocochlear nerve (VIII)', 'Stapes'),
       landmarks: lm('Oval window', 'Round window', 'Bone over the superior semicircular canal', 'Fundus of internal acoustic meatus'),
     },

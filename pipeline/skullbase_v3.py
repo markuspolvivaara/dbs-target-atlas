@@ -803,6 +803,14 @@ def write_outputs(ct: CT, ears: dict, fits: dict, cross: dict) -> None:
                   "facial": ears[s]["facial"]["line"]} for s in ("L", "R")}
     base = BASE.build(ex2, ct.fossa, ct.R, porus, {s: ears[s]["parts"][SPEC_CAROTID][0] for s in ("L", "R")}, roots,
                       hindbrain_clearance(), meatus)
+    # VII's and VIII's courses through the meatus, for the skull step, which keeps the drawn canal as wide as the CT's
+    # (skullbase_v3_skull.widen_meatus) and runs before this step in the chain: it reads them from this file
+    (BUILD / "meatal.json").write_text(json.dumps({s_: {
+        "porus": base["meatal"][s_]["porus"], "axis": base["meatal"][s_]["axis"], "endMm": base["meatal"][s_]["endMm"],
+        "lines": {"VII": base["routes"][("Facial nerve (VII)", s_)]["path"].round(3).tolist(),
+                  "VIII": base["routes"][("Vestibulocochlear nerve (VIII)", s_)]["path"].round(3).tolist(),
+                  **{k: v.round(3).tolist() for k, v in base["routes"][("Vestibulocochlear nerve (VIII)", s_)]["divisions"].items()}}}
+        for s_ in ("R", "L")}))
     # this patient's own carotid (traced in the CT) as a point cloud of its surface, for clearances
     carotid_surface = {}
     for s in ("L", "R"):
@@ -1640,6 +1648,51 @@ def finalize() -> int:
     return validate()
 
 
+def depth_in_mesh(Q: np.ndarray, P: np.ndarray, T: np.ndarray, reach: float = 3.0) -> np.ndarray:
+    """How deep each point lies inside the closed mesh (mm; 0 outside it): inside by points_inside, its depth the
+    distance to the nearest of the mesh's triangles within `reach` (reach where none is that near)."""
+    out = np.zeros(len(Q))
+    ins = points_inside(Q, P, T)
+    if not ins.any():
+        return out
+    from scipy.spatial import cKDTree
+    A, B, C = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]
+    tree = cKDTree((A + B + C) / 3)
+    for i in np.nonzero(ins)[0]:
+        j = tree.query_ball_point(Q[i], reach)
+        if not j:
+            out[i] = reach
+            continue
+        out[i] = float(point_triangle_distance(Q[i], A[j], B[j], C[j]).min())
+    return out
+
+
+def point_triangle_distance(p: np.ndarray, A: np.ndarray, B: np.ndarray, C: np.ndarray) -> np.ndarray:
+    """The distance from the point p to each triangle (A, B, C): to its plane where p's foot lies inside it, else to its
+    nearest edge."""
+    ab, ac = B - A, C - A
+    n = np.cross(ab, ac)
+    nn = np.linalg.norm(n, axis=1, keepdims=True)
+    n = n / np.where(nn == 0, 1, nn)
+    h = ((p - A) * n).sum(1)
+    foot = p - h[:, None] * n
+    # the foot inside the triangle: its barycentric weights all non-negative
+    v0, v1, v2 = ab, ac, foot - A
+    d00, d01, d11 = (v0 * v0).sum(1), (v0 * v1).sum(1), (v1 * v1).sum(1)
+    d20, d21 = (v2 * v0).sum(1), (v2 * v1).sum(1)
+    den = d00 * d11 - d01 * d01
+    den = np.where(den == 0, 1e-12, den)
+    v = (d11 * d20 - d01 * d21) / den
+    w = (d00 * d21 - d01 * d20) / den
+    inside = (v >= 0) & (w >= 0) & (v + w <= 1)
+    edge = np.full(len(A), np.inf)
+    for X, Y in ((A, B), (B, C), (C, A)):
+        e = Y - X
+        t = np.clip(((p - X) * e).sum(1) / np.maximum((e * e).sum(1), 1e-12), 0, 1)
+        edge = np.minimum(edge, np.linalg.norm(p - (X + e * t[:, None]), axis=1))
+    return np.where(inside, np.abs(h), edge)
+
+
 def points_inside(Q: np.ndarray, P: np.ndarray, T: np.ndarray) -> np.ndarray:
     """Which of the points Q lie inside the closed mesh (vertices P, triangles T): the parity of a ray's crossings (the
     ray a little off the x axis, so that it does not run along the grid's edges)."""
@@ -1752,6 +1805,20 @@ def validate() -> int:
         check(max(r["turnMaxDeg"].values()) <= ENTRY_TURN_MAX_DEG, f"meatus {s_}: a turn of {max(r['turnMaxDeg'].values())} deg")
         check(0 < r["splitMm"] < r["endMm"], f"meatus {s_}: divides at {r['splitMm']}, ends at {r['endMm']} mm")
     check(not any(it["name"] == IAM for it in m["structures"]), "the canal's contents as one label are listed")
+    # ... and in the drawn canal (skullbase_v3_skull.widen_meatus): no vertex of their meatal parts (from the porus to the
+    # drawn end and past it by a millimetre) more than BONE_IN_MM inside the temporal bone as drawn (the mesh itself:
+    # inside it by ray parity, how deep by the distance to its triangles; DrawnBone's 0.5 mm grid reads a vertex touching
+    # the wall as up to half a voxel deep)
+    from glb import read_glb_full
+    tb = read_glb_full(BUILD / "sb_temporal_bone.glb")
+    for f_ in ("tb_facial_nerve_vii.cleared.glb", "tb_vestibulocochlear_nerve_viii.cleared.glb"):
+        for s_, nd in read_glb_full(BUILD / f_).items():
+            r = fit["meatal"][s_]
+            P = np.asarray(nd["positions"], float)
+            sq = (P - np.array(r["porus"])) @ np.array(r["axis"])
+            P = P[(sq >= 0) & (sq <= r["endMm"] + 1.0)]     # (the specimen's facial nerve begins 3.7-4.9 mm further on)
+            d = depth_in_mesh(P, np.asarray(tb[s_]["positions"], float), np.asarray(tb[s_]["indices"]).reshape(-1, 3))
+            check(int((d > CLEAR.BONE_IN_MM).sum()) == 0, f"{f_} {s_}: {int((d > CLEAR.BONE_IN_MM).sum())} of {len(P)} meatal vertices more than {CLEAR.BONE_IN_MM} mm in the drawn temporal bone (up to {d.max():.2f})")
     from skullbase_v3_roots import tube_part
     from glb import read_glb_full
     for f_, want in (("tb_facial_nerve_vii.glb", MEATAL.R_VII), ("tb_vestibulocochlear_nerve_viii.glb", MEATAL.R_VIII)):
