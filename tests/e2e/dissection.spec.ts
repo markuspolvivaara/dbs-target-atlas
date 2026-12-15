@@ -64,3 +64,32 @@ for (const [n, title] of STEPS) for (const side of ['R', 'L'] as const) {
     expect(g.errors).toEqual([]);
   });
 }
+
+test('dissection: a Beta module: marked Beta in the header, last in the section menu under a Beta label, with Sources and Credits', async ({ page }) => {
+  const g = guard(page);
+  await page.goto('about:blank');
+  await page.goto('./dissection/#/atlas?a=retrosigmoid&st=1&h=R');
+  await settle(page);
+  await expect(page.locator('.section-chip')).toContainText('Skull base dissection');
+  await expect(page.locator('.section-chip .beta-mark')).toHaveText('Beta');
+  await page.locator('.section-chip').click();
+  const items = page.locator('.section-menu > a, .section-menu > .section-group');
+  const texts = await items.allTextContents();
+  // the Beta label, then the module, then the way home; the earlier versions' label before it
+  expect(texts.slice(-3)).toEqual(['Beta', 'Skull base dissection', 'All sections (home)']);
+  expect(texts.indexOf('Alternative versions')).toBeLessThan(texts.indexOf('Beta'));
+  expect(texts.filter((t) => t === 'Skull base dissection')).toHaveLength(1);
+  await expect(page.locator('.section-menu [aria-current="page"]')).toHaveText('Skull base dissection');
+  await page.keyboard.press('Escape');
+  // Sources: the references the steps cite; Credits: the skull base module's, linked
+  await page.goto('./dissection/#/sources');
+  await page.reload();
+  await settle(page);
+  await expect(page.locator('h1', { hasText: 'Sources' })).toBeVisible();
+  await expect(page.locator('.refs li', { hasText: 'Immersive surgical anatomy of the retrosigmoid approach' })).toHaveCount(1);
+  await page.goto('./dissection/#/credits');
+  await expect(page.locator('h1', { hasText: 'Credits and licences' })).toBeVisible();
+  await expect(page.locator('a', { hasText: 'Credits and licences' }).first()).toHaveAttribute('href', '../skullbase/#/credits');
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});

@@ -1,21 +1,17 @@
 import '@fontsource/atkinson-hyperlegible/latin-400.css';
 import '@fontsource/atkinson-hyperlegible/latin-700.css';
 import './styles.css';
-import type { Section } from './brand';
+import { SECTIONS } from './brand';
 import { definitionFor, LM, SB } from './skullbase';
 import { DISSECTION_APPROACH, stepOf } from './dissection';
 import { SPECIMEN_CUT_MM } from './dissection/scene';
 import { decodeDissection, encodeDissection, type DissectionState } from './dissection/state';
 import { DissectionAtlasPage } from './ui/dissection-atlas';
+import { dissectionCreditsPage, dissectionSourcesPage } from './ui/dissection-pages';
 import { bootSection } from './ui/section';
 
-// The skull base dissection module (milestone 1): its own page on the skull base model (v3), not yet listed on the home
-// page, in the section menu, Credits, Sources or "What changed" (milestone 6 registers it): so its section is
-// described here and is not in SECTIONS (brand.ts).
-const SECTION: Section = {
-  id: 'dissection', name: 'Skull base dissection', path: 'dissection/', status: 'live',
-  summary: 'A step-by-step companion to a cadaver dissection lab, on the skull base model.',
-};
+// The skull base dissection module: a Beta module (brand.ts), on the skull base model (v3).
+const SECTION = SECTIONS.find((x) => x.id === 'dissection')!;
 
 /** What follows from the approach, step, side and display: the vault's cut, the brain's shape, a selection the model has. */
 function sanitize(s: DissectionState): DissectionState {
@@ -33,15 +29,15 @@ function sanitize(s: DissectionState): DissectionState {
 
 bootSection({
   section: SECTION,
-  nav: [['atlas', 'Steps']],
+  nav: [['atlas', 'Steps'], ['sources', 'Sources'], ['credits', 'Credits']],
   disclaimer: 'A cadaver lab’s steps drawn on one adult’s CT with another person’s ear registered into it: positions are approximate, and a specimen differs from this model. Not for surgical planning.',
   fromLink: (hash) => sanitize(decodeDissection(hash)),
-  pageOf: () => 'atlas',
+  pageOf: (hash) => decodeDissection(hash).page,
   encode: encodeDissection,
   sanitize,
   linkFields: { a: 'approach', sel: 'sel' },
   atlas: (update) => new DissectionAtlasPage(update),
-  pages: () => ({}),
+  pages: () => ({ sources: dissectionSourcesPage(), credits: dissectionCreditsPage() }),
   atlasTitle: (s) => {
     const a = DISSECTION_APPROACH.get(s.approach)!;
     const st = stepOf(a.id, s.step);

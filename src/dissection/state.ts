@@ -11,7 +11,7 @@ import { DEFAULT_APPROACH, DISSECTION_APPROACH } from './index';
  * lb=0 = no name labels, ly = layers, hid = structures hidden.
  */
 
-export type DissectionPage = 'atlas';
+export type DissectionPage = 'atlas' | 'sources' | 'credits';
 
 export interface DissectionState extends ViewState {
   page: DissectionPage;
@@ -26,7 +26,7 @@ export interface DissectionState extends ViewState {
   morphs: Record<string, number>;
 }
 
-const PAGES: DissectionPage[] = ['atlas'];
+const PAGES: DissectionPage[] = ['atlas', 'sources', 'credits'];
 const LAYER_CODES: [LayerKey, string][] = [['nuclei', 'b'], ['tracts', 'v'], ['cortex', 's'], ['targets', 'l']];
 
 /** the cameras a link may name: the steps' presets and the view's own ('aim': the "from inside" camera) */
@@ -50,6 +50,8 @@ export function defaultDissectionState(): DissectionState {
 
 export function encodeDissection(s: DissectionState): string {
   const p = new URLSearchParams();
+  // (the other pages have no view of their own: the bare page link)
+  if (s.page !== 'atlas') return hashOf(s.page, p);
   p.set('a', s.approach);
   if (s.step > 0) p.set('st', String(s.step));
   p.set('h', s.hemi === 'L' ? 'L' : 'R');

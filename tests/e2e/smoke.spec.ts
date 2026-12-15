@@ -390,14 +390,21 @@ test('home page: sections, light load, and old links forward to the DBS section'
   await page.goto('./');
   await expect(page.locator('h1')).toHaveText('Open Neuroanatomy Atlas');
   // the modules from the more basic to the more specialised, the spine last; each card is a link over its own image
-  await expect(page.locator('.section-card')).toHaveCount(10);
-  expect(await page.locator('.section-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-section')))).toEqual(['cortex', 'tracts', 'skullbase', 'brainstem', 'ventricles', 'vascular', 'dbs', 'spine', 'skullbase-v1', 'skullbase-ct']);
+  await expect(page.locator('.section-card')).toHaveCount(11);
+  // (the ten cards of the main and alternative groups, in their order, then the Beta group's one)
+  expect(await page.locator('.section-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-section')))).toEqual(['cortex', 'tracts', 'skullbase', 'brainstem', 'ventricles', 'vascular', 'dbs', 'spine', 'skullbase-v1', 'skullbase-ct', 'dissection']);
+  expect(await page.locator('main > .section-grid .section-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-section')))).toEqual(['cortex', 'tracts', 'skullbase', 'brainstem', 'ventricles', 'vascular', 'dbs', 'spine']);
+  // the Beta group: its heading, its line, and the one card, which opens the module
+  await expect(page.locator('.beta-modules > h2')).toHaveText('Beta');
+  await expect(page.locator('.beta-modules > .aside')).toHaveText('Modules still being built. Their content is incomplete and has not been fully reviewed.');
+  expect(await page.locator('.beta-modules .section-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-section')))).toEqual(['dissection']);
+  await expect(page.locator('.beta-modules a.section-card[data-section="dissection"]')).toHaveAttribute('href', './dissection/');
   await expect(page.locator('a.section-card[data-section="dbs"]')).toHaveAttribute('href', './dbs/');
   await expect(page.locator('a.section-card[data-section="tracts"]')).toHaveAttribute('href', './tracts/');
   // the skull base's earlier versions sit apart, under Alternative versions
   await expect(page.locator('.alt-versions > h2')).toHaveText('Alternative versions');
   expect(await page.locator('.alt-versions .section-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-section')))).toEqual(['skullbase-v1', 'skullbase-ct']);
-  for (const id of ['cortex', 'tracts', 'skullbase', 'brainstem', 'ventricles', 'vascular', 'dbs', 'spine', 'skullbase-v1', 'skullbase-ct']) {
+  for (const id of ['cortex', 'tracts', 'skullbase', 'brainstem', 'ventricles', 'vascular', 'dbs', 'spine', 'skullbase-v1', 'skullbase-ct', 'dissection']) {
     const ok = await page.evaluate(async (u) => (await fetch(u)).ok, `./assets/home/${id}.webp`);
     expect(ok, id).toBe(true);
   }
@@ -880,7 +887,7 @@ test('skull base: structure and landmark cards, cut-away and the URL', async ({ 
   await expect(page.locator('.page:not([hidden]) h1')).toHaveText('Sources');
   // the section menu lists every section
   await page.locator('.section-chip').click();
-  await expect(page.locator('.section-menu a.section-item:not(.home)')).toHaveText(['Cortical anatomy', 'White-matter tracts', 'Skull base', 'Brainstem', 'Ventricles', 'Vascular', 'DBS targets', 'Spine', 'Skull base v1', 'Skull base v2']);
+  await expect(page.locator('.section-menu a.section-item:not(.home)')).toHaveText(['Cortical anatomy', 'White-matter tracts', 'Skull base', 'Brainstem', 'Ventricles', 'Vascular', 'DBS targets', 'Spine', 'Skull base v1', 'Skull base v2', 'Skull base dissection']);
   expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
 });

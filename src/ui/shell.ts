@@ -1,4 +1,4 @@
-import { BRAND, SECTIONS, SITE_ROOT, type Section } from '../brand';
+import { BRAND, SECTIONS, sectionGroups, SITE_ROOT, type Section } from '../brand';
 import { setViewPrefs, viewPrefs, type LegendPlace } from '../viewer/viewprefs';
 import { h } from './h';
 import { scrollHint } from './stage';
@@ -106,17 +106,20 @@ function sectionSwitch(current: Section): HTMLElement {
     role: 'menuitem', href: `${SITE_ROOT}${s.path}`, class: 'section-item', tabindex: -1,
     ...(s.id === current.id ? { 'aria-current': 'page' } : {}),
   }, s.name);
-  const main = SECTIONS.filter((s) => s.status === 'live' && !s.alt).map(item);
-  const alts = SECTIONS.filter((s) => s.status === 'live' && s.alt).map(item);
+  const live = sectionGroups(SECTIONS.filter((s) => s.status === 'live'));
+  const main = live.main.map(item);
+  const alts = live.alt.map(item);
+  const betas = live.beta.map(item);
   const home = h('a', { role: 'menuitem', href: SITE_ROOT, class: 'section-item home', tabindex: -1 }, 'All sections (home)');
   // the menu items, in keyboard order; the alternative versions under their own label
-  const links = [...main, ...alts, home];
+  const links = [...main, ...alts, ...betas, home];
   const menu = h('div', { class: 'section-menu', role: 'menu', id: 'section-menu', hidden: true }, ...main,
-    alts.length ? h('p', { class: 'section-group', role: 'presentation' }, 'Alternative versions') : null, ...alts, home);
+    alts.length ? h('p', { class: 'section-group', role: 'presentation' }, 'Alternative versions') : null, ...alts,
+    betas.length ? h('p', { class: 'section-group', role: 'presentation' }, 'Beta') : null, ...betas, home);
   const btn = h('button', {
     type: 'button', class: 'section-chip', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'section-menu',
     title: 'Switch section',
-  }, current.name, h('span', { class: 'caret', 'aria-hidden': 'true' }, '▾')) as HTMLButtonElement;
+  }, current.name, current.beta ? h('span', { class: 'beta-mark' }, 'Beta') : null, h('span', { class: 'caret', 'aria-hidden': 'true' }, '▾')) as HTMLButtonElement;
   const wrap = h('div', { class: 'section-switch' }, btn, menu);
   const open = (focus: number | null) => {
     menu.hidden = false;

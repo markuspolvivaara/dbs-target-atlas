@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { SECTIONS, sectionGroups, type Section } from '../../src/brand';
+import { citedRefIds } from '../../src/ui/dissection-pages';
 import { DISSECTION_APPROACHES, stepTexts } from '../../src/dissection';
 import { DISSECTION_REF, DISSECTION_REFS } from '../../src/dissection/references';
 import { decodeDissection, DISSECTION_PRESETS, encodeDissection } from '../../src/dissection/state';
@@ -192,5 +194,46 @@ describe('skull base dissection: the 3D view a step plans', async () => {
       for (const m of p.markers) expect(index.LM.has(m.targetId), m.targetId).toBe(true);
       expect(p.aim, `${st}${h}`).toBeTruthy();
     }
+  });
+});
+
+describe('the Beta set of modules', () => {
+  it('the Sources page lists every reference the steps cite, each once, and only those', () => {
+    const ids = citedRefIds();
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toContain('rodriguezrubio2021');
+    for (const id of ids) expect(DISSECTION_REF.has(id), id).toBe(true);
+    const used = new Set(DISSECTION_APPROACHES.flatMap((a) => a.steps).flatMap((s) => [...s.do, ...s.limits, ...s.ifMissing, ...(s.endpoint ?? []), ...(s.specimenNote ? [s.specimenNote] : []), ...s.options]).flatMap((x) => x.refIds));
+    expect([...used].sort()).toEqual([...ids].sort());
+  });
+  const beta = SECTIONS.filter((s) => s.beta);
+  it('holds the dissection module, last in the list, with its page', () => {
+    expect(beta.map((s) => s.id)).toEqual(['dissection']);
+    expect(SECTIONS.at(-1)!.id).toBe('dissection');
+    expect(beta[0].path).toBe('dissection/');
+    expect(beta[0].name).toBe('Skull base dissection');
+    expect(beta[0].alt).toBeUndefined();
+  });
+  it('a beta section is never listed in the main group (or among the alternative versions)', () => {
+    const g = sectionGroups();
+    expect(g.main.some((s) => s.beta)).toBe(false);
+    expect(g.alt.some((s) => s.beta)).toBe(false);
+    expect(g.beta.map((s) => s.id)).toEqual(['dissection']);
+    // each section is in one group only, and the main group keeps its ten-card order less the earlier versions
+    expect(g.main.length + g.alt.length + g.beta.length).toBe(SECTIONS.length);
+    expect(g.main.map((s) => s.id)).toEqual(['cortex', 'tracts', 'skullbase', 'brainstem', 'ventricles', 'vascular', 'dbs', 'spine']);
+    expect(g.alt.map((s) => s.id)).toEqual(['skullbase-v1', 'skullbase-ct']);
+    // also for a list made up here: a beta section that is also marked alt stays out of both of the others
+    const odd: Section[] = [{ ...SECTIONS[0] }, { ...SECTIONS[0], id: 'dbs', beta: true, alt: true }];
+    const og = sectionGroups(odd);
+    expect(og.main.map((s) => s.id)).toEqual(['cortex']);
+    expect(og.alt).toEqual([]);
+    expect(og.beta.map((s) => s.id)).toEqual(['dbs']);
+  });
+  it('its credits and sources pages have what its link names: the pages exist in the link', () => {
+    expect(decodeDissection('#/credits').page).toBe('credits');
+    expect(decodeDissection('#/sources').page).toBe('sources');
+    expect(encodeDissection({ ...decodeDissection('#/credits') })).toBe('#/credits');
+    expect(encodeDissection(decodeDissection('#/sources'))).toBe('#/sources');
   });
 });

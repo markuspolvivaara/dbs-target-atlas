@@ -10,7 +10,6 @@ export const BRAND = {
 
 export interface Section {
   id: 'dbs' | 'tracts' | 'skullbase' | 'cortex' | 'spine' | 'skullbase-v1' | 'skullbase-ct' | 'brainstem' | 'ventricles' | 'vascular'
-    // (the skull base dissection: its own page, not yet in SECTIONS, src/dissection-main.ts)
     | 'dissection';
   name: string;
   /** path from the site root */
@@ -19,6 +18,11 @@ export interface Section {
   summary: string;
   /** an earlier version of a section, kept for comparison: listed apart, under Alternative versions */
   alt?: boolean;
+  /**
+   * a module still being built: listed apart, under Beta (home page and section menu), after the others, and marked
+   * Beta on its own page. To take a module out of the Beta set, delete this field (HANDOFF.md, "The Beta set").
+   */
+  beta?: boolean;
 }
 
 export const SECTIONS: Section[] = [
@@ -64,7 +68,24 @@ export const SECTIONS: Section[] = [
     id: 'skullbase-ct', name: 'Skull base v2', path: 'skullbase-ct/', status: 'live', alt: true,
     summary: 'The skull base from a real head CT angiogram: the CT’s own bone with its foramina, the patient’s own arteries and veins (circle of Willis with both communicating arteries) from expert labels, and the cranial nerves and landmark names fitted onto it from the first model. The second version, before the anatomy was made to fit the CT.',
   },
+  // modules still being built, under Beta (after the others, whatever their order here)
+  {
+    id: 'dissection', name: 'Skull base dissection', path: 'dissection/', status: 'live', beta: true,
+    summary: 'A step-by-step companion to a cadaver dissection lab, on the skull base model: the retrosigmoid approach as six steps, with what to find and what is at risk in each.',
+  },
 ];
+
+/**
+ * The sections in the three groups the home page and the section menu list: the modules, the alternative versions of a
+ * module, and the Beta set (a section is in one group only; a beta section is never in the first).
+ */
+export function sectionGroups(list: readonly Section[] = SECTIONS): { main: Section[]; alt: Section[]; beta: Section[] } {
+  return {
+    main: list.filter((s) => !s.alt && !s.beta),
+    alt: list.filter((s) => s.alt && !s.beta),
+    beta: list.filter((s) => s.beta),
+  };
+}
 
 /**
  * Relative path from the current page to the site root, set per page with

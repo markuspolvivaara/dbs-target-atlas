@@ -1,7 +1,7 @@
 import '@fontsource/atkinson-hyperlegible/latin-400.css';
 import '@fontsource/atkinson-hyperlegible/latin-700.css';
 import './styles.css';
-import { assetUrl, BRAND, SECTIONS, SITE_ROOT } from './brand';
+import { assetUrl, BRAND, SECTIONS, sectionGroups, SITE_ROOT } from './brand';
 import { h } from './ui/h';
 import { disclaimerNote, siteHeader } from './ui/shell';
 import { applyTheme, injectPaletteCss, resolvedTheme, storeTheme, storedTheme, type ThemePref } from './ui/theme';
@@ -49,8 +49,10 @@ const card = (s: (typeof SECTIONS)[number]) => {
     ? h('a', { class: 'section-card', 'data-section': s.id, href: `${SITE_ROOT}${s.path}`, style }, ...body)
     : h('article', { class: 'section-card soon', 'data-section': s.id, style }, ...body);
 };
-const cards = SECTIONS.filter((s) => !s.alt).map(card);
-const altCards = SECTIONS.filter((s) => s.alt).map(card);
+const groups = sectionGroups();
+const cards = groups.main.map(card);
+const altCards = groups.alt.map(card);
+const betaCards = groups.beta.map(card);
 
 const main = h('main', { id: 'main', class: 'home wrap' },
   h('h1', {}, BRAND.name),
@@ -60,6 +62,11 @@ const main = h('main', { id: 'main', class: 'home wrap' },
     h('h2', { id: 'alt-title' }, 'Alternative versions'),
     h('p', { class: 'aside' }, 'Earlier versions of a section, kept for comparison.'),
     h('div', { class: 'section-grid' }, ...altCards)) : null,
+  // modules still being built, after the others
+  betaCards.length ? h('section', { class: 'beta-modules', 'aria-labelledby': 'beta-title' },
+    h('h2', { id: 'beta-title' }, 'Beta'),
+    h('p', { class: 'aside' }, 'Modules still being built. Their content is incomplete and has not been fully reviewed.'),
+    h('div', { class: 'section-grid' }, ...betaCards)) : null,
   h('section', { class: 'card about' },
     h('h2', {}, 'About'),
     h('p', {}, 'All 3D anatomy comes from published atlases, converted by an open pipeline and checked against its sources. Every clinical statement links to its reference.'),
