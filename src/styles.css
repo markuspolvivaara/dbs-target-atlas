@@ -57,6 +57,7 @@ body:not([data-page="atlas"]) .skip-panel, body:not([data-page="atlas"]) .skip-t
 .section-switch { position: relative; flex: none; }
 .section-chip { font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 .section-chip:hover, .section-chip[aria-expanded="true"] { background: var(--soft); }
+.section-chip .beta-mark { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; line-height: 16px; }
 .section-chip .caret { font-size: 11px; color: var(--muted); }
 .section-menu { position: absolute; top: calc(100% + 6px); left: 0; min-width: 210px; z-index: 30; display: grid; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
 .section-menu[hidden] { display: none; }
@@ -67,6 +68,9 @@ body:not([data-page="atlas"]) .skip-panel, body:not([data-page="atlas"]) .skip-t
 .alt-versions { margin-top: 28px; }
 .alt-versions > h2 { margin: 0 0 4px; }
 .alt-versions > .aside { margin: 0 0 12px; }
+.beta-modules { margin-top: 28px; }
+.beta-modules > h2 { margin: 0 0 4px; }
+.beta-modules > .aside { margin: 0 0 12px; }
 .section-item[aria-current="page"]::after { content: " ✓"; color: var(--muted); }
 .section-item.home { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px; border-radius: 0 0 8px 8px; color: var(--muted); }
 .brand-mark { width: 14px; height: 14px; border-radius: 50%; background: var(--c-stn); box-shadow: 6px 0 0 -2px var(--c-gpi), 12px 0 0 -4px var(--c-vim); margin-right: 8px; }
@@ -502,6 +506,20 @@ legend { font-weight: 700; padding: 0 4px; }
 .tour-card { border-left-color: var(--link); }
 .tour-nav { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0 6px; }
 .tour-nav .linklike { margin-left: auto; }
+/* the skull base dissection's steps (src/ui/dissection-atlas.ts) */
+.dx-steps ol { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 14px; }
+.dx-steps a { display: inline-block; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.dx-steps a[aria-current] { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
+.dx-step { border-left-color: var(--link); }
+.dx-step h2 { margin-top: 2px; }
+.dx-list { margin: 2px 0 0; }
+.dx-lab { display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; padding: 0 6px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.dx-find { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.dx-find .chip { min-height: 36px; padding: 5px 11px; font-size: 14px; }
+.dx-risk-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c-sbAtRisk); }
+.dx-overview-list { margin: 8px 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.dx-overview-list .dx-landmarks { margin: 2px 0 0; font-size: 0.86rem; color: var(--muted); }
+.dx-nav .btn { min-width: 96px; }
 .textview-note { color: var(--muted); font-size: 14px; }
 .textview-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14.5px; line-height: 1.4; }
 kbd { font: inherit; font-size: 0.9em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; background: var(--bg); }

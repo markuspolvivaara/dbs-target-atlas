@@ -107,6 +107,10 @@ const ENDO_PICK_FLOOR_MM = 14;
 
 /** How long a lost WebGL context may take to come back before the stage offers a reload (ms). */
 const CONTEXT_WAIT_MS = 5000;
+/** a plan's structures at risk (ScenePlan.warn): the palette token of their warning style, and its halo's width (the
+ * selection's is 2.4 times the outline's unit) */
+const WARN_TOKEN = 'sbAtRisk';
+const WARN_WIDTH = 3.6;
 
 /** Shared 3D viewer. What to draw comes from the section's SceneSource (catalogue + planner). */
 /** True when this browser can give the 3D viewer a WebGL context. */
@@ -227,6 +231,10 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   private selOverlays: THREE.Mesh[] = [];
   /** the x-rays of outlined structures after the first, each in its structure's own colour */
   private selXrays: THREE.MeshBasicMaterial[] = [];
+  /** the warning style of a plan's structures at risk (ScenePlan.warn): a wider halo in the palette's warning colour
+   * round the dark ring, and the x-ray of their covered parts in that colour (so that they show through bone) */
+  private warnMats = { halo: outlineMaterial(new THREE.Color('#c2410c'), this.outlineU, WARN_WIDTH) };
+  private warnMasked: { all: THREE.MeshBasicMaterial; back: THREE.MeshBasicMaterial; halo: THREE.MeshBasicMaterial; ring: THREE.MeshBasicMaterial }[] = [];
   private unsubPrefs: () => void;
   private endo: Endoscope | null = null;
   private endoCfg: EndoscopeConfig | null = null;
@@ -751,19 +759,24 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   /** Outline these mesh structures (the selected one, or a plan's) and show their covered parts through what covers
    * them (children of their meshes sharing their geometry and morph targets, so they follow the shapes and visibility;
    * not pickable). */
-  private showSelection(ids: string[]): void {
+  private showSelection(ids: string[], warn: string[] = []): void {
     for (const o of this.selOverlays) o.removeFromParent();
     this.selOverlays = [];
     for (const m of this.selXrays) m.dispose();
     this.selXrays = [];
     for (const m of Object.values(this.selMats)) m.clippingPlanes = this.clipPlanes;
+    // the warning style's colour, from the theme's palette (a plan's structures at risk, ScenePlan.warn)
+    const warnColour = new THREE.Color(this.palette[WARN_TOKEN] ?? '#c2410c');
+    this.warnMats.halo.color.copy(warnColour);
+    this.warnMats.halo.clippingPlanes = this.clipPlanes;
     let masked = 0;
-    for (const id of ids) {
+    const outline = (id: string, first: boolean, atRisk: boolean) => {
       const it = this.items.get(id);
-      if (!it || it.kind !== 'mesh') continue;
+      if (!it || it.kind !== 'mesh') return;
       let xray = this.selMats.xray;
-      if (id !== ids[0]) { xray = xray.clone(); xray.clippingPlanes = this.clipPlanes; this.selXrays.push(xray); }
-      xray.color.copy(this.colour(it.meta));
+      if (!first || atRisk) { xray = xray.clone(); xray.clippingPlanes = this.clipPlanes; this.selXrays.push(xray); }
+      // (a structure at risk shows through what covers it in the warning colour; a selected one in its own)
+      xray.color.copy(atRisk ? warnColour : this.colour(it.meta));
       // the outline's far side shows wherever nothing of the structure stands in front of it: over the whole silhouette
       // of a see-through structure (it writes no depth), and in the opening of a solid one that a cut (a clipping plane)
       // opens. There the outline is drawn only outside a mask in the stencil buffer, marked first (order 6): the
@@ -771,15 +784,17 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
       // keeps the plain outline: its back faces are hidden but for stray edge samples at its silhouette and the seams
       // of its halves, which a mask would also take out of the outline, changing its rim by a few pixels.
       const see = Object.values(it.nodes).some((n) => n && [n.material].flat().some((m) => m.transparent));
-      let set: { mask: THREE.MeshBasicMaterial | null; halo: THREE.MeshBasicMaterial; ring: THREE.MeshBasicMaterial } = { mask: null, halo: this.selMats.halo, ring: this.selMats.ring };
+      let set: { mask: THREE.MeshBasicMaterial | null; halo: THREE.MeshBasicMaterial; ring: THREE.MeshBasicMaterial } = { mask: null, halo: atRisk ? this.warnMats.halo : this.selMats.halo, ring: this.selMats.ring };
       if (see || this.clipPlanes.length) {
         const i = masked++ % 8, bit = outlineMaskBit(i);
-        const sets = (this.selMasked[i] ??= {
+        const cache = atRisk ? this.warnMasked : this.selMasked;
+        const sets = (cache[i] ??= {
           all: outlineMaskMaterial(bit, 'all'),
           back: outlineMaskMaterial(bit, 'back'),
-          halo: outlineMaterial(this.selMats.halo.color, this.outlineU, 2.4, bit),
+          halo: outlineMaterial(atRisk ? warnColour : this.selMats.halo.color, this.outlineU, atRisk ? WARN_WIDTH : 2.4, bit),
           ring: outlineMaterial(this.selMats.ring.color, this.outlineU, 1, bit),
         });
+        if (atRisk) sets.halo.color.copy(warnColour);
         for (const m of Object.values(sets)) m.clippingPlanes = this.clipPlanes;
         set = { mask: see ? sets.all : sets.back, halo: sets.halo, ring: sets.ring };
       }
@@ -796,7 +811,10 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
           this.selOverlays.push(o);
         }
       }
-    }
+    };
+    // (a structure at risk keeps its warning style when it is also one of the plan's outlined ones)
+    ids.filter((id) => !warn.includes(id)).forEach((id, i) => outline(id, i === 0, false));
+    for (const id of warn) outline(id, false, true);
   }
 
   private sideVisible(side: Side): boolean {
@@ -920,7 +938,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
         }
       }
     }
-    this.showSelection(focus ? [...focusSet] : (p.outline ?? []).filter((id) => !hidden.has(id)));
+    this.showSelection(focus ? [...focusSet] : (p.outline ?? []).filter((id) => !hidden.has(id)), (p.warn ?? []).filter((id) => !hidden.has(id) && !focusSet.has(id)));
     this.markerGroup.visible = s.layers.targets.on;
     for (const m of this.markerGroup.children) {
       const side = m.userData.side as Side;

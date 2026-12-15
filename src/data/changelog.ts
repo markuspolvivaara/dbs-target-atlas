@@ -93,6 +93,8 @@ export const CHANGELOG: ChangeEntry[] = [
     text: 'The percutaneous route of the trigeminal neuralgia views is taken off this model: its trigeminal nerve runs about 12.6 mm above the petrous apex, and no straight line from the apex through the foramen ovale clears the bone. The default model shows the route.' },
   { date: '2026-12-01', section: 'skullbase', kind: 'correction', prs: [61],
     text: 'The default model’s tentorium has its free edge drawn round the midbrain, and the cerebrum and the cerebellum are fitted again on either side of it; no temporal cortex lies below the edge.' },
+  { date: '2026-12-14', section: 'skullbase', kind: 'addition', prs: [89],
+    text: 'Skull base: three cisterns (suprasellar, interpeduncular and prepontine) are drawn where this patient’s CT shows fluid, in a new Cisterns view; their borders with one another are stated rules, and each card lists what was measured running through it.' },
   { date: '2026-12-06', section: 'site', kind: 'addition', prs: [70],
     text: 'This page: what was corrected or added on the site, and when, each entry with its pull request. The home page and every section’s Credits page link to it.' },
   { date: '2026-12-02', section: 'spine', kind: 'addition', prs: [64, 65],

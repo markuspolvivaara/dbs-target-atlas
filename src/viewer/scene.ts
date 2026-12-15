@@ -42,6 +42,9 @@ export interface ScenePlan {
   /** structures outlined as a selected one is, while nothing is selected (a section's focus, when the viewer's
    * setting leaves the rest unfaded) */
   outline?: string[];
+  /** structures at risk, in one warning style: outlined in the palette's warning colour and shown through what covers
+   * them in it, whether or not something is selected (the skull base dissection's steps) */
+  warn?: string[];
   /** structures drawn on one side only: a skull base tumour view's untouched half of a part whose moved copy holds the
    * other half (the site audit's MC-18) */
   onlySide?: Map<string, 'L' | 'R'>;

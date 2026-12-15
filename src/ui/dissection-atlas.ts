@@ -1,0 +1,383 @@
+import { geomOf, LM, SB } from '../skullbase';
+import { SB_GROUP } from '../skullbase/groups';
+import { legendRows } from '../skullbase/scene';
+import { DISSECTION_APPROACH, DEFAULT_APPROACH, stepOf } from '../dissection';
+import { DISSECTION_REF } from '../dissection/references';
+import { dissectionScene, idsOnSide, type DissectionPlan } from '../dissection/scene';
+import { encodeDissection, type DissectionState } from '../dissection/state';
+import { SPECIMEN_NOTE } from '../dissection/steps/retrosigmoid';
+import type { Approach, FigRef, Sentence, Step, StepOption } from '../dissection/types';
+import { Viewer, type PickInfo } from '../viewer/Viewer';
+import { announce, h } from './h';
+import { legendBox } from './legendbox';
+import type { LegendGroup } from './textview';
+import { tech } from './fold';
+import { craniotomyHow, KIND_LABEL, KIND_PLURAL } from './skullbase-atlas';
+import { bindSheetDrag, drawGizmo, keepFocus, layoutLabels, rovingToolbar, scrollHint, stageStatus, type LabelItem, viewButtons, viewFailed, watchOverlays } from './stage';
+import { clear, eyeIcon } from './widgets';
+
+type Update = (fn: (s: DissectionState) => void, opts?: { camera?: boolean }) => void;
+
+const SIDE_NAME = { R: 'right', L: 'left' } as const;
+const STATION = { supine: 'Supine', prone: 'Prone' } as const;
+const nameOf = (id: string) => SB.get(id)?.name ?? LM.get(id)?.name ?? id;
+const tokenOf = (id: string) => SB.get(id)?.colour.token ?? 'ctx';
+
+/** The one line the left side says while no left craniotomy is cut (milestone 4 brings it). */
+export const LEFT_NOTE = 'The left opening comes in a later version: on the left the skull is shown uncut.';
+
+/**
+ * The skull base dissection's page: an approach's overview and its steps, one at a time, on the skull base model (v3)
+ * with the shared viewer. The 3D view is planned from the step's data (src/dissection/scene.ts); the panel shows the
+ * step's text with its sources, what the model does not show, and Previous / Next.
+ */
+export class DissectionAtlasPage {
+  readonly el: HTMLElement;
+  viewer!: Viewer<DissectionState, DissectionPlan>;
+  private s!: DissectionState;
+  private stage: HTMLElement;
+  private panel: HTMLElement;
+  private body = h('div', { class: 'pane dx-pane' });
+  private tip = h('div', { class: 'tip', role: 'tooltip', hidden: true });
+  private legend = h('ul', { class: 'legend3d' });
+  private labels = h('div', { class: 'labels', 'aria-hidden': 'true' });
+  private leaders = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  private gizmo = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  private status = stageStatus(() => { void this.viewer.retryFailed(); });
+  private sheetState: 'peek' | 'full' = 'peek';
+  private lastKey = '';
+  private lgGroups: LegendGroup[] = [];
+
+  constructor(private update: Update) {
+    this.stage = h('section', { class: 'stage', 'aria-label': '3D viewer' });
+    this.panel = h('aside', { class: 'panel dx-panel', id: 'panel', tabindex: -1, 'aria-label': 'Steps', 'data-sheet': 'peek' });
+    this.el = h('div', { class: 'atlas dissection' }, this.stage, this.panel);
+    this.buildStage();
+    this.buildPanel();
+  }
+
+  // ---------------------------------------------------------------- stage
+  private buildStage(): void {
+    const host = h('div', { class: 'viewer-host' });
+    const toolbar = h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': 'View' });
+    // the side: always on the stage (the lab does the right side in the morning, the left in the afternoon)
+    const sideGroup = h('div', { class: 'tgroup seg', role: 'group', 'aria-label': 'Side' },
+      ...(['R', 'L'] as const).map((v) => h('button', {
+        type: 'button', class: 'tbtn', 'data-hemi': v, 'aria-pressed': 'false', title: `${v === 'R' ? 'Right' : 'Left'} side (H switches)`, 'aria-label': `${v === 'R' ? 'Right' : 'Left'} side`,
+        onclick: () => this.update((s) => { s.hemi = v; s.sel = null; s.cam = { preset: null }; }, { camera: true }),
+      }, h('span', { class: 'long' }, v === 'R' ? 'Right' : 'Left'), h('span', { class: 'short', 'aria-hidden': 'true' }, v))));
+    const display = h('div', { class: 'tgroup', role: 'group', 'aria-label': 'Display' },
+      h('button', {
+        type: 'button', class: 'tbtn', 'data-specimen': '', 'aria-pressed': 'false',
+        title: 'Specimen display: the vault open, the brain, brainstem and cerebellum hidden (S)',
+        onclick: () => this.update((s) => { s.specimen = !s.specimen; }),
+      }, h('span', { class: 'long' }, 'Specimen'), h('span', { class: 'short', 'aria-hidden': 'true' }, 'Spec.')),
+      h('button', {
+        type: 'button', class: 'tbtn', 'data-camera': 'inside',
+        title: 'From inside: the opening seen from within the open vault (turns the specimen display on)',
+        onclick: () => this.update((s) => { s.specimen = true; s.cam = { preset: 'aim' }; }, { camera: true }),
+      }, h('span', { class: 'long' }, 'From inside'), h('span', { class: 'short', 'aria-hidden': 'true' }, 'Inside')),
+      h('button', {
+        type: 'button', class: 'tbtn', 'data-camera': 'step',
+        title: 'The step’s own view (0)',
+        onclick: () => this.resetView(),
+      }, h('span', { class: 'long' }, 'Step view'), h('span', { class: 'short', 'aria-hidden': 'true' }, 'Step')));
+    const labelBtn = h('div', { class: 'tgroup' }, h('button', {
+      type: 'button', class: 'tbtn', 'data-labels': '', 'aria-pressed': 'true', title: 'Name labels on or off (N)',
+      onclick: () => this.update((s) => { s.labels = s.labels === 'off' ? 'all' : 'off'; }),
+    }, 'Labels'));
+    toolbar.append(sideGroup, display, labelBtn, viewButtons(() => this.resetView()));
+    this.gizmo.setAttribute('viewBox', '-40 -40 80 80');
+    this.gizmo.setAttribute('class', 'gizmo');
+    this.gizmo.setAttribute('aria-hidden', 'true');
+    this.leaders.setAttribute('class', 'leaders');
+    this.leaders.setAttribute('aria-hidden', 'true');
+    const bottom = h('div', { class: 'stage-bottom' }, legendBox(this.legend, this.stage, () => this.viewer));
+    this.stage.append(host, toolbar, this.leaders, this.labels, this.gizmo, bottom, this.tip, this.status.el);
+    scrollHint(toolbar);
+    rovingToolbar(toolbar);
+    this.viewer = new Viewer<DissectionState, DissectionPlan>(host, {
+      hover: (info, x, y) => this.showTip(info, x, y),
+      pick: (info) => { if (info.id && (info.kind === 'structure' || info.kind === 'marker')) this.update((s) => { s.sel = info.id; }); },
+      readout: () => undefined,
+      measure: () => undefined,
+      cameraChanged: (pos, tgt) => this.update((s) => {
+        s.cam = { preset: s.cam.preset, pos: [pos.x, pos.y, pos.z], tgt: [tgt.x, tgt.y, tgt.z] };
+      }, { camera: false }),
+      leadMoved: () => undefined,
+      status: (t) => this.status.set(t),
+      loadFailed: (names) => this.status.failed(names),
+      lead: () => undefined,
+      moving: (on) => this.stage.classList.toggle('moving', on),
+      endoscope: () => undefined,
+    }, dissectionScene);
+    const origRender = this.viewer.renderer.render.bind(this.viewer.renderer);
+    this.viewer.renderer.render = (sc, cam) => { origRender(sc, cam); this.placeLabels(); };
+    watchOverlays(this.stage, () => this.viewer.invalidate());
+  }
+
+  private buildPanel(): void {
+    const handle = h('button', {
+      type: 'button', class: 'sheet-handle', 'aria-label': 'Expand or collapse panel', 'aria-expanded': 'false',
+      onclick: () => this.setSheet(this.sheetState === 'peek' ? 'full' : 'peek'),
+    }, h('span', { class: 'grip' }));
+    bindSheetDrag(handle, (st) => this.setSheet(st));
+    this.panel.append(handle, this.body);
+  }
+
+  private setSheet(st: 'peek' | 'full'): void {
+    this.sheetState = st;
+    this.panel.dataset.sheet = st;
+    this.panel.querySelector('.sheet-handle')?.setAttribute('aria-expanded', String(st === 'full'));
+  }
+
+  // ---------------------------------------------------------------- render
+  render(s: DissectionState, opts: { camera: boolean }): void {
+    const prev = this.s;
+    this.s = s;
+    this.viewer.apply(s, { animateCamera: opts.camera }).then(() => this.renderLegend()).catch((e: unknown) => viewFailed(this.status, e));
+    this.stage.querySelectorAll<HTMLButtonElement>('[data-hemi]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hemi === s.hemi)));
+    this.stage.querySelector('[data-specimen]')?.setAttribute('aria-pressed', String(s.specimen));
+    this.stage.querySelector('[data-camera="inside"]')?.toggleAttribute('data-active', s.cam.preset === 'aim');
+    this.stage.querySelector('[data-labels]')?.setAttribute('aria-pressed', String(s.labels !== 'off'));
+    const key = `${s.approach}|${s.step}|${s.hemi}|${s.specimen}|${s.sel}`;
+    if (key !== this.lastKey || !prev) {
+      const stepChanged = !prev || prev.step !== s.step || prev.approach !== s.approach;
+      this.lastKey = key;
+      this.renderPanel();
+      if (stepChanged) {
+        this.body.scrollTop = 0; this.panel.scrollTop = 0;
+        if (prev) announce(this.heading(s));
+      }
+    }
+  }
+
+  /** what the page shows, in words: the approach, the step and the side */
+  private heading(s: DissectionState): string {
+    const a = DISSECTION_APPROACH.get(s.approach)!;
+    const st = stepOf(a.id, s.step);
+    return `${a.name}, ${st ? `step ${st.n} of ${a.steps.length}: ${st.title}` : 'overview'}, ${SIDE_NAME[s.hemi === 'L' ? 'L' : 'R']} side`;
+  }
+
+  private go(step: number): void {
+    this.update((s) => { s.step = step; s.sel = null; s.cam = { preset: null }; }, { camera: true });
+  }
+
+  private renderPanel(): void {
+    const s = this.s;
+    const a = DISSECTION_APPROACH.get(s.approach) ?? DISSECTION_APPROACH.get(DEFAULT_APPROACH)!;
+    const step = stepOf(a.id, s.step);
+    const nav = h('nav', { class: 'dx-steps', 'aria-label': 'Steps of the approach' },
+      h('ol', {},
+        h('li', {}, this.stepLink(a, 0, 'Overview')),
+        ...a.steps.map((st) => h('li', {}, this.stepLink(a, st.n, `${st.n}. ${st.title}`)))));
+    clear(this.body);
+    this.body.append(nav, step ? this.stepCard(a, step) : this.overview(a), ...this.selectedCard());
+  }
+
+  private stepLink(a: Approach, n: number, text: string): HTMLElement {
+    const cur = this.s.step === n;
+    const href = encodeDissection({ ...this.s, approach: a.id, step: n, sel: null, cam: { preset: null } });
+    return h('a', {
+      href, class: 'dx-step-link', ...(cur ? { 'aria-current': 'step' } : {}),
+      onclick: (e: Event) => { e.preventDefault(); this.go(n); },
+    }, text);
+  }
+
+  /** A sentence with its sources and figures, or marked as the lab's own rule. */
+  private sentence(x: Sentence | StepOption, lab = false): HTMLElement {
+    const li = h('li', {}, x.text, ' ');
+    if (lab) li.append(h('span', { class: 'dx-lab' }, 'Lab rule'));
+    else li.append(refsWithFigs(x.refIds, x.fig ?? []));
+    return li;
+  }
+
+  private sentences(list: Sentence[]): HTMLElement {
+    return h('ul', { class: 'evidence dx-list' }, ...list.map((x) => this.sentence(x, x.kind === 'lab')));
+  }
+
+  private stepCard(a: Approach, step: Step): HTMLElement {
+    const s = this.s;
+    const sd = s.hemi === 'L' ? 'L' : 'R';
+    const m = a.steps.length;
+    const geom = geomOf(a.id);
+    const dl = h('dl', {},
+      h('dt', {}, 'Do'), h('dd', {}, this.sentences(step.do)),
+      h('dt', {}, 'Find'), h('dd', {}, this.findList(a, step)),
+      step.limits.length ? [h('dt', {}, 'Limits'), h('dd', {}, this.sentences(step.limits))] : null,
+      step.atRisk.length ? [h('dt', {}, 'At risk'), h('dd', {},
+        h('p', {}, h('span', { class: 'dx-risk-swatch', 'aria-hidden': 'true' }), `${step.atRisk.map(nameOf).join(', ')}: drawn in the warning colour, also where bone covers them.`))] : null,
+      step.ifMissing.length ? [h('dt', {}, 'If it is missing'), h('dd', {}, this.sentences(step.ifMissing))] : null,
+      step.options.length ? [h('dt', {}, 'Optional, beyond the lab’s limit'), h('dd', {}, h('ul', { class: 'evidence dx-list' }, ...step.options.map((o) => this.sentence(o))))] : null,
+      step.endpoint?.length ? [h('dt', {}, 'Endpoint'), h('dd', {}, this.sentences(step.endpoint))] : null,
+      step.question ? [h('dt', {}, 'Question'), h('dd', {}, h('p', {}, step.question))] : null,
+      step.specimenNote || s.specimen ? [h('dt', {}, 'Specimen'), h('dd', {}, this.sentences([step.specimenNote ?? SPECIMEN_NOTE]))] : null,
+      // "On this model": what the site already measures for this craniotomy, through the skull base module's own text
+      step.bone === 'removed' && geom && sd === a.cutSide && step.find.some((f) => f.ids.includes(geom.removed))
+        ? tech('how-drawn', 'On this model: how the craniotomy is drawn', h('dd', {}, craniotomyHow(geom))) : null,
+      h('dt', {}, 'Not shown'), h('dd', {}, h('ul', { class: 'dx-list' }, ...step.notShown.map((t) => h('li', {}, t)))));
+    return h('article', { class: 'card dx-step', 'aria-labelledby': 'dx-title' },
+      h('p', { class: 'eyebrow' }, `${STATION[a.station]} · ${a.name} · Step ${step.n} of ${m} · ${SIDE_NAME[sd]} side`),
+      h('h2', { id: 'dx-title' }, step.title),
+      sd !== a.cutSide ? h('p', { class: 'aside schematic-note dx-left' }, LEFT_NOTE) : null,
+      dl,
+      h('div', { class: 'tour-nav dx-nav' },
+        h('button', { type: 'button', class: 'btn', 'data-step': 'prev', disabled: step.n <= 1, onclick: () => this.go(step.n - 1) }, 'Previous'),
+        h('button', { type: 'button', class: 'btn', 'data-step': 'next', disabled: step.n >= m, onclick: () => this.go(step.n + 1) }, 'Next'),
+        h('button', { type: 'button', class: 'linklike', 'data-step': 'overview', onclick: () => this.go(0) }, 'Overview')));
+  }
+
+  /** The step's landmarks: each picks its structure or point on the side shown; those on no side here are said so. */
+  private findList(a: Approach, step: Step): HTMLElement {
+    const sd = this.s.hemi === 'L' ? 'L' : 'R';
+    return h('ul', { class: 'dx-find' }, ...step.find.map((f) => {
+      const ids = idsOnSide(f.ids, sd, a);
+      if (!ids.length) return h('li', {}, f.label, ' ', h('span', { class: 'aside' }, `(not on the ${SIDE_NAME[sd]} side in this version)`));
+      const sel = ids.includes(this.s.sel ?? '');
+      return h('li', {}, h('button', {
+        type: 'button', class: 'chip dx-find-btn', 'aria-pressed': String(sel), 'data-find': ids[0],
+        title: `Show ${f.label} in the 3D view`,
+        onclick: () => this.update((s) => { s.sel = sel ? null : ids[0]; }),
+      }, f.label));
+    }));
+  }
+
+  private overview(a: Approach): HTMLElement {
+    const sd = this.s.hemi === 'L' ? 'L' : 'R';
+    const ends = a.steps.flatMap((st) => st.endpoint ?? []);
+    return h('article', { class: 'card dx-step dx-overview', 'aria-labelledby': 'dx-title' },
+      h('p', { class: 'eyebrow' }, `${STATION[a.station]} · ${a.steps.length} steps · ${SIDE_NAME[sd]} side`),
+      h('h2', { id: 'dx-title' }, a.name),
+      sd !== a.cutSide ? h('p', { class: 'aside schematic-note dx-left' }, LEFT_NOTE) : null,
+      h('ol', { class: 'dx-overview-list' }, ...a.steps.map((st) => h('li', {},
+        h('a', { href: encodeDissection({ ...this.s, step: st.n, sel: null, cam: { preset: null } }), onclick: (e: Event) => { e.preventDefault(); this.go(st.n); } }, st.title),
+        h('p', { class: 'dx-landmarks' }, st.find.map((f) => f.label).join(' · '))))),
+      ends.length ? h('dl', {}, h('dt', {}, 'Endpoint'), h('dd', {}, this.sentences(ends))) : null,
+      h('p', { class: 'aside schematic-note' }, 'Illustrative: drawn by rule on one CT’s skull from the published descriptions, with a template brain; not planned for a patient.'),
+      h('div', { class: 'tour-nav dx-nav' }, h('button', { type: 'button', class: 'btn', 'data-step': 'next', onclick: () => this.go(1) }, 'Start: step 1')));
+  }
+
+  /** What was picked in the 3D view or the Find list: its name, and a link to it in the skull base atlas. */
+  private selectedCard(): HTMLElement[] {
+    const id = this.s.sel;
+    if (!id || (!SB.has(id) && !LM.has(id))) return [];
+    const a = DISSECTION_APPROACH.get(this.s.approach)!;
+    const href = `../skullbase/#/atlas?g=${SB_GROUP.has(a.view) ? a.view : 'floor'}&sel=${id}`;
+    return [h('section', { class: 'card sel dx-sel', 'aria-label': 'Selected' },
+      h('button', { type: 'button', class: 'close', 'aria-label': 'Close', onclick: () => this.update((s) => { s.sel = null; }) }, '×'),
+      h('p', { class: 'eyebrow' }, 'Selected'),
+      h('h2', {}, nameOf(id)),
+      h('p', {}, h('a', { href }, 'Its card in the skull base atlas'), ' (definition, sources, how it was drawn).'))];
+  }
+
+  // ---------------------------------------------------------------- legend, labels
+  private renderLegend(): void {
+    keepFocus(this.legend, () => this.drawLegend());
+  }
+
+  legendGroups(): LegendGroup[] { return this.lgGroups; }
+
+  private drawLegend(): void {
+    const p = this.viewer.currentPlan();
+    clear(this.legend);
+    this.lgGroups = [];
+    if (!p) return;
+    const hidden = new Set(this.s.hidden);
+    const row = (cls: string, token: string, text: string, ids: string[]) => {
+      const off = ids.every((x) => hidden.has(x));
+      return h('li', { class: off ? 'off' : '' },
+        h('button', {
+          type: 'button', class: 'eye', 'aria-pressed': String(!off), title: off ? 'Show' : 'Hide', 'aria-label': `${off ? 'Show' : 'Hide'} ${text}`,
+          onclick: () => this.update((s) => { s.hidden = off ? s.hidden.filter((x) => !ids.includes(x)) : [...new Set([...s.hidden, ...ids])]; }),
+        }, eyeIcon(!off)),
+        h('span', { class: `sw ${cls}`, style: `--c: var(--c-${token})` }), h('span', { class: 'lg-text' }, text));
+    };
+    const bones = [...p.looks].filter(([id, l]) => l !== 'hidden' && SB.get(id)?.type === 'bone').map(([id]) => id);
+    if (bones.length) { this.legend.append(row('solid', 'sbBone', `Bones (${bones.length})`, bones)); this.lgGroups.push({ title: 'Bones', ids: bones }); }
+    // the step's own: drawn in full (the rest of the view is dimmed)
+    for (const { kind, listed, ids } of legendRows(p, SB_GROUP.get(p.group))) {
+      const k = KIND_LABEL[kind];
+      this.lgGroups.push({ title: KIND_PLURAL[k] ?? k, ids: listed, also: ids });
+      this.legend.append(row(k === 'Soft tissue' ? 'patch' : 'solid', tokenOf(listed[0]), `${KIND_PLURAL[k] ?? k} (${listed.length})`, ids));
+    }
+    const dimmed = [...p.looks].filter(([id, l]) => l === 'context' && SB.get(id) && SB.get(id)!.type !== 'bone').map(([id]) => id);
+    if (dimmed.length) { this.legend.append(row('patch', 'ctx', `Dimmed: the rest of the view (${dimmed.length})`, dimmed)); this.lgGroups.push({ title: 'Dimmed', ids: dimmed }); }
+    if (p.warn?.length) this.legend.append(row('solid', 'sbAtRisk', `At risk: warning colour (${p.warn.length})`, p.warn));
+    if (p.markers.length) {
+      this.legend.append(row('dot', 'ctx', `Landmarks (${p.markers.length})`, p.markers.map((m) => m.targetId)));
+      this.lgGroups.push({ title: 'Landmarks', ids: p.markers.map((m) => m.targetId) });
+    }
+    if (this.s.hidden.length) this.legend.append(h('li', { class: 'lg-actions' }, h('button', { type: 'button', class: 'linklike', onclick: () => this.update((s) => { s.hidden = []; }) }, `Show all (${this.s.hidden.length} hidden)`)));
+  }
+
+  /** The step's landmarks named in the 3D view (the points and the structures drawn in full), and what is selected. */
+  private placeLabels(): void {
+    drawGizmo(this.gizmo, this.viewer.axesScreen());
+    const p = this.viewer.currentPlan();
+    const items: LabelItem[] = [];
+    if (p && this.s && this.s.labels !== 'off') {
+      const hidden = new Set(this.s.hidden);
+      const a = DISSECTION_APPROACH.get(this.s.approach)!;
+      const step = stepOf(a.id, this.s.step);
+      const sd = this.s.hemi === 'L' ? 'L' : 'R';
+      const have = new Set<string>();
+      for (const f of step ? step.find : []) {
+        const ids = idsOnSide(f.ids, sd, a).filter((id) => !hidden.has(id) && (LM.has(id) || (p.looks.get(id) ?? 'hidden') !== 'hidden'));
+        const id = ids.find((x) => x === this.s.sel) ?? ids[0];
+        if (!id || have.has(id)) continue;
+        const at = this.viewer.anchorFor(id);
+        if (!at) continue;
+        have.add(id);
+        items.push({ id, text: f.label, ax: at.x, ay: at.y, cls: LM.has(id) ? 'mlabel' : 'slabel primary' });
+      }
+      const sel = this.s.sel;
+      if (sel && !have.has(sel)) {
+        const at = this.viewer.anchorFor(sel);
+        if (at) items.push({ id: sel, text: nameOf(sel), ax: at.x, ay: at.y, cls: LM.has(sel) ? 'mlabel' : 'slabel primary' });
+      }
+    }
+    layoutLabels(items, this.stage.clientWidth, this.stage.clientHeight, this.labels, this.leaders, [this.s?.sel]);
+  }
+
+  private showTip(info: PickInfo | null, x: number, y: number): void {
+    if (!info) { this.tip.hidden = true; return; }
+    const r = this.stage.getBoundingClientRect();
+    this.tip.hidden = false;
+    this.tip.textContent = info.name + (info.side && info.kind === 'structure' ? (info.side === 'L' ? ' (left)' : ' (right)') : '');
+    this.tip.style.transform = `translate(${Math.round(x - r.left + 14)}px, ${Math.round(y - r.top + 14)}px)`;
+  }
+
+  private resetView(): void {
+    this.update((s) => { s.cam = { preset: null }; }, { camera: true });
+  }
+
+  handleKey(e: KeyboardEvent): boolean {
+    const k = e.key;
+    if (k === '0') { this.resetView(); return true; }
+    if (k === 'h' || k === 'H') { this.update((s) => { s.hemi = s.hemi === 'L' ? 'R' : 'L'; s.sel = null; s.cam = { preset: null }; }, { camera: true }); return true; }
+    if (k === 'n' || k === 'N') { this.update((s) => { s.labels = s.labels === 'off' ? 'all' : 'off'; }); return true; }
+    if (k === 's' || k === 'S') { this.update((s) => { s.specimen = !s.specimen; }); return true; }
+    if (k === 'Escape' && this.s.sel) { this.update((s) => { s.sel = null; }); return true; }
+    return false;
+  }
+
+  onShow(): void { this.viewer.invalidate(); }
+}
+
+/** "(Rodriguez Rubio 2021, Fig. 7, Table 1; Sevgi 2026)": each paper linked, with the figures cited from it. */
+export function refsWithFigs(ids: string[], figs: FigRef[]): DocumentFragment {
+  const f = document.createDocumentFragment();
+  if (!ids.length) return f;
+  f.append('(');
+  ids.forEach((id, i) => {
+    const r = DISSECTION_REF.get(id);
+    if (i) f.append('; ');
+    if (!r) { f.append(id); return; }
+    f.append(h('a', { class: 'src', href: r.url, target: '_blank', rel: 'noopener', title: r.citation }, r.shortLabel));
+    const labels = figs.filter((x) => x.ref === id).map((x) => x.label);
+    if (labels.length) f.append(`, ${labels.join(', ')}`);
+  });
+  f.append(')');
+  return f;
+}
+
