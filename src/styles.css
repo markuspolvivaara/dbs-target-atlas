@@ -510,6 +510,9 @@ legend { font-weight: 700; padding: 0 4px; }
 .dx-steps ol { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 14px; }
 .dx-steps a { display: inline-block; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
 .dx-steps a[aria-current] { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
+.dx-steps .dx-all { margin: 0 0 6px; font-size: 14px; }
+.dx-steps .dx-all a { border: 0; padding: 0; color: var(--link); text-decoration: underline; }
+.dx-station h3 { margin: 12px 0 2px; font-size: 1rem; }
 .dx-step { border-left-color: var(--link); }
 .dx-step h2 { margin-top: 2px; }
 .dx-list { margin: 2px 0 0; }

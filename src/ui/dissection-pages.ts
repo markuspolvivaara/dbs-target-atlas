@@ -27,7 +27,7 @@ export function dissectionSourcesPage() {
     h('h1', {}, 'Sources'),
     h('section', { class: 'card' },
       h('h2', {}, 'References'),
-      h('p', {}, 'The steps’ statements that rest on a paper cite it.'),
+      h('p', {}, 'The four approaches’ statements that rest on a paper cite it; the rest is the lab’s own programme. What a paper does beyond the lab’s steps is shown under “Optional”, with its paper. Figures and tables are cited by their label only: no picture from the papers is copied.'),
       h('ul', { class: 'refs' }, ...citedRefIds().map((id) => {
         const r = DISSECTION_REF.get(id)!;
         return h('li', {}, r.citation, ' ', link(r.url, 'DOI'),
