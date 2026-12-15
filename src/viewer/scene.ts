@@ -45,6 +45,10 @@ export interface ScenePlan {
   /** structures at risk, in one warning style: outlined in the palette's warning colour and shown through what covers
    * them in it, whether or not something is selected (the skull base dissection's steps) */
   warn?: string[];
+  /** the next stage of bone, "to be removed": outlined in the palette's "to be removed" colour, drawn also where
+   * something covers it, whatever the structure's own look (hidden, as a piece whose bone is drawn whole) (the skull
+   * base dissection's steps before the craniotomy) */
+  toRemove?: string[];
   /** structures drawn on one side only: a skull base tumour view's untouched half of a part whose moved copy holds the
    * other half (the site audit's MC-18) */
   onlySide?: Map<string, 'L' | 'R'>;

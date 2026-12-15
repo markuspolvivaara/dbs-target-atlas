@@ -14,7 +14,8 @@ import type { Approach, Step } from './types';
  * - the step's landmarks highlighted (drawn in full, outlined and shown through what covers them, labelled by the page),
  *   everything else of the view dimmed but present (the 'context' look);
  * - the structures at risk in the one warning style (ScenePlan.warn);
- * - the bone: before the step that removes it the skull is whole, from it on the shipped craniotomy piece is drawn
+ * - the bone: before the step that removes it the skull is whole, with the outline of the piece the next stage takes
+ *   in the "to be removed" colour (ScenePlan.toRemove); from that step on the shipped craniotomy piece is drawn
  *   see-through as in the skull base module; on the left, where no craniotomy is cut, the skull is whole at every step;
  * - the specimen display: the brain, brainstem and cerebellum hidden, the vault opened with the skull base module's
  *   horizontal cut (FLOOR_CUT_MM, its "cut away above the cranial floor").
@@ -70,6 +71,18 @@ function centreOf(ids: string[], sd: 'L' | 'R'): V3 | null {
   return [0, 1, 2].map((i) => pts.reduce((t, p) => t + p[i], 0) / pts.length) as V3;
 }
 
+/**
+ * The next stage of bone at a step, drawn "to be removed": before the step that takes it, on the side the craniotomy is
+ * cut on (none on the overview, from that step on, or on the other side). For the retrosigmoid approach: steps 1 to 3
+ * show the opening that step 4 takes.
+ */
+export function toRemoveOf(a: Approach, step: Step | undefined, sd: 'L' | 'R'): string[] {
+  const geom = geomOf(a.id);
+  if (!geom || !step || step.bone !== 'before' || sd !== a.cutSide) return [];
+  // (the stage is the approach's next one: a later step removes it)
+  return a.steps.some((x) => x.n > step.n && x.bone === 'removed') ? [geom.removed] : [];
+}
+
 export function dissectionPlan(s: DissectionState): DissectionPlan {
   const a = DISSECTION_APPROACH.get(s.approach) ?? DISSECTION_APPROACH.get(DEFAULT_APPROACH)!;
   const step = stepOf(a.id, s.step);
@@ -79,8 +92,8 @@ export function dissectionPlan(s: DissectionState): DissectionPlan {
   const looks = new Map<string, Look>(base.looks);
   const find = findIds(a, step, sd);
   const findSet = new Set(find);
-  // the bone: whole before the craniotomy and on the side without one; from the craniotomy on, as the skull base
-  // module's view draws it (cut bones, the piece removed see-through)
+  // the bone: whole before the craniotomy (the piece it takes outlined "to be removed") and on the side without one;
+  // from the craniotomy on, as the skull base module's view draws it (cut bones, the piece removed see-through)
   const whole = (step?.bone ?? 'removed') === 'before' || sd !== a.cutSide;
   if (whole && geom) {
     for (const id of geom.bones) {
@@ -90,6 +103,7 @@ export function dissectionPlan(s: DissectionState): DissectionPlan {
     }
     looks.set(geom.removed, 'hidden');
   }
+  const toRemove = toRemoveOf(a, step, sd);
   // the step's landmarks in full, the rest of the view dimmed but present (the bones stay as the specimen's)
   for (const [id, look] of looks) {
     const st = SB.get(id);
@@ -116,6 +130,7 @@ export function dissectionPlan(s: DissectionState): DissectionPlan {
     // (outlined and seen through bone; a selection takes their place while it is shown)
     outline: meshes.filter((id) => id !== geom?.removed && SB.get(id)?.type !== 'bone'),
     warn: (step?.atRisk ?? []).filter((id) => looks.get(id) && looks.get(id) !== 'hidden'),
+    ...(toRemove.length ? { toRemove } : {}),
     ...(centre ? { aim: insideAim(centre, sd) } : {}),
     group: SB_GROUP.has(a.view) ? a.view : base.group,
     step: step?.n ?? 0,

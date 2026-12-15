@@ -200,7 +200,10 @@ for (const [view, list] of [['skull base v3: ear', ['sbBone', 'sbArtery', 'sbNer
   ['skull base v3: tonsillar herniation', ['sbBone', 'sbArtery', 'sbNerve', 'sbBrain', 'sbTonsil', 'sbBrainstem', 'sbCsf', 'sbMembrane']],
   // the skull base dissection's steps (retrosigmoid): the retrosigmoid view's bone, vessels, nerves and posterior fossa
   // contents, with the warning style of the structures at risk (an outline and x-ray in sbAtRisk, Viewer ScenePlan.warn)
-  ['skull base dissection: retrosigmoid', ['sbBone', 'sbArtery', 'sbVein', 'sbNerve', 'sbBrain', 'sbBrainstem', 'sbTonsil', 'sbCsf', 'sbAtRisk']],
+  // and the outline of the next stage of bone, "to be removed" (sbToRemove, ScenePlan.toRemove; chosen by a search over
+  // hues for the largest smallest ΔE00 to every colour here in both themes and the three deficiencies, contrast ≥ 3 on
+  // the viewer's background: light 16.3, dark 13.9)
+  ['skull base dissection: retrosigmoid', ['sbBone', 'sbArtery', 'sbVein', 'sbNerve', 'sbBrain', 'sbBrainstem', 'sbTonsil', 'sbCsf', 'sbAtRisk', 'sbToRemove']],
   ['vascular: lesions', ['sbBone', 'sbArtery', 'sbVein', 'sbBrain', 'sbInsula', 'sbMedialWall', 'vaAneurysm', 'vaNidus', 'vaDevice']],
   ['cortex: functions', ['ctx', 'ctxA1', 'ctxACC', 'ctxBroca', 'ctxM1', 'ctxPM', 'ctxPMv', 'ctxPreSMA', 'ctxS1', 'ctxSMA', 'ctxV1', 'ctxVMPFC', 'ctxWernicke']]] as const) {
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {

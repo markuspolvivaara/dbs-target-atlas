@@ -93,3 +93,148 @@ test('dissection: a Beta module: marked Beta in the header, last in the section 
   expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
 });
+
+// ---------------------------------------------------------------- milestone 2: at the table, history, print
+
+const stepNow = (page: Page) => page.evaluate(() => (window as unknown as { __atlas: { state(): { step: number; hemi: string; table: boolean } } }).__atlas.state());
+
+for (const side of ['R', 'L'] as const) {
+  test(`dissection: the table display opens by its link on the ${side === 'R' ? 'right' : 'left'}: large text, big controls at the lower edge, the banner kept`, async ({ page }) => {
+    const g = guard(page);
+    await page.goto('about:blank');
+    await page.goto(`./dissection/#/atlas?a=retrosigmoid&st=2&h=${side}&t=1`);
+    await settle(page);
+    await expect(page.locator('body')).toHaveAttribute('data-dxtable', '1');
+    const text = page.locator('.dx-tbl-text');
+    await expect(text.locator('h2')).toHaveText('Retromastoid soft tissues');
+    await expect(text).toContainText(`Step 2 of 6 · ${side === 'R' ? 'right' : 'left'} side`);
+    await expect(text.locator('h3', { hasText: 'Do' })).toBeVisible();
+    await expect(text.locator('h3', { hasText: 'Limits' })).toBeVisible();
+    // the read-through's panel, the legend and the site's header are out of the way; one button brings them back
+    await expect(page.locator('.panel')).toBeHidden();
+    await expect(page.locator('.legend-box')).toBeHidden();
+    await expect(page.locator('header.top')).toBeHidden();
+    await expect(page.locator('[data-table]')).toHaveText('Read through');
+    // the banner: a teaching tool, not for surgical planning
+    await expect(page.locator('aside.disclaimer')).toContainText('Not for surgical planning.');
+    // Previous, the side and Next: at least 64 px tall, below the 3D view (not over its centre)
+    const stage = (await page.locator('.stage').boundingBox())!;
+    for (const sel of ['[data-step="prev"]', '[data-step="next"]', '.dx-tbl-side[data-hemi="R"]', '.dx-tbl-side[data-hemi="L"]']) {
+      const b = (await page.locator(`.dx-tbl-bar ${sel}`).boundingBox())!;
+      expect(b.height, sel).toBeGreaterThanOrEqual(64);
+      expect(b.y, sel).toBeGreaterThanOrEqual(stage.y + stage.height - 1);
+    }
+    await expect(page.locator(`.dx-tbl-side[data-hemi="${side}"]`)).toHaveAttribute('aria-pressed', 'true');
+    expect(await canvasColours(page)).toBeGreaterThan(40);
+    expect(g.external).toEqual([]);
+    expect(g.errors).toEqual([]);
+  });
+}
+
+test('dissection: at the table, Next / Previous and the arrow keys move steps, and Back returns to the step before', async ({ page }) => {
+  const g = guard(page);
+  await page.goto('about:blank');
+  await page.goto('./dissection/#/atlas?a=retrosigmoid&st=1&h=R&t=1');
+  await settle(page);
+  const title = page.locator('.dx-tbl-text h2');
+  await page.locator('.dx-tbl-bar [data-step="next"]').click();
+  await expect(title).toHaveText('Retromastoid soft tissues');
+  await page.keyboard.press('ArrowRight');
+  await expect(title).toHaveText('The transverse–sigmoid junction');
+  // (the arrows move steps here, not the camera: the camera stays at the step's own view)
+  expect((await stepNow(page)).step).toBe(3);
+  await page.keyboard.press('ArrowLeft');
+  await expect(title).toHaveText('Retromastoid soft tissues');
+  await page.locator('.dx-tbl-bar [data-step="prev"]').click();
+  await expect(title).toHaveText('Height of the window');
+  expect(page.url()).toMatch(/[?&]st=1&h=R&t=1\b/);
+  // Back: the steps in the order they were shown
+  await page.goBack();
+  await expect.poll(async () => (await stepNow(page)).step).toBe(2);
+  await expect(title).toHaveText('Retromastoid soft tissues');
+  await page.goBack();
+  await expect.poll(async () => (await stepNow(page)).step).toBe(3);
+  // a side chosen is an entry too
+  await page.locator('.dx-tbl-bar .dx-tbl-side[data-hemi="L"]').click();
+  await expect.poll(async () => (await stepNow(page)).hemi).toBe('L');
+  await page.goBack();
+  await expect.poll(async () => (await stepNow(page)).hemi).toBe('R');
+  // and so is the display: leaving the table display, Back brings it back
+  await page.locator('[data-table]').click();
+  await expect(page.locator('body')).not.toHaveAttribute('data-dxtable', '1');
+  await expect(page.locator('.panel .dx-step h2')).toHaveText('The transverse–sigmoid junction');
+  await page.goBack();
+  await expect.poll(async () => (await stepNow(page)).table).toBe(true);
+  await expect(page.locator('body')).toHaveAttribute('data-dxtable', '1');
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+test('dissection: a step or side chosen in the read-through is a history entry; another section’s side switch is still none', async ({ page }) => {
+  const g = guard(page);
+  await page.goto('about:blank');
+  await page.goto('./skullbase/#/atlas?g=floor');
+  await settle(page);
+  const before = await page.evaluate(() => history.length);
+  await page.keyboard.press('h');
+  await page.keyboard.press('h');
+  await expect.poll(() => page.evaluate(() => history.length)).toBe(before);
+  await page.goto('./dissection/#/atlas?a=retrosigmoid&st=4&h=R');
+  await page.reload();
+  await settle(page);
+  const start = await page.evaluate(() => history.length);
+  await page.keyboard.press('h');
+  await expect.poll(() => page.evaluate(() => history.length)).toBe(start + 1);
+  await page.locator('.panel [data-step="next"]').click();
+  await expect.poll(() => page.evaluate(() => history.length)).toBe(start + 2);
+  await page.goBack();
+  await expect.poll(async () => (await stepNow(page)).step).toBe(4);
+  await page.goBack();
+  await expect.poll(async () => (await stepNow(page)).hemi).toBe('R');
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+for (const [w, h] of [[768, 1024], [1024, 768], [375, 812]] as const) {
+  test(`dissection: the table display has no horizontal scroll at ${w}×${h}`, async ({ page }) => {
+    const g = guard(page);
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('about:blank');
+    await page.goto('./dissection/#/atlas?a=retrosigmoid&st=5&h=R&t=1');
+    await settle(page);
+    for (const st of [5, 6, 0]) {
+      if (st !== 5) await page.goto(`./dissection/#/atlas?a=retrosigmoid${st ? `&st=${st}` : ''}&h=R&t=1`);
+      await expect(page.locator('.dx-tbl-text h2')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `step ${st}`).toBeLessThanOrEqual(w);
+      const bar = (await page.locator('.dx-tbl-bar').boundingBox())!;
+      expect(bar.x + bar.width).toBeLessThanOrEqual(w + 0.5);
+      expect(bar.y + bar.height).toBeLessThanOrEqual(h + 0.5);
+    }
+    expect(g.external).toEqual([]);
+    expect(g.errors).toEqual([]);
+  });
+}
+
+test('dissection: printed, the approach is one summary from the same data, without the 3D view', async ({ page }) => {
+  const g = guard(page);
+  await page.goto('about:blank');
+  await page.goto('./dissection/#/atlas?a=retrosigmoid&h=R');
+  await settle(page);
+  await expect(page.locator('.dx-print')).toBeHidden();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.viewer-host canvas')).toBeHidden();
+  await expect(page.locator('.stage')).toBeHidden();
+  await expect(page.locator('header.top')).toBeHidden();
+  const pr = page.locator('.dx-print');
+  await expect(pr).toBeVisible();
+  await expect(pr.locator('h1')).toContainText('Retrosigmoid approach');
+  await expect(pr.locator('.dx-pr-steps > li')).toHaveCount(6);
+  await expect(pr.locator('.dx-pr-steps > li').nth(3)).toContainText('Bone removal to the two sinus margins');
+  await expect(pr).toContainText('Lab rule');
+  await expect(pr).toContainText('Rodriguez Rubio 2021');
+  await expect(pr).toContainText('Teaching tool, not for surgical planning.');
+  await page.emulateMedia({ media: 'screen' });
+  await expect(pr).toBeHidden();
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
