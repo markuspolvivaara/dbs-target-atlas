@@ -111,6 +111,9 @@ const CONTEXT_WAIT_MS = 5000;
  * selection's is 2.4 times the outline's unit) */
 const WARN_TOKEN = 'sbAtRisk';
 const WARN_WIDTH = 3.6;
+/** a plan's next stage of bone (ScenePlan.toRemove): the palette token of its outline, and the outline's width */
+const REMOVE_TOKEN = 'sbToRemove';
+const REMOVE_WIDTH = 3;
 
 /** Shared 3D viewer. What to draw comes from the section's SceneSource (catalogue + planner). */
 /** True when this browser can give the 3D viewer a WebGL context. */
@@ -235,6 +238,10 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
    * round the dark ring, and the x-ray of their covered parts in that colour (so that they show through bone) */
   private warnMats = { halo: outlineMaterial(new THREE.Color('#c2410c'), this.outlineU, WARN_WIDTH) };
   private warnMasked: { all: THREE.MeshBasicMaterial; back: THREE.MeshBasicMaterial; halo: THREE.MeshBasicMaterial; ring: THREE.MeshBasicMaterial }[] = [];
+  /** the outline of a plan's next stage of bone (ScenePlan.toRemove), one per stencil bit: its silhouette marked, then a
+   * band in the palette's "to be removed" colour round it, drawn whatever covers it (the piece lies flush in the bone
+   * it is cut from, whose surface would hide a depth-tested outline) */
+  private removeMasked: { all: THREE.MeshBasicMaterial; halo: THREE.MeshBasicMaterial }[] = [];
   private unsubPrefs: () => void;
   private endo: Endoscope | null = null;
   private endoCfg: EndoscopeConfig | null = null;
@@ -717,6 +724,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
       // what the view draws, and nothing else of the catalogue
       ...this.drawn(p),
       ...[...p.tracts.keys()],
+      // (a next stage of bone is outlined even while its piece is not drawn: ScenePlan.toRemove)
+      ...(p.toRemove ?? []),
       // a structure selected from the index or legend is shown even if the view does not include it
       ...(focusMeta ? [focusMeta.id] : []),
       ...(s.layers.cortex.on && p.parcels.size ? ['cortex', ...p.parcels.keys()] : []),
@@ -759,7 +768,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   /** Outline these mesh structures (the selected one, or a plan's) and show their covered parts through what covers
    * them (children of their meshes sharing their geometry and morph targets, so they follow the shapes and visibility;
    * not pickable). */
-  private showSelection(ids: string[], warn: string[] = []): void {
+  private showSelection(ids: string[], warn: string[] = [], remove: string[] = []): void {
     for (const o of this.selOverlays) o.removeFromParent();
     this.selOverlays = [];
     for (const m of this.selXrays) m.dispose();
@@ -815,6 +824,34 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     // (a structure at risk keeps its warning style when it is also one of the plan's outlined ones)
     ids.filter((id) => !warn.includes(id)).forEach((id, i) => outline(id, i === 0, false));
     for (const id of warn) outline(id, false, true);
+    // the next stage of bone: a band round its silhouette in its own colour (no x-ray: it is part of the bone's surface).
+    // Its overlays stand beside its mesh, not in it, so that they are drawn when the piece itself is not (its bone drawn
+    // whole); on the sides the view shows.
+    const removeColour = new THREE.Color(this.palette[REMOVE_TOKEN] ?? '#b81476');
+    for (const id of remove) {
+      const it = this.items.get(id);
+      if (!it || it.kind !== 'mesh') continue;
+      const i = masked++ % 8, bit = outlineMaskBit(i);
+      const set = (this.removeMasked[i] ??= { all: outlineMaskMaterial(bit, 'all'), halo: outlineMaterial(removeColour, this.outlineU, REMOVE_WIDTH, bit) });
+      set.halo.color.copy(removeColour);
+      set.halo.depthTest = false;
+      for (const m of Object.values(set)) m.clippingPlanes = this.clipPlanes;
+      for (const [side, node] of Object.entries(it.nodes) as [Side, THREE.Mesh | undefined][]) {
+        if (!node?.parent || !this.sideVisible(side)) continue;
+        node.updateMatrix();
+        for (const [mat, order] of [[set.all, 6], [set.halo, 7]] as [THREE.Material, number][]) {
+          const o = new THREE.Mesh(node.geometry, mat);
+          o.morphTargetInfluences = node.morphTargetInfluences;
+          o.morphTargetDictionary = node.morphTargetDictionary;
+          o.matrixAutoUpdate = false;
+          o.matrix.copy(node.matrix);
+          o.renderOrder = order;
+          o.raycast = () => {};
+          node.parent.add(o);
+          this.selOverlays.push(o);
+        }
+      }
+    }
   }
 
   private sideVisible(side: Side): boolean {
@@ -938,7 +975,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
         }
       }
     }
-    this.showSelection(focus ? [...focusSet] : (p.outline ?? []).filter((id) => !hidden.has(id)), (p.warn ?? []).filter((id) => !hidden.has(id) && !focusSet.has(id)));
+    this.showSelection(focus ? [...focusSet] : (p.outline ?? []).filter((id) => !hidden.has(id)), (p.warn ?? []).filter((id) => !hidden.has(id) && !focusSet.has(id)),
+      (p.toRemove ?? []).filter((id) => !hidden.has(id) && !focusSet.has(id)));
     this.markerGroup.visible = s.layers.targets.on;
     for (const m of this.markerGroup.children) {
       const side = m.userData.side as Side;

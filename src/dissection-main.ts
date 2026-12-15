@@ -27,6 +27,8 @@ function sanitize(s: DissectionState): DissectionState {
   return s;
 }
 
+let page: DissectionAtlasPage | null = null;
+
 bootSection({
   section: SECTION,
   nav: [['atlas', 'Steps'], ['sources', 'Sources'], ['credits', 'Credits']],
@@ -36,7 +38,11 @@ bootSection({
   encode: encodeDissection,
   sanitize,
   linkFields: { a: 'approach', sel: 'sel' },
-  atlas: (update) => new DissectionAtlasPage(update),
+  // each step, side and display chosen on the page is a history entry: Back returns to the step before
+  historyFields: ['approach', 'step', 'hemi', 'specimen', 'table'],
+  atlas: (update) => (page = new DissectionAtlasPage(update)),
+  // (the table display, and its wake lock, only on the atlas page)
+  afterRender: (s) => page?.syncTable(s.page === 'atlas' && s.table),
   pages: () => ({ sources: dissectionSourcesPage(), credits: dissectionCreditsPage() }),
   atlasTitle: (s) => {
     const a = DISSECTION_APPROACH.get(s.approach)!;
@@ -46,6 +52,9 @@ bootSection({
   define: (_id, name) => definitionFor(name)?.text,
   help: {
     rows: [
+      ['T', 'At the table (large type, big Previous and Next, the screen kept on) ↔ read through'],
+      ['← →', 'At the table: the previous or next step (there the arrows do not turn the 3D view)'],
+      ['Swipe', 'At the table, on the step’s text: left for the next step, right for the previous'],
       ['H', 'Side: right ↔ left'], ['S', 'Specimen display (vault open, brain hidden): on / off'], ['N', 'Name labels: on / off'],
       ['0', 'The step’s own view'], ['Esc', 'Clear the selection'], ['?', 'This help'],
     ],

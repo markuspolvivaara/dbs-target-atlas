@@ -13,7 +13,8 @@ export interface FigRef { ref: string; label: string }
 
 /**
  * One sentence of a step. `sourced`: it rests on the papers in `refIds` (at least one); `lab`: the lab programme's
- * own instruction or limit, shown marked "Lab rule", with no paper.
+ * own instruction or limit, with no paper. It is the step's default text and is shown with no mark (the `kind` field is for
+ * the tests and the data only).
  */
 export interface Sentence {
   text: string;

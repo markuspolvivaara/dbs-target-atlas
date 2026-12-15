@@ -513,13 +513,81 @@ legend { font-weight: 700; padding: 0 4px; }
 .dx-step { border-left-color: var(--link); }
 .dx-step h2 { margin-top: 2px; }
 .dx-list { margin: 2px 0 0; }
-.dx-lab { display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; padding: 0 6px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
 .dx-find { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .dx-find .chip { min-height: 36px; padding: 5px 11px; font-size: 14px; }
+.dx-remove-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 3px solid var(--c-sbToRemove); box-sizing: border-box; }
 .dx-risk-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c-sbAtRisk); }
 .dx-overview-list { margin: 8px 0; padding-left: 1.4em; display: grid; gap: 6px; }
 .dx-overview-list .dx-landmarks { margin: 2px 0 0; font-size: 0.86rem; color: var(--muted); }
 .dx-nav .btn { min-width: 96px; }
+
+/* the skull base dissection "at the table" (src/ui/dissection-atlas.ts): the 3D view, the step in large type, and a bar
+   of Previous, the side and Next at the screen's lower edge (64 px targets for a gloved finger); the site's header,
+   the panel and the legend out of the way (the "Read through" button brings them back); the notice in its short form */
+.dx-tbl-text, .dx-tbl-bar, .dx-print { display: none; }
+body[data-page="atlas"][data-dxtable] .top { display: none; }
+body[data-page="atlas"][data-dxtable] .disclaimer:not(.single):not(.open) .disc-full { display: none; }
+body[data-page="atlas"][data-dxtable] .disclaimer:not(.single):not(.open) .disc-short { display: block; }
+body[data-page="atlas"][data-dxtable] .disclaimer:not(.single) .disc-toggle { display: inline; }
+body[data-dxtable] .atlas.dissection {
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 42%) minmax(0, 1fr) auto;
+  grid-template-areas: "stage" "text" "bar"; height: calc(100svh - var(--disc-h, 31px)); padding-bottom: 0;
+}
+body[data-dxtable] .dissection .panel, body[data-dxtable] .dissection .stage-bottom,
+body[data-dxtable] .dissection .toolbar .tgroup:not(.dx-keep) { display: none; }
+body[data-dxtable] .dissection .stage { grid-area: stage; height: auto; min-height: 0; }
+body[data-dxtable] .dissection .dx-tbl-text {
+  grid-area: text; display: block; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  padding: 12px 16px 16px; background: var(--surface); font-size: 1.25rem; line-height: 1.42; border-top: 1px solid var(--line);
+}
+.dx-tbl-text .eyebrow { margin: 0 0 2px; font-size: 0.95rem; }
+.dx-tbl-title { margin: 0 0 6px; font-size: clamp(1.5rem, 4.2vw, 2.1rem); line-height: 1.2; }
+.dx-tbl-text h3 { margin: 12px 0 2px; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.dx-tbl-list { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.dx-tbl-src { font-size: 0.8em; color: var(--muted); white-space: nowrap; }
+.dx-tbl-overview .linklike { font-size: inherit; min-height: 44px; }
+.dx-tbl-more { margin-top: 16px; font-size: 1rem; }
+.dx-tbl-text .dx-remove { margin: 12px 0 0; font-size: 1rem; color: var(--muted); }
+.dx-tbl-more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--link); }
+.dx-tbl-full dl { margin: 6px 0 0; }
+.dx-awake { margin: 8px 0; padding: 6px 10px; border-radius: 8px; background: var(--warn-bg); color: var(--warn-ink); font-size: 1rem; }
+body[data-dxtable] .dissection .dx-tbl-bar {
+  grid-area: bar; display: flex; gap: 8px; align-items: stretch; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface); border-top: 1px solid var(--line);
+}
+.dx-tbl-btn {
+  flex: 1 1 0; min-width: 0; min-height: 64px; font: inherit; font-size: 1.2rem; font-weight: 700; border-radius: 12px;
+  border: 2px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; padding: 0 10px; touch-action: manipulation;
+}
+.dx-tbl-btn:disabled { opacity: 0.4; cursor: default; }
+.dx-tbl-sides { flex: none; display: flex; gap: 4px; }
+.dx-tbl-side { flex: none; min-width: 72px; }
+.dx-tbl-side[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+@media (max-width: 420px) { .dx-tbl-btn { font-size: 1.05rem; padding: 0 6px; } .dx-tbl-side { min-width: 58px; } body[data-dxtable] .dissection .dx-tbl-text { font-size: 1.15rem; } }
+/* a tablet or laptop held sideways: the view beside the text, the bar under both */
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) {
+  body[data-dxtable] .atlas.dissection { grid-template-columns: minmax(0, 1fr) minmax(320px, 40%); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "stage text" "bar bar"; }
+  body[data-dxtable] .dissection .dx-tbl-text { border-top: 0; border-left: 1px solid var(--line); }
+}
+/* on paper: the approach on one page from the same data (steps, landmarks, limits, endpoint, sources as short labels);
+   no 3D view, nothing of the screen's page; a step is not cut across two pages */
+@media print {
+  body[data-page="atlas"]:has(.atlas.dissection) .top, body[data-page="atlas"]:has(.atlas.dissection) .disclaimer,
+  body[data-page="atlas"]:has(.atlas.dissection) .skip,
+  .atlas.dissection .stage, .atlas.dissection .panel, .atlas.dissection .dx-tbl-text, .atlas.dissection .dx-tbl-bar { display: none !important; }
+  .atlas.dissection:not([hidden]) { display: block !important; height: auto !important; padding: 0 !important; }
+  .atlas.dissection .dx-print { display: block; color: #000; background: #fff; font-size: 9pt; line-height: 1.3; }
+  .dx-print h1 { font-size: 14pt; margin: 0 0 2pt; }
+  .dx-print h2 { font-size: 10.5pt; margin: 0 0 1pt; }
+  .dx-pr-note { margin: 0 0 6pt; font-style: italic; }
+  .dx-pr-steps { list-style: none; margin: 0; padding: 0; }
+  .dx-pr-steps > li { break-inside: avoid; page-break-inside: avoid; margin: 0 0 5pt; padding-top: 3pt; border-top: 0.5pt solid #999; }
+  .dx-pr-line { margin: 0 0 1pt; }
+  .dx-pr-src { color: #444; font-size: 8pt; }
+  .dx-pr-refs { margin: 6pt 0 0; font-size: 7.5pt; color: #333; break-inside: avoid; }
+  @page { margin: 12mm; }
+}
+@media print and (orientation: landscape) { .dx-pr-steps { columns: 2; column-gap: 8mm; } }
 .textview-note { color: var(--muted); font-size: 14px; }
 .textview-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14.5px; line-height: 1.4; }
 kbd { font: inherit; font-size: 0.9em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; background: var(--bg); }
