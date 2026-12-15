@@ -3,6 +3,17 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Skull base dissection, milestone 2: at the table, history, outline, print (desktop, 2026-12-15)
+- **Branch:** `feat/dissection-m2`, stacked on `feat/dissection-m1` (PR 90 had not merged). Merge 90 first.
+- **At the table:** `t=1` in the link (`dissection/#/atlas?a=retrosigmoid&st=3&h=R&t=1`), toolbar button "At the table" / "Read through" (key T). Large step text, a bottom bar with Previous / Right-Left / Next (64 px), arrows and a swipe on the text move steps, Screen Wake Lock (`src/dissection/wakelock.ts`) with one line where the browser refuses. CSS under `body[data-dxtable]` in `src/styles.css`.
+- **History:** `SectionConfig.historyFields` + `historyView()` in `src/ui/section.ts`; only the dissection uses it (approach, step, hemi, specimen, table). Other sections unchanged (unit + e2e tests).
+- **"To be removed":** `ScenePlan.toRemove` (viewer: stencil-masked band, depth test off, drawn while the piece is hidden); palette token `sbToRemove` (light #540A5C, dark #B81476). Retrosigmoid steps 1-3 outline the opening of step 4.
+- **Print:** `.dx-print`, built from the step data; one A4 page portrait or landscape for the retrosigmoid.
+- **Offline:** measured only (no service worker): retrosigmoid 58 files 9.24 MB; all four approaches about 95 files 15.1 MB. Details: `.claude/dissection-module/M2-REPORT.txt`.
+- **Runs (this desktop):** tsc clean; lint 0 errors (872 warnings); vitest 728 passed, 4 skipped (732, 47 files); check:palette ok; build; Playwright (CI=1, 2 workers) 280 passed, 1 skipped, 0 failed (281).
+- **MacBook:** no new picture baselines; none should change (the viewer change acts only with a plan's toRemove).
+- **Not pushed, no pull request.**
+
 ## The Beta set of modules, with the skull base dissection in it (desktop, 2026-12-15)
 - **What the Beta set is:** modules still being built, listed apart. `Section.beta?: boolean` in `src/brand.ts`; `sectionGroups()` there splits SECTIONS into main, alt and beta (a beta section is never in main). The home page shows a second group after the module cards and the Alternative versions, headed **Beta**, with the line "Modules still being built. Their content is incomplete and has not been fully reviewed."; the section menu lists the beta modules last under a "Beta" label; a beta module's own page shows a small "Beta" mark beside its name in the header chip (`.beta-mark`). The first member: "Skull base dissection" (`dissection/`, `public/assets/home/dissection.webp`).
 - **How to move a module out of the Beta set:** delete `beta: true` from its entry in `SECTIONS` (and move the entry to where it belongs in the order, if it should not stay last). The home page, the menu and the header mark follow; the home smoke test (`tests/e2e/smoke.spec.ts`, "home page: sections ...") pins the main group's order, the Beta group and the card count, and `tests/unit/dissection.test.ts` ("the Beta set of modules") pins the groups: update both.
