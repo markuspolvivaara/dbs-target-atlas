@@ -533,6 +533,12 @@ legend { font-weight: 700; padding: 0 4px; }
 .dx-overview-list { margin: 8px 0; padding-left: 1.4em; display: grid; gap: 6px; }
 .dx-overview-list .dx-landmarks { margin: 2px 0 0; font-size: 0.86rem; color: var(--muted); }
 .dx-nav .btn { min-width: 96px; }
+/* the panel's top line: All approaches, and on a phone the module's other pages (the header's tabs have room there for
+   one or two of the three) */
+.dx-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+.dx-pages { margin: 0 0 6px; margin-left: auto; font-size: 14px; display: flex; gap: 14px; }
+.dx-steps .dx-pages a { border: 0; padding: 0; color: var(--link); text-decoration: underline; }
+@media (min-width: 600px) { .dx-pages { display: none; } }
 
 /* the skull base dissection "at the table" (src/ui/dissection-atlas.ts): the 3D view, the step in large type, and a bar
    of Previous, the side and Next at the screen's lower edge (64 px targets for a gloved finger); the site's header,

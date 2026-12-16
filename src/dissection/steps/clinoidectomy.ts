@@ -157,6 +157,12 @@ export const CLINOIDECTOMY: Approach = {
     roof: 'The optic canal’s roof that step {n} removes: outlined in this colour.',
     clinoid: 'The anterior clinoid process with the optic strut that step {n} removes: outlined in this colour.',
   },
-  frame: ['sb_appr_pterional__clinoid', 'tb_optic_nerve_ii'],
+  // (the optic canal's roof and the clinoid lie under the clinoid's and the lesser wing's bone in the pterional view,
+  // and the outline is the far side of a piece up to 20 mm deep: 40 mm shows them round their place in the opening, on
+  // both sides; the viewer's 15 mm drew nothing at steps 2 and 3, the review's UI-1. Measured on the built site,
+  // .claude/dissection-module/M6-FIX1-REPORT.txt, D1)
+  toRemoveReachMm: { R: 40, L: 40 },
+  // (the side's own clinoid: the skull base module's right-side piece framed the left side near the midline, MOD-3)
+  frame: [...piece('clinoidectomy', 'clinoid'), 'tb_optic_nerve_ii'],
   steps: steps.map((s) => ({ ...s, id: `clinoidectomy-${s.n}`, approach: 'clinoidectomy', station: 'supine' })),
 };

@@ -88,12 +88,16 @@ export function decodeDissection(hash: string): DissectionState {
   const s = defaultDissectionState();
   const { page, p } = readHash(hash, PAGES);
   s.page = page;
-  // (no approach named: the entry page; one the module does not have: the default approach's overview)
+  // (no approach named: the entry page; one the module does not have: the default approach's overview, not its step of
+  // that number, the review's MOD-7)
   s.entry = !p.has('a');
-  const a = DISSECTION_APPROACH.get(p.get('a') ?? '') ?? DISSECTION_APPROACH.get(DEFAULT_APPROACH)!;
+  const known = DISSECTION_APPROACH.get(p.get('a') ?? '');
+  const a = known ?? DISSECTION_APPROACH.get(DEFAULT_APPROACH)!;
   s.approach = a.id;
-  const n = parseInt(p.get('st') ?? '', 10);
-  s.step = !s.entry && Number.isFinite(n) && n >= 1 && n <= a.steps.length ? n : 0;
+  // (a step is digits only: '2abc' is no step)
+  const st = p.get('st') ?? '';
+  const n = /^\d+$/.test(st) ? parseInt(st, 10) : NaN;
+  s.step = !s.entry && known && Number.isFinite(n) && n >= 1 && n <= a.steps.length ? n : 0;
   // (one side at a time: a link with both sides, or none, opens the side the shipped craniotomy is cut on)
   s.hemi = p.get('h') === 'L' ? 'L' : 'R';
   s.specimen = p.get('sp') === '1';

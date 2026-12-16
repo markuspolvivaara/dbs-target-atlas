@@ -3,7 +3,7 @@ import '@fontsource/atkinson-hyperlegible/latin-700.css';
 import './styles.css';
 import { SECTIONS } from './brand';
 import { definitionFor, LM, SB } from './skullbase';
-import { DISSECTION_APPROACH, stepOf } from './dissection';
+import { DEFAULT_APPROACH, DISSECTION_APPROACH, stepOf } from './dissection';
 import { CCJ } from './dissection/ccj';
 import { CALVARIUM_CUT_MM, MORPH_SIDE, SPECIMEN_CUT_MM } from './dissection/scene';
 import { decodeDissection, encodeDissection, type DissectionState } from './dissection/state';
@@ -16,6 +16,9 @@ const SECTION = SECTIONS.find((x) => x.id === 'dissection')!;
 
 /** What follows from the approach, step, side and display: the vault's cut, the brain's shape, a selection the model has. */
 function sanitize(s: DissectionState): DissectionState {
+  // (the entry page is the default approach's overview, as its link reads back: the approach shown before it is not
+  // kept, the review's MOD-6)
+  if (s.entry) s.approach = DEFAULT_APPROACH;
   const a = DISSECTION_APPROACH.get(s.approach)!;
   const step = s.entry ? undefined : stepOf(a.id, s.step);
   if (!step) s.step = 0;
@@ -28,8 +31,10 @@ function sanitize(s: DissectionState): DissectionState {
   if (s.entry) s.calvarium = false;
   else if (a.station === 'supine') { s.calvarium = s.calvarium || s.specimen; s.specimen = false; }
   else s.calvarium = false;
-  // (the craniocervical model has no vault to open: no cut on its steps, whatever the display)
+  // (the craniocervical model has no vault to open: no cut on its steps, whatever the display; and no "from inside"
+  // camera: a link's c=aim there would fall back to a view from below, the review's MOD-8)
   s.cutAbove = ccj ? null : s.calvarium ? CALVARIUM_CUT_MM : s.specimen ? SPECIMEN_CUT_MM : null;
+  if (ccj && s.cam.preset === 'aim') s.cam = { preset: null };
   // the cerebellum drawn back (the skull base module's retrosigmoid shape) where the step looks into the angle: the
   // shipped model's shapes are the right side's; a specimen has no brain to draw back
   s.morphs = step && !ccj && s.hemi === MORPH_SIDE && !s.specimen && !s.calvarium ? { ...step.morphs } : {};

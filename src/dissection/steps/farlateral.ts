@@ -14,14 +14,17 @@ import { both, dxBoth, find, lab, LUZZI, opt, PAYMAN, piece, SEVGI, SPECIMEN_NOT
  * support map (.claude/dissection-module/refs/REPORT.txt, statements P2.1.1 to P2.7.4) marks it fully supported by the
  * papers read in full. Figures are cited by their label, checked in the saved texts (refs/texts/).
  *
- * Drawn on the skull base module's far lateral view (Skull base v3). Its piece of bone removed is drawn on its own,
- * not as an extension of the retrosigmoid piece, and takes the posterior third of the occipital condyle with it; the
- * cards say so. C1 is not in this model (PLAN.md section 10): steps 1 and 2 are drawn on the Spine module's
- * craniocervical model instead (another adult's CT, in its own frame, not registered to the skull base model: Step.scene
- * 'ccj', src/dissection/ccj.ts), with the V3 segment of the vertebral artery drawn on it by rule (milestone 5). The
- * `find` ids of steps 3 to 7 are quoted from
- * src/data/generated/sbv3-manifest.json and sbv3-landmarks.json; what the model lacks is under `notShown` (gap list:
- * .claude/dissection-module/gaps/REPORT.txt, rows P2.1 to P2.7).
+ * Drawn on the skull base module's far lateral view (Skull base v3), the bone in two stages on either side (milestone
+ * 4: src/dissection/bone.ts): the retrosigmoid craniotomy and its extension to the foramen magnum, both drawn removed
+ * from step 3 on; the extension is cut without the occipital condyle. The condyle's posterior third (the condylar
+ * extension) is an outline only, drawn as bone and outlined where step 7 compares it; no step removes it, and no card
+ * says it is removed. C1 is not in this model (PLAN.md section 10): steps 1
+ * and 2 are drawn on the Spine module's craniocervical model instead (another adult's CT, in its own frame, not
+ * registered to the skull base model: Step.scene 'ccj', src/dissection/ccj.ts), with the V3 segment of the vertebral
+ * artery drawn on it by rule (milestone 5). The `find` ids of steps 3 to 7 are quoted from
+ * src/data/generated/sbv3-manifest.json, sbv3-landmarks.json and dissection-manifest.json (this module's pieces and
+ * points); what the model lacks is under `notShown` (gap list: .claude/dissection-module/gaps/REPORT.txt, rows P2.1 to
+ * P2.7).
  */
 
 const VA = find('Vertebral artery (in this CT)', 'sb_vertebral_artery');
@@ -171,7 +174,9 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
   {
     n: 6, title: 'Lower cranial nerves and vertebral artery',
     do: [
-      src('Artery towards the medulla; accessory nerve and C1 roots.', [SEVGI, PAYMAN], [{ ref: PAYMAN, label: 'Fig. 9A' }]),
+      // (Payman's Fig. 9: panel A the C1 and C2 rootlets, panel B the intradural vertebral artery and the lower cranial
+      // nerves; checked in refs/texts/payman2022.txt, the review's FAR-1)
+      src('Artery towards the medulla; accessory nerve and C1 roots.', [SEVGI, PAYMAN], [{ ref: PAYMAN, label: 'Fig. 9A, 9B' }]),
       lab('IX–XI; XII rootlets.'),
       lab('Compare the original and the extended viewing axes on one fixed bony target: a visible target need not admit two instruments.'),
     ],
