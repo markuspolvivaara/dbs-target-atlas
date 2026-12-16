@@ -17,8 +17,10 @@ export function stepOf(approach: string, n: number): Step | undefined {
   return DISSECTION_APPROACH.get(approach)?.steps[n - 1];
 }
 
-/** Every text a step shows (for the checks on the wording): its sentences, options and "Not shown". */
+/** Every text a step shows (for the checks on the wording): its sentences, options, "Not shown" and what its model
+ * draws by rule. */
 export function stepTexts(s: Step): string[] {
   return [s.title, ...[...s.do, ...s.limits, ...s.ifMissing, ...(s.endpoint ?? []), ...(s.specimenNote ? [s.specimenNote] : [])].map((x) => x.text),
-    ...s.options.map((o) => o.text), ...s.notShown, ...s.find.map((f) => f.label)];
+    ...s.options.map((o) => o.text), ...s.notShown, ...s.find.map((f) => f.label),
+    ...(s.drawn ?? []).flatMap((d) => [d.name, ...d.course.map((x) => x.text), d.width, ...(d.onModel ?? [])])];
 }

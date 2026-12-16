@@ -290,7 +290,11 @@ for (const [id, name, m, first, last] of FIRST_LAST) {
       await expect(card.locator('h2')).toHaveText(title);
       await expect(card.locator('.eyebrow')).toContainText(`${name} · Step ${n} of ${m} · ${sideName} side`);
       await expect(page.locator(`.toolbar [data-hemi="${side}"]`)).toHaveAttribute('aria-pressed', 'true');
-      await expect(card.locator('.dx-left')).toHaveCount(side === 'L' ? 1 : 0);
+      // (the far lateral approach's step 1 is drawn on the craniocervical model: its line says so, on either side, in
+      // place of the left side's line about the opening)
+      const ccj = id === 'farlateral' && n === 1;
+      await expect(card.locator('.dx-left')).toHaveCount(side === 'L' && !ccj ? 1 : 0);
+      await expect(card.locator('.dx-ccj')).toHaveCount(ccj ? 1 : 0);
       await expect(card.locator('dt', { hasText: /^Question$/ })).toHaveCount(0);
       await expect(card.locator('dt', { hasText: /^Endpoint$/ })).toHaveCount(n === m && id !== 'retrosigmoid' ? 1 : 0);
       await expect(page).toHaveTitle(new RegExp(`step ${n}, ${title.replace(/[()]/g, '\\$&')} \\(${sideName}\\)`));
@@ -413,5 +417,78 @@ test('dissection: a prone approach has no calvarium view (a link’s cv=1 is dro
   await settle(page);
   now = await atlasNow(page);
   expect([now.calvarium, now.specimen, now.cutAbove]).toEqual([true, false, 32]);
+  expect(g.errors).toEqual([]);
+});
+
+// ---------------------------------------------------------------- milestone 5: the craniocervical model
+
+test('dissection: far lateral steps 1 and 2 draw the craniocervical model with the V3 segment drawn by rule; 2 to 3 and back, the side, the table and Back keep working', async ({ page }) => {
+  const g = guard(page);
+  const glbs: string[] = [];
+  // (an asset's link may carry its version: ?v=…)
+  page.on('request', (r) => { const f = new URL(r.url()).pathname.split('/').pop()!; if (f.endsWith('.glb')) glbs.push(f); });
+  await page.goto('about:blank');
+  for (const side of ['R', 'L'] as const) for (const n of [1, 2]) {
+    await page.goto(`./dissection/#/atlas?a=farlateral&st=${n}&h=${side}`);
+    await page.reload();
+    await settle(page);
+    const card = page.locator('.panel .dx-step');
+    await expect(card.locator('.dx-ccj')).toHaveText(/another person’s CT: the Spine module’s craniocervical model/);
+    await expect(card.locator('.dx-left')).toHaveCount(0);
+    // the artery: drawn by rule and marked so, its course sourced, its width not to scale
+    const drawn = card.locator('.dx-drawn[data-drawn="sp_ccj_vertebral_artery"]');
+    await expect(drawn).toContainText('Drawn by rule, not segmented: its course is illustrative.');
+    await expect(drawn).toContainText('not to scale');
+    await expect(drawn.locator('a.src').first()).toHaveText('Payman 2022');
+    await expect(card.locator('dt', { hasText: /^At risk$/ })).toHaveCount(1);
+    // no vault and no brain on this model: no specimen display, no "From inside", no outline of bone to be removed
+    await expect(page.locator('[data-specimen]')).toBeHidden();
+    await expect(page.locator('[data-camera="inside"]')).toBeHidden();
+    await expect(card.locator('dt', { hasText: /^To be removed$/ })).toHaveCount(0);
+    await expect(card.locator('.dx-find-btn', { hasText: 'V3 segment of the vertebral artery (drawn by rule)' })).toBeVisible();
+    expect(await canvasColours(page)).toBeGreaterThan(40);
+  }
+  expect(glbs).toContain('sp_ccj_vertebral_artery.glb');
+  expect(glbs).toContain('sp_ccj_c1.glb');
+  // a structure of the model picked from the Find list: its card
+  await page.locator('.dx-find-btn', { hasText: 'V3 segment of the vertebral artery (drawn by rule)' }).click();
+  await expect(page.locator('.dx-sel h2')).toHaveText('V3 segment of the vertebral artery (junction CT, drawn by rule)');
+  expect(page.url()).toMatch(/[?&]sel=sp_ccj_vertebral_artery\b/);
+  // step 2 to 3: the skull base model again, the selection of the other model dropped; Back returns to step 2
+  await page.locator('.panel [data-step="next"]').click();
+  await settle(page);
+  await expect(page.locator('.panel .dx-step h2')).toHaveText('Extending the window to the foramen magnum');
+  await expect(page.locator('.panel .dx-ccj')).toHaveCount(0);
+  await expect(page.locator('[data-specimen]')).toBeVisible();
+  expect(page.url()).toMatch(/[?&]st=3&h=L\b/);
+  expect(await canvasColours(page)).toBeGreaterThan(40);
+  await page.goBack();
+  await settle(page);
+  await expect(page.locator('.panel .dx-step h2')).toHaveText('The vertebral artery over C1');
+  await expect(page.locator('.panel .dx-ccj')).toHaveCount(1);
+  // the side switch on the model
+  await page.locator('.toolbar [data-hemi="R"]').click();
+  await settle(page);
+  expect(page.url()).toMatch(/[?&]st=2&h=R\b/);
+  expect(await canvasColours(page)).toBeGreaterThan(40);
+  // at the table: the line about the other CT, Previous and Next across the change of model
+  await page.goto('./dissection/#/atlas?a=farlateral&st=2&h=R&t=1');
+  await page.reload();
+  await settle(page);
+  await expect(page.locator('.dx-tbl-text .dx-ccj')).toHaveCount(1);
+  await page.locator('.dx-tbl-bar [data-step="next"]').click();
+  await settle(page);
+  await expect(page.locator('.dx-tbl-text h2')).toHaveText('Extending the window to the foramen magnum');
+  await expect(page.locator('.dx-tbl-text .dx-ccj')).toHaveCount(0);
+  await page.locator('.dx-tbl-bar [data-step="prev"]').click();
+  await settle(page);
+  await expect(page.locator('.dx-tbl-text h2')).toHaveText('The vertebral artery over C1');
+  expect(await canvasColours(page)).toBeGreaterThan(40);
+  // a link with the specimen display on a step of this model: no cut, the model drawn
+  await page.goto('./dissection/#/atlas?a=farlateral&st=1&h=R&sp=1');
+  await page.reload();
+  await settle(page);
+  expect(await canvasColours(page)).toBeGreaterThan(40);
+  expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
 });

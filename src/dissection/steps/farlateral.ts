@@ -1,4 +1,5 @@
-import type { Approach, Step } from '../types';
+import { CCJ_ARTERY } from '../ccj';
+import type { Approach, RuleDrawn, Step } from '../types';
 import { both, find, lab, LUZZI, opt, PAYMAN, SEVGI, SPECIMEN_NOTE, src } from './common';
 
 /**
@@ -15,8 +16,10 @@ import { both, find, lab, LUZZI, opt, PAYMAN, SEVGI, SPECIMEN_NOTE, src } from '
  *
  * Drawn on the skull base module's far lateral view (Skull base v3). Its piece of bone removed is drawn on its own,
  * not as an extension of the retrosigmoid piece, and takes the posterior third of the occipital condyle with it; the
- * cards say so. C1 is not in this model (PLAN.md section 10): steps 1 and 2 are text, with what they name under "Not
- * shown"; a craniocervical model comes in a later version. The `find` ids are quoted from
+ * cards say so. C1 is not in this model (PLAN.md section 10): steps 1 and 2 are drawn on the Spine module's
+ * craniocervical model instead (another adult's CT, in its own frame, not registered to the skull base model: Step.scene
+ * 'ccj', src/dissection/ccj.ts), with the V3 segment of the vertebral artery drawn on it by rule (milestone 5). The
+ * `find` ids of steps 3 to 7 are quoted from
  * src/data/generated/sbv3-manifest.json and sbv3-landmarks.json; what the model lacks is under `notShown` (gap list:
  * .claude/dissection-module/gaps/REPORT.txt, rows P2.1 to P2.7).
  */
@@ -28,10 +31,39 @@ const JUGULAR = find('Jugular foramen', ...both('jugular_foramen'));
 const IX_XI = find('Glossopharyngeal, vagus and accessory nerves (IX–XI)', 'tb_glossopharyngeal_nerve_ix', 'tb_vagus_nerve_x', 'tb_accessory_nerve_xi');
 const XII = find('Hypoglossal nerve (XII)', 'tb_hypoglossal_nerve_xii');
 
-const LATER = 'C1, the suboccipital muscles and the vertebral artery over C1: a craniocervical model for this step comes in a later version.';
-const VA_RIGHT = 'The V3 segment of the vertebral artery over C1: on the right this CT holds only the artery’s ascending part.';
 const CONDYLE = 'The opening as drawn also takes the posterior third of the right occipital condyle (the skull base module’s far lateral view); this lab’s opening stops behind the condyle, which this version does not draw on its own.';
 const NO_C1 = 'C1, its lateral mass and the atlanto-occipital joint: not in this model.';
+
+// ---------------------------------------------------------------- steps 1 and 2: the craniocervical model
+// (src/dissection/ccj.ts: the Spine module's junction model, another adult's CT, in its own frame; the ids quoted from
+// src/data/generated/dissection-ccj.json)
+const V3_FIND = find('V3 segment of the vertebral artery (drawn by rule)', CCJ_ARTERY);
+const C1_ARCH = find('C1 posterior arch', 'sp_ccj_c1');
+const C1_ROOT = find('C1 root', 'sp_ccj_root_c1');
+const C2_ROOT = find('C2 root, its ganglion and dorsal ramus', 'sp_ccj_root_c2');
+const NO_MUSCLES = 'The suboccipital muscles (rectus capitis posterior major, superior and inferior oblique) and the suboccipital triangle they form: not in this model.';
+
+/**
+ * The V3 segment of the vertebral artery as this model draws it by rule (pipeline/spine_ccj.py --artery). Each sentence
+ * of its course rests on a paper read in full; the quotes are checked against the saved texts
+ * (.claude/dissection-module/M5-REPORT.txt, section 3).
+ */
+const V3_DRAWN: RuleDrawn = {
+  id: CCJ_ARTERY,
+  name: 'The V3 segment of the vertebral artery',
+  course: [
+    src('From the transverse foramen of C2 up to the transverse foramen of C1.', [PAYMAN]),
+    src('Out of the C1 foramen it turns posteromedially round the superior articular process of C1.', [PAYMAN]),
+    src('It runs horizontally above the posterior arch of C1, in the groove on the arch.', [PAYMAN, SEVGI]),
+    src('The suboccipital nerve (C1) runs beneath it, above the arch.', [PAYMAN]),
+    src('It then enters the foramen magnum and pierces the dura: the drawing stops at the dural sac.', [PAYMAN]),
+  ],
+  // TODO(verify): a drawing width, not a measurement: none of the ten papers gives the artery's calibre here
+  // (pipeline/spine_ccj.py V3_RADIUS)
+  width: 'Drawn 4 mm thick, thinner where the bone leaves less room: its width is not to scale.',
+  // (measured on this CT's bone: no bone of C1 more than 2 mm above the groove's floor along the groove; M5-REPORT)
+  onModel: ['On this model the groove is open: no bone of C1 bridges it (looked for along the groove on this CT’s bone).'],
+};
 
 const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
   {
@@ -41,18 +73,18 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
       src('C1 posterior arch; the V3 segment of the vertebral artery; the C1 root against the artery.', [LUZZI, PAYMAN]),
       src('Suboccipital nerve (C1) and greater occipital nerve (C2).', [PAYMAN]),
     ],
-    find: [VA],
+    find: [C1_ARCH, V3_FIND, C1_ROOT, C2_ROOT],
     limits: [],
     ifMissing: [],
     options: [],
-    atRisk: [],
-    camera: 'farLateralLow', bone: 'before', morphs: {},
+    // (at risk here too: the owner's decision of 16 December 2026)
+    atRisk: [CCJ_ARTERY],
+    camera: 'retrosigmoidLateral', bone: 'before', radius: 45, morphs: {},
+    scene: 'ccj', drawn: [V3_DRAWN],
     notShown: [
-      LATER,
-      'The suboccipital triangle and its muscles: this model has no muscles.',
-      'C1’s posterior arch: not in this CT, whose scan ends just below the foramen magnum.',
-      VA_RIGHT,
-      'The C1 root, the suboccipital nerve and the greater occipital nerve: not in this model.',
+      NO_MUSCLES,
+      'The suboccipital nerve and the greater occipital nerve as nerves of their own: the C1 root is drawn without its rami, and the C2 root’s dorsal ramus to where the greater occipital nerve turns round the inferior oblique (schematic).',
+      'The occipital artery: not in this model.',
     ],
   },
   {
@@ -61,17 +93,19 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
       src('Horizontal V3 segment of the vertebral artery in the groove on the posterior arch; venous plexus; lateral mass and atlanto-occipital joint.', [PAYMAN, SEVGI]),
       lab('The groove may be bridged; check CT.'),
     ],
-    find: [VA],
+    find: [V3_FIND, find('C1: posterior arch and lateral mass', 'sp_ccj_c1'), find('Occipital bone and condyle', 'sp_ccj_occiput'), C1_ROOT],
     limits: [],
     ifMissing: [lab('If the artery is missing, transected or unclear, leave the lateral arch alone.')],
     options: [],
-    atRisk: ['sb_vertebral_artery'],
-    camera: 'farLateralLow', bone: 'before', morphs: {},
+    atRisk: [CCJ_ARTERY],
+    camera: 'retrosigmoidLateral', bone: 'before', radius: 45, morphs: {},
+    scene: 'ccj', drawn: [V3_DRAWN],
     notShown: [
-      LATER,
-      'C1, its groove and lateral mass, and the atlanto-occipital joint: not in this model.',
-      VA_RIGHT,
-      'The venous plexus: not in this model.',
+      NO_MUSCLES,
+      'The venous plexus round the artery: not in this model.',
+      'The occipital artery: not in this model.',
+      'The posterior atlanto-occipital membrane: not in this model.',
+      'The joint’s capsule: the occipital condyle and C1’s lateral mass are drawn, with the gap between them.',
     ],
   },
   {

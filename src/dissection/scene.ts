@@ -1,9 +1,10 @@
 import type { V3 } from '../state';
 import type { Look } from '../viewer/materials';
-import type { SceneSource } from '../viewer/scene';
+import { makeCatalog, type SceneSource } from '../viewer/scene';
 import { geomOf, kindOf, LM, SB } from '../skullbase';
 import { FLOOR_CUT_MM, SB_GROUP } from '../skullbase/groups';
 import { skullPlan, skullScene, type SkullPlan } from '../skullbase/scene';
+import { CCJ, CCJ_STRUCTURES } from './ccj';
 import { DEFAULT_APPROACH, DISSECTION_APPROACH, stepOf } from './index';
 import type { DissectionState } from './state';
 import { BONE_STAGES, type Approach, type BoneStage, type Step } from './types';
@@ -23,6 +24,8 @@ import { BONE_STAGES, type Approach, type BoneStage, type Step } from './types';
  *   horizontal cut (FLOOR_CUT_MM, its "cut away above the cranial floor");
  * - the calvarium removed (the supine approaches): the same, with the camera above, looking down into the fossa of the
  *   side shown (aboveAim) as the view's own camera.
+ * A step drawn on the craniocervical model (Step.scene 'ccj': the far lateral approach's steps 1 and 2) draws that model
+ * alone, in its own frame (ccjPlan): the skull base model is not drawn with it.
  */
 
 export interface DissectionPlan extends SkullPlan { step: number }
@@ -55,7 +58,7 @@ export function idsOnSide(ids: readonly string[], sd: 'L' | 'R', a: Approach): s
     if (lm) return lm.side === sd || lm.side === 'M';
     const st = SB.get(id);
     if (st?.approach) return sd === a.cutSide;
-    return !!st;
+    return !!st || CCJ.has(id);
   });
 }
 
@@ -70,7 +73,8 @@ export function aboveAim(focus: V3, sd: 'L' | 'R'): { position: V3; target: V3 }
 
 /** The ids a step highlights (all steps' for the overview), on one side. */
 export function findIds(a: Approach, step: Step | undefined, sd: 'L' | 'R'): string[] {
-  const items = step ? step.find : a.steps.flatMap((x) => x.find);
+  // (the overview draws the skull base model: the craniocervical model's steps are not part of it)
+  const items = step ? step.find : a.steps.filter((x) => !x.scene).flatMap((x) => x.find);
   return [...new Set(items.flatMap((f) => idsOnSide(f.ids, sd, a)))];
 }
 
@@ -114,16 +118,42 @@ function pieceOf(a: Approach, stage: BoneStage): string | undefined {
  * steps 1 to 3 show the opening that step 4 takes; the clinoidectomy: steps 1 to 4 the clinoid that step 5 takes.
  */
 export function toRemoveOf(a: Approach, step: Step | undefined, sd: 'L' | 'R'): string[] {
-  if (!step || sd !== a.cutSide) return [];
+  if (!step || step.scene || sd !== a.cutSide) return [];
   const next = nextStageStep(a, step);
   const piece = next && pieceOf(a, next.bone);
   return piece ? [piece] : [];
+}
+
+/**
+ * A step on the craniocervical model: that model alone (the skull base model's structures are left out of the plan,
+ * so hidden), its bones drawn as bone, the step's landmarks in full and outlined, the rest of it dimmed, the
+ * structures at risk in the warning style. No bone stages, no specimen display, no "from inside" camera: the model has
+ * no vault and no brain.
+ */
+function ccjPlan(a: Approach, step: Step, sd: 'L' | 'R'): DissectionPlan {
+  const find = new Set(findIds(a, step, sd));
+  const looks = new Map<string, Look>();
+  for (const st of CCJ_STRUCTURES) looks.set(st.id, st.type === 'bone' || find.has(st.id) ? 'primary' : 'context');
+  const soft = [...find].filter((id) => CCJ.get(id)?.type !== 'bone');
+  return {
+    title: `${a.name}, step ${step.n}: ${step.title}`,
+    accent: 'ctx',
+    looks, tracts: new Map(), parcels: new Map(), markers: [],
+    camera: step.camera,
+    focusIds: [...find],
+    minRadius: step.radius ?? 45,
+    outline: soft,
+    warn: step.atRisk.filter((id) => looks.has(id)),
+    group: 'ccj',
+    step: step.n,
+  };
 }
 
 export function dissectionPlan(s: DissectionState): DissectionPlan {
   const a = DISSECTION_APPROACH.get(s.approach) ?? DISSECTION_APPROACH.get(DEFAULT_APPROACH)!;
   const step = stepOf(a.id, s.step);
   const sd = side(s);
+  if (step?.scene === 'ccj' && !s.entry) return ccjPlan(a, step, sd);
   // (the overview draws the approach's last stage; the entry page the default approach's overview)
   const stage: BoneStage = step?.bone ?? a.steps[a.steps.length - 1].bone;
   const base = skullPlan(a.view, s.sel, [], stage === 'clinoid' && sd === a.cutSide);
@@ -180,8 +210,14 @@ export function dissectionPlan(s: DissectionState): DissectionPlan {
   };
 }
 
+/** The skull base model's catalogue with the craniocervical model's structures added (a step draws one or the other). */
+const catalog = (() => {
+  const c = makeCatalog([...skullScene.catalog.structures, ...CCJ_STRUCTURES], skullScene.catalog.volumes, [], skullScene.catalog.landmarks);
+  return { ...c, markers: skullScene.catalog.markers };
+})();
+
 export const dissectionScene: SceneSource<DissectionState, DissectionPlan> = {
-  catalog: skullScene.catalog,
+  catalog,
   plan: dissectionPlan,
   planKey: (s) => `${s.entry ? 'entry' : s.approach}|${s.step}|${side(s)}|${s.calvarium ? 'calvarium' : s.specimen ? 'specimen' : 'brain'}|${s.sel}`,
 };
