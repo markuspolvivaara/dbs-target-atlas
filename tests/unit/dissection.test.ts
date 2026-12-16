@@ -197,7 +197,7 @@ describe('skull base dissection: the four approaches (milestone 3)', () => {
     const risk = (id: string) => ALL.find((s) => s.id === id)!.atRisk;
     expect(risk('kawase-2')).toContain('tb_internal_carotid_artery_petrous_and_lacerum_parts');
     for (const id of ['kawase-4', 'kawase-5']) {
-      expect(risk(id)).toEqual(expect.arrayContaining(['tb_internal_carotid_artery_petrous_and_lacerum_parts', 'tb_scala_tympani', 'tb_nerves_in_the_internal_acoustic_meatus_vii_viii']));
+      expect(risk(id)).toEqual(expect.arrayContaining(['tb_internal_carotid_artery_petrous_and_lacerum_parts', 'tb_scala_tympani', 'tb_facial_nerve_vii', 'tb_vestibulocochlear_nerve_viii']));
     }
     expect(risk('farlateral-3')).toContain('sb_vertebral_artery');
     // (step 2 on the craniocervical model: the V3 segment drawn there)
@@ -413,7 +413,7 @@ describe('skull base dissection: the 3D view of the other three approaches (mile
     const p5 = plan('#/atlas?a=kawase&st=5&h=R');
     expect(p5.toRemove).toBeUndefined();
     expect(p5.looks.get(REMOVED)).toBe('ghost');
-    expect(p5.warn?.sort()).toEqual(['tb_internal_carotid_artery_petrous_and_lacerum_parts', 'tb_nerves_in_the_internal_acoustic_meatus_vii_viii', 'tb_scala_tympani', 'tb_scala_vestibuli_vestibule_and_semicircular_canals']);
+    expect(p5.warn?.sort()).toEqual(['tb_facial_nerve_vii', 'tb_internal_carotid_artery_petrous_and_lacerum_parts', 'tb_scala_tympani', 'tb_scala_vestibuli_vestibule_and_semicircular_canals', 'tb_vestibulocochlear_nerve_viii']);
     // the specimen display hides the temporal lobe the view holds up
     expect(plan('#/atlas?a=kawase&st=3&h=R&sp=1').looks.get('br_temporal_lobe__kawase') ?? 'hidden').toBe('hidden');
   });

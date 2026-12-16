@@ -254,7 +254,7 @@ const c = (text: string, ...refIds: string[]): ApproachClaim => ({ text, refIds 
 
 /** what the retrosigmoid craniotomy's views draw with the posterior fossa's contents (the retrosigmoid view and the
  * microvascular decompression's) */
-const RETROSIGMOID_CONTEXT = ['Trigeminal nerve (V)', 'Trigeminal ganglion', 'Abducens nerve (VI)', 'Facial nerve (VII)', 'Vestibulocochlear nerve (VIII)', 'Nerves in the internal acoustic meatus (VII, VIII)',
+const RETROSIGMOID_CONTEXT = ['Trigeminal nerve (V)', 'Trigeminal ganglion', 'Abducens nerve (VI)', 'Facial nerve (VII)', 'Vestibulocochlear nerve (VIII)',
   'Glossopharyngeal nerve (IX)', 'Vagus nerve (X)', 'Accessory nerve (XI)', 'Anterior inferior cerebellar artery', 'Superior cerebellar artery',
   'Superior cerebellar artery (fitted course)',
   'Posterior inferior cerebellar artery', 'Posterior inferior cerebellar artery (fitted course)', 'Basilar artery', 'Vertebral artery', 'Sigmoid sinus', 'Transverse sinus',
@@ -548,7 +548,7 @@ export const APPROACHES: ApproachContent[] = [
       c('The exposure of the basilar artery lengthened from 6.9 mm through a plain subtemporal approach to 22.1 mm with the anterior petrosectomy.', 'signoretti2025'),
     ])],
     context: ['Greater petrosal nerve', 'Mandibular nerve (V3)', 'Trigeminal ganglion', 'Trigeminal nerve (V)', 'Ophthalmic nerve (V1)', 'Maxillary nerve (V2)',
-      'Internal carotid artery (petrous and lacerum parts)', 'Internal carotid artery', 'Nerves in the internal acoustic meatus (VII, VIII)', 'Facial nerve (VII)',
+      'Internal carotid artery (petrous and lacerum parts)', 'Internal carotid artery', 'Vestibulocochlear nerve (VIII)', 'Facial nerve (VII)',
       'Scala tympani', 'Scala vestibuli, vestibule and semicircular canals', 'Abducens nerve (VI)', 'Superior petrosal sinus', 'Inferior petrosal sinus',
       'Middle meningeal artery', 'Basilar artery', 'Superior cerebellar artery', 'Anterior inferior cerebellar artery', 'Pons',
       'Oculomotor nerve (III)', 'Trochlear nerve (IV)'],

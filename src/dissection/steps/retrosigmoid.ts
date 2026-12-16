@@ -117,7 +117,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     find: [
       MEATUS, JUGULAR, HYPOGLOSSAL_CANAL,
       TRIGEMINAL,
-      find('Facial and vestibulocochlear nerves (VII, VIII)', 'tb_facial_nerve_vii', 'tb_vestibulocochlear_nerve_viii', 'tb_nerves_in_the_internal_acoustic_meatus_vii_viii'),
+      find('Facial and vestibulocochlear nerves (VII, VIII)', 'tb_facial_nerve_vii', 'tb_vestibulocochlear_nerve_viii'),
       find('Glossopharyngeal, vagus and accessory nerves (IX–XI)', 'tb_glossopharyngeal_nerve_ix', 'tb_vagus_nerve_x', 'tb_accessory_nerve_xi'),
       find('Hypoglossal nerve (XII)', 'tb_hypoglossal_nerve_xii'),
       find('Superior cerebellar artery', 'sb_superior_cerebellar_artery', 'tb_superior_cerebellar_artery_fitted_course'),

@@ -166,9 +166,9 @@
    },
    "nerves": {
     "Facial nerve (VII)": {
-     "pointsInside": 12,
+     "pointsInside": 6,
      "leftInside": 0,
-     "maxMovedMm": 1.8
+     "maxMovedMm": 3.4
     }
    },
    "vessels": {}
@@ -192,9 +192,9 @@
    },
    "nerves": {
     "Facial nerve (VII)": {
-     "pointsInside": 24,
+     "pointsInside": 15,
      "leftInside": 0,
-     "maxMovedMm": 10.0
+     "maxMovedMm": 10.2
     },
     "Glossopharyngeal nerve (IX)": {
      "pointsInside": 15,
@@ -258,9 +258,9 @@
    },
    "nerves": {
     "Facial nerve (VII)": {
-     "pointsInside": 25,
+     "pointsInside": 15,
      "leftInside": 0,
-     "maxMovedMm": 7.1
+     "maxMovedMm": 7.4
     },
     "Trigeminal nerve (V)": {
      "pointsInside": 2,
@@ -361,14 +361,14 @@
     -11.07
    ],
    "diameterRuleMm": 28.0,
-   "ml": 8.28,
+   "ml": 8.21,
    "normal": [
     -0.71,
     -0.66,
     0.26
    ],
    "push": {
-    "pointsInside": 7650,
+    "pointsInside": 7505,
     "leftInside": 0,
     "rounds": 5,
     "maxMovedMm": 17.23
@@ -377,7 +377,7 @@
     "Anterior inferior cerebellar artery": {
      "insideShare": {
       "L": 0.021,
-      "R": 0.378
+      "R": 0.345
      },
      "maxMovedMm": 10.1,
      "leftInside": 0,

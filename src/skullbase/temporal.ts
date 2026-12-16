@@ -48,6 +48,17 @@ export const TB_REFS: TbRef[] = [
     citation: "Trimble DJ, Dawes BH, Zeineddine HA, Guttenberg KB, Yao WC, Bhattacharjee M, et al. Neurofibroma of the internal carotid artery cavernous sympathetic plexus: illustrative case. J Neurosurg Case Lessons. 2023;5(16):CASE2375. doi:10.3171/case2375." },
   { id: 'jeican2026', pmid: '42356086', pmcid: 'PMC13302864', shortLabel: 'Jeican 2026', url: doi('10.3390/medicina62061073'),
     citation: 'Jeican II, Siserman CV, Toader C, Trombitaș VE. Microsurgical anatomy of the labyrinthine artery: a cadaveric microdissection study of number, origin and course at the cerebellopontine angle. Medicina (Kaunas). 2026;62(6):1073. doi:10.3390/medicina62061073.' },
+  // VII and VIII through the internal acoustic meatus (the default model only: TB_NOTES_V3)
+  { id: 'reimann2024', pmid: '38533346', pmcid: 'PMC10962875', shortLabel: 'Reimann 2024', url: doi('10.1097/ONO.0000000000000047'),
+    citation: 'Reimann K, Klose U, Ehrenpfordt U, Thangavelu K, Schulze M. Detection of reduced diameter of the cochlear nerve in long-term deaf patients quantified with semiautomatic measurement of nerve cross-sectional area using 3T MRI data. Otol Neurotol Open. 2024;4(1):e047. doi:10.1097/ONO.0000000000000047.' },
+  { id: 'mei2019', pmid: '30565214', pmcid: 'PMC6365480', shortLabel: 'Mei 2019', url: doi('10.1111/joa.12926'),
+    citation: 'Mei X, Schart-Morén N, Li H, Ladak HM, Agrawal S, Behr R, et al. Three-dimensional imaging of the human internal acoustic canal and arachnoid cistern: a synchrotron study with clinical implications. J Anat. 2019;234(3):316–326. doi:10.1111/joa.12926.' },
+  { id: 'sari2024', pmid: '38492307', pmcid: 'PMC10955313', shortLabel: 'Sarı 2024', url: doi('10.1016/j.bjorl.2024.101414'),
+    citation: 'Sarı E, Nteli Chatzioglou G, Temirbekov D, Aliyeva A, Öztürk A, Gürses IA. The variations of osseous structure of the internal acoustic canal: an anatomical study. Braz J Otorhinolaryngol. 2024;90(3):101414. doi:10.1016/j.bjorl.2024.101414.' },
+  { id: 'dolovac2026', pmid: '42067635', pmcid: 'PMC13134987', shortLabel: 'Dolovac 2026', url: doi('10.1007/s10143-026-04305-x'),
+    citation: 'Dolovac RB, Lai L, Jones J, Ovenden C, Kam J, Arena G, et al. The fundal cerebrospinal fluid cap in vestibular schwannoma surgery: a predictor of outcome after the retrosigmoid approach. Neurosurg Rev. 2026;49(1):391. doi:10.1007/s10143-026-04305-x.' },
+  { id: 'peporte2026', pmid: '42028210', pmcid: 'PMC13099288', shortLabel: 'Péporté 2026', url: doi('10.3389/fneur.2026.1819407'),
+    citation: 'Péporté ARJ, Kostova J, Andreisek G, Schön F, Wagner F. Does endolymphatic hydrops affect cochlear and vestibular nerve volumes? An MRI-based morphometric study. Front Neurol. 2026;17:1819407. doi:10.3389/fneur.2026.1819407.' },
 ];
 export const TB_REF = new Map(TB_REFS.map((r) => [r.id, r]));
 
@@ -151,10 +162,6 @@ export const TB_NOTES: Record<string, TbClaim[]> = {
     c('A branch of the mastoid segment of the facial nerve.', 'gupta2013'),
     c('In all 50 dissected temporal bones it took an ascending path.', 'kalaiarasi2018'),
   ],
-  'Nerves in the internal acoustic meatus (VII, VIII)': [
-    c('The facial nerve runs in the anterosuperior quadrant of the canal. At its lateral end the transverse (falciform) crest separates it from the cochlear nerve below, and a vertical bar of bone (Bill’s bar) from the superior vestibular nerve behind.', 'gupta2013'),
-    c('The anterior inferior cerebellar artery can run within the canal, close to its nerves.', 'gupta2013'),
-  ],
   'Greater petrosal nerve': [
     c('The facial nerve’s first branch: it leaves the geniculate ganglion anteriorly and runs along the anterior surface of the temporal bone into the pterygoid (Vidian) canal, carrying preganglionic parasympathetic fibres to the pterygopalatine ganglion (lacrimal gland, nasal and palatal glands).', 'gupta2013'),
     c('From the geniculate ganglion it measured 13.78 ± 1.78 mm, and lay 1.84 ± 1.52 mm (0–5.65 mm) from the petrous carotid, touching it on 2 of 42 sides.', 'nguyen2026'),
@@ -171,5 +178,23 @@ export const TB_NOTES: Record<string, TbClaim[]> = {
   ],
   'Bone over the superior semicircular canal': [
     c('The arcuate eminence marks the canal directly only when it is flat (under 1 mm high; 20.3 % of 295 temporal bones). A prominent eminence (74.6 %) was raised by air cells or cancellous bone over the canal, not by the canal itself.', 'garciabarrios2021'),
+  ],
+};
+
+/** Notes only the default model's cards show, after TB_NOTES' (Skull base v3 draws the facial and vestibulocochlear nerves
+ * through the internal acoustic meatus at the calibre measured there; the Z-Anatomy models do not). The first note of
+ * each was the canal contents' card's, when the model drew them as one label (until December 2026). */
+export const TB_NOTES_V3: Record<string, TbClaim[]> = {
+  'Facial nerve (VII)': [
+    c('The facial nerve runs in the anterosuperior quadrant of the canal. At its lateral end the transverse (falciform) crest separates it from the cochlear nerve below, and a vertical bar of bone (Bill’s bar) from the superior vestibular nerve behind.', 'gupta2013'),
+    c('It leaves the brainstem anteroinferior to the vestibulocochlear nerve and turns round it to lie in the anterosuperior quadrant of the meatus.', 'dolovac2026'),
+    c('On 3 T MRI its largest cross-section in the internal auditory canal measured 1.04 ± 0.03 mm² (mean ± standard error, 155 ears).', 'reimann2024'),
+  ],
+  'Vestibulocochlear nerve (VIII)': [
+    c('The anterior inferior cerebellar artery can run within the canal, close to its nerves.', 'gupta2013'),
+    c('On 3 T MRI, in the internal auditory canal, the vestibular nerve measured 1.78 ± 0.05 mm² in cross-section (mean ± standard error, 156 ears) and the cochlear nerve 1.23 ± 0.11 mm² in 10 normal-hearing ears (the paper’s text gives 1.12 mm² for the same ears).', 'reimann2024'),
+    c('In 26 temporal bones imaged with synchrotron phase-contrast, it divided into its cochlear and vestibular nerves near the middle of the canal.', 'mei2019'),
+    c('At the fundus of 54 temporal bones examined under the microscope, the cochlear nerve’s opening lay anteroinferior, the superior and inferior vestibular nerves’ posterosuperior and posteroinferior, and the facial nerve’s anterosuperior.', 'sari2024'),
+    c('The vestibular nerve parts into its superior and inferior divisions only near the canal’s lateral end, at or just beyond the falciform crest (as anatomical studies report).', 'peporte2026'),
   ],
 };

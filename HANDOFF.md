@@ -3,6 +3,15 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## VII/VIII through the internal acoustic meatus: ready to push (desktop, 2026-12-16)
+- **Branch:** `fix/v3-meatal-nerves`, rebased on `origin/main` after PR 93; not pushed, no pull request yet (the owner said yes to pushing).
+- **What it is:** the item "Nerves in the internal acoustic meatus (VII, VIII)" is gone; VII and VIII are drawn through the meatus at Reimann 2024's calibres, VIII dividing into cochlear and vestibular nerves; the drawn canal widened to the CT's bone mask (every v3 bone re-meshed, the craniotomies re-cut). The Koos band was ended by the owner: the Koos II-IV copies of VII keep their undisplaced meatal course and their card says so (written by `skullbase_v3_tumours.py`; a re-run reproduces the build byte for byte). The inner-ear and temporal views' descriptions name the vestibulocochlear nerve.
+- **Dissection:** Kawase steps 4 and 5 put the facial and vestibulocochlear nerves at risk (one find entry, as step 6); the meatus' entry is its points only. The far lateral steps and `src/dissection/ccj.ts` use no id this branch changes.
+- **What changed:** the entry owed for PR 93 added (owner's wording), `[93, '2026-12-16']` in MERGED. None yet for this branch's own PR.
+- **Vascular finalize:** fails on this worktree's older vascular build (8 Dec), on main too; passes with the current one (ccf-join's). Not this branch.
+- **Runs (this desktop):** finalize 1432/1432; tsc clean; lint 0 errors (873 warnings); vitest 748 passed, 4 skipped (752, 48 files); build; Playwright (CI=1, 2 workers) 292 passed, 1 skipped, 0 failed (293).
+- **MacBook:** the skullv3-* baselines change except veins and knosp-3b (21 compared differ; transsylvian-open and interhemispheric-retracted not reached, likely too). The dissection page has no picture tests. Details: `.claude/fable-jobs-2026-12-07/reset/cn78-build/REPORT.txt`.
+
 ## Skull base dissection, milestone 5: far lateral steps 1 and 2 on the craniocervical model (desktop, 2026-12-16)
 - **Branch:** `feat/dissection-m5` from `origin/main` (PR 92 merged); two local commits (source+data+tests; built site and this note); not pushed, no pull request.
 - **What:** far lateral steps 1 and 2 draw the Spine module's craniocervical model (VerSe sub-gl090, its own frame, not registered) as a scene of their own (`Step.scene = 'ccj'`, `src/dissection/ccj.ts`, `ccjPlan()` in `src/dissection/scene.ts`); steps 3-7 unchanged. No change to `src/viewer/`.

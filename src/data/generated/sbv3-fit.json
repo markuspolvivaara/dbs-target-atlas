@@ -307,6 +307,416 @@
    "L": 2.2
   }
  },
+ "meatal": {
+  "R": {
+   "axis": [
+    0.9349,
+    -0.1671,
+    -0.313
+   ],
+   "porus": [
+    19.58,
+    -20.38,
+    -9.07
+   ],
+   "endMm": 11.0,
+   "splitMm": 5.5,
+   "endTried": [
+    [
+     16.0,
+     "no room for a nerve alone"
+    ],
+    [
+     15.75,
+     "no room for a nerve alone"
+    ],
+    [
+     15.5,
+     "no room for a nerve alone"
+    ],
+    [
+     15.25,
+     "no room for a nerve alone"
+    ],
+    [
+     15.0,
+     "no room for a nerve alone"
+    ],
+    [
+     14.75,
+     "no room for a nerve alone"
+    ],
+    [
+     14.5,
+     "no room for a nerve alone"
+    ],
+    [
+     14.25,
+     "no room for a nerve alone"
+    ],
+    [
+     14.0,
+     "no room for a nerve alone"
+    ],
+    [
+     13.75,
+     "no room for a nerve alone"
+    ],
+    [
+     13.5,
+     "no room for a nerve alone"
+    ],
+    [
+     13.25,
+     "no room for a nerve alone"
+    ],
+    [
+     13.0,
+     "10 sections fail, first at s 10.75: overlap 0.098, bone 0.000, outside False"
+    ],
+    [
+     12.75,
+     "8 sections fail, first at s 11.00: overlap 0.047, bone 0.000, outside False"
+    ],
+    [
+     12.5,
+     "7 sections fail, first at s 11.00: overlap 0.047, bone 0.000, outside False"
+    ],
+    [
+     12.25,
+     "4 sections fail, first at s 11.50: overlap 0.055, bone 0.000, outside False"
+    ],
+    [
+     12.0,
+     "2 sections fail, first at s 11.50: overlap 0.022, bone 0.000, outside False"
+    ],
+    [
+     11.75,
+     "no room for a nerve alone"
+    ],
+    [
+     11.5,
+     "1 sections fail, first at s 11.50: overlap 0.037, bone 0.000, outside False"
+    ],
+    [
+     11.25,
+     "in 3D the nerves overlap: {'VII|VIII': 0.007842385146531572, 'VII|cochlear': -0.01181273347800027, 'VII|vestibular': 0.8748821648731485, 'cochlear|vestibular': 0.00982341321768565}"
+    ]
+   ],
+   "facialEndToSpecimenMm": 4.89,
+   "facialSpecimenStartMm": 15.37,
+   "surfaceGapMinMm": {
+    "VII|VIII": 0.009,
+    "VII|cochlear": 0.031,
+    "VII|vestibular": 0.929,
+    "cochlear|vestibular": 0.025
+   },
+   "overlapAtMm": {
+    "VII|VIII": [],
+    "VII|cochlear": [],
+    "VII|vestibular": [],
+    "cochlear|vestibular": []
+   },
+   "bone": {
+    "VII": {
+     "canal": {
+      "innerInBone": 0,
+      "atMm": [],
+      "innerInRawMask": 10,
+      "ringPoints": 2952,
+      "surfaceInBoneShare": 0.171
+     },
+     "join": {
+      "innerInBone": 0,
+      "atMm": [],
+      "innerInRawMask": 0,
+      "ringPoints": 1152,
+      "surfaceInBoneShare": 0.0
+     }
+    },
+    "VIII": {
+     "canal": {
+      "innerInBone": 0,
+      "atMm": [],
+      "innerInRawMask": 6,
+      "ringPoints": 1560,
+      "surfaceInBoneShare": 0.015
+     },
+     "join": {
+      "innerInBone": 0,
+      "atMm": [],
+      "innerInRawMask": 0,
+      "ringPoints": 792,
+      "surfaceInBoneShare": 0.0
+     }
+    },
+    "cochlear": {
+     "canal": {
+      "innerInBone": 0,
+      "atMm": [],
+      "innerInRawMask": 19,
+      "ringPoints": 1416,
+      "surfaceInBoneShare": 0.102
+     }
+    },
+    "vestibular": {
+     "canal": {
+      "innerInBone": 0,
+      "atMm": [],
+      "innerInRawMask": 13,
+      "ringPoints": 1416,
+      "surfaceInBoneShare": 0.075
+     }
+    }
+   },
+   "sectionOverlapMaxMm": 0.0,
+   "sectionBoneMaxMm": 0.0,
+   "centresOutside": 0,
+   "facialAnterosuperiorShare": 1.0,
+   "endQuadrant": {
+    "VII": "anteriorsuperior",
+    "VIII": "anteriorsuperior",
+    "cochlear": "anteriorsuperior",
+    "vestibular": "anteriorinferior"
+   },
+   "endFromCentreMm": {
+    "VII": [
+     0.4,
+     1.44
+    ],
+    "VIII": [
+     1.37,
+     0.24
+    ],
+    "cochlear": [
+     0.56,
+     0.16
+    ],
+    "vestibular": [
+     0.14,
+     -1.24
+    ]
+   },
+   "turnMaxDeg": {
+    "VII": 11.8,
+    "VIII": 14.0,
+    "cochlear": 1.9,
+    "vestibular": 8.5
+   },
+   "turnsOver20At": {
+    "VII": [],
+    "VIII": [],
+    "cochlear": [],
+    "vestibular": []
+   },
+   "apartMovedMm": 1.35,
+   "polishedPoints": 14,
+   "canalLengthMm": {
+    "VII": 11.4,
+    "VIII": 5.6,
+    "cochlear": 5.7,
+    "vestibular": 5.7
+   },
+   "radiusMm": {
+    "VII": 0.575,
+    "VIII": 0.979,
+    "cochlear": 0.626,
+    "vestibular": 0.753
+   },
+   "targets": {
+    "VII": [
+     2.14,
+     3.61
+    ],
+    "cochlear": [
+     2.8,
+     1.57
+    ],
+    "vestibular": [
+     0.3,
+     0.5
+    ]
+   }
+  },
+  "L": {
+   "axis": [
+    -0.9737,
+    -0.1052,
+    -0.2019
+   ],
+   "porus": [
+    -18.74,
+    -20.92,
+    -8.17
+   ],
+   "endMm": 13.75,
+   "splitMm": 7.0,
+   "endTried": [
+    [
+     15.5,
+     "no room for a nerve alone"
+    ],
+    [
+     15.25,
+     "no room for a nerve alone"
+    ],
+    [
+     15.0,
+     "no room for a nerve alone"
+    ],
+    [
+     14.75,
+     "no room for a nerve alone"
+    ],
+    [
+     14.5,
+     "no room for a nerve alone"
+    ],
+    [
+     14.25,
+     "no room for a nerve alone"
+    ],
+    [
+     14.0,
+     "1 sections fail, first at s 14.00: overlap 0.268, bone 0.325, outside True"
+    ]
+   ],
+   "facialEndToSpecimenMm": 3.73,
+   "facialSpecimenStartMm": 16.09,
+   "surfaceGapMinMm": {
+    "VII|VIII": 0.015,
+    "VII|cochlear": 0.056,
+    "VII|vestibular": 0.274,
+    "cochlear|vestibular": 0.009
+   },
+   "overlapAtMm": {
+    "VII|VIII": [],
+    "VII|cochlear": [],
+    "VII|vestibular": [],
+    "cochlear|vestibular": []
+   },
+   "bone": {
+    "VII": {
+     "canal": {
+      "innerInBone": 0,
+      "atMm": [],
+      "innerInRawMask": 9,
+      "ringPoints": 3456,
+      "surfaceInBoneShare": 0.113
+     },
+     "join": {
+      "innerInBone": 0,
+      "atMm": [],
+      "innerInRawMask": 0,
+      "ringPoints": 1416,
+      "surfaceInBoneShare": 0.0
+     }
+    },
+    "VIII": {
+     "canal": {
+      "innerInBone": 0,
+      "atMm": [],
+      "innerInRawMask": 0,
+      "ringPoints": 1872,
+      "surfaceInBoneShare": 0.0
+     },
+     "join": {
+      "innerInBone": 0,
+      "atMm": [],
+      "innerInRawMask": 0,
+      "ringPoints": 840,
+      "surfaceInBoneShare": 0.0
+     }
+    },
+    "cochlear": {
+     "canal": {
+      "innerInBone": 0,
+      "atMm": [],
+      "innerInRawMask": 54,
+      "ringPoints": 1680,
+      "surfaceInBoneShare": 0.233
+     }
+    },
+    "vestibular": {
+     "canal": {
+      "innerInBone": 0,
+      "atMm": [],
+      "innerInRawMask": 0,
+      "ringPoints": 1704,
+      "surfaceInBoneShare": 0.0
+     }
+    }
+   },
+   "sectionOverlapMaxMm": 0.0,
+   "sectionBoneMaxMm": 0.0,
+   "centresOutside": 0,
+   "facialAnterosuperiorShare": 1.0,
+   "endQuadrant": {
+    "VII": "anteriorsuperior",
+    "VIII": "anteriorsuperior",
+    "cochlear": "anteriorinferior",
+    "vestibular": "posteriorinferior"
+   },
+   "endFromCentreMm": {
+    "VII": [
+     0.11,
+     1.42
+    ],
+    "VIII": [
+     0.99,
+     0.25
+    ],
+    "cochlear": [
+     1.07,
+     -0.93
+    ],
+    "vestibular": [
+     -0.14,
+     -0.17
+    ]
+   },
+   "turnMaxDeg": {
+    "VII": 14.8,
+    "VIII": 11.7,
+    "cochlear": 17.9,
+    "vestibular": 2.6
+   },
+   "turnsOver20At": {
+    "VII": [],
+    "VIII": [],
+    "cochlear": [],
+    "vestibular": []
+   },
+   "apartMovedMm": 0.89,
+   "polishedPoints": 19,
+   "canalLengthMm": {
+    "VII": 14.0,
+    "VIII": 7.0,
+    "cochlear": 6.9,
+    "vestibular": 6.9
+   },
+   "radiusMm": {
+    "VII": 0.575,
+    "VIII": 0.979,
+    "cochlear": 0.626,
+    "vestibular": 0.753
+   },
+   "targets": {
+    "VII": [
+     2.33,
+     3.69
+    ],
+    "cochlear": [
+     2.41,
+     1.23
+    ],
+    "vestibular": [
+     0.26,
+     0.54
+    ]
+   }
+  }
+ },
  "sinuses": {
   "R": {
    "lengthMm": 115.0,
@@ -1414,6 +1824,40 @@
      "insideAfter": 0.0
     }
    }
+  },
+  "meatus": {
+   "R": {
+    "lumenMl": 0.191,
+    "openedMl": 0.035,
+    "box": [
+     [
+      85,
+      179,
+      98
+     ],
+     [
+      132,
+      207,
+      126
+     ]
+    ]
+   },
+   "L": {
+    "lumenMl": 0.263,
+    "openedMl": 0.042,
+    "box": [
+     [
+      182,
+      165,
+      109
+     ],
+     [
+      232,
+      196,
+      136
+     ]
+    ]
+   }
   }
  },
  "drawnBone": {
@@ -1695,11 +2139,11 @@
   },
   "Facial nerve (VII)": {
    "L": {
-    "share": 0.971,
+    "share": 0.962,
     "deepestMm": 4.0
    },
    "R": {
-    "share": 0.94,
+    "share": 0.943,
     "deepestMm": 3.9
    }
   },
@@ -1711,16 +2155,6 @@
    "R": {
     "share": 1.0,
     "deepestMm": 2.6
-   }
-  },
-  "Nerves in the internal acoustic meatus (VII, VIII)": {
-   "L": {
-    "share": 0.722,
-    "deepestMm": 4.0
-   },
-   "R": {
-    "share": 0.881,
-    "deepestMm": 3.7
    }
   },
   "Greater petrosal nerve": {
@@ -1825,12 +2259,12 @@
   },
   "Vestibulocochlear nerve (VIII)": {
    "L": {
-    "share": 0.0,
-    "deepestMm": 0.0
+    "share": 0.034,
+    "deepestMm": 0.4
    },
    "R": {
-    "share": 0.0,
-    "deepestMm": 0.0
+    "share": 0.034,
+    "deepestMm": 0.4
    }
   },
   "Glossopharyngeal nerve (IX)": {

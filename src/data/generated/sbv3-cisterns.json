@@ -104,9 +104,9 @@
   "borderTolMm": 0.05
  },
  "fluid": {
-  "cropMl": 6.012,
-  "streakVoxels": 2721,
-  "streakKept": 2083,
+  "cropMl": 6.03,
+  "streakVoxels": 2729,
+  "streakKept": 2091,
   "streakPasses": 43
  },
  "top": {

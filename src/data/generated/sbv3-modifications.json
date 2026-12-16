@@ -157,8 +157,8 @@
     "checks": 95,
     "failed": []
    },
-   "revision": "c9259b3",
-   "date": "2026-12-08"
+   "revision": "28fd6b9",
+   "date": "2026-12-15"
   },
   {
    "step": "skullbase_v3_ends",
@@ -209,8 +209,8 @@
    "validation": {
     "check": "skullbase_v3_clearance.check: none of it past the medulla's cut end"
    },
-   "revision": "c9259b3",
-   "date": "2026-12-08"
+   "revision": "28fd6b9",
+   "date": "2026-12-15"
   },
   {
    "step": "skullbase_v3_junctions",
@@ -366,8 +366,8 @@
     "checks": 30,
     "failed": []
    },
-   "revision": "c9259b3",
-   "date": "2026-12-08"
+   "revision": "28fd6b9",
+   "date": "2026-12-15"
   },
   {
    "step": "skullbase_v3_roots",
@@ -390,14 +390,14 @@
    "metrics": {
     "Facial nerve (VII)": {
      "L": {
-      "ringsCut": 9,
+      "ringsCut": 6,
       "lengthCutMm": 5.3,
       "deepestMm": 3.6,
       "wasInsideMm": 3.6,
       "nowInsideMm": 0.09
      },
      "R": {
-      "ringsCut": 15,
+      "ringsCut": 10,
       "lengthCutMm": 8.7,
       "deepestMm": 2.9,
       "wasInsideMm": 2.9,
@@ -454,14 +454,14 @@
     },
     "Vestibulocochlear nerve (VIII)": {
      "L": {
-      "ringsCut": 2,
+      "ringsCut": 1,
       "lengthCutMm": 1.2,
       "deepestMm": 1.0,
       "wasInsideMm": 1.0,
       "nowInsideMm": 0.19
      },
      "R": {
-      "ringsCut": 2,
+      "ringsCut": 1,
       "lengthCutMm": 1.2,
       "deepestMm": 1.4,
       "wasInsideMm": 1.4,
@@ -536,8 +536,8 @@
    "validation": {
     "failed": []
    },
-   "revision": "c9259b3",
-   "date": "2026-12-08"
+   "revision": "28fd6b9",
+   "date": "2026-12-15"
   },
   {
    "step": "skullbase_v3_roots_round",
@@ -596,8 +596,8 @@
    "validation": {
     "failed": []
    },
-   "revision": "c9259b3",
-   "date": "2026-12-08"
+   "revision": "28fd6b9",
+   "date": "2026-12-15"
   }
  ]
 }

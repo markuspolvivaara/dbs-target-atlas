@@ -1072,7 +1072,10 @@ def displaced_nerves(g: str, tumour: np.ndarray, gr: Grid, man: list, porus: np.
                       "file": f"assets/{KIND}/{nid}.glb", "bytes": 0, "replaces": it["id"], "pushedFrom": it["file"],
                       "tumourView": f"koos_{g}", "centroid": cent,
                       "derivation": it["derivation"].rstrip() + f" In this view, where it ran through the vestibular schwannoma drawn here it is "
-                      f"{what} (skullbase_v3_tumours.py; at most {moved.max():.1f} mm), its course in the meatus kept: a shape, not a simulation."})
+                      f"{what} (skullbase_v3_tumours.py; at most {moved.max():.1f} mm), its course in the meatus kept: a shape, not a simulation."
+                      # owner's wording (16 Dec 2026): VII's meatal part lies 42-50 % inside the Koos tumours (REPORT, cn78-build)
+                      + (" In the meatus the nerve is drawn on its undisplaced course, so about half of it lies inside the tumour as drawn."
+                         if facial else "")})
         rep[it["name"]] = {"pointsInside": moved0, "leftInside": left, "maxMovedMm": round(float(moved.max()), 1)}
     print("  nerves koos", g, rep)
     return items, rep

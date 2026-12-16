@@ -226,7 +226,7 @@ function temporalGroups(): SbGroup[] {
   const earLms = OWN_LMS.filter((l) => EAR_POINTS.includes(l.name));
   const lm = (...names: string[]) => OWN_LMS.filter((l) => names.includes(l.name)).map((l) => l.id);
   const gen = (side: 'L' | 'R') => OWN_LMS.find((l) => l.name === 'Geniculate ganglion' && l.side === side)?.ras as V3 | undefined;
-  const FACIAL = ['Facial nerve (VII)', 'Chorda tympani', 'Greater petrosal nerve', 'Nerves in the internal acoustic meatus (VII, VIII)'];
+  const FACIAL = ['Facial nerve (VII)', 'Chorda tympani', 'Greater petrosal nerve'];
   const arteries = OWN.filter((s) => kindOf(s) === 'artery').map((s) => s.id);
   const veins = OWN.filter((s) => kindOf(s) === 'vein').map((s) => s.id);
   const base = { boneLook: 'shell' as Look, cutAbove: null, hemi: 'both' as const };
@@ -252,7 +252,7 @@ function temporalGroups(): SbGroup[] {
     },
     {
       ...base, id: 'temporal', kind: 'overview', name: 'Temporal bones', camera: 'axial', cutAbove: 4, focus: null, radius: 70,
-      description: 'Both temporal bones of one CT, seen from above with the vault cut away and the bone see-through: inside each, the facial nerve, the nerves of the internal acoustic meatus, the inner ear, the ossicles and the petrous carotid of a real ear (OpenEar specimen ALPHA) registered onto it.',
+      description: 'Both temporal bones of one CT, seen from above with the vault cut away and the bone see-through: inside each, the facial and vestibulocochlear nerves, the inner ear, the ossicles and the petrous carotid of a real ear (OpenEar specimen ALPHA) registered onto it.',
       structures: earWithCarotid, landmarks: earLms.map((l) => l.id),
     },
     ...(['R', 'L'] as const).map((side): SbGroup => ({
@@ -268,8 +268,8 @@ function temporalGroups(): SbGroup[] {
     },
     {
       ...base, id: 'inner_ear', kind: 'system', name: 'Inner ear', camera: 'lateral', hemi: 'R', focus: gen('R') ?? null, radius: 26,
-      description: 'The perilymphatic spaces of the cochlea, vestibule and semicircular canals, with the nerves of the internal acoustic meatus and the oval and round windows.',
-      structures: byName('Scala tympani', 'Scala vestibuli, vestibule and semicircular canals', 'Nerves in the internal acoustic meatus (VII, VIII)', 'Stapes'),
+      description: 'The perilymphatic spaces of the cochlea, vestibule and semicircular canals, with the vestibulocochlear nerve and its cochlear and vestibular nerves, and the oval and round windows.',
+      structures: byName('Scala tympani', 'Scala vestibuli, vestibule and semicircular canals', 'Vestibulocochlear nerve (VIII)', 'Stapes'),
       landmarks: lm('Oval window', 'Round window', 'Bone over the superior semicircular canal', 'Fundus of internal acoustic meatus'),
     },
     {

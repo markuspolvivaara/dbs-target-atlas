@@ -406,6 +406,75 @@ def clear_courses(field: np.ndarray, a_x: np.ndarray) -> dict:
     return rep
 
 
+MEATUS_REACH_MM = 3.0       # the internal acoustic meatus' lumen taken within this of VII's and VIII's courses in it ...
+MEATUS_PAST_MM = 1.0        # ... from the porus to this far past their drawn end (their end caps)
+
+
+def widen_meatus(field: np.ndarray, a_x: np.ndarray, sl: tuple, soft: np.ndarray) -> dict:
+    """The internal acoustic meatus drawn as wide as the CT's bone mask leaves it (in place). The field softens the
+    CT's bone mask (soften: a Gaussian of CT_SOFT_MM, rescaled by CT_GAIN so that a one-voxel plate keeps its surface),
+    which moves every wall into the lumen by about a quarter of a millimetre: in the meatus, 3 to 4.5 mm across, that
+    took a third of its area (the second pass of 14-15 December 2026, why_tight.log: right, 9.0 mm² of mask lumen 10 mm
+    in, 5.8 drawn). Here the softening is kept out of the mask's lumen there: on the lumen's voxels (the mask's, not bone:
+    the same mask the nerves' courses keep off, skullbase_v3_meatal.py) within MEATUS_REACH_MM of VII's and VIII's courses
+    in the canal (skullbase_v3.py's meatal.json), the component that holds them, the field is held under the surface
+    level, its edge softened over MEATUS_SOFT_VOX; the walls themselves (the mask's bone, its one-voxel plates too) keep
+    the field as it was. soft: the CT's bone mask on the CT's part of the field's grid (sl), its voxel steps rounded as
+    the nerves' courses read it (skullbase_v3_meatal.BoneField: a Gaussian, bone from 0.5), and lumen wherever the mask
+    itself is (rounding fills the mask's concave corners a little: a nerve touching the wall there lay up to 0.28 mm in
+    the bone as drawn); the cap follows it between
+    voxels (2 x the surface level x soft: at the surface level where soft is a half), so the drawn wall lies where the
+    rounded mask's does, not on the voxels' steps. Returns the report."""
+    p = BUILD / "meatal.json"
+    if not p.exists():
+        return {"note": "meatal.json not built: run again after skullbase_v3.py"}
+    inv = np.linalg.inv(a_x)
+    rep = {}
+    for side, r in json.loads(p.read_text()).items():
+        o, ax, end = np.array(r["porus"]), np.array(r["axis"]), float(r["endMm"])
+        pts = []
+        for P in r["lines"].values():
+            P = np.asarray(P, float)
+            d = np.linalg.norm(np.diff(P, axis=0), axis=1)
+            t = np.r_[0, np.cumsum(d)]
+            q = np.array([np.interp(np.arange(0, t[-1], 0.1), t, P[:, k]) for k in range(3)]).T
+            sq = (q - o) @ ax
+            pts.append(q[(sq >= 0) & (sq <= end)])
+        pts = np.vstack(pts)
+        ijk = nib.affines.apply_affine(inv, pts)
+        pad = int(np.ceil(MEATUS_REACH_MM / STEP)) + 4
+        lo = np.maximum(np.floor(ijk.min(0)).astype(int) - pad, 0)
+        hi = np.minimum(np.ceil(ijk.max(0)).astype(int) + pad + 1, field.shape)
+        box = tuple(slice(x, y) for x, y in zip(lo, hi))
+        idx = np.indices(hi - lo).reshape(3, -1).T + lo
+        X = nib.affines.apply_affine(a_x, idx)
+        sq = (X - o) @ ax
+        near = (cKDTree(pts).query(X, distance_upper_bound=MEATUS_REACH_MM)[0] <= MEATUS_REACH_MM) & (sq >= 0) & (sq <= end + MEATUS_PAST_MM)
+        # the rounded mask on this box (the CT's part of the grid; outside the scan: bone)
+        sm = np.ones(tuple(hi - lo), np.float32)
+        ct_lo = np.array([x.start for x in sl])
+        a0 = np.maximum(lo, ct_lo)
+        a1 = np.minimum(hi, ct_lo + np.array(soft.shape))
+        if np.all(a1 > a0):
+            sm[tuple(slice(x - l, y - l) for x, y, l in zip(a0, a1, lo))] = soft[tuple(slice(x - c, y - c) for x, y, c in zip(a0, a1, ct_lo))]
+        m = sm >= 0.5
+        lumen = (~m) & near.reshape(m.shape)
+        lab, _ = ndimage.label(lumen)
+        at = nib.affines.apply_affine(inv, pts)
+        at = np.rint(at).astype(int) - lo
+        ok = np.all((at >= 0) & (at < np.array(m.shape)), axis=1)
+        keep = np.unique(lab[tuple(at[ok].T)])
+        lumen = np.isin(lab, keep[keep > 0])
+        before = field[box].copy()
+        region = ndimage.binary_dilation(lumen, iterations=2) & near.reshape(m.shape)
+        cap = 2 * K.SURFACE_LEVEL * sm                # at the surface level where the rounded mask is a half
+        field[box] = np.minimum(field[box], np.where(region, cap, np.inf).astype(np.float32))
+        rep[side] = {"lumenMl": round(float(lumen.sum()) * STEP ** 3 / 1000, 3),
+                     "openedMl": round(float(((before >= K.SURFACE_LEVEL) & (field[box] < K.SURFACE_LEVEL)).sum()) * STEP ** 3 / 1000, 3),
+                     "box": [lo.tolist(), hi.tolist()]}
+    return rep
+
+
 def clear_note(sid: str) -> str | None:
     """What a carved course's card says of it (from the last run's report), or None."""
     p = BUILD / "skull.json"
@@ -529,6 +598,14 @@ def main() -> int:
     # the courses kept clear of it
     clear_rep = clear_courses(field, a_x)
     print("courses cleared", clear_rep)
+    # the internal acoustic meatus as wide as the CT's bone mask leaves it
+    # (the mask as the nerves' courses read it, skullbase_v3_meatal.BoneField: its voxel steps rounded)
+    import skullbase_v3_meatal as MEATAL
+    raw = (np.load(CT_BUILD / "bone.npz")["b"].astype(np.float32) > K.SURFACE_LEVEL).astype(np.float32)
+    # (rounding the mask's corners also fills its concave corners a little: where the mask itself is lumen, lumen)
+    meatus_rep = widen_meatus(field, a_x, sl, np.minimum(ndimage.gaussian_filter(raw, MEATAL.BONE_SMOOTH_MM / STEP), raw))
+    del raw
+    print("meatus widened", meatus_rep)
 
     # ---- 5. its surface, split into bones by the nearest bone of the fitted model
     mesh = isosurface(field, a_x, K.SURFACE_LEVEL, 0.6, FACES)
@@ -552,7 +629,7 @@ def main() -> int:
         share[n] = round(float(v_beyond[used].mean()), 3)
     print("bones", {n: (len(bones[n]["tris"]), share[n]) for n in bones})
     report = {"fit": fit_rep, "face": face_rep, "edge": edge_rep, "faceBones": list(FACE_BONES), "seamMm": SEAM_MM, "blendMm": BLEND_MM, "edgeFitMm": EDGE_FIT_MM, "edgeSigmasMm": list(EDGE_SIGMAS),
-              "beyondScanShare": share, "faces": int(len(F)), "thinRuleOutOfSinuses": thin_rep, "cleared": clear_rep}
+              "beyondScanShare": share, "faces": int(len(F)), "thinRuleOutOfSinuses": thin_rep, "cleared": clear_rep, "meatus": meatus_rep}
     (BUILD / "skull.json").write_text(json.dumps({"bones": bones, "lines": carry_lines(ex, model0), "report": report}))
     np.savez_compressed(BUILD / "skull_bone.npz", b=field.astype(np.float16), a=a_x)
     return 0

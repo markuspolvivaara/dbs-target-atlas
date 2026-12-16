@@ -6,7 +6,7 @@ import v3Fit from '../data/generated/sbv3-fit.json';
 import { SbManifestSchema, type ManifestStructure } from '../data/schema';
 import { APPROACH, APPROACH_REF, APPROACHES, V1_ABSENT, V1_NAMES } from './approaches';
 import { FORAMEN_CONTENTS, FORAMEN_REF, PASSAGES } from './foramina';
-import { TB_NOTES } from './temporal';
+import { TB_NOTES, TB_NOTES_V3 } from './temporal';
 import { SB_MODEL, type SbModel } from './model';
 import { TRIGEMINAL } from './trigeminal';
 import { HERNIATION, HN_TONSILLAR } from './herniation';
@@ -366,7 +366,7 @@ export function crossCheckSb(): string[] {
   // P1-25); the ones each model is known not to have are listed in NOT_IN_MODEL
   const named = new Set([...LANDMARKS.map((l) => l.name), ...SB_MANIFEST.structures.map((s) => s.name)]);
   const absent = NOT_IN_MODEL[SB_MODEL];
-  for (const [what, table] of [['FORAMEN_CONTENTS', FORAMEN_CONTENTS], ['TB_NOTES', TB_NOTES], ['PASSAGES', PASSAGES]] as const)
+  for (const [what, table] of [['FORAMEN_CONTENTS', FORAMEN_CONTENTS], ['TB_NOTES', TB_NOTES], ['PASSAGES', PASSAGES], ...(SB_MODEL === 'v3' ? [['TB_NOTES_V3', TB_NOTES_V3]] as const : [])] as const)
     for (const k of Object.keys(table)) if (!named.has(k) && !absent.has(k)) errs.push(`${what}: "${k}" names nothing in this model`);
   for (const k of absent) if (named.has(k)) errs.push(`"${k}" is in this model now: remove it from NOT_IN_MODEL`);
   for (const [aid, g] of Object.entries(APPROACH_GEOM)) {
