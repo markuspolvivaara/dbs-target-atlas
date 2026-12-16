@@ -10,6 +10,7 @@ commit and push it.
 - **Card:** a "Drawn by rule" block with the course (Payman 2022, Sevgi 2026; quotes script-checked), the CT line, new Not shown lists; Sources and Credits paragraphs. All wording is a draft for the owner: `.claude/dissection-module/M5-REPORT.txt`.
 - **What changed:** the owner's entry for PR 92 added (section `dissection`), `[92, '2026-12-15']` in MERGED.
 - **Runs (this desktop):** tsc clean; lint 0 errors (873 warnings); vitest 744 passed, 4 skipped (748, 47 files); check:palette ok; build; Playwright (CI=1, 2 workers, full run) 292 passed, 1 skipped, 0 failed (293).
+- **Owner's decision (16 Dec):** the V3 segment is at risk on far lateral step 1 too (warning style); tests updated; vitest 744 passed, 4 skipped; Playwright full run 292 passed, 1 skipped, 0 failed.
 - **MacBook:** no picture baselines added or changed.
 
 ## Skull base dissection, milestone 3 additions (desktop, 2026-12-15, after the owner's decisions)
