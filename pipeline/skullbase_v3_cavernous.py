@@ -19,11 +19,14 @@ model's frame: x right, y forwards, z up, origin at the fitted hypophysial fossa
     triangle: anterior and posterior clinoids, petrous apex), from the petrous apex back to the carotid's anterior bend
     in front, within CS_AROUND_MM of the carotid; the lateral wall a plane fitted through the superior orbital fissure,
     the foramen rotundum, the trigeminal ganglion's medial margin and the petrous apex (a drawing choice);
-  * the nerves of the lateral wall re-routed through it, in their order from above (III, IV, V1, V2), each spliced into
-    its v3 route from where it reaches the sinus to the superior orbital fissure (V2: the foramen rotundum), III and
+  * the nerves of the lateral wall re-routed through it, in their order from above (III, IV, V1), each spliced into
+    its v3 route from where it reaches the sinus to the superior orbital fissure; V2 from the ganglion to the foramen
+    rotundum by the least-cost path through this CT off its air and bone (V2_CLEAR_MM: the wall's plane lies in the
+    sphenoid sinus's air at its level); III and
     IV from 12 and 10 mm before their dural entries, so that each comes to its entry in one bend (ENTRY_LEAD_MM); VI from
     beneath Gruber's ligament at the petrous apex, against the carotid's posterior vertical segment, then forward
-    inside the sinus, lateral to the carotid and medial to V1, to the fissure (Wysiadecki 2021, Corvino 2023);
+    inside the sinus, lateral to the carotid and medial to V1, to the fissure (Wysiadecki 2021, Corvino 2023), that
+    last run kept off the bone and the air (keep_clear);
     a nerve's point in the wall that cannot be brought WALL_OFF_BONE_MM off the bone is left out of its course, and
     listed (cavernous.json, wallPointsLeftOut; skullbase_v3.py puts the list in the fit report);
   * the ten triangles of Chung 2016 (their vertices and borders as that paper defines them), each a flat patch;
@@ -100,6 +103,23 @@ RING_ROUND = 0.05                    # centre_lines: a tube's rings are round to
 WALL_OFF_BONE_MM = 0.6               # a nerve's point in the lateral wall lies this far off the CT's bone: where the wall's plane
 WALL_PUSH_MM = 0.25                  # puts it nearer, it is moved in towards the sinus in steps of this, at most ...
 WALL_PUSH_STEPS = 16                 # ... this many (4 mm); a point still not clear is left out of the nerve's course (reported)
+# The maxillary nerve from the ganglion to the foramen rotundum. Its points in the lateral wall's plane lay, at its level,
+# in the sphenoid sinus's air on this CT (below -300 HU along 7 mm of the right one, y 8 to 13, and 5 mm of the left,
+# y 7 to 11.5), and the skull, carved round it, opened the sinus's thin lateral wall (the rotundum check of 14 December
+# 2026). Now its course is the least-cost path through this CT from where it leaves the
+# ganglion to the route's point nearest the foramen rotundum's landmark (which lies in the channel this CT shows there;
+# the route runs on along it): never within CS_AIR_MM of air, through the bone only at V2_BONE_COST a voxel, and in
+# soft tissue preferring to keep up to V2_CLEAR_MM off the bone (a drawing choice); its way points LEAD_WAY_MM apart.
+V2_CLEAR_MM = 1.5
+V2_BONE_COST = 200.0                 # (as carotid_line's cost of bone)
+V2_SMOOTH_PTS = 2                    # the path (points 0.5 mm apart) smoothed over this many points each side first
+V2_FREE_END_MM = 3.0                 # no way point this near its end: the curve turns into the route's run along the channel
+                                     # there (with way points to 1 mm from it, it turned 30 to 31 degrees within 0.5 mm; the
+                                     # routes as they were turn up to 24)
+# The abducens nerve forward from beside the carotid to the fissure: its run under the ophthalmic nerve's points cut the
+# right sphenoid sinus's lateral wall for 7 mm (y 6 to 13 on this CT; the carved tube opened it into the sinus). That run
+# is led off the bone and the air as lead_in leads a lead-in off the bone: its drawn curve kept WALL_OFF_BONE_MM off the
+# bone and CS_AIR_MM off the air (the side of the wall away from the sinus), its ends held, way points VI_WAY_MM apart.
 CARRIED_VEINS = ["sb_superior_petrosal_sinus", "sb_inferior_petrosal_sinus", "sb_superior_ophthalmic_vein", "sb_inferior_ophthalmic_vein"]
 # what the nerves' descriptions add (skullbase_v3.py and the manifest merge append it)
 REROUTE_NOTE = {
@@ -109,8 +129,10 @@ REROUTE_NOTE = {
                             "oculomotor triangle's lateral side, then forward in the lateral wall below the oculomotor nerve to the superior orbital fissure.",
     "Ophthalmic nerve (V1)": "In the cavernous sinus it is re-routed by rule (skullbase_v3_cavernous.py): from the ganglion forward in the "
                              "lateral wall below the trochlear nerve to the superior orbital fissure.",
-    "Maxillary nerve (V2)": "In the cavernous sinus it is re-routed by rule (skullbase_v3_cavernous.py): from the ganglion forward in the "
-                            "lowest part of the lateral wall to the foramen rotundum.",
+    "Maxillary nerve (V2)": "From the ganglion to the foramen rotundum it is re-routed by rule (skullbase_v3_cavernous.py): the least-cost "
+                            f"path through this CT that keeps at least {CS_AIR_MM:g} mm off its air and prefers to keep {V2_CLEAR_MM:g} mm off "
+                            "its bone, into the channel the CT shows at the foramen. It runs lateral to the cavernous sinus as drawn here: at "
+                            "this nerve's level the plane the sinus's lateral wall is drawn on lies in the sphenoid sinus's air on this CT.",
     "Abducens nerve (VI)": "In the cavernous sinus it is re-routed by rule (skullbase_v3_cavernous.py): under Gruber's ligament at the petrous "
                            "apex (Dorello's canal), against the carotid's posterior vertical segment, then forward inside the sinus, lateral "
                            "to the carotid and medial to the ophthalmic nerve, to the superior orbital fissure (Wysiadecki 2021, Corvino 2023).",
@@ -250,6 +272,50 @@ def round_carotid(path: np.ndarray, i0: int, i1: int, middle: list[np.ndarray], 
         if art_sd(C).min() >= OFF_CAROTID_MM:
             break
     return way
+
+
+def keep_clear(path: np.ndarray, i0: int, i1: int, middle: list[np.ndarray], j: int, clear_sd, aim: float) -> list[np.ndarray]:
+    """Way points for a splice (path, i0, i1, middle) in place of middle[j + 1:], so that its curve from middle[j] to the
+    route's point i1 keeps `aim` off what clear_sd measures (`clear_sd(points)`: their distance to it, mm, negative inside
+    it); middle[j + 1:] as they are where the curve already keeps clear. That run is relaxed as lead_in relaxes a lead-in
+    (smoothed each round, its points too near pushed out along the distance's gradient, its ends held); the aim is raised
+    until the curve drawn through the way points keeps it."""
+    step = 0.25
+    ends = lambda mid: [path[max(i0 - 2, 0)], path[i0], *mid, path[i1], path[min(i1 + 2, len(path) - 1)]]
+    drawn = lambda mid: (lambda C: C[nearest_index(C, middle[j]):nearest_index(C, path[i1]) + 1])(resample(spline(ends(mid), 0.05), 0.1))
+    if clear_sd(drawn(middle)).min() >= aim:
+        return list(middle[j + 1:])
+    L0 = resample(spline(ends(middle), 0.05), step)
+    L0 = L0[nearest_index(L0, middle[j]):nearest_index(L0, path[i1]) + 1]
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L0, axis=0), axis=1))]
+    w = np.clip(np.minimum(s, s[-1] - s) / LEAD_HELD_MM, 0, 1)[:, None]
+    sig, k = LEAD_SMOOTH_MM / step, int(VI_WAY_MM / step)
+    size = lambda A: np.linalg.norm(A, axis=1, keepdims=True)
+    way = list(middle[j + 1:])
+    for target in np.arange(aim, aim + 1.55, 0.1):
+        L = L0.copy()
+        for _ in range(LEAD_ROUNDS):
+            L = w * ndimage.gaussian_filter1d(L, sig, axis=0, mode="nearest") + (1 - w) * L0
+            g = np.stack([clear_sd(L + e) - clear_sd(L - e) for e in np.eye(3) * 0.5], 1)
+            D = np.clip(target - clear_sd(L), 0, None)[:, None] * g / (size(g) + 1e-9) * w
+            Ds = w * ndimage.gaussian_filter1d(D, sig, axis=0, mode="nearest")
+            L = L + np.where(size(Ds) > size(D), Ds, D)
+        L = w * ndimage.gaussian_filter1d(L, 0.6 / step, axis=0, mode="nearest") + (1 - w) * L0
+        way = [L[i] for i in range(k, len(L) - 1, k) if s[-1] - s[i] >= 0.6 * VI_WAY_MM]
+        if clear_sd(drawn([*middle[:j + 1], *way])).min() >= aim:
+            break
+    return way
+
+
+def clear_way(cost: np.ndarray, a_crop: np.ndarray, Pg: np.ndarray, start: np.ndarray, end: np.ndarray) -> list[np.ndarray]:
+    """Way points (LEAD_WAY_MM apart) of the least-cost path over the grid's cost from start to end, both left out."""
+    ijk = lambda p: tuple(np.clip(np.round(nib.affines.apply_affine(np.linalg.inv(a_crop), p)).astype(int), 0, np.array(cost.shape) - 1))
+    mcp = MCP_Geometric(cost)
+    mcp.find_costs([ijk(start)], [ijk(end)])
+    Q = ENDO.smooth(resample(np.vstack([start, Pg[tuple(np.array(mcp.traceback(ijk(end))).T)], end]), 0.5), V2_SMOOTH_PTS)
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]
+    k = int(round(LEAD_WAY_MM / 0.5))
+    return [Q[i] for i in range(k, len(Q) - 1, k) if s[-1] - s[i] >= V2_FREE_END_MM]
 
 
 def patch(points: list[np.ndarray], n: int = 6) -> tuple[np.ndarray, np.ndarray]:
@@ -422,11 +488,15 @@ def wall_point(wall: np.ndarray, ica: np.ndarray, ica_r: np.ndarray, side: str, 
     return np.array([s * (float(wall_x(wall, ica, ica_r, side, y, z)) + CS_WALL_MM / 2), y, z])
 
 
-def reroute(routes: dict, side: str, lm: dict, ica: np.ndarray, ica_r: np.ndarray, wall: np.ndarray, off_bone, bone_sd, art_sd) -> dict:
+def reroute(routes: dict, side: str, lm: dict, ica: np.ndarray, ica_r: np.ndarray, wall: np.ndarray, off_bone, bone_sd, art_sd,
+            v2_way, clear_sd) -> dict:
     """The nerves of the lateral wall and VI re-routed through the sinus (see the module's text): their new centre
     lines, and for skullbase_v3.py the splices (where on each route, and the points between). `off_bone(point)`: its
     distance to the CT's bone (0 inside it); `bone_sd(points)`: the same for many, negative inside the bone;
-    `art_sd(points)`: their distance to this side's carotid as drawn, negative inside it."""
+    `art_sd(points)`: their distance to this side's carotid as drawn, negative inside it; `v2_way(start, end)`: the
+    maxillary nerve's way points between them (clear_way); `clear_sd(points)`: their distance to the bone or to within
+    CS_AIR_MM - WALL_OFF_BONE_MM of the air, negative inside (so WALL_OFF_BONE_MM off it is that far off the bone and
+    CS_AIR_MM off the air)."""
     ac, pc, pa, sof, fr = (lm[k] for k in ("anteriorClinoid", "posteriorClinoid", "petrousApex", "orbitalFissure", "rotundum"))
     s = 1 if side == "R" else -1
     # the sinus's lateral wall from its top (under the roof) to its bottom (the foramen rotundum's level), along its length
@@ -478,12 +548,15 @@ def reroute(routes: dict, side: str, lm: dict, ica: np.ndarray, ica_r: np.ndarra
         # moved off it)
         way = [off_carotid(q, art_sd, OFF_CAROTID_MM) for q in lead_in(P, i0, i1, mid, lambda X: np.minimum(bone_sd(X), art_sd(X)))]
         out[name] = {"i0": i0, "i1": i1, "middle": way + mid, "step": ENTRY_STEP_MM}
-    # V1 and V2: from the ganglion's margin forward in the wall's lower part, V1 to the fissure, V2 to the rotundum
-    for name, exit_ in (("Ophthalmic nerve (V1)", sof), ("Maxillary nerve (V2)", fr)):
-        P = routes[name]
-        i1 = nearest_index(P, exit_)
-        mid = [q for q in (in_wall(name, y_) for y_ in ys if y_ > P[0][1] + 2.0 and y_ < exit_[1] - 2.0) if q is not None]
-        out[name] = {"i0": 0, "i1": i1, "middle": mid}
+    # V1: from the ganglion's margin forward in the wall's lower part to the fissure; V2 from it to the rotundum by the
+    # least-cost path through this CT, off the air (V2_CLEAR_MM)
+    P = routes["Ophthalmic nerve (V1)"]
+    i1 = nearest_index(P, sof)
+    mid = [q for q in (in_wall("Ophthalmic nerve (V1)", y_) for y_ in ys if y_ > P[0][1] + 2.0 and y_ < sof[1] - 2.0) if q is not None]
+    out["Ophthalmic nerve (V1)"] = {"i0": 0, "i1": i1, "middle": mid}
+    P = routes["Maxillary nerve (V2)"]
+    i1 = nearest_index(P, fr)
+    out["Maxillary nerve (V2)"] = {"i0": 0, "i1": i1, "middle": v2_way(P[0], P[i1])}
     # VI: beneath Gruber's ligament at the petrous apex (Dorello's canal), against the carotid's posterior vertical
     # segment, then forward inside the sinus, lateral to the carotid and medial to V1, to the fissure
     P = routes["Abducens nerve (VI)"]
@@ -522,7 +595,10 @@ def reroute(routes: dict, side: str, lm: dict, ica: np.ndarray, ica_r: np.ndarra
     mid = [dorello, against, lateral, *along_v1]
     # round the artery's back and side, not through it
     mid = [dorello, *round_carotid(P, i0, i1, mid, art_sd), lateral, *along_v1]
-    out["Abducens nerve (VI)"] = {"i0": i0, "i1": i1, "middle": mid, "step": ENTRY_STEP_MM}
+    # and from beside the artery to the fissure off the bone and the air (the side of the sinus's wall away from the sinus)
+    j = len(mid) - len(along_v1) - 1
+    mid = [*mid[:j + 1], *keep_clear(P, i0, i1, mid, j, clear_sd, WALL_OFF_BONE_MM)]
+    out["Abducens nerve (VI)"] = {"i0": i0, "i1": i1, "middle": mid, "step": ENTRY_STEP_MM, "clearFrom": j}
     entry["Abducens nerve (VI)"] = dorello
     return {"splices": out, "entry": entry, "leftOut": left_out}
 
@@ -714,10 +790,12 @@ def main() -> int:
     hu = ndimage.map_coordinates(np.asanyarray(img.dataobj).astype(np.float32),
                                  nib.affines.apply_affine(np.linalg.inv(img.affine), g["S"]).T, order=1, mode="nearest").reshape(shape)
     off_air = ndimage.distance_transform_edt(hu >= CS_AIR_HU, sampling=ENDO.GRID_MM)
+    # (the bone, and the air with the margin the sinus's wall keeps, for clear_sd: see reroute)
+    keep_off = (g["bone"] >= ENDO.FIELD_ISO) | (off_air < CS_AIR_MM - WALL_OFF_BONE_MM)
 
     out_json, splices_all, report = {"landmarks": {}, "carotid": {}, "sinus": {}, "triangles": {}}, {}, {}
     cs_conds, cs_meshes, wall_meshes, nerve_paths, tri_pts, spp = {}, {}, {}, {}, {}, {}
-    left_out_all = {}
+    left_out_all, clear_rep = {}, {}
     for side in ("R", "L"):
         L = lm[side]
         # the cavernous carotid: the traced part from where it leaves the foramen lacerum (the petrolingual ligament), on
@@ -755,13 +833,36 @@ def main() -> int:
         def art_sd(X, lab_sd=lab_sd, low_tree=low_tree, low_r=low_r):
             d, j = low_tree.query(X)
             return np.minimum(ndimage.map_coordinates(lab_sd, nib.affines.apply_affine(np.linalg.inv(a_crop), X).T, order=1, mode="nearest"), d - low_r[j])
-        rr = reroute(routes, side, L, ica, ica_r, wall, off_bone, bone_sd, art_sd)
+        # the maxillary nerve's way to the foramen rotundum (V2_CLEAR_MM) and the abducens nerve's off the sinus's wall:
+        # what they keep off
+        ob_c = np.minimum(ob, V2_CLEAR_MM)
+        cost = np.where(off_air < CS_AIR_MM, 1e6, np.where(g["bone"] >= ENDO.FIELD_ISO, V2_BONE_COST,
+                                                            ((0.2 + V2_CLEAR_MM) / (0.2 + ob_c)) ** 2)).astype(np.float64)
+        v2_way = lambda a, b, cost=cost: clear_way(cost, a_crop, Pg, a, b)
+        cl_sd = (ndimage.distance_transform_edt(~keep_off, sampling=ENDO.GRID_MM)
+                 - ndimage.distance_transform_edt(keep_off, sampling=ENDO.GRID_MM)).astype(np.float32)
+        clear_sd = lambda X, cl_sd=cl_sd: ndimage.map_coordinates(cl_sd, nib.affines.apply_affine(np.linalg.inv(a_crop), X).T, order=1, mode="nearest")
+        rr = reroute(routes, side, L, ica, ica_r, wall, off_bone, bone_sd, art_sd, v2_way, clear_sd)
         left_out_all[side] = rr["leftOut"]
         for r_ in rr["leftOut"]:
             print(f"  {side} {r_['nerve']}: its point in the wall at y {r_['y']}" + (f" (taken from the {r_['wallOf']}'s)" if r_["wallOf"] != r_["nerve"] else "")
                   + f" left out: no place {WALL_OFF_BONE_MM} mm off the bone from {r_['start']} to {r_['lastTried']}")
         new = apply(routes, rr["splices"])
         nerve_paths[side] = new
+        # the maxillary nerve to the foramen rotundum and the abducens nerve from beside the carotid to the fissure: off
+        # the air by CS_AIR_MM, else stop (their runs as spliced: V2 from the ganglion to the route's point at the
+        # landmark, VI from its place beside the artery to its point at the fissure)
+        off_air_at = lambda X: ndimage.map_coordinates(off_air, nib.affines.apply_affine(np.linalg.inv(a_crop), X).T, order=1, mode="nearest")
+        for n, a_ in (("Maxillary nerve (V2)", routes["Maxillary nerve (V2)"][0]), ("Abducens nerve (VI)", None)):
+            sp, Q = rr["splices"][n], resample(new[n], 0.1)
+            if a_ is None:
+                a_ = sp["middle"][sp["clearFrom"]]
+            run = Q[nearest_index(Q, a_):nearest_index(Q, routes[n][sp["i1"]]) + 1]
+            oa, bs = off_air_at(run), bone_sd(run)
+            clear_rep.setdefault(side, {})[n] = {"offAirMinMm": round(float(oa.min()), 2), "offBoneMinMm": round(float(bs.min()), 2),
+                                                 "inBoneMm": round(float((bs < 0).sum()) * 0.1, 1)}
+            if oa.min() < CS_AIR_MM:
+                raise SystemExit(f"{side} {n}: its re-routed run comes {oa.min():.2f} mm from this CT's air (at least {CS_AIR_MM})")
         splices_all[side] = {n: {"i0": sp["i0"], "i1": sp["i1"], "n": len(routes[n]), "middle": [np.round(m, 3).tolist() for m in sp["middle"]],
                                  **({"step": sp["step"]} if "step" in sp else {})}
                              for n, sp in rr["splices"].items()}
@@ -880,7 +981,8 @@ def main() -> int:
     # the sinus's condition on the grid, for the endonasal view (its medial wall opened as a step)
     np.savez_compressed(V3_BUILD / "cavernous_cond.npz", R=cs_conds["R"].astype(np.float16), L=cs_conds["L"].astype(np.float16))
     CAV_ITEMS.write_text(json.dumps(items, indent=1, ensure_ascii=False))
-    CAV_JSON.write_text(json.dumps({"splices": splices_all, "report": report, "wallPointsLeftOut": left_out_all}, indent=1))
+    CAV_JSON.write_text(json.dumps({"splices": splices_all, "report": report, "wallPointsLeftOut": left_out_all, "offAir": clear_rep}, indent=1))
+    print("off the air and the bone:", clear_rep)
     OUT_JSON.write_text(json.dumps(out_json, indent=1))
     print("written", len(items), "items;", OUT_JSON.name)
     return 0

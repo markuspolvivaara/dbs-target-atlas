@@ -157,8 +157,8 @@
     "checks": 95,
     "failed": []
    },
-   "revision": "28fd6b9",
-   "date": "2026-12-15"
+   "revision": "b0fa8c9",
+   "date": "2026-12-16"
   },
   {
    "step": "skullbase_v3_ends",
@@ -209,8 +209,8 @@
    "validation": {
     "check": "skullbase_v3_clearance.check: none of it past the medulla's cut end"
    },
-   "revision": "28fd6b9",
-   "date": "2026-12-15"
+   "revision": "b0fa8c9",
+   "date": "2026-12-16"
   },
   {
    "step": "skullbase_v3_junctions",
@@ -366,8 +366,8 @@
     "checks": 30,
     "failed": []
    },
-   "revision": "28fd6b9",
-   "date": "2026-12-15"
+   "revision": "b0fa8c9",
+   "date": "2026-12-16"
   },
   {
    "step": "skullbase_v3_roots",
@@ -536,8 +536,8 @@
    "validation": {
     "failed": []
    },
-   "revision": "28fd6b9",
-   "date": "2026-12-15"
+   "revision": "b0fa8c9",
+   "date": "2026-12-16"
   },
   {
    "step": "skullbase_v3_roots_round",
@@ -596,8 +596,8 @@
    "validation": {
     "failed": []
    },
-   "revision": "28fd6b9",
-   "date": "2026-12-15"
+   "revision": "b0fa8c9",
+   "date": "2026-12-16"
   }
  ]
 }

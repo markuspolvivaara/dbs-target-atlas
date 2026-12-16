@@ -42,7 +42,8 @@ How:
        the courses that must lie clear of the bone drawn here (CLEAR_COURSES: V2, VI and, since it is kept off the
        carotid, III; and the petrosal sinuses, which skullbase_v3_petrosal.py seats off v2's thinner bone) are carved
        out of the field, each tube with a
-       margin, but never within CLEAR_AIR_MM of air the bone encloses (a sinus they pass keeps its wall). Where the bone
+       margin, but never within CLEAR_AIR_MM of air the bone encloses or the CT shows (a sinus they pass keeps its wall,
+       the sphenoid sinus too, which opens into the nose). Where the bone
        is thick the nerve then runs in a canal (V2 in the foramen rotundum), where it is thin in a groove.
      Both read those structures from the cavernous and petrosal steps' last run (skullbase_v3.py,
      skullbase_v3_cavernous.py, which come after this step). They are drawn on the CT, not on this skull, so after a
@@ -113,7 +114,10 @@ CLEAR_COURSES = {"tb_maxillary_nerve_v2": 0.5, "tb_abducens_nerve_vi": 0.5,
                  # of its tube lay up to 1 mm under the clinoid's surface)
                  "tb_oculomotor_nerve_iii": 0.3,
                  "sb_superior_petrosal_sinus": 0.3, "sb_inferior_petrosal_sinus": 0.3}   # (skullbase_v3_petrosal.GAP_MM)
-CLEAR_AIR_MM = 1.0          # ... never carved within this of air the bone encloses (else the maxillary sinus opens)
+CLEAR_AIR_MM = 1.0          # ... never carved within this of air the bone encloses (else the maxillary sinus opens) ...
+CLEAR_CT_AIR_HU = K.SINUS_AIR_HU   # ... nor of air this CT itself shows (below this, in the scan): the sphenoid sinus opens
+                            # into the nose, so the bone does not enclose it, and the nerves' tubes opened its thin lateral
+                            # wall (the rotundum check of 14 December 2026: the abducens and maxillary nerves, right)
 CLEAR_NOTE_START = "The skull is carved round it"
 
 
@@ -360,11 +364,12 @@ def inside_share(field: np.ndarray, inv: np.ndarray, sid: str, side: str) -> flo
     return round(float(np.mean(ndimage.map_coordinates(sm, (ijk - lo).T, order=1) >= K.SURFACE_LEVEL)), 3)
 
 
-def clear_courses(field: np.ndarray, a_x: np.ndarray) -> dict:
+def clear_courses(field: np.ndarray, a_x: np.ndarray, ct: np.ndarray | None = None, a_ct: np.ndarray | None = None) -> dict:
     """CLEAR_COURSES carved out of the field (in place): every voxel within a course's radius and margin taken out,
     with a soft edge a voxel wide, except within CLEAR_AIR_MM of air the bone encloses (its components other than the
-    one outside, and the cranial cavity joined to it). Returns the report: per course and side, the share of its tube
-    surface inside the drawn bone before and after, and the bone carved (ml)."""
+    one outside, and the cranial cavity joined to it) or of air the CT shows (ct: its HU, a_ct: its voxels' affine in
+    the frame; below CLEAR_CT_AIR_HU). Returns the report: per course and side, the share of its tube surface inside the
+    drawn bone before and after, the bone carved (ml), and the voxels kept off each kind of air."""
     inv = np.linalg.inv(a_x)
     courses = courses_to_clear()
     if not courses:
@@ -391,10 +396,18 @@ def clear_courses(field: np.ndarray, a_x: np.ndarray) -> dict:
         void = (lab[box] > 0) & (lab[box] != outside)
         off = (ndimage.distance_transform_edt(~void) * STEP <= CLEAR_AIR_MM)[tuple((idx - lo).T)] if void.any() else np.zeros(len(idx), bool)
         kept = off & (cut > 0)
-        cut[kept] = 0
+        # (and the air the CT shows, on the box: outside the scan none)
+        if ct is not None:
+            X = nib.affines.apply_affine(np.linalg.inv(a_ct) @ a_x, np.indices(hi - lo).reshape(3, -1).T + lo)
+            air = (ndimage.map_coordinates(ct, X.T, order=1, mode="constant", cval=0.0) < CLEAR_CT_AIR_HU).reshape(tuple(hi - lo))
+            off_ct = (ndimage.distance_transform_edt(~air) * STEP <= CLEAR_AIR_MM)[tuple((idx - lo).T)] if air.any() else np.zeros(len(idx), bool)
+        else:
+            off_ct = np.zeros(len(idx), bool)
+        kept_ct = off_ct & ~off & (cut > 0)
+        cut[kept | kept_ct] = 0
         rep.setdefault(sid, {})[s] = {"marginMm": CLEAR_COURSES[sid], "insideBefore": before[(sid, s)],
                                       "carvedMl": round(float((field[tuple(idx.T)] * cut).sum()) * STEP ** 3 / 1000, 3),
-                                      "keptOffAirVoxels": int(kept.sum())}
+                                      "keptOffAirVoxels": int(kept.sum()), "keptOffCtAirVoxels": int(kept_ct.sum())}
         for v, c in zip(map(tuple, idx[cut > 0]), cut[cut > 0]):
             cuts[v] = max(cuts.get(v, 0.0), float(c))
     del lab
@@ -596,7 +609,9 @@ def main() -> int:
     del face
 
     # the courses kept clear of it
-    clear_rep = clear_courses(field, a_x)
+    img = nib.load(K.CT)
+    clear_rep = clear_courses(field, a_x, np.asanyarray(img.dataobj).astype(np.float32), frame_affine(img.affine, R, fossa))
+    del img
     print("courses cleared", clear_rep)
     # the internal acoustic meatus as wide as the CT's bone mask leaves it
     # (the mask as the nerves' courses read it, skullbase_v3_meatal.BoneField: its voxel steps rounded)
