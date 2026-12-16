@@ -3,6 +3,17 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Foramen rotundum: V2 and VI kept off the sphenoid sinus (desktop, 2026-12-16)
+- **Branch:** `fix/v3-rotundum` from `origin/fix/v3-meatal-nerves` (PR 94, merged 16 Dec); two local commits; not pushed, no pull request.
+- **What:** the two hole-like patches beside the right foramen rotundum (the owner's photo) were the nerve carve opening the sphenoid sinus's thin lateral wall: V2's points on the cavernous sinus's wall plane lay in the sinus air (R y 8-13, L y 7-11.5), VI's forward run cut the right wall (y 6-13). `skullbase_v3_cavernous.py`: V2 is now the least-cost path through the CT from the ganglion to the rotundum landmark (never within 1 mm of air, `V2_CLEAR_MM` 1.5, drawing choice); VI's run from beside the carotid to the fissure is kept 0.6 mm off bone and 1 mm off air (`keep_clear`). V2 moved up to 4.5 (R) / 4.9 (L) mm, VI up to 1.9 / 0.6 mm; landmarks, ganglion and the routes beyond the channel unchanged.
+- **Guard:** `skullbase_v3_skull.clear_courses` also keeps the carve 1 mm off air the CT shows (below -400 HU). It bites only on V2 (R 106 voxels at the channel's mouth / pterygopalatine fossa, L 8); V2 R keeps 4.8 % of its surface shallowly in bone there (none deeper than 0.25 mm).
+- **Result:** the right slot (B) and bore (C) and a left twin of C are gone; the rotundum channel stays open on both sides.
+- **V2 and the cavernous sinus wall (owner's follow-up):** putting V2 in the drawn lateral wall would need the sinus to reach 6-10 mm from the carotid (its rule: 5.5 mm) as a sub-millimetre sheet, so the model is unchanged; V2's card now says it is drawn along the bone, clear of the sphenoid sinus, lateral to the cavernous sinus as drawn and not in its wall, and the walls card adds "On this model V2 is drawn outside the wall." Measurements: REPORT-2.txt, section WALL.
+- **What changed:** PR 94's entry (owner's wording) and `[94, '2026-12-16']` added. None yet for this branch's own PR.
+- **Runs (this desktop):** v3 finalize 1432/1432; vitest 748 passed, 4 skipped (752, 48 files); tsc clean; lint 0 errors (873 warnings); build; Playwright (CI=1, 2 workers) 292 passed, 1 skipped, 0 failed (293). Vascular finalize run only to refresh the skull bones' byte counts; it fails with the known "Deep middle cerebral vein L" timing check.
+- **MacBook:** every skullv3-* baseline showing bone changes (all bones re-meshed), most visibly the cavernous/endonasal views (V2, VI, two triangles), Knosp 3B/4 and the petroclival meningioma.
+- **Details:** `.claude/fable-jobs-2026-12-07/reset/rotundum/REPORT-2.txt`.
+
 ## VII/VIII through the internal acoustic meatus: ready to push (desktop, 2026-12-16)
 - **Branch:** `fix/v3-meatal-nerves`, rebased on `origin/main` after PR 93; not pushed, no pull request yet (the owner said yes to pushing).
 - **What it is:** the item "Nerves in the internal acoustic meatus (VII, VIII)" is gone; VII and VIII are drawn through the meatus at Reimann 2024's calibres, VIII dividing into cochlear and vestibular nerves; the drawn canal widened to the CT's bone mask (every v3 bone re-meshed, the craniotomies re-cut). The Koos band was ended by the owner: the Koos II-IV copies of VII keep their undisplaced meatal course and their card says so (written by `skullbase_v3_tumours.py`; a re-run reproduces the build byte for byte). The inner-ear and temporal views' descriptions name the vestibulocochlear nerve.

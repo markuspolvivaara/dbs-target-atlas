@@ -1419,21 +1419,6 @@
      ]
     },
     {
-     "nerve": "Maxillary nerve (V2)",
-     "wallOf": "Maxillary nerve (V2)",
-     "y": 4.75,
-     "start": [
-      -16.09,
-      4.75,
-      0.74
-     ],
-     "lastTried": [
-      -12.09,
-      4.75,
-      0.74
-     ]
-    },
-    {
      "nerve": "Abducens nerve (VI)",
      "wallOf": "Ophthalmic nerve (V1)",
      "y": 8.5,
@@ -1747,32 +1732,36 @@
    "tb_maxillary_nerve_v2": {
     "L": {
      "marginMm": 0.5,
-     "insideBefore": 0.54,
-     "carvedMl": 0.027,
+     "insideBefore": 0.321,
+     "carvedMl": 0.014,
      "keptOffAirVoxels": 10,
-     "insideAfter": 0.018
+     "keptOffCtAirVoxels": 8,
+     "insideAfter": 0.014
     },
     "R": {
      "marginMm": 0.5,
-     "insideBefore": 0.414,
-     "carvedMl": 0.022,
+     "insideBefore": 0.293,
+     "carvedMl": 0.009,
      "keptOffAirVoxels": 0,
-     "insideAfter": 0.0
+     "keptOffCtAirVoxels": 106,
+     "insideAfter": 0.048
     }
    },
    "tb_abducens_nerve_vi": {
     "L": {
      "marginMm": 0.5,
-     "insideBefore": 0.055,
-     "carvedMl": 0.012,
+     "insideBefore": 0.026,
+     "carvedMl": 0.009,
      "keptOffAirVoxels": 0,
+     "keptOffCtAirVoxels": 0,
      "insideAfter": 0.0
     },
     "R": {
      "marginMm": 0.5,
-     "insideBefore": 0.088,
-     "carvedMl": 0.014,
+     "insideBefore": 0.024,
+     "carvedMl": 0.007,
      "keptOffAirVoxels": 0,
+     "keptOffCtAirVoxels": 0,
      "insideAfter": 0.0
     }
    },
@@ -1782,6 +1771,7 @@
      "insideBefore": 0.073,
      "carvedMl": 0.004,
      "keptOffAirVoxels": 0,
+     "keptOffCtAirVoxels": 0,
      "insideAfter": 0.0
     },
     "R": {
@@ -1789,6 +1779,7 @@
      "insideBefore": 0.0,
      "carvedMl": 0.0,
      "keptOffAirVoxels": 0,
+     "keptOffCtAirVoxels": 0,
      "insideAfter": 0.0
     }
    },
@@ -1798,6 +1789,7 @@
      "insideBefore": 0.081,
      "carvedMl": 0.016,
      "keptOffAirVoxels": 0,
+     "keptOffCtAirVoxels": 0,
      "insideAfter": 0.0
     },
     "R": {
@@ -1805,6 +1797,7 @@
      "insideBefore": 0.058,
      "carvedMl": 0.013,
      "keptOffAirVoxels": 0,
+     "keptOffCtAirVoxels": 0,
      "insideAfter": 0.0
     }
    },
@@ -1814,6 +1807,7 @@
      "insideBefore": 0.031,
      "carvedMl": 0.016,
      "keptOffAirVoxels": 0,
+     "keptOffCtAirVoxels": 0,
      "insideAfter": 0.0
     },
     "R": {
@@ -1821,6 +1815,7 @@
      "insideBefore": 0.034,
      "carvedMl": 0.01,
      "keptOffAirVoxels": 0,
+     "keptOffCtAirVoxels": 0,
      "insideAfter": 0.0
     }
    }
@@ -2089,7 +2084,7 @@
   },
   "Inferior ophthalmic vein": {
    "L": {
-    "share": 0.36,
+    "share": 0.39,
     "deepestMm": 1.6
    },
    "R": {
@@ -2229,12 +2224,12 @@
   },
   "Maxillary nerve (V2)": {
    "L": {
-    "share": 0.012,
+    "share": 0.014,
     "deepestMm": 0.3
    },
    "R": {
-    "share": 0.0,
-    "deepestMm": 0.1
+    "share": 0.048,
+    "deepestMm": 0.5
    }
   },
   "Mandibular nerve (V3)": {

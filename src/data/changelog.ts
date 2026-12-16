@@ -37,6 +37,8 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-16', section: 'skullbase', kind: 'correction', prs: [94],
+    text: 'Skull base: the facial and vestibulocochlear nerves are redrawn through the internal acoustic meatus as separate nerves, and the meatus is widened to hold them.' },
   { date: '2026-12-14', section: 'skullbase', kind: 'correction', prs: [88],
     text: 'Skull base: the tonsillar herniation view has been taken out. The uncal and subfalcine views could not be drawn convincingly on this model, and herniation will be shown as a full set or not at all.' },
   { date: '2026-12-14', section: 'skullbase-v1', kind: 'correction', prs: [87],
