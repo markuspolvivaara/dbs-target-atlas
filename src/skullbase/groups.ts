@@ -252,7 +252,7 @@ function temporalGroups(): SbGroup[] {
     },
     {
       ...base, id: 'temporal', kind: 'overview', name: 'Temporal bones', camera: 'axial', cutAbove: 4, focus: null, radius: 70,
-      description: 'Both temporal bones of one CT, seen from above with the vault cut away and the bone see-through: inside each, the facial nerve, the nerves of the internal acoustic meatus, the inner ear, the ossicles and the petrous carotid of a real ear (OpenEar specimen ALPHA) registered onto it.',
+      description: 'Both temporal bones of one CT, seen from above with the vault cut away and the bone see-through: inside each, the facial nerve, the facial and vestibulocochlear nerves, the inner ear, the ossicles and the petrous carotid of a real ear (OpenEar specimen ALPHA) registered onto it.',
       structures: earWithCarotid, landmarks: earLms.map((l) => l.id),
     },
     ...(['R', 'L'] as const).map((side): SbGroup => ({
