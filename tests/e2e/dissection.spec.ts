@@ -541,3 +541,304 @@ test('dissection: the bone in stages on both sides (milestone 4): each side load
   expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
 });
+
+// ---------------------------------------------------------------- milestone 6, fix batch 1 (M6-REVIEW.txt)
+
+/** What the viewer draws of this module's bone, against the plan, on the side shown; and whether two structures share
+ * one 3D object (they may share a file: the viewer gives each its own object). */
+const drawnVsPlan = (page: Page) => page.evaluate(() => {
+  type Node = { visible: boolean; userData: { id: string }; material: { opacity: number } };
+  const a = (window as unknown as { __atlas: { viewer: { plan: { looks: Map<string, string> }; items: Map<string, { meta: { id: string }; nodes: Record<string, Node | undefined> }> }; state(): { step: number; hemi: string } } }).__atlas;
+  const v = a.viewer, h = a.state().hemi;
+  const seen = new Map<Node, string>(), shared: string[] = [], wrong: string[] = [];
+  for (const it of v.items.values()) for (const n of Object.values(it.nodes)) {
+    if (!n) continue;
+    if (seen.has(n)) shared.push(`${seen.get(n)} = ${it.meta.id}`); else seen.set(n, it.meta.id);
+    if (n.userData.id !== it.meta.id) shared.push(`${it.meta.id} named ${n.userData.id}`);
+  }
+  for (const [id, look] of v.plan.looks) {
+    if (!/^(dx_|sb_appr_)/.test(id)) continue;
+    const n = v.items.get(id)?.nodes[h] ?? v.items.get(id)?.nodes.R;
+    if (!n) continue;
+    const got = !n.visible ? 'hidden' : n.material.opacity < 0.5 ? 'see-through' : 'solid';
+    const want = look === 'hidden' ? 'hidden' : look === 'ghost' || look === 'context' ? 'see-through' : 'solid';
+    if (got !== want) wrong.push(`${id}: planned ${look}, drawn ${got}`);
+  }
+  return { step: a.state().step, shared, wrong };
+});
+
+test('dissection: Previous and Next across a stage of bone draw what the plan says on both sides; no two structures share a 3D object (MOD-1)', async ({ page }) => {
+  const g = guard(page);
+  await page.goto('about:blank');
+  for (const [start, moves] of [['a=clinoidectomy&st=1&h=R', ['next', 'prev', 'next']], ['a=kawase&st=5&h=L', ['prev', 'next']], ['a=retrosigmoid&st=4&h=L', ['prev', 'next']]] as [string, string[]][]) {
+    await page.goto(`./dissection/#/atlas?${start}`);
+    await page.reload();
+    await settle(page);
+    let now = await drawnVsPlan(page);
+    expect([now.shared, now.wrong], start).toEqual([[], []]);
+    for (const m of moves) {
+      const step = now.step + (m === 'next' ? 1 : -1);
+      await page.locator(`.panel .dx-nav [data-step="${m}"]`).click();
+      await expect.poll(async () => (await stepNow(page)).step).toBe(step);
+      await settle(page);
+      now = await drawnVsPlan(page);
+      expect([now.shared, now.wrong], `${start} ${m} to ${step}`).toEqual([[], []]);
+    }
+  }
+  // the piece and its "bone removed" twin load one file: each is its own object, picked under its own name
+  const own = await page.evaluate(() => {
+    const v = (window as unknown as { __atlas: { viewer: { items: Map<string, { nodes: Record<string, { userData: { id: string } } | undefined> }> } } }).__atlas.viewer;
+    const a = v.items.get('dx_retrosigmoid_l__craniotomy')?.nodes.L, b = v.items.get('dx_retrosigmoid_l__craniotomy__removed')?.nodes.L;
+    return { both: !!a && !!b, same: a === b, names: [a?.userData.id, b?.userData.id] };
+  });
+  expect(own).toEqual({ both: true, same: false, names: ['dx_retrosigmoid_l__craniotomy', 'dx_retrosigmoid_l__craniotomy__removed'] });
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+test('dissection: a side’s own copy of a cut bone opens its card with how it is drawn (MOD-2’s card; its mark waits for the owner)', async ({ page }) => {
+  const g = guard(page);
+  await page.goto('about:blank');
+  await page.goto('./dissection/#/atlas?a=retrosigmoid&st=4&h=L&sel=dx_retrosigmoid_l__occipital_bone');
+  await settle(page);
+  const card = page.locator('.dx-sel');
+  await expect(card.locator('h2')).toHaveText('Occipital bone');
+  // TODO(B2, MOD-2): the card's one-line mark is still the rule-drawn one; the owner chooses the copies' own wording
+  await card.locator('.fold-btn', { hasText: 'How it is drawn' }).click();
+  await expect(card).toContainText('the left retrosigmoid craniotomy removed');
+  expect(page.url()).toMatch(/[?&]sel=dx_retrosigmoid_l__occipital_bone\b/);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+/** How many of the 3D view's pixels differ between two readings (the canvas keeps its picture). */
+async function canvasPixels(page: Page): Promise<number[]> {
+  return page.evaluate(async () => {
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const src = document.querySelector('.viewer-host canvas') as HTMLCanvasElement;
+    const c = document.createElement('canvas');
+    c.width = src.width; c.height = src.height;
+    const g = c.getContext('2d')!;
+    g.drawImage(src, 0, 0);
+    return [...g.getImageData(0, 0, c.width, c.height).data];
+  });
+}
+const changed = (a: number[], b: number[]) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; return n; };
+
+test('dissection: the "to be removed" outline shows in the step’s own view where the legend and the card say so; its eye hides the outline, not the bone (UI-1, MOD-5)', async ({ page }) => {
+  const g = guard(page);
+  await page.goto('about:blank');
+  // the outline's pixels: the view with the outline, against the same view with it turned off by the legend's eye
+  for (const [hash, piece] of [['a=clinoidectomy&st=2&h=R', 'dx_clinoidectomy_r__roof'], ['a=clinoidectomy&st=3&h=L', 'dx_clinoidectomy_l__roof'],
+    ['a=clinoidectomy&st=4&h=R', 'dx_clinoidectomy_r__clinoid'], ['a=kawase&st=3&h=R', 'dx_kawase_r__rhomboid'], ['a=kawase&st=2&h=L&cv=1', 'dx_kawase_l__rhomboid']] as [string, string][]) {
+    await page.goto(`./dissection/#/atlas?${hash}&lb=0`);
+    await page.reload();
+    await settle(page);
+    const row = page.locator('.legend3d li', { hasText: 'To be removed' });
+    await expect(row, hash).toHaveCount(1);
+    await expect(page.locator('.panel .dx-remove'), hash).toContainText('outlined in this colour');
+    const withOutline = await canvasPixels(page);
+    await row.locator('button.eye').click();
+    await expect.poll(async () => (await page.evaluate(() => (window as unknown as { __atlas: { state(): { hidden: string[] } } }).__atlas.state().hidden)), hash).toEqual(['dx_to_remove_outline']);
+    await settle(page);
+    const without = await canvasPixels(page);
+    expect(changed(withOutline, without), hash).toBeGreaterThan(100);
+    // the piece is still drawn: it is the bone of this step (the eye used to hide it, showing the bone as removed)
+    const drawn = await page.evaluate((id) => {
+      const v = (window as unknown as { __atlas: { viewer: { plan: { looks: Map<string, string> }; items: Map<string, { nodes: Record<string, { visible: boolean } | undefined> }> } } }).__atlas.viewer;
+      const n = Object.values(v.items.get(id)?.nodes ?? {}).find(Boolean);
+      return { look: v.plan.looks.get(id) ?? null, visible: n?.visible ?? null };
+    }, piece);
+    expect(drawn, hash).toEqual({ look: 'primary', visible: true });
+    expect(page.url()).toMatch(/[?&]hid=dx_to_remove_outline\b/);
+    await expect(row).toHaveClass(/off/);
+    await row.locator('button.eye').click();
+    await expect.poll(async () => (await page.evaluate(() => (window as unknown as { __atlas: { state(): { hidden: string[] } } }).__atlas.state().hidden))).toEqual([]);
+  }
+  // the left Kawase steps: the rhomboid lies under the bone below the window in the step's own view; the note and the
+  // legend say it shows with the calvarium removed
+  await page.goto('./dissection/#/atlas?a=kawase&st=2&h=L');
+  await page.reload();
+  await settle(page);
+  await expect(page.locator('.panel .dx-remove')).toContainText('it shows with Calvarium removed');
+  await expect(page.locator('.legend3d li', { hasText: 'To be removed' })).toContainText('with Calvarium removed');
+  await page.goto('./dissection/#/atlas?a=kawase&st=2&h=R');
+  await page.reload();
+  await settle(page);
+  await expect(page.locator('.panel .dx-remove')).not.toContainText('Calvarium removed');
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+test('dissection: the keyboard: focus returns to Next, Previous, the side and Find after they redraw; the arrows change the step at the table after a click on the toolbar (MOD-4, UI-4, UI-5)', async ({ page }) => {
+  const g = guard(page);
+  const focused = () => page.evaluate(() => {
+    const e = document.activeElement as HTMLElement;
+    return e === document.body ? 'body' : `${e.closest('.dx-tbl-bar') ? 'bar' : e.closest('.panel') ? 'panel' : 'other'} ${e.getAttribute('data-step') ?? e.getAttribute('data-hemi') ?? e.getAttribute('data-find') ?? ''}`;
+  });
+  await page.goto('about:blank');
+  await page.goto('./dissection/#/atlas?a=clinoidectomy&st=1&h=L');
+  await settle(page);
+  // a disabled Previous looks disabled
+  const prev = page.locator('.panel .dx-nav [data-step="prev"]');
+  await expect(prev).toBeDisabled();
+  expect(Number(await prev.evaluate((b) => getComputedStyle(b).opacity))).toBeLessThan(0.7);
+  await page.locator('.panel .dx-nav [data-step="next"]').focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await stepNow(page)).step).toBe(2);
+  await expect.poll(focused).toBe('panel next');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await stepNow(page)).step).toBe(3);
+  await expect.poll(focused).toBe('panel next');
+  const find = page.locator('.panel .dx-find-btn').first();
+  const findId = await find.getAttribute('data-find');
+  await find.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(focused).toBe(`panel ${findId}`);
+  // at the table: Next to the last step leaves the focus on Previous; the side keeps it
+  await page.goto('./dissection/#/atlas?a=retrosigmoid&st=5&h=R&t=1');
+  await page.reload();
+  await settle(page);
+  await page.locator('.dx-tbl-bar [data-step="next"]').focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await stepNow(page)).step).toBe(6);
+  await expect.poll(focused).toBe('bar prev');
+  await page.locator('.dx-tbl-bar [data-hemi="L"]').focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await stepNow(page)).hemi).toBe('L');
+  await expect.poll(focused).toBe('bar L');
+  // a click on "At the table" leaves the focus on the toolbar: the right arrow still moves to the next step
+  await page.goto('./dissection/#/atlas?a=retrosigmoid&st=2&h=R');
+  await page.reload();
+  await settle(page);
+  await page.locator('[data-table]').click();
+  await expect(page.locator('body')).toHaveAttribute('data-dxtable', '1');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(async () => (await stepNow(page)).step).toBe(3);
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(async () => (await stepNow(page)).step).toBe(2);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+test('dissection: S does nothing on the craniocervical steps and their links drop c=aim; "All approaches" draws what its link draws; an unknown approach opens the overview (MOD-8, MOD-6, MOD-7)', async ({ page }) => {
+  const g = guard(page);
+  await page.goto('about:blank');
+  await page.goto('./dissection/#/atlas?a=farlateral&st=1&h=R');
+  await settle(page);
+  const before = await page.evaluate(() => history.length);
+  await page.keyboard.press('s');
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => history.length)).toBe(before);
+  expect((await stepNow(page) as unknown as { specimen: boolean }).specimen).toBe(false);
+  await page.goto('./dissection/#/atlas?a=farlateral&st=2&h=L&c=aim');
+  await page.reload();
+  await settle(page);
+  expect((await stepNow(page) as unknown as { cam: { preset: string | null } }).cam.preset).toBeNull();
+  // the entry page from Kawase: the default approach's overview, as a reload of its link
+  const planNow = () => page.evaluate(() => { const p = (window as unknown as { __atlas: { viewer: { plan: { group: string; camera: string } } } }).__atlas.viewer.plan; return [p.group, p.camera]; });
+  await page.goto('./dissection/#/atlas?a=kawase&st=3&h=R');
+  await page.reload();
+  await settle(page);
+  await page.locator('.dx-all a').click();
+  await expect(page.locator('.panel .dx-entry')).toBeVisible();
+  await settle(page);
+  const inPage = await planNow();
+  await page.reload();
+  await settle(page);
+  expect(inPage).toEqual(await planNow());
+  expect(inPage).toEqual(['retrosigmoid', 'retrosigmoid']);
+  // an approach the module does not have: the default approach's overview, said so
+  await page.goto('about:blank');
+  await page.goto('./dissection/#/atlas?a=nowhere&st=5&h=R');
+  await settle(page);
+  await expect(page.locator('.panel .dx-overview h2')).toHaveText('Retrosigmoid approach');
+  await expect(page.locator('.link-note')).toContainText('nowhere');
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+test('dissection: no 3D label is cut short; a long name goes on two lines, whole; the VII and VIII label points into the cerebellopontine angle (UI-2, UI-11, UI-10)', async ({ page }) => {
+  const g = guard(page);
+  const labels = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.labels > *')].filter((l) => !l.hidden)
+    .map((l) => ({ text: l.textContent.replace(/\n/g, ' '), cut: l.scrollWidth > l.clientWidth, two: l.classList.contains('two') })));
+  await page.goto('about:blank');
+  for (const hash of ['a=farlateral&st=1&h=R', 'a=farlateral&st=2&h=L', 'a=farlateral&st=3&h=R', 'a=clinoidectomy&st=3&h=R', 'a=retrosigmoid&st=5&h=R']) {
+    await page.goto(`./dissection/#/atlas?${hash}`);
+    await page.reload();
+    await settle(page);
+    const ls = await labels();
+    expect(ls.length, hash).toBeGreaterThan(2);
+    expect(ls.filter((l) => l.cut).map((l) => l.text), hash).toEqual([]);
+    if (hash.includes('st=2')) expect(ls.find((l) => l.text.startsWith('V3 segment'))).toEqual({ text: 'V3 segment of the vertebral artery (drawn by rule)', cut: false, two: true });
+    if (hash.includes('st=1')) expect(ls.find((l) => l.text === 'C1 root')?.cut, hash).toBe(false);
+  }
+  // (at retrosigmoid step 5: the label's anchor lies medial to the meatus' opening on screen, not lateral in the petrous
+  // bone where the facial nerve's centroid is)
+  const at = await page.evaluate(() => {
+    const v = (window as unknown as { __atlas: { viewer: { anchorFor(id: string): { x: number; y: number } | null } } }).__atlas.viewer;
+    const i = [...document.querySelectorAll<HTMLElement>('.labels > *')].filter((l) => !l.hidden).findIndex((l) => l.textContent.startsWith('Facial and vestibulocochlear'));
+    const ln = document.querySelectorAll('.leaders line')[i];
+    return { x: Number(ln.getAttribute('x1')), meatus: v.anchorFor('lm_internal_acoustic_meatus_r')!.x, centroid: v.anchorFor('tb_facial_nerve_vii')!.x };
+  });
+  // (the right side, seen from behind: medial is to the left on screen)
+  expect(at.centroid).toBeGreaterThan(at.meatus);
+  expect(at.x).toBeLessThan(at.meatus);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+test('dissection: on a phone the header’s tabs have room and the panel links Sources and Credits (UI-3)', async ({ page }) => {
+  const g = guard(page);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('about:blank');
+  await page.goto('./dissection/#/atlas?a=kawase&st=2&h=R');
+  await settle(page);
+  await expect(page.locator('.section-chip .chip-short')).toHaveText('Dissection');
+  expect((await page.locator('header .nav').boundingBox())!.width).toBeGreaterThan(50);
+  const links = page.locator('.panel .dx-pages a');
+  await expect(links).toHaveText(['Sources', 'Credits']);
+  for (const l of await links.all()) {
+    const b = (await l.boundingBox())!;
+    expect(b.y + b.height).toBeLessThanOrEqual(780);
+  }
+  await links.filter({ hasText: 'Sources' }).click();
+  await expect(page.locator('h1', { hasText: 'Sources' })).toBeVisible();
+  await page.goBack();
+  await page.locator('.panel .dx-pages a', { hasText: 'Credits' }).click();
+  await expect(page.locator('h1', { hasText: 'Credits and licences' })).toBeVisible();
+  // wider: the header's tabs, and no second set in the panel
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./dissection/#/atlas?a=kawase&st=2&h=R');
+  await expect(page.locator('.section-chip .chip-long')).toHaveText('Skull base dissection');
+  await expect(page.locator('.panel .dx-pages')).toBeHidden();
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+test('dissection: printed, a white sheet; the entry page prints its list; the Kawase approach fits one US Letter page with its sources (UI-6, UI-7, UI-13)', async ({ page }) => {
+  const g = guard(page);
+  const pages = (buf: Buffer) => (buf.toString('latin1').match(/\/Type\s*\/Page(?![s\w])/g) ?? []).length;
+  await page.goto('about:blank');
+  await page.goto('./dissection/#/atlas?h=R');
+  await settle(page);
+  await page.emulateMedia({ media: 'print' });
+  const pr = page.locator('.dx-print');
+  await expect(pr.locator('h1')).toHaveText('Approaches · right side');
+  await expect(pr.locator('.dx-pr-steps > li')).toHaveCount(4);
+  await expect(pr).toContainText('Anterior petrosectomy (Kawase) (6 steps)');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(255, 255, 255)');
+  expect(pages(await page.pdf({ format: 'Letter', printBackground: true, preferCSSPageSize: true }))).toBe(1);
+  for (const h of ['R', 'L']) {
+    await page.emulateMedia({ media: 'screen' });
+    await page.goto(`./dissection/#/atlas?a=kawase&h=${h}`);
+    await page.reload();
+    await settle(page);
+    await page.emulateMedia({ media: 'print' });
+    await expect(pr.locator('.dx-pr-refs')).toContainText('Sources:');
+    for (const format of ['Letter', 'A4'] as const) expect(pages(await page.pdf({ format, printBackground: true, preferCSSPageSize: true })), `${h} ${format}`).toBe(1);
+  }
+  await page.emulateMedia({ media: 'screen' });
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
