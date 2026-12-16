@@ -201,7 +201,7 @@ describe('skull base dissection: the four approaches (milestone 3)', () => {
     }
     expect(risk('farlateral-3')).toContain('sb_vertebral_artery');
     // (step 2 on the craniocervical model: the V3 segment drawn there)
-    expect(risk('farlateral-2')).toEqual(['sp_ccj_vertebral_artery']);
+    for (const id of ['farlateral-1', 'farlateral-2']) expect(risk(id)).toEqual(['sp_ccj_vertebral_artery']);
   });
 
   it('the bone stages are cumulative within an approach', () => {
@@ -436,7 +436,8 @@ describe('skull base dissection: the 3D view of the other three approaches (mile
       expect(p.looks.get(REMOVED), `step ${n}`).toBe('ghost');
       expect(p.looks.has('sp_ccj_c1'), `step ${n}`).toBe(false);
     }
-    expect(plan('#/atlas?a=farlateral&st=1&h=R').warn).toEqual([]);
+    // (at risk on both steps: the owner's decision of 16 December 2026)
+    expect(plan('#/atlas?a=farlateral&st=1&h=R').warn).toEqual(['sp_ccj_vertebral_artery']);
     expect(plan('#/atlas?a=farlateral&st=2&h=R').warn).toEqual(['sp_ccj_vertebral_artery']);
     // the overview draws the skull base model, without the craniocervical model's structures
     expect([...plan('#/atlas?a=farlateral&h=R').looks.keys()].some((id) => CCJ.has(id))).toBe(false);

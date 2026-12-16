@@ -77,7 +77,8 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     limits: [],
     ifMissing: [],
     options: [],
-    atRisk: [],
+    // (at risk here too: the owner's decision of 16 December 2026)
+    atRisk: [CCJ_ARTERY],
     camera: 'retrosigmoidLateral', bone: 'before', radius: 45, morphs: {},
     scene: 'ccj', drawn: [V3_DRAWN],
     notShown: [

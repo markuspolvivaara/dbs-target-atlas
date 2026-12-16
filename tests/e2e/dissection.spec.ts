@@ -440,7 +440,7 @@ test('dissection: far lateral steps 1 and 2 draw the craniocervical model with t
     await expect(drawn).toContainText('Drawn by rule, not segmented: its course is illustrative.');
     await expect(drawn).toContainText('not to scale');
     await expect(drawn.locator('a.src').first()).toHaveText('Payman 2022');
-    await expect(card.locator('dt', { hasText: /^At risk$/ })).toHaveCount(n === 2 ? 1 : 0);
+    await expect(card.locator('dt', { hasText: /^At risk$/ })).toHaveCount(1);
     // no vault and no brain on this model: no specimen display, no "From inside", no outline of bone to be removed
     await expect(page.locator('[data-specimen]')).toBeHidden();
     await expect(page.locator('[data-camera="inside"]')).toBeHidden();
