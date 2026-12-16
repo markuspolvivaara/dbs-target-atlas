@@ -49,6 +49,13 @@ export interface ScenePlan {
    * something covers it, whatever the structure's own look (hidden, as a piece whose bone is drawn whole) (the skull
    * base dissection's steps before the craniotomy) */
   toRemove?: string[];
+  /** how far nearer the camera the "to be removed" outline is depth-tested (mm), where a plan's piece lies deeper under
+   * the bone in front of it in its view than the viewer's default reach (left out: the default; the skull base
+   * dissection's steps, per approach and side) */
+  toRemoveReachMm?: number;
+  /** on a wide, short stage (width at least 1.5 times its height), the smallest framing radius instead of minRadius: the
+   * step's region rather than the whole head (left out: minRadius; the skull base dissection's Kawase steps) */
+  wideRadius?: number;
   /** structures drawn on one side only: a skull base tumour view's untouched half of a part whose moved copy holds the
    * other half (the site audit's MC-18) */
   onlySide?: Map<string, 'L' | 'R'>;

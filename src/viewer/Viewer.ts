@@ -246,6 +246,11 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
    * band in the palette's "to be removed" colour round it, depth-tested REMOVE_NEARER_MM nearer the camera (the piece
    * lies flush in the bone it is cut from, whose surface would hide a plainly depth-tested outline) */
   private removeMasked: { all: THREE.MeshBasicMaterial; halo: THREE.MeshBasicMaterial }[] = [];
+  /** a label's anchor on a structure nearest a place (anchorFor's `near`), by structure, side and place */
+  private nearCache = new Map<string, THREE.Vector3>();
+  /** the preset framed last, where the plan frames a wide stage otherwise: whether it was framed wide, and the camera's
+   * place and target it gave (world); see reframeOnResize */
+  private framed: { preset: CameraPreset; wide: boolean; pos: THREE.Vector3; tgt: THREE.Vector3 } | null = null;
   private unsubPrefs: () => void;
   private endo: Endoscope | null = null;
   private endoCfg: EndoscopeConfig | null = null;
@@ -431,6 +436,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.applyViewShift();
+    this.reframeOnResize();
     for (const it of this.items.values()) if (it.kind === 'lines') it.mat.resolution.set(w, h);
     this.renderer.getDrawingBufferSize(this.outlineU.uResolution.value);
     this.outlineU.uOutlinePx.value = 1.5 * this.renderer.getPixelRatio();
@@ -563,8 +569,13 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     const cutShown = meta.category === 'tumour' || (!!meta.herniationView && meta.type !== 'tube');
     const nodes: MeshItem['nodes'] = {};
     for (const side of ['L', 'R'] as Side[]) {
-      const m = a.sides[side];
-      if (!m) continue;
+      const m0 = a.sides[side];
+      if (!m0) continue;
+      // a file another structure already took (the skull base dissection's piece of bone and its "bone removed" twin load
+      // one file): this one gets an object of its own, the geometry shared, so that each keeps its own look, visibility
+      // and name when picked (one object for both: the one styled last decided how both were drawn, the review's MOD-1)
+      const taken = typeof m0.userData.id === 'string' && m0.userData.id !== meta.id;
+      const m = taken ? m0.clone(false) : m0;
       m.userData = { id: meta.id, side };
       m.visible = false;
       // cortical labels carry sulcal-depth shading as vertex colours and the inflated surface as morph target 0
@@ -838,6 +849,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
       const i = masked++ % 8, bit = outlineMaskBit(i);
       const set = (this.removeMasked[i] ??= { all: outlineMaskMaterial(bit, 'all'), halo: outlineMaterial(removeColour, this.outlineU, REMOVE_WIDTH, bit, REMOVE_NEARER_MM) });
       set.halo.color.copy(removeColour);
+      // (a plan whose piece lies deeper under the bone in front of it, in its own view, gives a longer reach)
+      (set.halo.userData.uNearer as { value: number }).value = this.plan?.toRemoveReachMm ?? REMOVE_NEARER_MM;
       for (const m of Object.values(set)) m.clippingPlanes = this.clipPlanes;
       for (const [side, node] of Object.entries(it.nodes) as [Side, THREE.Mesh | undefined][]) {
         if (!node?.parent || !this.sideVisible(side)) continue;
@@ -1072,8 +1085,33 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     return out;
   }
 
-  /** Screen anchor for a label: a marker's position, or a structure's centroid on a shown side. */
-  anchorFor(id: string): { x: number; y: number } | null {
+  /** The point of a mesh structure, on one side, nearest a place (RAS mm), from its loaded geometry (null before it has
+   * arrived); kept, as the shapes do not change. */
+  private nearestOn(id: string, side: Side, near: readonly number[]): THREE.Vector3 | null {
+    const key = `${id}|${side}|${near.join(',')}`;
+    const have = this.nearCache.get(key);
+    if (have) return have;
+    const it = this.items.get(id);
+    const node = it?.kind === 'mesh' ? it.nodes[side] : undefined;
+    const pos = node?.geometry.getAttribute('position');
+    if (!node || !pos) return null;
+    node.updateMatrix();
+    const v = new THREE.Vector3(), q = new THREE.Vector3(...near), best = new THREE.Vector3();
+    let d = Infinity;
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(node.matrix);
+      const e = v.distanceToSquared(q);
+      if (e < d) { d = e; best.copy(v); }
+    }
+    if (d === Infinity) return null;
+    this.nearCache.set(key, best);
+    return best;
+  }
+
+  /** Screen anchor for a label: a marker's position, or a structure's centroid on a shown side; with `near` (RAS mm), a
+   * mesh structure's point nearest that place instead (a long nerve whose centroid lies off its course in the view: the
+   * dissection's labels, the review's UI-10). */
+  anchorFor(id: string, near?: readonly number[]): { x: number; y: number } | null {
     const w = this.host.clientWidth, h = this.host.clientHeight;
     const proj = (world: THREE.Vector3) => {
       const v = world.project(this.camera);
@@ -1089,6 +1127,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     if (!this.sideShown(side)) return null;
     const sa = this.surfaceAnchor(id, side);
     if (sa) return proj(this.toWorld(sa.pos));
+    const at = near ? this.nearestOn(id, side, near) : null;
+    if (at) return proj(this.toWorld(at));
     const meta = this.cat.byId.get(id);
     if (!meta?.centroid) return null;
     return proj(this.toWorld(new THREE.Vector3(...meta.centroid[side])));
@@ -1192,7 +1232,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   }
 
   // ---------------------------------------------------------------- camera
-  private frame(): { centre: THREE.Vector3; radius: number } {
+  private frame(): { centre: THREE.Vector3; radius: number; wide: boolean } {
     const p = this.plan!;
     const pts: THREE.Vector3[] = [];
     for (const side of ['L', 'R'] as Side[]) {
@@ -1206,16 +1246,20 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     }
     if (!pts.length) pts.push(new THREE.Vector3(0, -12, -2));
     const centre = pts.reduce((a, b) => a.add(b), new THREE.Vector3()).divideScalar(pts.length);
-    let radius = p.minRadius ?? 14;
+    // (a wide, short stage frames the plan's region, where it gives one: a whole head fitted to its height leaves the
+    // region small and the sides of the stage empty, the review's UI-12)
+    const wide = p.wideRadius !== undefined && this.camera.aspect >= 1.5;
+    let radius = (wide ? p.wideRadius : p.minRadius) ?? 14;
     for (const q of pts) radius = Math.max(radius, q.distanceTo(centre) + 10);
     // cortical areas in view need a wider frame
     if (this.state?.layers.cortex.on && p.parcels.size) radius = Math.max(radius, 55);
-    return { centre, radius };
+    return { centre, radius, wide };
   }
 
   goPreset(preset: CameraPreset, animate: boolean): void {
     if (!this.plan) return;
-    const { centre, radius } = this.frame();
+    this.framed = null;
+    const { centre, radius, wide } = this.frame();
     const hemi = this.state?.hemi ?? 'both';
     const sideSign = hemi === 'L' ? -1 : 1;
     let dir: THREE.Vector3;
@@ -1296,7 +1340,20 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
       }
     }
     dir.normalize();
-    this.setCamera(centre.clone().addScaledVector(dir, this.distFor(radius)), centre, animate);
+    const pos = centre.clone().addScaledVector(dir, this.distFor(radius));
+    this.setCamera(pos, centre, animate);
+    // (where the plan frames a wide stage otherwise, what was framed: see resize)
+    if (this.plan.wideRadius !== undefined) this.framed = { preset, wide, pos: this.toWorld(pos), tgt: this.toWorld(centre) };
+  }
+
+  /** A plan that frames a wide stage otherwise (ScenePlan.wideRadius): when the stage turns wide or back (the
+   * dissection's table display, which lays the page out anew after the step's view was framed), the view is framed
+   * again, if the camera is still where the preset put it. */
+  private reframeOnResize(): void {
+    const f = this.framed;
+    if (!f || this.plan?.wideRadius === undefined || (this.camera.aspect >= 1.5) === f.wide) return;
+    const pos = this.anim ? this.anim.p1 : this.camera.position, tgt = this.anim ? this.anim.t1v : this.controls.target;
+    if (pos.distanceTo(f.pos) < 0.5 && tgt.distanceTo(f.tgt) < 0.5) this.goPreset(f.preset, false);
   }
 
   private distFor(radius: number): number {
