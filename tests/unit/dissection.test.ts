@@ -16,6 +16,9 @@ import type { Sentence, Step } from '../../src/dissection/types';
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../../src/data/generated/${f}`, import.meta.url), 'utf8')) as unknown;
 const STRUCTURES = new Set((read('sbv3-manifest.json') as { structures: { id: string }[] }).structures.map((s) => s.id));
 const LANDMARKS = new Set((read('sbv3-landmarks.json') as { id: string }[]).map((l) => l.id));
+/** the craniocervical model the far lateral approach's steps 1 and 2 are drawn on (milestone 5) */
+const CCJ_FILE = read('dissection-ccj.json') as { structures: { id: string; region?: string; schematic?: boolean; dataset: string; source: string }[] };
+const CCJ_IDS = new Set(CCJ_FILE.structures.map((s) => s.id));
 
 /** The papers read in full (refs/REPORT.txt, "OPEN, full text saved") that the site has ids for, as the module may cite
  * them. The six read only as abstracts (Ota 2015, Salgado-Lopez 2022, Graffeo 2021, Basma 2022, Sato 2018, Graffeo 2023)
@@ -26,7 +29,8 @@ const OPEN_PAPERS = new Set(['tayebimeybodi2023', 'sevgi2026', 'floresjusta2021'
   // (milestone 3: Ota 2016, Mishra 2017 and Nguyen HD 2026 with ids of this module's own, src/dissection/references.ts)
   'ota2016', 'mishra2017', 'nguyenhd2026']);
 
-const sentences = (s: Step): Sentence[] => [...s.do, ...s.limits, ...s.ifMissing, ...(s.endpoint ?? []), ...(s.specimenNote ? [s.specimenNote] : [])];
+const sentences = (s: Step): Sentence[] => [...s.do, ...s.limits, ...s.ifMissing, ...(s.endpoint ?? []), ...(s.specimenNote ? [s.specimenNote] : []),
+  ...(s.drawn ?? []).flatMap((d) => d.course)];
 const ALL = DISSECTION_APPROACHES.flatMap((a) => a.steps);
 
 describe('skull base dissection: the steps as data', () => {
@@ -46,7 +50,8 @@ describe('skull base dissection: the steps as data', () => {
       expect(s.find.length, s.id).toBeGreaterThan(0);
       for (const f of s.find) {
         expect(f.ids.length, `${s.id}: ${f.label}`).toBeGreaterThan(0);
-        for (const id of f.ids) expect(STRUCTURES.has(id) || LANDMARKS.has(id), `${s.id}: ${f.label}: ${id}`).toBe(true);
+        // (a step on the craniocervical model names that model's structures, and only those)
+        for (const id of f.ids) expect(s.scene === 'ccj' ? CCJ_IDS.has(id) : STRUCTURES.has(id) || LANDMARKS.has(id), `${s.id}: ${f.label}: ${id}`).toBe(true);
       }
       // a landmark point is named for both sides (a step is done on either side)
       for (const f of s.find) {
@@ -160,13 +165,32 @@ describe('skull base dissection: the four approaches (milestone 3)', () => {
     expect(papers('farlateral-7')).toContain('luzzi2022');
   });
 
-  it('far lateral steps 1 and 2: text, what they name under "Not shown", and the craniocervical model said to come later', () => {
+  it('far lateral steps 1 and 2: on the craniocervical model, with the V3 segment drawn by rule and sourced; the rest under "Not shown"', () => {
     for (const n of [1, 2]) {
       const s = ALL.find((x) => x.id === `farlateral-${n}`)!;
       expect(s.bone).toBe('before');
-      expect(s.notShown.some((t) => /craniocervical model .* later version/.test(t)), s.id).toBe(true);
-      expect(s.notShown.some((t) => /no muscles|C1/.test(t)), s.id).toBe(true);
+      expect(s.scene, s.id).toBe('ccj');
+      expect(s.find.some((f) => f.ids.includes('sp_ccj_vertebral_artery')), s.id).toBe(true);
+      // the artery's course: every sentence rests on a paper read in full; its width said not to scale
+      expect(s.drawn?.map((d) => d.id), s.id).toEqual(['sp_ccj_vertebral_artery']);
+      for (const d of s.drawn!) {
+        expect(d.course.length, s.id).toBeGreaterThan(0);
+        for (const x of d.course) expect([x.kind, x.refIds.length > 0], `${s.id}: ${x.text}`).toEqual(['sourced', true]);
+        expect(d.width, s.id).toMatch(/not to scale/);
+      }
+      expect(s.notShown.some((t) => /suboccipital muscles/.test(t)), s.id).toBe(true);
+      expect(s.notShown.some((t) => /later version/.test(t)), s.id).toBe(false);
     }
+    // what the owner listed for step 2: the muscles, the venous plexus, the occipital artery, the membrane
+    const s2 = ALL.find((x) => x.id === 'farlateral-2')!;
+    for (const re of [/suboccipital muscles/, /venous plexus/, /occipital artery/, /posterior atlanto-occipital membrane/]) expect(s2.notShown.some((t) => re.test(t)), String(re)).toBe(true);
+    // steps 3 to 7 stay on the skull base model
+    for (const s of ALL.filter((x) => x.approach === 'farlateral' && x.n > 2)) expect(s.scene, s.id).toBeUndefined();
+    // the artery is drawn by rule and says so; the model's entries are the Spine module's own, copied
+    const art = CCJ_FILE.structures.find((x) => x.id === 'sp_ccj_vertebral_artery')!;
+    expect([art.schematic, art.dataset, art.source, art.region]).toEqual([true, 'rule', 'Drawn by rule', 'ccj']);
+    const spine = (read('spine-manifest.json') as { structures: { id: string; region?: string }[] }).structures.filter((x) => x.region === 'ccj');
+    expect(CCJ_FILE.structures.filter((x) => x.id !== 'sp_ccj_vertebral_artery')).toEqual(spine);
   });
 
   it('the structures at risk the prompt names are drawn in the warning style where their step names them', () => {
@@ -175,7 +199,9 @@ describe('skull base dissection: the four approaches (milestone 3)', () => {
     for (const id of ['kawase-4', 'kawase-5']) {
       expect(risk(id)).toEqual(expect.arrayContaining(['tb_internal_carotid_artery_petrous_and_lacerum_parts', 'tb_scala_tympani', 'tb_nerves_in_the_internal_acoustic_meatus_vii_viii']));
     }
-    for (const id of ['farlateral-2', 'farlateral-3']) expect(risk(id)).toContain('sb_vertebral_artery');
+    expect(risk('farlateral-3')).toContain('sb_vertebral_artery');
+    // (step 2 on the craniocervical model: the V3 segment drawn there)
+    expect(risk('farlateral-2')).toEqual(['sp_ccj_vertebral_artery']);
   });
 
   it('the bone stages are cumulative within an approach', () => {
@@ -311,7 +337,7 @@ describe('skull base dissection: the 3D view of the other three approaches (mile
   const { DISSECTION_APPROACHES: APPROACHES } = await import('../../src/dissection');
 
   it('every step and overview of the four approaches plans on both sides with what the model has, and has its "from inside" or "from above" place', () => {
-    for (const a of APPROACHES) for (const st of [0, ...a.steps.map((x) => x.n)]) for (const h of ['R', 'L']) {
+    for (const a of APPROACHES) for (const st of [0, ...a.steps.filter((x) => !x.scene).map((x) => x.n)]) for (const h of ['R', 'L']) {
       const p = plan(`#/atlas?a=${a.id}&st=${st}&h=${h}`);
       for (const id of p.looks.keys()) expect(index.SB.has(id), id).toBe(true);
       for (const m of p.markers) expect(index.LM.has(m.targetId), m.targetId).toBe(true);
@@ -392,15 +418,28 @@ describe('skull base dissection: the 3D view of the other three approaches (mile
     expect(plan('#/atlas?a=kawase&st=3&h=R&sp=1').looks.get('br_temporal_lobe__kawase') ?? 'hidden').toBe('hidden');
   });
 
-  it('the far lateral approach: steps 1 and 2 before its opening (outlined), step 3 takes it', () => {
+  it('the far lateral approach: steps 1 and 2 on the craniocervical model alone (no outline, no cut, no "from inside"), step 3 takes the opening', async () => {
     const REMOVED = 'sb_appr_far_lateral__removed';
-    for (const n of [1, 2]) expect(plan(`#/atlas?a=farlateral&st=${n}&h=R`).toRemove, `step ${n}`).toEqual([REMOVED]);
+    const { CCJ } = await import('../../src/dissection/ccj');
+    for (const n of [1, 2]) for (const h of ['R', 'L']) {
+      const p = plan(`#/atlas?a=farlateral&st=${n}&h=${h}`);
+      expect(p.toRemove, `step ${n}${h}`).toBeUndefined();
+      expect(p.aim, `step ${n}${h}`).toBeUndefined();
+      expect([...p.looks.keys()].sort(), `step ${n}${h}`).toEqual([...CCJ.keys()].sort());
+      for (const id of p.focusIds) expect(CCJ.has(id), id).toBe(true);
+      expect(p.markers).toEqual([]);
+      expect(p.looks.get('sp_ccj_vertebral_artery'), `step ${n}${h}`).toBe('primary');
+    }
     for (const n of [3, 4, 5, 6, 7]) {
       const p = plan(`#/atlas?a=farlateral&st=${n}&h=R`);
       expect(p.toRemove, `step ${n}`).toBeUndefined();
       expect(p.looks.get(REMOVED), `step ${n}`).toBe('ghost');
+      expect(p.looks.has('sp_ccj_c1'), `step ${n}`).toBe(false);
     }
-    expect(plan('#/atlas?a=farlateral&st=2&h=R').warn).toEqual(['sb_vertebral_artery']);
+    expect(plan('#/atlas?a=farlateral&st=1&h=R').warn).toEqual([]);
+    expect(plan('#/atlas?a=farlateral&st=2&h=R').warn).toEqual(['sp_ccj_vertebral_artery']);
+    // the overview draws the skull base model, without the craniocervical model's structures
+    expect([...plan('#/atlas?a=farlateral&h=R').looks.keys()].some((id) => CCJ.has(id))).toBe(false);
   });
 });
 
@@ -410,7 +449,7 @@ describe('the Beta set of modules', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toContain('rodriguezrubio2021');
     for (const id of ids) expect(DISSECTION_REF.has(id), id).toBe(true);
-    const used = new Set(DISSECTION_APPROACHES.flatMap((a) => a.steps).flatMap((s) => [...s.do, ...s.limits, ...s.ifMissing, ...(s.endpoint ?? []), ...(s.specimenNote ? [s.specimenNote] : []), ...s.options]).flatMap((x) => x.refIds));
+    const used = new Set(DISSECTION_APPROACHES.flatMap((a) => a.steps).flatMap((s) => [...sentences(s), ...s.options]).flatMap((x) => x.refIds));
     expect([...used].sort()).toEqual([...ids].sort());
   });
   const beta = SECTIONS.filter((s) => s.beta);

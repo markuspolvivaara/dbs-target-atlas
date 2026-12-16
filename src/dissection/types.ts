@@ -28,7 +28,8 @@ export interface StepOption { text: string; refIds: string[]; fig?: FigRef[] }
 
 /**
  * A landmark of the step: its name as the step says it, and the model's ids that stand for it, quoted exactly from
- * sbv3-manifest.json (structures) or sbv3-landmarks.json (points; one id per side). It is highlighted, labelled and
+ * sbv3-manifest.json (structures) or sbv3-landmarks.json (points; one id per side), or, on a step drawn on the
+ * craniocervical model (Step.scene 'ccj'), from dissection-ccj.json. It is highlighted, labelled and
  * can be clicked. What the model lacks is not a `find` item: it is in the step's `notShown`.
  */
 export interface FindItem { label: string; ids: string[] }
@@ -44,6 +45,22 @@ export type BoneStage = 'before' | 'removed' | 'clinoid';
 
 /** the stages in the order they are reached */
 export const BONE_STAGES: readonly BoneStage[] = ['before', 'removed', 'clinoid'];
+
+/**
+ * A structure a step's model draws by rule, with its course in sentences that rest on the papers (shown with the
+ * skull base module's mark for a structure drawn by rule) and how wide it is drawn.
+ */
+export interface RuleDrawn {
+  /** the structure's id in the step's model */
+  id: string;
+  /** its name as the card says it */
+  name: string;
+  course: Sentence[];
+  /** how thick it is drawn, and that this is not to scale where no paper gives a figure */
+  width: string;
+  /** what was looked for on this model's own CT, said as such */
+  onModel?: string[];
+}
 
 export interface Step {
   /** `<approach>-<n>` */
@@ -77,6 +94,11 @@ export interface Step {
   notShown: string[];
   /** a lab statement about the specimen display that matters at this step (shown with the step) */
   specimenNote?: Sentence;
+  /** the model the step is drawn on: none, the skull base model; 'ccj', the Spine module's craniocervical model, from
+   * another person's CT, shown on its own (the far lateral approach's steps 1 and 2: src/dissection/ccj.ts) */
+  scene?: 'ccj';
+  /** what the step's model draws by rule, with its course and sources */
+  drawn?: RuleDrawn[];
 }
 
 export interface Approach {

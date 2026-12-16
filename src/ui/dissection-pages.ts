@@ -13,7 +13,8 @@ export function citedRefIds(): string[] {
   const ids: string[] = [];
   for (const a of DISSECTION_APPROACHES) {
     for (const s of a.steps) {
-      for (const x of [...s.do, ...s.limits, ...s.ifMissing, ...(s.endpoint ?? []), ...(s.specimenNote ? [s.specimenNote] : []), ...s.options]) {
+      for (const x of [...s.do, ...s.limits, ...s.ifMissing, ...(s.endpoint ?? []), ...(s.specimenNote ? [s.specimenNote] : []), ...s.options,
+        ...(s.drawn ?? []).flatMap((d) => d.course)]) {
         for (const r of x.refIds) if (!ids.includes(r)) ids.push(r);
       }
     }
@@ -37,7 +38,9 @@ export function dissectionSourcesPage() {
     h('section', { class: 'card' },
       h('h2', {}, 'The model'),
       h('p', {}, 'The anatomy drawn is the skull base module’s model, built from one adult’s CT: how it is made, and its sources, are on the skull base module’s ',
-        h('a', { href: `${SITE_ROOT}skullbase/#/sources` }, 'Sources'), ' page.')),
+        h('a', { href: `${SITE_ROOT}skullbase/#/sources` }, 'Sources'), ' page.'),
+      h('p', {}, 'The far lateral approach’s steps 1 and 2 are drawn on another person’s CT: the Spine module’s craniocervical model (the occipital bone round the foramen magnum, C1 to C3, the dural sac and the C1 and C2 roots), shown on its own in its own frame and not registered to the skull base model. How it is made, and its sources, are on the Spine module’s ',
+        h('a', { href: `${SITE_ROOT}spine/#/sources` }, 'Sources'), ' page. The V3 segment of the vertebral artery is drawn on it by rule for this module: from the transverse foramen of C2 to that of C1 and over the groove on the posterior arch, all three found on that CT’s bone, to the dural sac; its course on the steps cites its papers, and its width is not to scale.')),
   );
   linkLicences(el);
   return { el, render() { /* stateless */ } };
@@ -50,7 +53,9 @@ export function dissectionCreditsPage() {
     h('section', { class: 'card' },
       h('h2', {}, 'The model'),
       h('p', {}, 'This module reuses the skull base module’s model, so its data, licences and credits are the skull base module’s: see its ',
-        h('a', { href: `${SITE_ROOT}skullbase/#/credits` }, 'Credits and licences'), '.')),
+        h('a', { href: `${SITE_ROOT}skullbase/#/credits` }, 'Credits and licences'), '.'),
+      h('p', {}, 'The far lateral approach’s steps 1 and 2 use the Spine module’s craniocervical model: a second adult CT of the VerSe dataset (sub-gl090), CC BY-SA 4.0, with segmentations made with TotalSegmentator (Apache-2.0 models); see the Spine module’s ',
+        h('a', { href: `${SITE_ROOT}spine/#/credits` }, 'Credits and licences'), '. The vertebral artery drawn on it by rule for this module is derived from that CT’s bone and is shared, like the model, under CC BY-SA 4.0.')),
     h('section', { class: 'card' },
       h('h2', {}, 'Software'),
       h('p', {}, 'three.js, zod, Vite and glTF-Transform (MIT), meshoptimizer (MIT). Font: Atkinson Hyperlegible, SIL Open Font License 1.1, self-hosted. The source code is GPL-3.0.')),

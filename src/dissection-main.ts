@@ -4,6 +4,7 @@ import './styles.css';
 import { SECTIONS } from './brand';
 import { definitionFor, LM, SB } from './skullbase';
 import { DISSECTION_APPROACH, stepOf } from './dissection';
+import { CCJ } from './dissection/ccj';
 import { CALVARIUM_CUT_MM, SPECIMEN_CUT_MM } from './dissection/scene';
 import { decodeDissection, encodeDissection, type DissectionState } from './dissection/state';
 import { DissectionAtlasPage } from './ui/dissection-atlas';
@@ -19,16 +20,19 @@ function sanitize(s: DissectionState): DissectionState {
   const step = s.entry ? undefined : stepOf(a.id, s.step);
   if (!step) s.step = 0;
   if (s.hemi !== 'L') s.hemi = 'R';
-  if (s.sel && !SB.has(s.sel) && !LM.has(s.sel)) s.sel = null;
+  // (a step on the craniocervical model selects its structures; any other view the skull base model's)
+  const ccj = step?.scene === 'ccj';
+  if (s.sel && !(ccj ? CCJ.has(s.sel) : SB.has(s.sel) || LM.has(s.sel))) s.sel = null;
   // the two displays belong to the stations: the supine approaches have the calvarium removed (an older link's sp=1 on
   // one is the same view), the prone ones the specimen display; the entry page has neither
   if (s.entry) s.calvarium = false;
   else if (a.station === 'supine') { s.calvarium = s.calvarium || s.specimen; s.specimen = false; }
   else s.calvarium = false;
-  s.cutAbove = s.calvarium ? CALVARIUM_CUT_MM : s.specimen ? SPECIMEN_CUT_MM : null;
+  // (the craniocervical model has no vault to open: no cut on its steps, whatever the display)
+  s.cutAbove = ccj ? null : s.calvarium ? CALVARIUM_CUT_MM : s.specimen ? SPECIMEN_CUT_MM : null;
   // the cerebellum drawn back (the skull base module's retrosigmoid shape) where the step looks into the angle, on the
   // side with the craniotomy; a specimen has no brain to draw back
-  s.morphs = step && s.hemi === a.cutSide && !s.specimen && !s.calvarium ? { ...step.morphs } : {};
+  s.morphs = step && !ccj && s.hemi === a.cutSide && !s.specimen && !s.calvarium ? { ...step.morphs } : {};
   return s;
 }
 
