@@ -129,10 +129,10 @@ REROUTE_NOTE = {
                             "oculomotor triangle's lateral side, then forward in the lateral wall below the oculomotor nerve to the superior orbital fissure.",
     "Ophthalmic nerve (V1)": "In the cavernous sinus it is re-routed by rule (skullbase_v3_cavernous.py): from the ganglion forward in the "
                              "lateral wall below the trochlear nerve to the superior orbital fissure.",
-    "Maxillary nerve (V2)": "From the ganglion to the foramen rotundum it is re-routed by rule (skullbase_v3_cavernous.py): the least-cost "
-                            f"path through this CT that keeps at least {CS_AIR_MM:g} mm off its air and prefers to keep {V2_CLEAR_MM:g} mm off "
-                            "its bone, into the channel the CT shows at the foramen. It runs lateral to the cavernous sinus as drawn here: at "
-                            "this nerve's level the plane the sinus's lateral wall is drawn on lies in the sphenoid sinus's air on this CT.",
+    # (not in the lateral wall as drawn: forward of about 4 mm in front of the ganglion the wall's place beside it lies 6 to
+    # 10 mm from the carotid, beyond the sinus's CS_AROUND_MM; the WALL check of 16 December 2026)
+    "Maxillary nerve (V2)": "From the ganglion to the foramen rotundum it is drawn by rule along the bone of this CT, clear of the "
+                            "sphenoid sinus. It lies lateral to the cavernous sinus as drawn here, not in its lateral wall.",
     "Abducens nerve (VI)": "In the cavernous sinus it is re-routed by rule (skullbase_v3_cavernous.py): under Gruber's ligament at the petrous "
                            "apex (Dorello's canal), against the carotid's posterior vertical segment, then forward inside the sinus, lateral "
                            "to the carotid and medial to the ophthalmic nerve, to the superior orbital fissure (Wysiadecki 2021, Corvino 2023).",
@@ -926,7 +926,7 @@ def main() -> int:
          "Drawn by rule round the cavernous sinus modelled on this CT (skullbase_v3_cavernous.py): a shell of dura, "
          f"{CS_WALL_MM} mm thick at the lateral wall (its outer and inner layers, the oculomotor, trochlear, ophthalmic and "
          f"maxillary nerves running between them, Chotai 2018) and {CS_THIN_WALL_MM} mm medially, above and below. A CT does "
-         "not show the dura: its thicknesses are drawing choices.", nodes, cent)
+         "not show the dura: its thicknesses are drawing choices. On this model V2 is drawn outside the wall.", nodes, cent)
 
     # the re-routed nerves: their v3 meshes rewritten (radius as they were)
     for n in ("Oculomotor nerve (III)", "Trochlear nerve (IV)", "Abducens nerve (VI)", "Ophthalmic nerve (V1)", "Maxillary nerve (V2)"):

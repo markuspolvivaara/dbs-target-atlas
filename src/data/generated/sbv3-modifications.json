@@ -157,7 +157,7 @@
     "checks": 95,
     "failed": []
    },
-   "revision": "b0fa8c9",
+   "revision": "8a872ac",
    "date": "2026-12-16"
   },
   {
@@ -209,7 +209,7 @@
    "validation": {
     "check": "skullbase_v3_clearance.check: none of it past the medulla's cut end"
    },
-   "revision": "b0fa8c9",
+   "revision": "8a872ac",
    "date": "2026-12-16"
   },
   {
@@ -366,7 +366,7 @@
     "checks": 30,
     "failed": []
    },
-   "revision": "b0fa8c9",
+   "revision": "8a872ac",
    "date": "2026-12-16"
   },
   {
@@ -536,7 +536,7 @@
    "validation": {
     "failed": []
    },
-   "revision": "b0fa8c9",
+   "revision": "8a872ac",
    "date": "2026-12-16"
   },
   {
@@ -596,7 +596,7 @@
    "validation": {
     "failed": []
    },
-   "revision": "b0fa8c9",
+   "revision": "8a872ac",
    "date": "2026-12-16"
   }
  ]
