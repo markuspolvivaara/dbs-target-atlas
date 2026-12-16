@@ -2,6 +2,7 @@ import { geomOf, LM, SB } from '../skullbase';
 import { SB_GROUP } from '../skullbase/groups';
 import { legendRows } from '../skullbase/scene';
 import { DISSECTION_APPROACH, DISSECTION_APPROACHES, DEFAULT_APPROACH, STATIONS, stepOf } from '../dissection';
+import { boneOf, DX, DX_LM } from '../dissection/bone';
 import { CCJ, CCJ_ARTERY, CCJ_NOTE, RULE_NOTE } from '../dissection/ccj';
 import { DISSECTION_REF } from '../dissection/references';
 import { dissectionScene, idsOnSide, nextStageStep, toRemoveOf, type DissectionPlan } from '../dissection/scene';
@@ -28,8 +29,8 @@ const tokenOf = (id: string) => SB.get(id)?.colour.token ?? CCJ.get(id)?.colour.
 /** The one line the table display says where the browser will not keep the screen awake. */
 export const AWAKE_NOTE = 'This browser will not keep the screen on: set the screen to stay on yourself.';
 
-/** The one line the left side says while no left craniotomy is cut (milestone 4 brings it). */
-export const LEFT_NOTE = 'The left opening comes in a later version: on the left the skull is shown uncut.';
+/** The mark on a point this module locates on the CT itself (its card says how). */
+export const LOCATED_NOTE = 'Located on this CT by rule: its place is approximate.';
 
 /**
  * The skull base dissection's page: an approach's overview and its steps, one at a time, on the skull base model (v3)
@@ -281,7 +282,12 @@ export class DissectionAtlasPage {
     const sd = s.hemi === 'L' ? 'L' : 'R';
     const m = a.steps.length;
     const geom = geomOf(a.geom);
-    const pieces = geom ? [geom.removed, geom.clinoid, geom.ridge].filter((x): x is string => !!x) : [];
+    const b = boneOf(a.id, sd);
+    // (the pieces of bone the step names, on the side shown: how each is drawn on this model)
+    const named = new Set(step.scene ? [] : step.find.flatMap((f) => idsOnSide(f.ids, sd, a, step)));
+    const drawnHow = (b?.stages ?? []).filter((x) => (x.bone && named.has(x.bone)) || named.has(x.removed))
+      .map((x) => (b?.shared && x.removed === geom?.removed && geom ? craniotomyHow(geom) : DX.get(x.bone ?? x.removed)?.derivation ?? ''))
+      .concat((b?.outline ?? []).filter((o) => named.has(o.bone)).map((o) => DX.get(o.bone)?.derivation ?? '')).filter((x) => !!x);
     const specimenNote = step.specimenNote ?? (s.specimen && !step.scene ? a.specimenNote : undefined);
     const dl = h('dl', {},
       h('dt', {}, 'Do'), h('dd', {}, this.sentences(step.do)),
@@ -295,9 +301,10 @@ export class DissectionAtlasPage {
       step.endpoint?.length ? [h('dt', {}, 'Endpoint'), h('dd', {}, this.sentences(step.endpoint))] : null,
       specimenNote ? [h('dt', {}, 'Specimen'), h('dd', {}, this.sentences([specimenNote]))] : null,
       ...(step.drawn ?? []).map((d) => this.drawnBlock(d)),
-      // "On this model": what the site already measures for this craniotomy, through the skull base module's own text
-      step.bone !== 'before' && geom && sd === a.cutSide && step.find.some((f) => f.ids.some((id) => pieces.includes(id)))
-        ? tech('how-drawn', 'On this model: how the craniotomy is drawn', h('dd', {}, craniotomyHow(geom))) : null,
+      // "On this model": how the pieces of bone the step names are drawn, and what is measured of them (the skull base
+      // module's own text for the craniotomy the right retrosigmoid shares with it)
+      step.bone !== 'before' && drawnHow.length
+        ? tech('how-drawn', 'On this model: how the bone removed is drawn', h('dd', {}, ...drawnHow.map((t) => h('p', {}, t)))) : null,
       h('dt', {}, 'Not shown'), h('dd', {}, h('ul', { class: 'dx-list' }, ...step.notShown.map((t) => h('li', {}, t)))));
     // (in the table display, the full step under its own title there: its text, sources and what is not shown)
     if (inTable) return h('div', { class: 'dx-step dx-tbl-full' }, dl);
@@ -312,11 +319,9 @@ export class DissectionAtlasPage {
         h('button', { type: 'button', class: 'linklike', 'data-step': 'overview', onclick: () => this.go(0) }, 'Overview')));
   }
 
-  /** The line under a step's title: on the craniocervical model, that it is another person's CT; else on the left side,
-   * that the left opening comes later. */
-  private modelNote(a: Approach, step: Step | undefined, cls: string): HTMLElement | null {
-    if (step?.scene === 'ccj') return h('p', { class: `${cls} dx-ccj` }, CCJ_NOTE);
-    return (this.s.hemi === 'L' ? 'L' : 'R') !== a.cutSide ? h('p', { class: `${cls} dx-left` }, LEFT_NOTE) : null;
+  /** The line under a step's title: on the craniocervical model, that it is another person's CT. */
+  private modelNote(_a: Approach, step: Step | undefined, cls: string): HTMLElement | null {
+    return step?.scene === 'ccj' ? h('p', { class: `${cls} dx-ccj` }, CCJ_NOTE) : null;
   }
 
   /** What the step's model draws by rule: the skull base module's mark, its course with its sources, its width. */
@@ -338,7 +343,7 @@ export class DissectionAtlasPage {
     const sd = this.s.hemi === 'L' ? 'L' : 'R';
     if (!toRemoveOf(a, step, sd).length) return null;
     const by = nextStageStep(a, step)!;
-    const text = (a.toRemoveNote ?? 'The bone that step {n} removes: outlined in this colour.').replace('{n}', String(by.n));
+    const text = (a.toRemoveNote?.[by.bone] ?? 'The bone that step {n} removes: outlined in this colour.').replace('{n}', String(by.n));
     return h('p', { class: 'dx-remove' }, h('span', { class: 'dx-remove-swatch', 'aria-hidden': 'true' }), text);
   }
 
@@ -346,7 +351,7 @@ export class DissectionAtlasPage {
   private findList(a: Approach, step: Step): HTMLElement {
     const sd = this.s.hemi === 'L' ? 'L' : 'R';
     return h('ul', { class: 'dx-find' }, ...step.find.map((f) => {
-      const ids = idsOnSide(f.ids, sd, a);
+      const ids = idsOnSide(f.ids, sd, a, step);
       if (!ids.length) return h('li', {}, f.label, ' ', h('span', { class: 'aside' }, `(not on the ${SIDE_NAME[sd]} side in this version)`));
       const sel = ids.includes(this.s.sel ?? '');
       return h('li', {}, h('button', {
@@ -363,7 +368,6 @@ export class DissectionAtlasPage {
     return h('article', { class: 'card dx-step dx-overview', 'aria-labelledby': 'dx-title' },
       h('p', { class: 'eyebrow' }, `${STATION[a.station]} · ${a.steps.length} steps · ${SIDE_NAME[sd]} side`),
       h('h2', { id: 'dx-title' }, a.name),
-      sd !== a.cutSide ? h('p', { class: 'aside schematic-note dx-left' }, LEFT_NOTE) : null,
       h('ol', { class: 'dx-overview-list' }, ...a.steps.map((st) => h('li', {},
         h('a', { href: encodeDissection({ ...this.s, entry: false, step: st.n, sel: null, cam: { preset: null } }), onclick: (e: Event) => { e.preventDefault(); this.go(st.n); } }, st.title),
         h('p', { class: 'dx-landmarks' }, st.find.map((f) => f.label).join(' · '))))),
@@ -410,6 +414,17 @@ export class DissectionAtlasPage {
         cc.schematic ? h('p', { class: 'aside schematic-note' }, id === CCJ_ARTERY ? RULE_NOTE : 'Schematic: drawn by rule on this CT’s bone.') : null,
         id === CCJ_ARTERY ? tech('how-drawn', 'How it is drawn', h('p', {}, cc.derivation))
           : h('p', {}, h('a', { href: `../spine/#/atlas?r=ccj&sel=${id}` }, 'Its card in the Spine module'), ' (the craniocervical junction: how it was made, sources).'))];
+    }
+    const dx = id ? DX.get(id) ?? DX_LM.get(id) : undefined;
+    if (id && dx) {
+      // (this module's own bone and points: how each is drawn or located, here; the skull base atlas has no card for them)
+      const how = 'derivation' in dx ? dx.derivation : dx.how ?? '';
+      return [h('section', { class: 'card sel dx-sel', 'aria-label': 'Selected' },
+        h('button', { type: 'button', class: 'close', 'aria-label': 'Close', onclick: () => this.update((s) => { s.sel = null; }) }, '×'),
+        h('p', { class: 'eyebrow' }, 'Selected'),
+        h('h2', {}, nameOf(id)),
+        h('p', { class: 'aside schematic-note' }, 'derivation' in dx ? RULE_NOTE : LOCATED_NOTE),
+        tech('how-drawn', 'derivation' in dx ? 'How it is drawn' : 'How it is located', h('p', {}, how)))];
     }
     if (!id || (!SB.has(id) && !LM.has(id))) return [];
     const a = DISSECTION_APPROACH.get(this.s.approach) ?? DISSECTION_APPROACH.get(DEFAULT_APPROACH)!;
@@ -484,7 +499,7 @@ export class DissectionAtlasPage {
       const sd = this.s.hemi === 'L' ? 'L' : 'R';
       const have = new Set<string>();
       for (const f of step && !this.s.entry ? step.find : []) {
-        const ids = idsOnSide(f.ids, sd, a).filter((id) => !hidden.has(id) && (LM.has(id) || (p.looks.get(id) ?? 'hidden') !== 'hidden'));
+        const ids = idsOnSide(f.ids, sd, a, step).filter((id) => !hidden.has(id) && (LM.has(id) || (p.looks.get(id) ?? 'hidden') !== 'hidden'));
         const id = ids.find((x) => x === this.s.sel) ?? ids[0];
         if (!id || have.has(id)) continue;
         const at = this.viewer.anchorFor(id);

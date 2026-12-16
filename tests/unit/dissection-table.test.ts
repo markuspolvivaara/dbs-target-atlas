@@ -150,7 +150,7 @@ describe('skull base dissection: the "to be removed" outline', async () => {
   const plan = (hash: string) => scene.dissectionPlan(state.decodeDissection(hash));
   const REMOVED = 'sb_appr_retrosigmoid__removed';
 
-  it('steps 1 to 3 outline the opening that step 4 takes, on the side it is cut on; none from step 4, on the left or on the overview', () => {
+  it('steps 1 to 3 outline the opening that step 4 takes, on either side its own; none from step 4 or on the overview', () => {
     for (const n of [1, 2, 3]) {
       const p = plan(`#/atlas?a=retrosigmoid&st=${n}&h=R`);
       expect(p.toRemove, `step ${n}`).toEqual([REMOVED]);
@@ -159,7 +159,14 @@ describe('skull base dissection: the "to be removed" outline', async () => {
       expect(p.looks.get('sb_occipital_bone')).toBe('primary');
     }
     for (const n of [0, 4, 5, 6]) expect(plan(`#/atlas?a=retrosigmoid&st=${n}&h=R`).toRemove, `step ${n}`).toBeUndefined();
-    for (const n of [0, 1, 2, 3, 4]) expect(plan(`#/atlas?a=retrosigmoid&st=${n}&h=L`).toRemove, `left ${n}`).toBeUndefined();
+    // (the left: its own opening, milestone 4; the bone drawn whole until step 4)
+    for (const n of [1, 2, 3]) {
+      const p = plan(`#/atlas?a=retrosigmoid&st=${n}&h=L`);
+      expect(p.toRemove, `left ${n}`).toEqual(['dx_retrosigmoid_l__craniotomy']);
+      expect(p.looks.get('sb_occipital_bone')).toBe('primary');
+      expect(p.looks.get('dx_retrosigmoid_l__craniotomy__removed') ?? 'hidden').toBe('hidden');
+    }
+    for (const n of [0, 4, 5, 6]) expect(plan(`#/atlas?a=retrosigmoid&st=${n}&h=L`).toRemove, `left ${n}`).toBeUndefined();
     const a = DISSECTION_APPROACH.get('retrosigmoid')!;
     expect(scene.toRemoveOf(a, a.steps[0], 'R')).toEqual([REMOVED]);
     expect(scene.toRemoveOf(a, undefined, 'R')).toEqual([]);

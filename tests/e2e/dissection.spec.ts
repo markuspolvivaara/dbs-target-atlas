@@ -52,8 +52,9 @@ for (const [n, title] of STEPS) for (const side of ['R', 'L'] as const) {
     // the side switch, always on the stage, says which side is shown
     await expect(page.locator(`.toolbar [data-hemi="${side}"]`)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator(`.toolbar [data-hemi="${side === 'R' ? 'L' : 'R'}"]`)).toHaveAttribute('aria-pressed', 'false');
-    // the left has no craniotomy yet: one plain line says so
-    await expect(card.locator('.dx-left')).toHaveCount(side === 'L' ? 1 : 0);
+    // each side its own opening (milestone 4): no line says the left is uncut; before step 4 the opening is outlined
+    await expect(card.locator('.dx-left')).toHaveCount(0);
+    await expect(card.locator('dt', { hasText: /^To be removed$/ })).toHaveCount(n <= 3 ? 1 : 0);
     await expect(page).toHaveTitle(new RegExp(`step ${n}, ${title} \\(${sideName}\\)`));
     // the link keeps the approach, the step and the side
     expect(page.url()).toMatch(new RegExp(`[?&]a=retrosigmoid&st=${n}&h=${side}\\b`));
@@ -290,10 +291,10 @@ for (const [id, name, m, first, last] of FIRST_LAST) {
       await expect(card.locator('h2')).toHaveText(title);
       await expect(card.locator('.eyebrow')).toContainText(`${name} · Step ${n} of ${m} · ${sideName} side`);
       await expect(page.locator(`.toolbar [data-hemi="${side}"]`)).toHaveAttribute('aria-pressed', 'true');
-      // (the far lateral approach's step 1 is drawn on the craniocervical model: its line says so, on either side, in
-      // place of the left side's line about the opening)
+      // (the far lateral approach's step 1 is drawn on the craniocervical model: its line says so, on either side; the
+      // left has its own opening, milestone 4, and no line about it)
       const ccj = id === 'farlateral' && n === 1;
-      await expect(card.locator('.dx-left')).toHaveCount(side === 'L' && !ccj ? 1 : 0);
+      await expect(card.locator('.dx-left')).toHaveCount(0);
       await expect(card.locator('.dx-ccj')).toHaveCount(ccj ? 1 : 0);
       await expect(card.locator('dt', { hasText: /^Question$/ })).toHaveCount(0);
       await expect(card.locator('dt', { hasText: /^Endpoint$/ })).toHaveCount(n === m && id !== 'retrosigmoid' ? 1 : 0);
@@ -488,6 +489,54 @@ test('dissection: far lateral steps 1 and 2 draw the craniocervical model with t
   await page.goto('./dissection/#/atlas?a=farlateral&st=1&h=R&sp=1');
   await page.reload();
   await settle(page);
+  expect(await canvasColours(page)).toBeGreaterThan(40);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+test('dissection: the bone in stages on both sides (milestone 4): each side loads its own pieces, outlines the next stage, and names the points it locates', async ({ page }) => {
+  const g = guard(page);
+  const glbs: string[] = [];
+  page.on('request', (r) => { const f = new URL(r.url()).pathname.split('/').pop()!; if (f.endsWith('.glb')) glbs.push(f); });
+  await page.goto('about:blank');
+  // the clinoidectomy: each step outlines the stage the next one takes, with its own line
+  const lines: [number, RegExp | null][] = [[1, /sphenoid ridge that step 2 drills/], [2, /roof that step 4 removes/], [3, /roof that step 4 removes/],
+    [4, /clinoid process with the optic strut that step 5 removes/], [5, null]];
+  for (const side of ['L', 'R'] as const) {
+    glbs.length = 0;
+    for (const [n, re] of lines) {
+      await page.goto(`./dissection/#/atlas?a=clinoidectomy&st=${n}&h=${side}`);
+      await page.reload();
+      await settle(page);
+      const card = page.locator('.panel .dx-step');
+      if (re) await expect(card.locator('.dx-remove')).toContainText(re);
+      else await expect(card.locator('dt', { hasText: /^To be removed$/ })).toHaveCount(0);
+    }
+    const own = `dx_clinoidectomy_${side.toLowerCase()}__`, other = `dx_clinoidectomy_${side === 'L' ? 'r' : 'l'}__`;
+    for (const st of ['craniotomy', 'ridge', 'roof', 'clinoid', 'sphenoid_bone']) expect(glbs, `${side} ${st}`).toContain(`${own}${st}.glb`);
+    expect(glbs.some((f) => f.startsWith(other)), side).toBe(false);
+    // (the skull base module's own right pterional pieces are not drawn here)
+    expect(glbs.some((f) => f.startsWith('sb_appr_pterional__')), side).toBe(false);
+  }
+  // a point this module locates: its card says how it was located
+  await page.goto('./dissection/#/atlas?a=clinoidectomy&st=1&h=L');
+  await page.reload();
+  await settle(page);
+  await page.locator('.dx-find-btn', { hasText: 'Optic strut' }).click();
+  const sel = page.locator('.dx-sel');
+  await expect(sel.locator('h2')).toHaveText('Optic strut');
+  await expect(sel).toContainText('Located on this CT by rule');
+  // the Kawase approach on the left: its own rhomboid drawn on the floor; the far lateral's condylar extension outlined only
+  glbs.length = 0;
+  await page.goto('./dissection/#/atlas?a=kawase&st=3&h=L');
+  await page.reload();
+  await settle(page);
+  expect(glbs).toContain('dx_kawase_l__guide.glb');
+  await page.goto('./dissection/#/atlas?a=farlateral&st=7&h=L');
+  await page.reload();
+  await settle(page);
+  expect(glbs).toContain('dx_farlateral_l__condyle.glb');
+  await expect(page.locator('.panel .dx-step .dx-find-btn', { hasText: 'Condylar extension (outline only)' })).toHaveCount(1);
   expect(await canvasColours(page)).toBeGreaterThan(40);
   expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
