@@ -37,6 +37,8 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-16', section: 'skullbase', kind: 'correction', prs: [95],
+    text: 'Skull base: V2 and the abducens nerve are rerouted clear of the sphenoid sinus, which closes two holes the model had beside the right foramen rotundum.' },
   { date: '2026-12-16', section: 'skullbase', kind: 'correction', prs: [94],
     text: 'Skull base: the facial and vestibulocochlear nerves are redrawn through the internal acoustic meatus as separate nerves, and the meatus is widened to hold them.' },
   { date: '2026-12-14', section: 'skullbase', kind: 'correction', prs: [88],
