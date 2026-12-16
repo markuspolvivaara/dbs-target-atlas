@@ -22,11 +22,11 @@ const V3 = find('Mandibular nerve', 'tb_mandibular_nerve_v3');
 const GSPN = find('Greater petrosal nerve', 'tb_greater_petrosal_nerve');
 const GANGLION = find('Trigeminal ganglion', 'tb_trigeminal_ganglion');
 const CAROTID = find('Petrous carotid', 'tb_internal_carotid_artery_petrous_and_lacerum_parts');
-const MEATUS = find('Internal acoustic meatus', ...both('internal_acoustic_meatus'), 'tb_nerves_in_the_internal_acoustic_meatus_vii_viii');
+const MEATUS = find('Internal acoustic meatus', ...both('internal_acoustic_meatus'), 'tb_facial_nerve_vii', 'tb_vestibulocochlear_nerve_viii');
 const COCHLEA = find('Cochlea and labyrinth', 'tb_scala_tympani', 'tb_scala_vestibuli_vestibule_and_semicircular_canals');
 const APEX = find('Petrous apex', ...both('apex_of_petrous_part'));
 const RHOMBOID = find('Rhomboid outline', 'sb_appr_kawase__guide');
-const AT_RISK = ['tb_internal_carotid_artery_petrous_and_lacerum_parts', 'tb_scala_tympani', 'tb_scala_vestibuli_vestibule_and_semicircular_canals', 'tb_nerves_in_the_internal_acoustic_meatus_vii_viii'];
+const AT_RISK = ['tb_internal_carotid_artery_petrous_and_lacerum_parts', 'tb_scala_tympani', 'tb_scala_vestibuli_vestibule_and_semicircular_canals', 'tb_facial_nerve_vii', 'tb_vestibulocochlear_nerve_viii'];
 
 const NO_DURA = 'The dura: the model has no dura.';
 const NO_RIDGE = 'The petrous ridge as a line: not marked on this model; its apex is.';
@@ -150,7 +150,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
       src('The trochlear nerve at the tentorial edge.', [TAYEBI, FLORES], [{ ref: TAYEBI, label: 'Fig. 6' }]),
     ],
     find: [
-      find('Facial and vestibulocochlear nerves', 'tb_facial_nerve_vii', 'tb_vestibulocochlear_nerve_viii', 'tb_nerves_in_the_internal_acoustic_meatus_vii_viii'),
+      find('Facial and vestibulocochlear nerves', 'tb_facial_nerve_vii', 'tb_vestibulocochlear_nerve_viii'),
       find('Anterior inferior cerebellar artery', 'tb_anterior_inferior_cerebellar_artery'),
       find('Abducens nerve', 'tb_abducens_nerve_vi'),
       find('Superior petrosal sinus', 'sb_superior_petrosal_sinus'),
