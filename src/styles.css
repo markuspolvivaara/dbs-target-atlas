@@ -105,6 +105,9 @@ body:not([data-page="atlas"]) .skip-panel, body:not([data-page="atlas"]) .skip-t
 .fig-save:disabled { opacity: 0.5; cursor: default; }
 @media (max-width: 899px) { .brand-name { display: none; } }
 @media (max-width: 599px) { .brand { font-size: 0; gap: 0; } .section-chip { font-size: 12px; padding: 3px 8px; } .brand-mark { margin-right: 14px; } .theme-btn { font-size: 0; width: 36px; } .theme-btn::before { content: "◐"; font-size: 16px; } .view-settings-label { display: none; } }
+/* a section's shorter name in the chip on a phone, where it has one (brand.ts `short`): room for the page tabs */
+.section-chip .chip-short { display: none; }
+@media (max-width: 599px) { .section-chip .chip-long { display: none; } .section-chip .chip-short { display: inline; } }
 .disclaimer p { margin: 0; }
 .disclaimer {
   margin: 0; padding: 6px 12px; font-size: 0.84rem; line-height: 1.35; background: var(--warn-bg); color: var(--warn-ink);
@@ -138,6 +141,8 @@ body:not([data-page="atlas"]) .skip-panel, body:not([data-page="atlas"]) .skip-t
 .open-row input[type="range"] { flex: 1; min-width: 0; min-height: 32px; accent-color: var(--ink); }
 .open-out { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
 .btn { font: inherit; font-size: 15px; padding: 8px 14px; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+/* a button that does nothing now looks so (Previous on a first step, Next on a last: the review's UI-5) */
+.btn:disabled { opacity: 0.45; cursor: default; }
 .linklike { font: inherit; background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left; }
 
 /* ---------------------------------------------------------------- atlas layout (mobile first) */
@@ -174,7 +179,12 @@ body:not([data-page="atlas"]) .skip-panel, body:not([data-page="atlas"]) .skip-t
   position: absolute; left: 0; top: 0; font-size: 12.5px; line-height: 19px; padding: 0 6px; border-radius: 5px;
   color: var(--ink); background: var(--overlay); border: 1px solid var(--line); white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; opacity: 0.88; transition: opacity 0.15s;
+  /* the figures as the layout measures them (a canvas has no tabular figures): with the page's tabular ones a name with
+     a 1 in it was drawn wider than its box and ended in an ellipsis, the review's UI-2 */
+  font-variant-numeric: normal;
 }
+/* a long name on two lines (ui/stage.ts layoutLabels, `wrap`) */
+.mlabel.two, .slabel.two { white-space: pre; }
 .mlabel { font-weight: 700; }
 .slabel { font-weight: 600; }
 .slabel.alt { font-weight: 400; font-style: italic; }
