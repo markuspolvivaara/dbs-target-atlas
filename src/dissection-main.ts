@@ -5,7 +5,7 @@ import { SECTIONS } from './brand';
 import { definitionFor, LM, SB } from './skullbase';
 import { DISSECTION_APPROACH, stepOf } from './dissection';
 import { CCJ } from './dissection/ccj';
-import { CALVARIUM_CUT_MM, SPECIMEN_CUT_MM } from './dissection/scene';
+import { CALVARIUM_CUT_MM, MORPH_SIDE, SPECIMEN_CUT_MM } from './dissection/scene';
 import { decodeDissection, encodeDissection, type DissectionState } from './dissection/state';
 import { DissectionAtlasPage } from './ui/dissection-atlas';
 import { dissectionCreditsPage, dissectionSourcesPage } from './ui/dissection-pages';
@@ -30,9 +30,9 @@ function sanitize(s: DissectionState): DissectionState {
   else s.calvarium = false;
   // (the craniocervical model has no vault to open: no cut on its steps, whatever the display)
   s.cutAbove = ccj ? null : s.calvarium ? CALVARIUM_CUT_MM : s.specimen ? SPECIMEN_CUT_MM : null;
-  // the cerebellum drawn back (the skull base module's retrosigmoid shape) where the step looks into the angle, on the
-  // side with the craniotomy; a specimen has no brain to draw back
-  s.morphs = step && !ccj && s.hemi === a.cutSide && !s.specimen && !s.calvarium ? { ...step.morphs } : {};
+  // the cerebellum drawn back (the skull base module's retrosigmoid shape) where the step looks into the angle: the
+  // shipped model's shapes are the right side's; a specimen has no brain to draw back
+  s.morphs = step && !ccj && s.hemi === MORPH_SIDE && !s.specimen && !s.calvarium ? { ...step.morphs } : {};
   return s;
 }
 

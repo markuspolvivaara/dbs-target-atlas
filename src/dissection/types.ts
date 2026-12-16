@@ -35,16 +35,13 @@ export interface StepOption { text: string; refIds: string[]; fig?: FigRef[] }
 export interface FindItem { label: string; ids: string[] }
 
 /**
- * How far the bone removal has gone at a step (cumulative), on the pieces the skull base model ships for the approach's
- * craniotomy (src/data/generated/sbv3-approaches.json): 'before', the skull whole (the craniotomy's piece outlined "to be
- * removed" when a later step takes it); 'removed', the craniotomy's piece taken, drawn see-through as in the skull base
- * module's view; 'clinoid', that and the anterior clinoid process's own piece taken too (the pterional craniotomy's
- * clinoidectomy switch).
+ * How far the bone removal has gone at a step (cumulative), on both sides: 'before', the skull whole; else the last
+ * stage of the approach taken by this step, by its id in src/data/generated/dissection-manifest.json (src/dissection/
+ * bone.ts: the clinoidectomy's 'craniotomy', 'ridge', 'roof', 'clinoid'; the Kawase approach's 'craniotomy', 'rhomboid';
+ * the retrosigmoid's 'craniotomy'; the far lateral's 'craniotomy', 'extension'). The pieces taken are drawn see-through
+ * as in the skull base module's views; the next one is outlined "to be removed" before the step that takes it.
  */
-export type BoneStage = 'before' | 'removed' | 'clinoid';
-
-/** the stages in the order they are reached */
-export const BONE_STAGES: readonly BoneStage[] = ['before', 'removed', 'clinoid'];
+export type BoneStage = string;
 
 /**
  * A structure a step's model draws by rule, with its course in sentences that rest on the papers (shown with the
@@ -88,7 +85,7 @@ export interface Step {
   bone: BoneStage;
   /** how far round its landmarks the camera frames (mm; default 80 before the craniotomy, 45 after) */
   radius?: number;
-  /** the brain's shape at this step (a named morph target of the shipped model, 0..1), right side only */
+  /** the brain's shape at this step (a named morph target of the shipped model, 0..1), right side only (MORPH_SIDE) */
   morphs: Record<string, number>;
   /** what the step names that the model does not have */
   notShown: string[];
@@ -109,14 +106,12 @@ export interface Approach {
   view: string;
   /** the skull base approach whose craniotomy pieces the steps draw (src/skullbase/approaches.ts; geomOf) */
   geom: string;
-  /** the line that says what the "to be removed" outline is, before the step that takes it (`{n}`: that step's
-   * number); without one: "The bone that step {n} removes: outlined in this colour." */
-  toRemoveNote?: string;
+  /** the line that says what the "to be removed" outline is, before the step that takes it, by the stage that step
+   * reaches (`{n}`: that step's number); without one: "The bone that step {n} removes: outlined in this colour." */
+  toRemoveNote?: Record<string, string>;
   /** the lab's statement for the specimen display, shown with every step while it is on (the prone approaches: the
    * empty posterior fossa) */
   specimenNote?: Sentence;
-  /** the side the shipped craniotomy is cut on */
-  cutSide: 'R';
   /** what the camera frames when a step's own landmarks are bone or points only (structure ids) */
   frame: string[];
   steps: Step[];

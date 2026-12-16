@@ -37,6 +37,8 @@ const SECTIONS: { dir: string; box: Box; span: [number, number, number]; midline
   { dir: 'skullbase', box: ZANATOMY, span: [135, 175, 185], midlineAtZero: true },
   { dir: 'skullbase-ct', box: CT, span: [125, 150, 170], midlineAtZero: true },
   { dir: 'skullbase-v3', box: CT, span: [120, 145, 140], midlineAtZero: true },
+  // (the skull base dissection's bone, both sides in stages: each file one side's node; December 2026 140 x 168 x 151 mm)
+  { dir: 'dissection', box: CT, span: [120, 145, 130], midlineAtZero: true },
   { dir: 'ventricles', box: CT, span: [55, 85, 60], midlineAtZero: true },
   { dir: 'vascular', box: CT, span: [110, 130, 130], midlineAtZero: true },
   // (the CT's midline is the patient's own, up to 12 mm off x = 0 along the thoracic spine: L and R are compared)

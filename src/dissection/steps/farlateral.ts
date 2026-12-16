@@ -1,6 +1,6 @@
 import { CCJ_ARTERY } from '../ccj';
 import type { Approach, RuleDrawn, Step } from '../types';
-import { both, find, lab, LUZZI, opt, PAYMAN, SEVGI, SPECIMEN_NOTE, src } from './common';
+import { both, dxBoth, find, lab, LUZZI, opt, PAYMAN, piece, SEVGI, SPECIMEN_NOTE, src } from './common';
 
 /**
  * Prone 2: the far lateral approach, an extension of the retrosigmoid opening, seven steps (milestone 3 of the skull
@@ -25,13 +25,17 @@ import { both, find, lab, LUZZI, opt, PAYMAN, SEVGI, SPECIMEN_NOTE, src } from '
  */
 
 const VA = find('Vertebral artery (in this CT)', 'sb_vertebral_artery');
-const REMOVED = find('Bone removed', 'sb_appr_far_lateral__removed');
+const OPENING = find('Retrosigmoid opening (bone removed)', ...piece('farlateral', 'craniotomy'));
+const EXTENSION = find('Extension to the foramen magnum (bone removed)', ...piece('farlateral', 'extension'));
+const CONDYLE_PT = find('Occipital condyle', ...dxBoth('occipital_condyle'));
+const TUBERCLE = find('Jugular tubercle', ...dxBoth('jugular_tubercle'));
+const CONDYLAR = find('Condylar extension (outline only)', 'dx_farlateral_r__condyle', 'dx_farlateral_l__condyle');
 const HYPOGLOSSAL_CANAL = find('Hypoglossal canal', ...both('hypoglossal_canal'));
 const JUGULAR = find('Jugular foramen', ...both('jugular_foramen'));
 const IX_XI = find('Glossopharyngeal, vagus and accessory nerves (IX–XI)', 'tb_glossopharyngeal_nerve_ix', 'tb_vagus_nerve_x', 'tb_accessory_nerve_xi');
 const XII = find('Hypoglossal nerve (XII)', 'tb_hypoglossal_nerve_xii');
 
-const CONDYLE = 'The opening as drawn also takes the posterior third of the right occipital condyle (the skull base module’s far lateral view); this lab’s opening stops behind the condyle, which this version does not draw on its own.';
+const POSTERIOR_CONDYLAR = 'The posterior condylar canal: not seen on this CT’s bone as drawn (looked for on slices behind the condyle); a canal narrower than the model’s 0.5 mm grid would not show.';
 const NO_C1 = 'C1, its lateral mass and the atlanto-occipital joint: not in this model.';
 
 // ---------------------------------------------------------------- steps 1 and 2: the craniocervical model
@@ -115,7 +119,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
       src('Posterior aspect of the condyle and C1 lateral mass.', [SEVGI, LUZZI]),
       lab('In this lab a C1 hemilaminectomy is added only if a lower angle is needed.'),
     ],
-    find: [REMOVED, find('Foramen magnum', 'lm_foramen_magnum'), VA],
+    find: [EXTENSION, OPENING, find('Foramen magnum', 'lm_foramen_magnum'), CONDYLE_PT, VA],
     limits: [
       lab('Opposite side intact.'),
       lab('Verify the artery before any lateral arch work.'),
@@ -123,13 +127,10 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     ifMissing: [],
     options: [opt('A C1 hemilaminectomy as a standard part of the approach.', [LUZZI, PAYMAN])],
     atRisk: ['sb_vertebral_artery'],
-    camera: 'farLateralLow', bone: 'removed', radius: 50, morphs: {},
+    camera: 'farLateralLow', bone: 'extension', radius: 50, morphs: {},
     notShown: [
       'The lateral rim of the foramen magnum as a line: the foramen is marked by one point at its centre.',
-      'The occipital condyle as a point: not marked on this model.',
       NO_C1,
-      CONDYLE,
-      'The opening is drawn on its own, not as an extension of the retrosigmoid one.',
     ],
   },
   {
@@ -139,16 +140,14 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
       lab('XII leaves through the hypoglossal canal, IX–XI through the jugular foramen.'),
       lab('Views: intracranial, from below, oblique.'),
     ],
-    find: [HYPOGLOSSAL_CANAL, XII, JUGULAR, IX_XI],
+    find: [HYPOGLOSSAL_CANAL, TUBERCLE, CONDYLE_PT, XII, JUGULAR, IX_XI],
     limits: [],
     ifMissing: [],
     options: [],
     atRisk: [],
-    camera: 'farLateralLow', bone: 'removed', radius: 45, morphs: {},
+    camera: 'farLateralLow', bone: 'extension', radius: 45, morphs: {},
     notShown: [
-      'The jugular tubercle: not marked on this model.',
-      'The posterior condylar canal: not marked on this model.',
-      'The occipital condyle as a point: not marked on this model.',
+      POSTERIOR_CONDYLAR,
     ],
   },
   {
@@ -163,7 +162,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     ifMissing: [lab('With no intact dura, describe the flap only.')],
     options: [opt('The dura is opened with an S-shaped incision behind the vertebral artery down to C1, preserving the marginal sinus round the foramen magnum.', [SEVGI])],
     atRisk: ['sb_vertebral_artery'],
-    camera: 'farLateralLow', bone: 'removed', radius: 50, morphs: {},
+    camera: 'farLateralLow', bone: 'extension', radius: 50, morphs: {},
     notShown: [
       'The dura, the flap and the artery’s dural entry: the model has no dura.',
       'The marginal sinus: not in this model.',
@@ -181,7 +180,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     ifMissing: [],
     options: [],
     atRisk: ['sb_vertebral_artery'],
-    camera: 'farLateralLow', bone: 'removed', radius: 45, morphs: { farLateral: 1 },
+    camera: 'farLateralLow', bone: 'extension', radius: 45, morphs: { farLateral: 1 },
     notShown: [
       'The C1 roots: not in this model.',
       'The hypoglossal rootlets: the nerve is drawn as one tube.',
@@ -194,24 +193,22 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
       src('Joint surface and hypoglossal canal before any extension.', [PAYMAN]),
       src('A constraint at the jugular tubercle is a different problem.', [LUZZI]),
     ],
-    find: [HYPOGLOSSAL_CANAL, XII, REMOVED],
+    find: [CONDYLAR, HYPOGLOSSAL_CANAL, XII, TUBERCLE],
     limits: [],
     ifMissing: [],
     endpoint: [lab('Retrocondylar; condyle and joint intact.')],
     options: [opt('Drilling the posterior third of the condyle leaves the craniovertebral junction’s biomechanics unchanged; the posterior half is generally associated with instability and the need for fixation.', [LUZZI])],
     atRisk: [],
-    camera: 'farLateralLow', bone: 'removed', radius: 45, morphs: { farLateral: 1 },
+    camera: 'farLateralLow', bone: 'extension', radius: 45, morphs: { farLateral: 1 },
     notShown: [
       'The atlanto-occipital joint surface: not in this model.',
-      'The jugular tubercle: not marked on this model.',
-      CONDYLE,
+
     ],
   },
 ];
 
 export const FAR_LATERAL: Approach = {
-  id: 'farlateral', name: 'Far lateral approach', station: 'prone', view: 'far_lateral', geom: 'far_lateral', cutSide: 'R',
-  toRemoveNote: 'The bone that step {n} removes, on this model with the posterior third of the condyle: outlined in this colour.',
+  id: 'farlateral', name: 'Far lateral approach', station: 'prone', view: 'far_lateral', geom: 'far_lateral',
   specimenNote: SPECIMEN_NOTE,
   frame: ['tb_sigmoid_sinus', 'tb_hypoglossal_nerve_xii'],
   steps: steps.map((s) => ({ ...s, id: `farlateral-${s.n}`, approach: 'farlateral', station: 'prone' })),

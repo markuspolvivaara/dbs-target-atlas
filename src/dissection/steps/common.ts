@@ -16,6 +16,10 @@ export const opt = (text: string, refIds: string[], fig?: FigRef[]): StepOption 
 /** a landmark point named for both sides (a step is done on either side) */
 export const both = (name: string): string[] => [`lm_${name}_r`, `lm_${name}_l`];
 export const find = (label: string, ...ids: string[]): FindItem => ({ label, ids });
+/** a point this module locates on the CT, both sides (src/data/generated/dissection-manifest.json, its landmarks) */
+export const dxBoth = (name: string): string[] => [`lm_dx_${name}_r`, `lm_dx_${name}_l`];
+/** a stage's piece of bone, both sides (named as bone: from the step that takes it, its piece drawn removed) */
+export const piece = (approach: string, stage: string): string[] => [`dx_${approach}_r__${stage}`, `dx_${approach}_l__${stage}`];
 
 // the papers (the ten read in full; ids as the site has them, or this module's own: src/dissection/references.ts)
 export const RR = 'rodriguezrubio2021';

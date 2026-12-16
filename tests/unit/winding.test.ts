@@ -12,7 +12,7 @@ import { MeshoptDecoder } from 'meshoptimizer';
  * halves of a structure cut at the midline; here the halves are checked one by one (their seams do not survive
  * quantization exactly).
  */
-const SECTIONS = ['meshes', 'spine', 'skullbase', 'skullbase-ct', 'skullbase-v3', 'cortex', 'brainstem', 'ventricles', 'vascular'];
+const SECTIONS = ['meshes', 'spine', 'skullbase', 'skullbase-ct', 'skullbase-v3', 'dissection', 'cortex', 'brainstem', 'ventricles', 'vascular'];
 const MAX_INWARD = 0.05;   // decimation leaves a few folded triangles in large meshes: up to 5 % is tolerated
 const SHEET_MM = 1e-3;     // a closed mesh enclosing less than this times its area is a two-sided sheet, not a solid
 

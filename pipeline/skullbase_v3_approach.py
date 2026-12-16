@@ -284,6 +284,19 @@ class Skull:
         bone = np.argwhere(self.b > 0.5)
         self.centre = nib.affines.apply_affine(self.a, bone[:: max(1, len(bone) // 20000)]).mean(0)
         self.cavity = self._cavity()
+        # the side the makers cut: the right. The dissection module (skullbase_v3_dissection.py) cuts the left too, on
+        # this grid seen in a frame reflected left to right (mirror): its own left landmarks, sinuses and nerves are read
+        # for side "L" and brought into that frame by own(), so the same makers cut the left's own anatomy
+        self.side = "R"
+        self.mirror = False
+
+    def own(self, p) -> np.ndarray:
+        """This side's data (points in the model's frame) in the frame the makers cut in: as it is, or on the left with
+        x negated (mirror)."""
+        p = np.array(p, float)
+        if self.mirror:
+            p[..., 0] = -p[..., 0]
+        return p
 
     def _cavity(self) -> np.ndarray:
         """The cranial cavity on the bone grid (skullbase_ct.cavity: the foramina closed, grown back to the inner table)."""
@@ -790,8 +803,8 @@ def clinoid_tip(S: "Skull", acp: np.ndarray) -> np.ndarray:
     p = REPO / "src" / "data" / "generated" / "sbv3-landmarks.json"
     if PROFILE == "v3" and p.exists():
         for lm in json.loads(p.read_text()):
-            if lm["name"] == "Anterior clinoid process" and lm.get("side") == "R":
-                return np.array(lm["ras"], float)
+            if lm["name"] == "Anterior clinoid process" and lm.get("side") == S.side:
+                return S.own(lm["ras"])
     return acp
 
 
@@ -1093,10 +1106,10 @@ def retrosigmoid(S: Skull) -> dict:
     shape drawn by hand, larger than a keyhole to show the anatomy). Everything is drawn on the inner table and carried
     out through the bone. The burr hole RS_DRILL_BEHIND_MM behind and below the keypoint."""
     sin = json.loads((BUILD / "sinuses.json").read_text())
-    sig = np.array(sin["sigmoid"]["R"]["path"])[::-1]     # from the junction down to the jugular bulb
-    trn = np.array(sin["transverse"]["R"]["path"])        # from the junction back to the torcular
-    r_s = np.array(sin["sigmoid"]["R"]["radius"])[::-1]
-    r_t = np.array(sin["transverse"]["R"]["radius"])
+    sig = S.own(sin["sigmoid"][S.side]["path"])[::-1]     # from the junction down to the jugular bulb
+    trn = S.own(sin["transverse"][S.side]["path"])        # from the junction back to the torcular
+    r_s = np.array(sin["sigmoid"][S.side]["radius"])[::-1]
+    r_t = np.array(sin["transverse"][S.side]["radius"])
     J = trn[0]
     n = S.outward(J)
     flat = lambda v: v - (v @ n) * n                      # noqa: E731  in the plane of the skull's surface there
@@ -1289,10 +1302,10 @@ def far_lateral(S: Skull) -> dict:
     model. The outline follows this CT's own sinuses (traced through its lumen, sinuses.json) as the retrosigmoid's does,
     its corners rounded."""
     sin = json.loads((BUILD / "sinuses.json").read_text())
-    sig = np.array(sin["sigmoid"]["R"]["path"])[::-1]     # from the junction down to the jugular bulb
-    trn = np.array(sin["transverse"]["R"]["path"])        # from the junction back to the torcular
-    r_s = np.array(sin["sigmoid"]["R"]["radius"])[::-1]
-    r_t = np.array(sin["transverse"]["R"]["radius"])
+    sig = S.own(sin["sigmoid"][S.side]["path"])[::-1]     # from the junction down to the jugular bulb
+    trn = S.own(sin["transverse"][S.side]["path"])        # from the junction back to the torcular
+    r_s = np.array(sin["sigmoid"][S.side]["radius"])[::-1]
+    r_t = np.array(sin["transverse"][S.side]["radius"])
     J = trn[0]
     fm = S.lms["Foramen magnum"]
     rim = []
@@ -1346,7 +1359,8 @@ def far_lateral(S: Skull) -> dict:
            f"(Pai 2018: the posterior 30-40 %; here the third of the condyle's bone within {FL_CONDYLE_MM:g} mm of its fitted landmark "
            "that lies furthest back). The hemilaminectomy of C1 that goes with it is not shown: the atlas is not part of this model.")
     return {"id": "far_lateral", "name": "Far lateral craniectomy", "cut": m | drill, "how": how, "burrHoles": [], "areaMm2": round(area),
-            "measure": lambda M: {"<<flap>>": f"{M.area:.0f}"}}
+            "measure": lambda M: {"<<flap>>": f"{M.area:.0f}"},
+            "flap": m, "outline": outline}       # (the craniectomy without the condyle, for the dissection module's stages)
 
 
 def structure_points(names, side: str = "R", step: float = 0.4) -> dict:
@@ -1374,11 +1388,11 @@ def kawase(S: Skull) -> dict:
     and the arcuate eminence) down to the inferior petrosal sinus, kept off the structures that limit it (KW_KEEP_MM)."""
     import skullbase_v3_cavernous as CAV
     gen = REPO / "src" / "data" / "generated"
-    lms = {l["name"]: np.array(l["ras"]) for l in json.loads((gen / f"{GEN_PREFIX}-landmarks.json").read_text()) if l.get("side") == "R"}
+    lms = {l["name"]: S.own(l["ras"]) for l in json.loads((gen / f"{GEN_PREFIX}-landmarks.json").read_text()) if l.get("side") == S.side}
     man = {it["name"]: it for it in json.loads((gen / f"{GEN_PREFIX}-manifest.json").read_text())["structures"] if not it.get("pushedFrom")}
     # the flap: on the temporal squama, its base at the middle fossa floor's level (the tegmen), centred on the external
     # auditory canal two thirds forwards (the canal's line: the tympanic membrane's, from the registered ear)
-    eac_y = man["Tympanic membrane"]["centroid"]["R"][1]
+    eac_y = man["Tympanic membrane"]["centroid"][S.side][1]
     z0 = lms["Tegmen tympani"][2]
     L, H = KW_FLAP_MM
     y_back, y_front = eac_y - L * (1 - KW_FRONT_SHARE), eac_y + L * KW_FRONT_SHARE
@@ -1392,8 +1406,8 @@ def kawase(S: Skull) -> dict:
     m = S.flap(outline, lat, floor=True, smooth=True)
     # the rhomboid: its corners on this model
     apex, gg, ae = lms["Apex of petrous part"], lms["Geniculate ganglion"], lms[OVER_SSC_NAME]
-    gspn = CAV.centre_lines(ROOT / "data" / "build" / man["Greater petrosal nerve"]["file"].replace("assets/", ""))["R"][0]
-    v3 = CAV.centre_lines(ROOT / "data" / "build" / man["Mandibular nerve (V3)"]["file"].replace("assets/", ""))["R"][0]
+    gspn = S.own(CAV.centre_lines(ROOT / "data" / "build" / man["Greater petrosal nerve"]["file"].replace("assets/", ""))[S.side][0])
+    v3 = S.own(CAV.centre_lines(ROOT / "data" / "build" / man["Mandibular nerve (V3)"]["file"].replace("assets/", ""))[S.side][0])
     d2 = np.linalg.norm(gspn[:, None, :2] - v3[None, :, :2], axis=2)
     i, _ = np.unravel_index(np.argmin(d2), d2.shape)
     meet = gspn[i]
@@ -1404,7 +1418,7 @@ def kawase(S: Skull) -> dict:
     e1, e2 = np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0])
     poly = np.c_[(quad - c) @ e1, (quad - c) @ e2]
     top = max(float(q_[2]) for q_ in quad) + KW_ABOVE_MM
-    keep_pts = structure_points(set(KW_KEEP_MM) | {"Inferior petrosal sinus"})
+    keep_pts = {n_: S.own(p_) for n_, p_ in structure_points(set(KW_KEEP_MM) | {"Inferior petrosal sinus"}, side=S.side).items()}
     trees = {n: cKDTree(p_) for n, p_ in keep_pts.items()}
 
     # behind the line from the apex to the eminence lies the rest of the pyramid, up to the posterior fossa's dura: the
@@ -1491,6 +1505,7 @@ def kawase(S: Skull) -> dict:
     if PROFILE == "v1":       # (on v1 the drilled edge smoothed as the flaps' are: unsmoothed it shows the grid's steps)
         how += f" The cut's edge smoothed over {KW_V1_SOFT_MM:g} mm (illustrative)."
     return {"id": "kawase", "name": "Anterior petrosectomy (Kawase)", "cut": m | drill, "how": how, "burrHoles": [],
+            "flap": m, "drill": drill,      # (the two apart, for the dissection module's stages)
             **({"softMm": KW_V1_SOFT_MM, "protect": protect} if PROFILE == "v1" else {}),
             "areaMm2": round(area), "measured": measured,
             "measure": lambda M: {"<<side>>": f"{M.seen(lat):.0f}", "sideMm2": round(M.seen(lat))},

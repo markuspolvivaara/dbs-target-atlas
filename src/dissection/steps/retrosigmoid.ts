@@ -1,5 +1,5 @@
 import type { Approach, Step, StepOption } from '../types';
-import { both, find, lab, NO_DURA, RR, SPECIMEN_NOTE, src } from './common';
+import { both, dxBoth, find, lab, NO_DURA, piece, RR, SPECIMEN_NOTE, src } from './common';
 
 /**
  * Prone 1: the retrosigmoid approach, six steps (milestone 1 of the skull base dissection module).
@@ -21,7 +21,8 @@ const JUGULAR = find('Jugular foramen', ...both('jugular_foramen'));
 const HYPOGLOSSAL_CANAL = find('Hypoglossal canal', ...both('hypoglossal_canal'));
 const MEATUS = find('Internal acoustic meatus', ...both('internal_acoustic_meatus'));
 const TRIGEMINAL = find('Trigeminal nerve', 'tb_trigeminal_nerve_v');
-const REMOVED = find('Bone removed', 'sb_appr_retrosigmoid__removed');
+const REMOVED = find('Bone removed', 'sb_appr_retrosigmoid__removed', piece('retrosigmoid', 'craniotomy')[1]);
+const TUBERCLE = find('Jugular tubercle', ...dxBoth('jugular_tubercle'));
 
 /** Rodriguez Rubio 2021: the retrosigmoid approach normally exposes these two suboccipital muscles (P1.2.4's QUAL). */
 const MUSCLES_OPTION: StepOption = {
@@ -36,7 +37,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
       src('Mastoid tip and superior nuchal line; estimate the transverse and sigmoid sinuses.', [RR]),
       lab('A higher window for a trigeminal target, lower for the jugular foramen.'),
     ],
-    find: [TRANSVERSE, SIGMOID, find('Groove for transverse sinus', ...both('groove_for_transverse_sinus')), TRIGEMINAL, JUGULAR],
+    find: [find('Mastoid tip', ...dxBoth('mastoid_tip')), TRANSVERSE, SIGMOID, find('Groove for transverse sinus', ...both('groove_for_transverse_sinus')), TRIGEMINAL, JUGULAR],
     limits: [
       lab('Reserve the lower occipital bone and the deep suboccipital muscles for the far lateral extension.'),
       lab('Work on the assigned side only.'),
@@ -46,7 +47,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     atRisk: [],
     camera: 'retrosigmoid', bone: 'before', morphs: {},
     notShown: [
-      'The mastoid tip and the superior nuchal line as points: the bone is drawn, the landmarks are not marked on this model.',
+      'The superior nuchal line: not placed; this model’s outer occipital surface (beyond the scan’s edge, the fitted model) does not show the ridge clearly enough to place it by rule.',
       'The suboccipital muscles: this model has no muscles.',
     ],
   },
@@ -82,7 +83,8 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     atRisk: [],
     camera: 'retrosigmoid', bone: 'before', morphs: {},
     notShown: [
-      'The asterion and the mastoid emissary foramen: not marked on this model.',
+      'The asterion: not placed; this CT’s sutures are not traced, and the model’s division into bones is the fitted model’s.',
+      'The mastoid emissary foramen: not seen on this CT’s bone as drawn (looked for on slices along the sigmoid sinus); a canal narrower than the model’s 0.5 mm grid would not show.',
       'The junction as a point: it is where the two traced sinuses meet.',
       'The saw cut of the vault: the specimen display opens the vault with a flat cut at a set height.',
     ],
@@ -102,7 +104,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     ifMissing: [],
     options: [],
     atRisk: ['tb_transverse_sinus', 'tb_sigmoid_sinus'],
-    camera: 'retrosigmoid', bone: 'removed', radius: 50, morphs: {},
+    camera: 'retrosigmoid', bone: 'craniotomy', radius: 50, morphs: {},
     notShown: [
       'The mastoid air cells as their own structure: they are part of the bone as drawn.',
       NO_DURA,
@@ -115,6 +117,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
       lab('The three neurovascular complexes with the superior cerebellar, anterior inferior and posterior inferior cerebellar arteries.'),
     ],
     find: [
+      find('Porus trigeminus', ...dxBoth('porus_trigeminus')),
       MEATUS, JUGULAR, HYPOGLOSSAL_CANAL,
       TRIGEMINAL,
       find('Facial and vestibulocochlear nerves (VII, VIII)', 'tb_facial_nerve_vii', 'tb_vestibulocochlear_nerve_viii'),
@@ -128,9 +131,8 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     ifMissing: [lab('A surviving foramen does not mean the nerve is present.')],
     options: [],
     atRisk: [],
-    camera: 'retrosigmoidLateral', bone: 'removed', morphs: { retrosigmoid: 1 },
+    camera: 'retrosigmoidLateral', bone: 'craniotomy', morphs: { retrosigmoid: 1 },
     notShown: [
-      'The porus trigeminus as a point: the trigeminal nerve is drawn through it.',
       NO_DURA,
     ],
   },
@@ -149,24 +151,24 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
       JUGULAR,
       find('Hypoglossal nerve (XII)', 'tb_hypoglossal_nerve_xii'),
       HYPOGLOSSAL_CANAL,
+      TUBERCLE,
       find('Vertebral artery', 'sb_vertebral_artery'),
     ],
     limits: [],
     ifMissing: [],
     options: [],
     atRisk: [],
-    camera: 'retrosigmoidLateral', bone: 'removed', morphs: { retrosigmoid: 1 },
+    camera: 'retrosigmoidLateral', bone: 'craniotomy', morphs: { retrosigmoid: 1 },
     notShown: [
       'The superior petrosal vein: not in this model.',
       'The tentorium: not drawn in this model.',
-      'The jugular tubercle: not marked on this model.',
     ],
     specimenNote: SPECIMEN_NOTE,
   },
 ];
 
 export const RETROSIGMOID: Approach = {
-  id: 'retrosigmoid', name: 'Retrosigmoid approach', station: 'prone', view: 'retrosigmoid', geom: 'retrosigmoid', cutSide: 'R',
+  id: 'retrosigmoid', name: 'Retrosigmoid approach', station: 'prone', view: 'retrosigmoid', geom: 'retrosigmoid',
   specimenNote: SPECIMEN_NOTE,
   frame: ['tb_transverse_sinus', 'tb_sigmoid_sinus'],
   steps: steps.map((s) => ({ ...s, id: `retrosigmoid-${s.n}`, approach: 'retrosigmoid', station: 'prone' })),

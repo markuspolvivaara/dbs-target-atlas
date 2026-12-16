@@ -1,13 +1,16 @@
 import type { V3 } from '../state';
 import type { Look } from '../viewer/materials';
 import { makeCatalog, type SceneSource } from '../viewer/scene';
-import { geomOf, kindOf, LM, SB } from '../skullbase';
+import { geomOf, kindOf, LM, SB, SB_MANIFEST } from '../skullbase';
 import { FLOOR_CUT_MM, SB_GROUP } from '../skullbase/groups';
 import { skullPlan, skullScene, type SkullPlan } from '../skullbase/scene';
+import { boneOf, DX_LANDMARKS, DX_STRUCTURES, dxSideOf, PIECE_OF, registerDissectionData, stageIds, type DxSide } from './bone';
 import { CCJ, CCJ_STRUCTURES } from './ccj';
 import { DEFAULT_APPROACH, DISSECTION_APPROACH, stepOf } from './index';
 import type { DissectionState } from './state';
-import { BONE_STAGES, type Approach, type BoneStage, type Step } from './types';
+import type { Approach, BoneStage, Step } from './types';
+
+registerDissectionData();
 
 /**
  * The dissection page's 3D view, planned from a step's data on the skull base model (v3): the approach's own view in
@@ -15,11 +18,12 @@ import { BONE_STAGES, type Approach, type BoneStage, type Step } from './types';
  * - the step's landmarks highlighted (drawn in full, outlined and shown through what covers them, labelled by the page),
  *   everything else of the view dimmed but present (the 'context' look);
  * - the structures at risk in the one warning style (ScenePlan.warn);
- * - the bone, in the stages the model ships pieces for (types.ts BoneStage): before the step that removes it the skull is
- *   whole; from that step on the shipped craniotomy piece is drawn see-through as in the skull base module, and, for the
- *   clinoidectomy, from its step the anterior clinoid process's piece too; before the step that takes the next stage,
- *   that piece is outlined in the "to be removed" colour (ScenePlan.toRemove); on the left, where no craniotomy is cut,
- *   the skull is whole at every step;
+ * - the bone, in stages on both sides (types.ts BoneStage; src/dissection/bone.ts: cut on each side from its own
+ *   landmarks and sinuses): before the first stage the skull is whole; from a step that takes a stage on, the side's copies
+ *   of the cut bones stand in for the whole ones, the stages taken are drawn see-through as in the skull base module's
+ *   views and the stages still to come as bone; before the step that takes the next stage, that piece is outlined in
+ *   the "to be removed" colour (ScenePlan.toRemove). A piece that is only ever outlined (the far lateral's condylar
+ *   extension) is drawn as bone and outlined where a step names it;
  * - the specimen display: the brain, brainstem and cerebellum hidden, the vault opened with the skull base module's
  *   horizontal cut (FLOOR_CUT_MM, its "cut away above the cranial floor");
  * - the calvarium removed (the supine approaches): the same, with the camera above, looking down into the fossa of the
@@ -50,15 +54,37 @@ const BRAIN_KINDS = new Set(['brain', 'hindbrain', 'ventricle']);
 
 const side = (s: Pick<DissectionState, 'hemi'>): 'L' | 'R' => (s.hemi === 'L' ? 'L' : 'R');
 
-/** A find item's ids that this side shows: a landmark point of the other side is not, nor a craniotomy's piece (its
- * bone removed, its clinoid or ridge) on the side where none is cut. */
-export function idsOnSide(ids: readonly string[], sd: 'L' | 'R', a: Approach): string[] {
-  return ids.filter((id) => {
+/** The side the brain's shapes (Step.morphs) are drawn on: the shipped model's shapes are the right side's. */
+export const MORPH_SIDE = 'R';
+
+/** Where a stage stands among an approach's stages (-1: before the first). */
+const rankIn = (a: Approach, b: BoneStage): number => (b === 'before' ? -1 : stageIds(a.id).indexOf(b));
+
+/** Every id one side of an approach's bone removal draws (its copies, pieces and guide). */
+function partsOf(b: DxSide | undefined): string[] {
+  if (!b) return [];
+  return [...b.copies, ...b.stages.flatMap((x) => [x.bone, x.removed]), ...b.outline.map((x) => x.bone), ...(b.guide ? [b.guide] : [])]
+    .filter((x): x is string => !!x);
+}
+
+/**
+ * A find item's ids that this side shows at a step: a landmark point of the other side is not, nor a piece of bone of
+ * the other side's; a stage's piece named as bone is named by its piece drawn removed from the step that takes it on.
+ * A skull base module's craniotomy piece is shown on the side whose stages use it (the right retrosigmoid's).
+ */
+export function idsOnSide(ids: readonly string[], sd: 'L' | 'R', a: Approach, step?: Step): string[] {
+  return ids.flatMap((id) => {
+    const dside = dxSideOf(id);
+    if (dside) {
+      if (dside !== sd) return [];
+      const pc = PIECE_OF.get(id);
+      return pc && step && !step.scene && rankIn(a, step.bone) >= rankIn(a, pc.stage.id) ? [pc.stage.removed] : [id];
+    }
     const lm = LM.get(id);
-    if (lm) return lm.side === sd || lm.side === 'M';
+    if (lm) return lm.side === sd || lm.side === 'M' ? [id] : [];
     const st = SB.get(id);
-    if (st?.approach) return sd === a.cutSide;
-    return !!st || CCJ.has(id);
+    if (st?.approach) return partsOf(boneOf(a.id, sd)).includes(id) ? [id] : [];
+    return st || CCJ.has(id) ? [id] : [];
   });
 }
 
@@ -75,7 +101,8 @@ export function aboveAim(focus: V3, sd: 'L' | 'R'): { position: V3; target: V3 }
 export function findIds(a: Approach, step: Step | undefined, sd: 'L' | 'R'): string[] {
   // (the overview draws the skull base model: the craniocervical model's steps are not part of it)
   const items = step ? step.find : a.steps.filter((x) => !x.scene).flatMap((x) => x.find);
-  return [...new Set(items.flatMap((f) => idsOnSide(f.ids, sd, a)))];
+  const at = step ?? a.steps[a.steps.length - 1];
+  return [...new Set(items.flatMap((f) => idsOnSide(f.ids, sd, a, at)))];
 }
 
 /** The camera "from inside": from above the cut, in front of and medial to the step's opening, looking out at the
@@ -99,29 +126,24 @@ function centreOf(ids: string[], sd: 'L' | 'R'): V3 | null {
   return [0, 1, 2].map((i) => pts.reduce((t, p) => t + p[i], 0) / pts.length) as V3;
 }
 
-const rank = (b: BoneStage) => BONE_STAGES.indexOf(b);
-
 /** The step that takes the next stage of bone after this one (none from the approach's last stage on). */
 export function nextStageStep(a: Approach, step: Step): Step | undefined {
-  return a.steps.find((x) => x.n > step.n && rank(x.bone) > rank(step.bone));
-}
-
-/** The piece of bone a stage takes, on the skull base model (none where the model has no piece for it). */
-function pieceOf(a: Approach, stage: BoneStage): string | undefined {
-  const geom = geomOf(a.geom);
-  return stage === 'removed' ? geom?.removed : stage === 'clinoid' ? geom?.clinoid : undefined;
+  return a.steps.find((x) => x.n > step.n && !x.scene && rankIn(a, x.bone) > rankIn(a, step.bone));
 }
 
 /**
- * The next stage of bone at a step, drawn "to be removed": before the step that takes it, on the side the craniotomy is
- * cut on (none on the overview, from the approach's last stage on, or on the other side). The retrosigmoid approach:
- * steps 1 to 3 show the opening that step 4 takes; the clinoidectomy: steps 1 to 4 the clinoid that step 5 takes.
+ * The next stage of bone at a step, drawn "to be removed": before the step that takes it, the pieces that step takes on
+ * the side shown (none on the overview or from the approach's last stage on). The retrosigmoid approach: steps 1 to 3
+ * show the opening that step 4 takes; the clinoidectomy: step 1 the sphenoid ridge (step 2), steps 2 and 3 the optic
+ * canal's roof (step 4), step 4 the clinoid with the strut (step 5); the Kawase approach: steps 1 to 4 the rhomboid.
  */
 export function toRemoveOf(a: Approach, step: Step | undefined, sd: 'L' | 'R'): string[] {
-  if (!step || step.scene || sd !== a.cutSide) return [];
+  if (!step || step.scene) return [];
   const next = nextStageStep(a, step);
-  const piece = next && pieceOf(a, next.bone);
-  return piece ? [piece] : [];
+  const b = boneOf(a.id, sd);
+  if (!next || !b) return [];
+  const r0 = rankIn(a, step.bone), r1 = rankIn(a, next.bone);
+  return b.stages.filter((_, i) => i > r0 && i <= r1).map((x) => x.bone ?? x.removed);
 }
 
 /**
@@ -156,24 +178,41 @@ export function dissectionPlan(s: DissectionState): DissectionPlan {
   if (step?.scene === 'ccj' && !s.entry) return ccjPlan(a, step, sd);
   // (the overview draws the approach's last stage; the entry page the default approach's overview)
   const stage: BoneStage = step?.bone ?? a.steps[a.steps.length - 1].bone;
-  const base = skullPlan(a.view, s.sel, [], stage === 'clinoid' && sd === a.cutSide);
+  const base = skullPlan(a.view, s.sel, []);
   const geom = geomOf(a.geom);
   const looks = new Map<string, Look>(base.looks);
   // (the entry page highlights nothing: it names no approach's landmarks)
   const find = s.entry ? [] : findIds(a, step, sd);
   const findSet = new Set(find);
-  // the bone: whole before the craniotomy (the piece it takes outlined "to be removed") and on the side without one;
-  // from the craniotomy on, as the skull base module's view draws it (cut bones, the piece removed see-through)
-  const whole = stage === 'before' || sd !== a.cutSide;
-  const pieces = geom ? [geom.removed, ...(geom.clinoid ? [geom.clinoid] : []), ...(geom.ridge ? [geom.ridge] : [])] : [];
-  if (whole && geom) {
+  // the bone: the view's own craniotomy (the skull base module's, right side) is not drawn: the whole bones stand until
+  // the first stage; from then on the side's copies of the bones its stages cut, the stages taken drawn removed
+  // (see-through) and those to come as bone
+  const B = boneOf(a.id, sd);
+  const k = rankIn(a, stage);
+  const viewParts = geom ? [geom.removed, geom.clinoid, geom.ridge, ...(geom.guides ?? [])].filter((x): x is string => !!x) : [];
+  if (geom) {
     for (const id of geom.bones) {
       looks.set(id, 'hidden');
       const w = SB.get(id)?.replaces;
       if (w) looks.set(w, 'primary');
     }
-    for (const id of pieces) looks.set(id, 'hidden');
+    for (const id of viewParts) looks.set(id, 'hidden');
   }
+  // (a stage's piece and its removed twin, and the outline-only pieces: never dimmed nor restyled as the step's own)
+  const pieces = B ? B.stages.flatMap((x) => [x.bone, x.removed]).concat(B.outline.map((x) => x.bone)).filter((x): x is string => !!x) : [];
+  if (B && k >= 0) {
+    for (const id of B.copies) {
+      looks.set(id, 'primary');
+      const w = SB.get(id)?.replaces;
+      if (w) looks.set(w, 'hidden');
+    }
+    B.stages.forEach((x, i) => {
+      if (i <= k) looks.set(x.removed, 'ghost');
+      else if (x.bone) looks.set(x.bone, 'primary');
+    });
+    for (const o of B.outline) looks.set(o.bone, 'primary');
+  }
+  if (B?.guide) looks.set(B.guide, 'primary');
   const toRemove = toRemoveOf(a, step, sd);
   // the step's landmarks in full, the rest of the view dimmed but present (the bones stay as the specimen's)
   for (const [id, look] of looks) {
@@ -199,8 +238,9 @@ export function dissectionPlan(s: DissectionState): DissectionPlan {
     camera: s.calvarium && !s.entry ? 'aim' : step?.camera ?? a.steps[0].camera,
     focusIds,
     minRadius: step?.radius ?? (!step || step.bone === 'before' ? 80 : 45),
-    // (outlined and seen through bone; a selection takes their place while it is shown)
-    outline: meshes.filter((id) => !pieces.includes(id) && SB.get(id)?.type !== 'bone'),
+    // (outlined and seen through bone; a selection takes their place while it is shown: the step's structures, and the
+    // pieces of bone a step names, removed or outline-only)
+    outline: meshes.filter((id) => (!pieces.includes(id) && SB.get(id)?.type !== 'bone') || pieces.includes(id)),
     warn: (step?.atRisk ?? []).filter((id) => looks.get(id) && looks.get(id) !== 'hidden'),
     ...(toRemove.length ? { toRemove } : {}),
     // ("from inside" for the prone approaches, "from above" for the supine ones: the vault is open)
@@ -210,10 +250,18 @@ export function dissectionPlan(s: DissectionState): DissectionPlan {
   };
 }
 
-/** The skull base model's catalogue with the craniocervical model's structures added (a step draws one or the other). */
+/** The skull base model's catalogue with this module's bone and points and the craniocervical model's structures added
+ * (a step draws the skull base model or the craniocervical one). */
 const catalog = (() => {
-  const c = makeCatalog([...skullScene.catalog.structures, ...CCJ_STRUCTURES], skullScene.catalog.volumes, [], skullScene.catalog.landmarks);
-  return { ...c, markers: skullScene.catalog.markers };
+  const c = makeCatalog([...skullScene.catalog.structures, ...DX_STRUCTURES, ...CCJ_STRUCTURES], skullScene.catalog.volumes, [], skullScene.catalog.landmarks);
+  const markers = new Map(skullScene.catalog.markers);
+  for (const l of DX_LANDMARKS) {
+    markers.set(l.id, {
+      id: l.id, label: l.name, structureId: SB_MANIFEST.structures.find((x) => x.name === l.bone && !x.approach)?.id ?? '',
+      mni: { left: l.ras, right: l.ras }, sides: [l.side === 'L' ? 'L' : 'R'],
+    });
+  }
+  return { ...c, markers };
 })();
 
 export const dissectionScene: SceneSource<DissectionState, DissectionPlan> = {
