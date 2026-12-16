@@ -3,6 +3,15 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Skull base dissection, milestone 5: far lateral steps 1 and 2 on the craniocervical model (desktop, 2026-12-16)
+- **Branch:** `feat/dissection-m5` from `origin/main` (PR 92 merged); two local commits (source+data+tests; built site and this note); not pushed, no pull request.
+- **What:** far lateral steps 1 and 2 draw the Spine module's craniocervical model (VerSe sub-gl090, its own frame, not registered) as a scene of their own (`Step.scene = 'ccj'`, `src/dissection/ccj.ts`, `ccjPlan()` in `src/dissection/scene.ts`); steps 3-7 unchanged. No change to `src/viewer/`.
+- **Artery:** the V3 segment drawn by rule, both sides: `pipeline/spine_ccj.py --artery` (then `node pipeline/compress.mjs spine sp_ccj_vertebral_artery.glb` and `--artery-bytes`) writes only `public/assets/spine/sp_ccj_vertebral_artery.glb` and `src/data/generated/dissection-ccj.json`; the Spine module's own files are untouched. Re-run gives identical files. Width 4 mm, not to scale, `TODO(verify)` (no paper gives the calibre).
+- **Card:** a "Drawn by rule" block with the course (Payman 2022, Sevgi 2026; quotes script-checked), the CT line, new Not shown lists; Sources and Credits paragraphs. All wording is a draft for the owner: `.claude/dissection-module/M5-REPORT.txt`.
+- **What changed:** the owner's entry for PR 92 added (section `dissection`), `[92, '2026-12-15']` in MERGED.
+- **Runs (this desktop):** tsc clean; lint 0 errors (873 warnings); vitest 744 passed, 4 skipped (748, 47 files); check:palette ok; build; Playwright (CI=1, 2 workers, full run) 292 passed, 1 skipped, 0 failed (293).
+- **MacBook:** no picture baselines added or changed.
+
 ## Skull base dissection, milestone 3 additions (desktop, 2026-12-15, after the owner's decisions)
 - **Branch:** `feat/dissection-m3`, six local commits (the two of milestone 3, source+tests, built site, drop-the-angle source+tests, built site and handoff); not pushed, no pull request.
 - **Calvarium removed:** one button for the two supine approaches (clinoidectomy, Kawase), `cv=1` in the link, a history entry, also at the table (the toolbar group has `dx-keep`). It opens the vault at `CALVARIUM_CUT_MM` = 32 mm (`src/dissection/scene.ts`, the comment there gives the measured heights: orbital roof crest 29.6 mm, greater wing 25.1 mm, clinoid 8.6 mm, lesser wing 17.0 mm, petrous ridge below 0 mm), hides brain, brainstem and cerebellum, and puts the camera above (`aboveAim`: 140 mm up, a little behind, no sideways offset, front of the head up on the screen). It replaces "Specimen" and "From above" for the supine approaches; the prone ones keep "Specimen" (sp=1) and "From inside". Key S toggles whichever the approach has. An older supine link with sp=1 opens the calvarium view (`sanitize` in `src/dissection-main.ts`); cv=1 on a prone approach is dropped. Step highlights, warning style and the "to be removed" outline are kept. Pictures: `.claude/dissection-module/m3-pics/calvarium-*.png`.
