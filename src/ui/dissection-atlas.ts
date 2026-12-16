@@ -1,7 +1,7 @@
 import { geomOf, LM, SB } from '../skullbase';
 import { SB_GROUP } from '../skullbase/groups';
 import { legendRows } from '../skullbase/scene';
-import { DISSECTION_APPROACH, DISSECTION_APPROACHES, DEFAULT_APPROACH, STATIONS, stepOf } from '../dissection';
+import { DISSECTION_APPROACH, DISSECTION_APPROACHES, DEFAULT_APPROACH, printRefIds, STATIONS, stepOf } from '../dissection';
 import { boneOf, DX, DX_LM } from '../dissection/bone';
 import { CCJ, CCJ_ARTERY, CCJ_NOTE, RULE_NOTE } from '../dissection/ccj';
 import { DISSECTION_REF } from '../dissection/references';
@@ -290,7 +290,7 @@ export class DissectionAtlasPage {
     if (s.entry) {
       clear(this.body);
       this.body.append(h('div', { class: 'dx-top' }, this.pagesLine()), this.entryCard(), ...this.selectedCard());
-      this.printBox.replaceChildren();
+      this.printBox.replaceChildren(...this.printEntry());
       return;
     }
     const a = DISSECTION_APPROACH.get(s.approach) ?? DISSECTION_APPROACH.get(DEFAULT_APPROACH)!;
@@ -429,15 +429,17 @@ export class DissectionAtlasPage {
 
   /**
    * The approach on one printed page, from the same data: its steps with what to do, the landmarks, the limits and the
-   * endpoint, each sentence with its sources as short labels (the lab's own sentences carry none), and the optional steps. Shown only in print (the
-   * print styles hide the 3D view and the rest of the page).
+   * endpoint, each sentence with its sources as short labels (the lab's own sentences carry none), and the optional steps;
+   * then the full citation of every paper a short label names. Shown only in print (the print styles hide the 3D view
+   * and the rest of the page).
    */
   private printSummary(a: Approach): HTMLElement[] {
     const sd = this.s.hemi === 'L' ? 'L' : 'R';
     const short = (x: Sentence | StepOption): string => x.refIds.map((id) => DISSECTION_REF.get(id)?.shortLabel ?? id).join('; ');
     const lines = (label: string, list: (Sentence | StepOption)[]) => list.length ? h('p', { class: 'dx-pr-line' }, h('strong', {}, `${label}: `),
       ...list.flatMap((x, i) => [i ? ' ' : '', x.text, ...(x.refIds.length ? [' ', h('span', { class: 'dx-pr-src' }, `(${short(x)})`)] : [])])) : null;
-    const refs = [...new Set(a.steps.flatMap((st) => [...st.do, ...st.limits, ...(st.endpoint ?? [])].flatMap((x) => x.refIds)))];
+    // (every paper a printed line names by its short label, the optional steps' too)
+    const refs = printRefIds(a);
     return [
       h('h1', {}, `${a.name} · ${STATION[a.station]} · ${SIDE_NAME[sd]} side`),
       h('p', { class: 'dx-pr-note' }, 'Skull base dissection, Open Neuroanatomy Atlas. Teaching tool, not for surgical planning.'),
@@ -449,6 +451,18 @@ export class DissectionAtlasPage {
         lines('Optional', st.options),
         lines('Endpoint', st.endpoint ?? [])))),
       ...(refs.length ? [h('p', { class: 'dx-pr-refs' }, h('strong', {}, 'Sources: '), refs.map((id) => DISSECTION_REF.get(id)?.citation ?? id).join(' · '))] : [])];
+  }
+
+  /** The entry page on paper: the approaches by station, each with its steps (printing it gave a blank sheet: the
+   * review's UI-6). */
+  private printEntry(): HTMLElement[] {
+    return [
+      h('h1', {}, `Approaches · ${SIDE_NAME[this.s.hemi === 'L' ? 'L' : 'R']} side`),
+      h('p', { class: 'dx-pr-note' }, 'Skull base dissection, Open Neuroanatomy Atlas. Teaching tool, not for surgical planning.'),
+      ...STATIONS.flatMap((st) => [h('h2', { class: 'dx-pr-station' }, STATION[st]),
+        h('ol', { class: 'dx-pr-steps' }, ...DISSECTION_APPROACHES.filter((a) => a.station === st).map((a) => h('li', {},
+          h('h3', {}, `${a.name} (${a.steps.length} steps)`),
+          h('p', { class: 'dx-pr-line' }, a.steps.map((x) => `${x.n}. ${x.title}`).join(' · ')))))])];
   }
 
   /** What was picked in the 3D view or the Find list: its name, and a link to it in the skull base atlas. */
