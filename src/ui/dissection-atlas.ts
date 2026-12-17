@@ -2,7 +2,7 @@ import { geomOf, LM, SB } from '../skullbase';
 import { SB_GROUP } from '../skullbase/groups';
 import { legendRows } from '../skullbase/scene';
 import { DISSECTION_APPROACH, DISSECTION_APPROACHES, DEFAULT_APPROACH, printRefIds, STATIONS, stepOf } from '../dissection';
-import { boneOf, DX, DX_LM } from '../dissection/bone';
+import { boneOf, DX, DX_LM, dxKindOf } from '../dissection/bone';
 import { CCJ, CCJ_ARTERY, CCJ_NOTE, RULE_NOTE } from '../dissection/ccj';
 import { DISSECTION_REF } from '../dissection/references';
 import { dissectionScene, idsOnSide, nextStageStep, TO_REMOVE_OUTLINE, toRemoveOf, type DissectionPlan } from '../dissection/scene';
@@ -37,6 +37,18 @@ export const FROM_ABOVE_NOTE = 'On this side it lies under the bone below the op
 
 /** The mark on a point this module locates on the CT itself (its card says how). */
 export const LOCATED_NOTE = 'Located on this CT by rule: its place is approximate.';
+
+/** The mark on a side's copy of a bone its stages cut: this CT's own bone, not drawn by rule (the review's MOD-2). */
+export const COPY_NOTE = 'This CT’s own bone, divided into bones by the fitted model, with the bone this approach removes cut out of it.';
+
+/** The mark on a piece of bone cut out by rule: a stage's piece, its "bone removed" twin, an outline-only piece. */
+export const PIECE_NOTE = 'Cut out of this CT’s bone by rule: its extent is illustrative.';
+
+/** A card's mark for one of this module's own structures, by what it is (a guide keeps the rule-drawn one). */
+const dxNote = (id: string): string => {
+  const k = dxKindOf(id);
+  return k === 'copy' ? COPY_NOTE : k === 'piece' ? PIECE_NOTE : RULE_NOTE;
+};
 
 /**
  * The skull base dissection's page: an approach's overview and its steps, one at a time, on the skull base model (v3)
@@ -350,9 +362,10 @@ export class DissectionAtlasPage {
       specimenNote ? [h('dt', {}, 'Specimen'), h('dd', {}, this.sentences([specimenNote]))] : null,
       ...(step.drawn ?? []).map((d) => this.drawnBlock(d)),
       // "On this model": how the pieces of bone the step names are drawn, and what is measured of them (the skull base
-      // module's own text for the craniotomy the right retrosigmoid shares with it)
+      // module's own text for the craniotomy the right retrosigmoid shares with it); a piece named before the step that
+      // takes it is still drawn as bone, hence "removes" (the review's CLI-5)
       step.bone !== 'before' && drawnHow.length
-        ? tech('how-drawn', 'On this model: how the bone removed is drawn', h('dd', {}, ...drawnHow.map((t) => h('p', {}, t)))) : null,
+        ? tech('how-drawn', 'On this model: how the bone this approach removes is drawn', h('dd', {}, ...drawnHow.map((t) => h('p', {}, t)))) : null,
       h('dt', {}, 'Not shown'), h('dd', {}, h('ul', { class: 'dx-list' }, ...step.notShown.map((t) => h('li', {}, t)))));
     // (in the table display, the full step under its own title there: its text, sources and what is not shown)
     if (inTable) return h('div', { class: 'dx-step dx-tbl-full' }, dl);
@@ -487,7 +500,7 @@ export class DissectionAtlasPage {
         h('button', { type: 'button', class: 'close', 'aria-label': 'Close', onclick: () => this.update((s) => { s.sel = null; }) }, '×'),
         h('p', { class: 'eyebrow' }, 'Selected'),
         h('h2', {}, nameOf(id)),
-        h('p', { class: 'aside schematic-note' }, 'derivation' in dx ? RULE_NOTE : LOCATED_NOTE),
+        h('p', { class: 'aside schematic-note' }, 'derivation' in dx ? dxNote(id) : LOCATED_NOTE),
         tech('how-drawn', 'derivation' in dx ? 'How it is drawn' : 'How it is located', h('p', {}, how)))];
     }
     if (!id || (!SB.has(id) && !LM.has(id))) return [];

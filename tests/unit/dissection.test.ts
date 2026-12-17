@@ -700,7 +700,7 @@ describe('skull base dissection: the review’s fixes (milestone 6, batch 1)', a
       const page = await import('../../src/ui/dissection-atlas');
       const { CCJ_NOTE, RULE_NOTE } = await import('../../src/dissection/ccj');
       const texts = [...ALL.flatMap(stepTexts), ...APPROACHES.flatMap((a) => [a.name, ...Object.values(a.toRemoveNote ?? {}), ...(a.specimenNote ? [a.specimenNote.text] : [])]),
-        page.AWAKE_NOTE, page.LOCATED_NOTE, page.FROM_ABOVE_NOTE, CCJ_NOTE, RULE_NOTE];
+        page.AWAKE_NOTE, page.LOCATED_NOTE, page.FROM_ABOVE_NOTE, page.COPY_NOTE, page.PIECE_NOTE, CCJ_NOTE, RULE_NOTE];
       for (const t of texts) {
         expect(t).not.toMatch(/\b(OS|OC|IAM|IAC)\b/);
         expect(t).not.toMatch(/\bV3\b(?! segment of the vertebral artery)/);
@@ -725,5 +725,49 @@ describe('skull base dissection: the review’s fixes (milestone 6, batch 1)', a
       expect(t).not.toMatch(/\bV3\b(?! segment of the vertebral artery)/);
       expect(t).not.toMatch(/internal auditory|acoustic canal/i);
     }
+  });
+});
+
+describe('skull base dissection: the owner’s accepted wording and batch 1’s minor findings (milestone 6, batch 3)', async () => {
+  const { scene, state } = await v3Modules();
+  const bone = await import('../../src/dissection/bone');
+  const step = (id: string) => ALL.find((x) => x.id === id)!;
+  const plan = (hash: string) => {
+    const s = state.decodeDissection(hash);
+    s.cutAbove = s.calvarium ? scene.CALVARIUM_CUT_MM : s.specimen ? scene.SPECIMEN_CUT_MM : null;
+    return scene.dissectionPlan(s);
+  };
+
+  it('the owner’s decisions on the review’s wording: the fissure’s nerves at risk (CLI-4), lab sentences (KAW-4, FAR-5), the extended approach an option (RET-1)', () => {
+    // (CLI-4: the trochlear nerve and V1 at risk at clinoidectomy step 2, both among its landmarks so that they are drawn)
+    const c2 = step('clinoidectomy-2');
+    expect(c2.atRisk).toEqual(['tb_trochlear_nerve_iv', 'tb_ophthalmic_nerve_v1']);
+    for (const id of c2.atRisk) expect(c2.find.some((f) => f.ids.includes(id)), id).toBe(true);
+    expect(c2.notShown.some((t) => t.startsWith('The lacrimal and frontal nerves'))).toBe(true);
+    for (const h of ['R', 'L']) expect(plan(`#/atlas?a=clinoidectomy&st=2&h=${h}`).warn, h).toEqual(['tb_trochlear_nerve_iv', 'tb_ophthalmic_nerve_v1']);
+    // (KAW-4 and FAR-5: the lab's own sentences, no paper)
+    const lab = (id: string, start: string) => [...step(id).do, ...step(id).limits].find((x) => x.text.startsWith(start))!;
+    expect([lab('kawase-6', 'The superior petrosal sinus and tentorium').kind, lab('kawase-6', 'The superior petrosal sinus and tentorium').refIds]).toEqual(['lab', []]);
+    expect([lab('farlateral-5', 'Posterior fossa dura').kind, lab('farlateral-5', 'Posterior fossa dura').refIds]).toEqual(['lab', []]);
+    // (RET-1: the limit stays sourced; what the paper does beyond it is an option with its paper and figure)
+    const r4 = step('retrosigmoid-4');
+    expect(r4.limits.find((x) => x.text === 'Do not mobilise the sinuses.')).toMatchObject({ kind: 'sourced', refIds: ['rodriguezrubio2021'] });
+    expect(r4.options.map((o) => [o.refIds, o.fig])).toEqual([[['rodriguezrubio2021'], [{ ref: 'rodriguezrubio2021', label: 'Fig. 4' }]]]);
+  });
+
+  it('what the model has said as such: no step says the model has no dura (CLI-2); the nerves in the meatus stop short of its fundus at Kawase steps 3 to 6 (KAW-9)', () => {
+    for (const s of ALL) for (const t of stepTexts(s)) expect(t, s.id).not.toMatch(/model has no dura/);
+    for (const n of [4, 5, 6]) expect(step(`kawase-${n}`).notShown.some((t) => t.startsWith('The facial and vestibulocochlear nerves at the lateral end of the internal acoustic meatus')), `kawase-${n}`).toBe(true);
+    expect(step('kawase-3').notShown.some((t) => /nerves in it are drawn, stopping a few millimetres short of its fundus/.test(t))).toBe(true);
+  });
+
+  it('a card’s mark says what the structure is: a copy of a cut bone is this CT’s own bone, a piece is cut out of it by rule, a guide is drawn by rule (MOD-2)', () => {
+    for (const st of DX_FILE.structures) expect(bone.dxKindOf(st.id), st.id).toBeDefined();
+    // (the copies are the entries that stand in for a skull base bone; the guide is the left Kawase rhomboid's outline)
+    for (const st of DX_FILE.structures) expect(bone.dxKindOf(st.id) === 'copy', st.id).toBe(!!st.replaces);
+    expect(DX_FILE.structures.filter((st) => bone.dxKindOf(st.id) === 'guide').map((st) => st.id)).toEqual(['dx_kawase_l__guide']);
+    for (const id of ['dx_kawase_r__rhomboid', 'dx_kawase_r__rhomboid__removed', 'dx_farlateral_l__condyle']) expect(bone.dxKindOf(id), id).toBe('piece');
+    // (the skull base module's own structures open its card, not this module's)
+    expect(bone.dxKindOf('sb_occipital_bone')).toBeUndefined();
   });
 });

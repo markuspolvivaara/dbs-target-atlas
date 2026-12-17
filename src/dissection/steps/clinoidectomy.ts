@@ -27,6 +27,8 @@ const OPTIC_CANAL = find('Optic canal', ...both('optic_canal'));
 const SOF = find('Superior orbital fissure', ...both('superior_orbital_fissure'));
 const OPTIC_NERVE = find('Optic nerve', 'tb_optic_nerve_ii');
 const CAROTID = find('Internal carotid artery', 'sb_internal_carotid_artery');
+const TROCHLEAR = find('Trochlear nerve', 'tb_trochlear_nerve_iv');
+const V1 = find('Ophthalmic nerve (V1)', 'tb_ophthalmic_nerve_v1');
 
 const NO_SHEATH = 'The optic sheath and the falciform ligament: not in this model; the optic nerve is drawn.';
 
@@ -46,6 +48,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     notShown: [
       'An interclinoid bridge or a caroticoclinoid foramen: this skull shows neither, on either side (looked for on this CT’s bone).',
       'Air cells in the clinoid: not looked for on this CT.',
+      'The pterional craniotomy: drawn done from step 1; the lab’s steps begin after it.',
     ],
   },
   {
@@ -55,19 +58,22 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
       src('Expose both sides of the fold where temporal dura meets periorbita.', [MISHRA, TAYEBI], [{ ref: MISHRA, label: 'Fig. 2a' }]),
       src('Release it with a short cut at the bony margin.', [OTA, MISHRA]),
     ],
-    find: [find('Sphenoid ridge (drilled part)', ...piece('clinoidectomy', 'ridge')), find('Lesser sphenoid wing', ...both('lesser_wing')), SOF],
+    // (the fissure's nerves at risk from a blade past the bony margin, Mishra 2017; the lacrimal nerve, the most
+    // superficial, is not in the model: the review's CLI-4, the owner's decision of 16 December 2026)
+    find: [find('Sphenoid ridge (drilled part)', ...piece('clinoidectomy', 'ridge')), find('Lesser sphenoid wing', ...both('lesser_wing')), SOF, TROCHLEAR, V1],
     limits: [
       src('Periorbita and orbital contents stay intact.', [OTA]),
       src('Stay clear of the neural compartment of the fissure.', [TAYEBI, MISHRA]),
     ],
     ifMissing: [lab('Find the fold’s attachment on bone and work under direct vision from above.')],
     options: [],
-    atRisk: [],
+    atRisk: ['tb_trochlear_nerve_iv', 'tb_ophthalmic_nerve_v1'],
     camera: 'pterional', bone: 'ridge', morphs: { lift: 1 },
     notShown: [
-      'The meningo-orbital band and the temporal dura: the model has no dura.',
+      'The meningo-orbital band and the temporal dura: not in this model.',
       'The periorbita and the orbit’s soft tissue: not in this model.',
-      'The lateral end of the superior orbital fissure and the fissure’s compartments: the fissure is marked by one point.',
+      'The lateral end of the superior orbital fissure and its compartments: not marked; the fissure’s one point lies where its nerves run closest together (its neural part), not at the lateral end where the band is cut.',
+      'The lacrimal and frontal nerves (most superficial in the fissure, Mishra 2017): not in this model.',
       'The sphenoid ridge: drilled here by the skull base module’s pterional rule (its lateral two-thirds, towards the clinoid’s tip); the rest is bone of the sphenoid as drawn.',
     ],
   },
@@ -79,7 +85,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
       src('Locate the optic canal roof and strut before taking more bone.', [TAYEBI]),
     ],
     find: [
-      find('Ophthalmic nerve (V1)', 'tb_ophthalmic_nerve_v1'), SOF,
+      V1, SOF,
       find('Maxillary nerve (V2)', 'tb_maxillary_nerve_v2'), find('Foramen rotundum', ...both('foramen_rotundum')),
       CLINOID, ROOF, STRUT, OPTIC_CANAL, OPTIC_NERVE,
     ],
@@ -89,7 +95,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     atRisk: ['tb_optic_nerve_ii'],
     camera: 'pterional', bone: 'ridge', morphs: { lift: 1 },
     notShown: [
-      'The temporal dura propria and the peel: the model has no dura.',
+      'The temporal dura propria and the peel: not in this model; the skull base module draws the cavernous sinus’s walls by rule as one shell, its layers not apart, and not in this view.',
       NO_SHEATH,
     ],
   },
@@ -126,6 +132,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     camera: 'pterional', bone: 'clinoid', morphs: { lift: 1 },
     notShown: [
       'The clinoid’s air cells and their route to the sphenoid sinus: not looked for on this CT.',
+      'The hollowed clinoid, its shell and the residual strut: not drawn as stages; the clinoid with the optic strut is drawn removed in one piece.',
       NO_SHEATH,
     ],
   },
@@ -145,7 +152,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     atRisk: ['sb_internal_carotid_artery'],
     camera: 'pterional', bone: 'clinoid', morphs: { lift: 1 },
     notShown: [
-      'The clinoidal space and the proximal and distal dural rings: the model has no dura; the carotid there is highlighted, whole.',
+      'The clinoidal space and the proximal and distal dural rings: the model draws no dural rings; the carotid there is highlighted, whole.',
     ],
   },
 ];

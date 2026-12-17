@@ -63,7 +63,7 @@ const V3_DRAWN: RuleDrawn = {
     src('Out of the C1 foramen it turns posteromedially round the superior articular process of C1.', [PAYMAN]),
     src('It runs horizontally above the posterior arch of C1, in the groove on the arch.', [PAYMAN, SEVGI]),
     src('The suboccipital nerve (C1) runs beneath it, above the arch.', [PAYMAN]),
-    src('It then enters the foramen magnum and pierces the dura: the drawing stops at the dural sac.', [PAYMAN]),
+    src('It then pierces the dura at the lateral margin of the foramen magnum: the drawing stops at the dural sac.', [PAYMAN]),
   ],
   // TODO(verify): a drawing width, not a measurement: none of the ten papers gives the artery's calibre here
   // (pipeline/spine_ccj.py V3_RADIUS)
@@ -156,7 +156,8 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
   {
     n: 5, title: 'Dural opening and vertebral entry',
     do: [
-      lab('Posterior fossa dura and cervical dura; one ipsilateral flap around the sinus margins, including the marginal sinus.'),
+      // (the owner's meaning, his draft B of the review's FAR-5, 16 December 2026)
+      lab('Posterior fossa dura and cervical dura; one ipsilateral flap along the sinus margins; where it crosses the marginal sinus, the sinus is controlled.'),
       src('Keep the flap clear of the vertebral entry.', [LUZZI]),
       lab('Bone work is finished first.'),
     ],
@@ -167,7 +168,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     atRisk: ['sb_vertebral_artery'],
     camera: 'farLateralLow', bone: 'extension', radius: 50, morphs: {},
     notShown: [
-      'The dura, the flap and the artery’s dural entry: the model has no dura.',
+      'The dura, the flap and the artery’s dural entry: not in this model.',
       'The marginal sinus: not in this model.',
     ],
   },
@@ -189,6 +190,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     notShown: [
       'The C1 roots: not in this model.',
       'The hypoglossal rootlets: the nerve is drawn as one tube.',
+      'The accessory nerve’s spinal root, rising beside the upper cervical cord through the foramen magnum: not in this model; the nerve is drawn from the medulla to the jugular foramen.',
     ],
     specimenNote: SPECIMEN_NOTE,
   },
@@ -202,7 +204,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     limits: [],
     ifMissing: [],
     endpoint: [lab('Retrocondylar; condyle and joint intact.')],
-    options: [opt('Drilling the posterior third of the condyle leaves the craniovertebral junction’s biomechanics unchanged; the posterior half is generally associated with instability and the need for fixation.', [LUZZI])],
+    options: [opt('Drilling up to the posterior third of the condyle has no sequelae on the craniovertebral junction’s biomechanics; drilling the posterior half is generally associated with instability and the need for fixation.', [LUZZI])],
     atRisk: [],
     camera: 'farLateralLow', bone: 'extension', radius: 45, morphs: { farLateral: 1 },
     notShown: [
