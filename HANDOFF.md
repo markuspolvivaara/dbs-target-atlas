@@ -3,6 +3,14 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Skull base dissection, milestone 6: the CT rechecks' lines, the C1 line, the lacrimal nerve's source; the far lateral's condylar sentence (desktop, 2026-12-17)
+- **Branch:** `fix/dissection-m6`, three more local commits on 88e97ee (dissection wording and test; the skull base module's far lateral sentence and test; built site and this note); not pushed, no pull request.
+- **The owner, 17 Dec 2026:** approved the CT rechecks' lines (retrosigmoid step 3: the mastoid emissary foramen; far lateral step 4: the posterior condylar canal; far lateral step 7: the atlanto-occipital joint surface), the C1 line in far lateral step 3 (C1 not in this model as bones of their own; on the left the top of its lateral mass drawn fused to the condyle), and Mishra 2017 cited for the lacrimal nerve only at clinoidectomy step 2 (review item M1). Kawase step 3's meatus line and clinoidectomy step 2's camera approved as they are.
+- **Skull base module (review item M2, own commit):** `src/skullbase/approaches.ts`, the far lateral's craniectomy: "Drilling up to the posterior third has no sequelae on the craniovertebral junction’s mechanics; …" (was "leaves … unchanged"); `tests/unit/cavernous.test.ts` follows it.
+- **Batch 2 (pipeline) will fix the left C1 fusion (the owner's yes, 17 Dec):** the far lateral step 3 and step 7 lines name that fusion and must be redrafted for the owner then.
+- **Runs (this desktop):** tsc clean; lint 0 errors (924 warnings); vitest 767 passed, 5 skipped (772, 48 files); check:palette ok; build; Playwright (CI=1, 2 workers, full) 303 passed, 1 skipped, 0 failed (304).
+- **MacBook:** no picture baselines added or changed.
+
 ## Skull base dissection, milestone 6 fix batch 3 follow-up: the owner's decisions of 17 Dec and the craniocervical labels seen (desktop, 2026-12-17)
 - **Branch:** `fix/dissection-m6`, two more local commits on b8bab78 (source and tests; built site and this note); not pushed, no pull request. PR text: `.claude/dissection-module/M6-PR-BODY.txt` (updated).
 - **The owner, 17 Dec 2026 (`M6-DECISIONS.txt`):** V2's left Kawase note approved as drafted; the clinoidectomy outline's 40 mm reach kept; the skull base module's structure name "Mandibular nerve (V3)" kept (full name first). This corrects batch 3's section below (V2 was "awaiting the owner", the name was listed for batch 2; both corrected there too) and the open items of batch 1's section further down. Status also updated in the `FROM_ABOVE_NOTE` comment (`src/ui/dissection-atlas.ts`), `M6-PR-BODY.txt` and `M6-FIX3-REPORT.txt`.
