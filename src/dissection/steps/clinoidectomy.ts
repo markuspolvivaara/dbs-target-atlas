@@ -73,7 +73,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
       'The meningo-orbital band and the temporal dura: not in this model.',
       'The periorbita and the orbit’s soft tissue: not in this model.',
       'The lateral end of the superior orbital fissure and its compartments: not marked; the fissure’s one point lies where its nerves run closest together (its neural part), not at the lateral end where the band is cut.',
-      'The lacrimal and frontal nerves (most superficial in the fissure, Mishra 2017): not in this model.',
+      'The lacrimal nerve (most superficial in the fissure, Mishra 2017) and the frontal nerve: not in this model.',
       'The sphenoid ridge: drilled here by the skull base module’s pterional rule (its lateral two-thirds, towards the clinoid’s tip); the rest is bone of the sphenoid as drawn.',
     ],
   },

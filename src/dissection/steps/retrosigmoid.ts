@@ -84,7 +84,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     camera: 'retrosigmoid', bone: 'before', morphs: {},
     notShown: [
       'The asterion: not placed; this CT’s sutures are not traced, and the model’s division into bones is the fitted model’s.',
-      'The mastoid emissary foramen: not seen on this CT’s bone as drawn (looked for on slices along the sigmoid sinus); a canal narrower than the model’s 0.5 mm grid would not show.',
+      'The mastoid emissary foramen: not found on this CT’s raw scan (searched for canals about 1.5 mm wide or wider); on the left, the scan’s edge cuts off part of the outer bone beside the upper sigmoid sinus and the junction.',
       'The junction as a point: it is where the two traced sinuses meet.',
       'The groove for the sigmoid sinus: not marked as a point; the traced sigmoid sinus lies in it.',
       'The saw cut of the vault: the specimen display opens the vault with a flat cut at a set height.',

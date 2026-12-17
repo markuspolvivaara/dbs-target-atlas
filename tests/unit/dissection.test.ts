@@ -749,7 +749,7 @@ describe('skull base dissection: the owner’s accepted wording and batch 1’s 
     const c2 = step('clinoidectomy-2');
     expect(c2.atRisk).toEqual(['tb_trochlear_nerve_iv', 'tb_ophthalmic_nerve_v1']);
     for (const id of c2.atRisk) expect(c2.find.some((f) => f.ids.includes(id)), id).toBe(true);
-    expect(c2.notShown.some((t) => t.startsWith('The lacrimal and frontal nerves'))).toBe(true);
+    expect(c2.notShown.some((t) => t === 'The lacrimal nerve (most superficial in the fissure, Mishra 2017) and the frontal nerve: not in this model.')).toBe(true);
     for (const h of ['R', 'L']) expect(plan(`#/atlas?a=clinoidectomy&st=2&h=${h}`).warn, h).toEqual(['tb_trochlear_nerve_iv', 'tb_ophthalmic_nerve_v1']);
     // (KAW-4 and FAR-5: the lab's own sentences, no paper)
     const lab = (id: string, start: string) => [...step(id).do, ...step(id).limits].find((x) => x.text.startsWith(start))!;

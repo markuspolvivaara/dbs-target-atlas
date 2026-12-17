@@ -38,8 +38,8 @@ const JUGULAR = find('Jugular foramen', ...both('jugular_foramen'));
 const IX_XI = find('Glossopharyngeal, vagus and accessory nerves (IX–XI)', 'tb_glossopharyngeal_nerve_ix', 'tb_vagus_nerve_x', 'tb_accessory_nerve_xi');
 const XII = find('Hypoglossal nerve (XII)', 'tb_hypoglossal_nerve_xii');
 
-const POSTERIOR_CONDYLAR = 'The posterior condylar canal: not seen on this CT’s bone as drawn (looked for on slices behind the condyle); a canal narrower than the model’s 0.5 mm grid would not show.';
-const NO_C1 = 'C1, its lateral mass and the atlanto-occipital joint: not in this model.';
+const POSTERIOR_CONDYLAR = 'The posterior condylar canal: not found on this CT’s raw scan (searched for canals about 1.5 mm wide or wider); on the left the floor under the lowest part of the sigmoid sinus is thin, and at its thinnest point a small opening cannot be ruled out; the bone as drawn closes it.';
+const NO_C1 = 'C1, its lateral mass and the atlanto-occipital joint: not in this model as bones of their own (on the left the top of C1’s lateral mass is drawn fused to the condyle).';
 
 // ---------------------------------------------------------------- steps 1 and 2: the craniocervical model
 // (src/dissection/ccj.ts: the Spine module's junction model, another adult's CT, in its own frame; the ids quoted from
@@ -208,7 +208,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     atRisk: [],
     camera: 'farLateralLow', bone: 'extension', radius: 45, morphs: { farLateral: 1 },
     notShown: [
-      'The atlanto-occipital joint surface: not in this model.',
+      'The atlanto-occipital joint surface: not shown as such. The scan ends at or just below the joint; the condyle’s underside as drawn is partly cut flat on the right and fused with the top of C1 on the left.',
 
     ],
   },
