@@ -1570,7 +1570,8 @@ def approach_items(items: list, ex2: dict, build: Path | None = None, kind: str 
                       "derivation": f"The bone the {ap['name'].lower()} removes: {ap['removedMl']} ml. {ap['how']}", "centroid": {"L": c, "R": c}})
         cut_ids = [f"sb_appr_{aid}__{SB.slug(b)[3:]}" for b in sorted({SB.split_pair(c)[0] for c in ap.get("cutBones", ap["bones"])})]
         summary[aid] = {"name": ap["name"], "side": ap["side"], "how": ap["how"], "removedMl": ap["removedMl"], "bones": ids, "cutBones": cut_ids,
-                        "removed": sid, "burrHoles": ap["burrHoles"], **{k: ap[k] for k in ("measured", "corners") if k in ap}}
+                        "removed": sid, "burrHoles": ap["burrHoles"],
+                        **{k: ap[k] for k in ("burrHolesPlaced", "burrHolesMovedMm", "measured", "corners") if k in ap}}
         if ap.get("clinoid"):   # the anterior clinoid process, as a piece of its own: bone until the view's clinoidectomy takes it
             cv, ct = np.array(ap["clinoid"]["verts"], float), np.array(ap["clinoid"]["tris"], int)
             ct = orient_outward(cv, ct)
@@ -1783,6 +1784,28 @@ def validate() -> int:
         a_ = aps.get(aid, {})
         check(a_.get("clinoid") is not None and 0.05 <= a_.get("clinoidMl", 0) <= 2.0, f"{aid}: the clinoid process's piece {a_.get('clinoidMl')} ml")
         check(a_.get("ridge") is not None and 0.2 <= a_.get("ridgeMl", 0) <= 6.0, f"{aid}: the drilled ridge's piece {a_.get('ridgeMl')} ml")
+    # the burr holes on their flaps (the owner's check, December 2026): every burr hole of every approach lies within
+    # HOLE_REACH_MM of the bone it removes as drawn (the removed piece's nearest surface; 0 inside it). The lateral
+    # supraorbital is left out by name: its one hole, placed by hand with its outline, lies 10.46 mm from its piece
+    # (December 2026), and its outline is the owner's separate job (D6). (The dissection module's craniotomy steps are
+    # checked the same way by tests/unit/burr-holes.test.ts.)
+    from skullbase_v3_approach import HOLE_REACH_MM
+    from glb import read_glb_full
+    for aid, a_ in aps.items():
+        if aid == "lso" or not a_.get("burrHoles"):
+            continue
+        rem = read_glb_full(BUILD / f"{a_['removed']}.glb")
+        rem = rem.get("R") or next(iter(rem.values()))
+        P, T = np.asarray(rem["positions"], float), np.asarray(rem["indices"]).reshape(-1, 3)
+        for k, h in enumerate(a_["burrHoles"]):
+            h = np.asarray(h, float)
+            d = 0.0 if points_inside(h[None], P, T)[0] else float(point_triangle_distance(h, P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]).min())
+            check(d <= HOLE_REACH_MM, f"{aid}: burr hole {k + 1} {h.tolist()} lies {d:.2f} mm from the bone removed (more than {HOLE_REACH_MM:g})")
+    # the orbitozygomatic takes the thin bone left beside its cut (skullbase_v3_approach.py, thin_by_cut; the owner's
+    # choice, December 2026): none of the bone it leaves beside the cut is thin by that rule (the cranial floor and the
+    # clinoid process's own piece apart)
+    oz = aps.get("orbitozygomatic", {}).get("measured", {})
+    check(oz.get("thinLeftMl") == 0, f"orbitozygomatic: {oz.get('thinLeftMl')} ml of thin bone left beside the cut")
     for nerve, sides in fit["nerves"].items():
         for s, r in sides.items():
             check(r["boneCrossedMm"] <= 2.0, f"{nerve} {s}: crosses {r['boneCrossedMm']} mm of bone")

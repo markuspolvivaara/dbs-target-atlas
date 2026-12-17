@@ -269,7 +269,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Pterional craniotomy, right side, drawn by rule on this CT's bone: 12.7 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional), without the drilled ridge.",
+   "derivation": "Pterional craniotomy, right side, drawn by rule on this CT's bone: 12.7 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side the keyhole moved 6 mm onto the flap by rule from where the sources place it), without the drilled ridge.",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -303,7 +303,7 @@
      31.52
     ]
    },
-   "derivation": "Pterional craniotomy (right), the bone this stage of the extradural anterior clinoidectomy removes: 12.7 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional), without the drilled ridge.",
+   "derivation": "Pterional craniotomy (right), the bone this stage of the extradural anterior clinoidectomy removes: 12.7 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side the keyhole moved 6 mm onto the flap by rule from where the sources place it), without the drilled ridge.",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -855,7 +855,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Pterional craniotomy, left side, drawn by rule on this CT's bone: 11.0 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional), without the drilled ridge.",
+   "derivation": "Pterional craniotomy, left side, drawn by rule on this CT's bone: 11.0 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side the keyhole moved 14 mm and the temporal hole moved 4 mm onto the flap by rule from where the sources place them), without the drilled ridge.",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -889,7 +889,7 @@
      33.31
     ]
    },
-   "derivation": "Pterional craniotomy (left), the bone this stage of the extradural anterior clinoidectomy removes: 11.0 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional), without the drilled ridge.",
+   "derivation": "Pterional craniotomy (left), the bone this stage of the extradural anterior clinoidectomy removes: 11.0 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side the keyhole moved 14 mm and the temporal hole moved 4 mm onto the flap by rule from where the sources place them), without the drilled ridge.",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -2612,6 +2612,56 @@
        "toOculomotorNerveMm": 22.5,
        "toClinoidTipMm": 37.1
       },
+      "burrHoles": [
+       [
+        49.4,
+        35.8,
+        29.9
+       ],
+       [
+        34.7,
+        53.8,
+        54.6
+       ],
+       [
+        58.5,
+        -6.1,
+        -5.5
+       ],
+       [
+        66.4,
+        -10.1,
+        40.2
+       ]
+      ],
+      "burrHolesPlaced": [
+       [
+        47.9,
+        35.6,
+        24.2
+       ],
+       [
+        34.7,
+        53.8,
+        54.6
+       ],
+       [
+        58.5,
+        -6.1,
+        -5.5
+       ],
+       [
+        66.4,
+        -10.1,
+        40.2
+       ]
+      ],
+      "burrHolesMovedMm": [
+       5.9,
+       0.0,
+       0.0,
+       0.0
+      ],
       "removed": "dx_clinoidectomy_r__craniotomy__removed"
      },
      {
@@ -2711,6 +2761,56 @@
        "toOculomotorNerveMm": 24.9,
        "toClinoidTipMm": 33.4
       },
+      "burrHoles": [
+       [
+        -48.8,
+        32.7,
+        43.1
+       ],
+       [
+        -34.8,
+        48.9,
+        51.1
+       ],
+       [
+        -60.6,
+        -8.2,
+        1.9
+       ],
+       [
+        -63.7,
+        -9.6,
+        45.3
+       ]
+      ],
+      "burrHolesPlaced": [
+       [
+        -42.8,
+        33.9,
+        30.1
+       ],
+       [
+        -34.8,
+        48.9,
+        51.1
+       ],
+       [
+        -59.0,
+        -7.0,
+        -1.3
+       ],
+       [
+        -63.7,
+        -9.6,
+        45.3
+       ]
+      ],
+      "burrHolesMovedMm": [
+       14.4,
+       0.0,
+       3.8,
+       0.0
+      ],
       "removed": "dx_clinoidectomy_l__craniotomy__removed"
      },
      {
@@ -3379,7 +3479,14 @@
        "faceOnMm2": 728,
        "toTransverseSinusMm": 2.0,
        "toSigmoidSinusMm": 1.5
-      }
+      },
+      "burrHoles": [
+       [
+        52.6,
+        -58.7,
+        -26.3
+       ]
+      ]
      }
     ],
     "outline": [],
@@ -3409,6 +3516,13 @@
        "toTransverseSinusMm": 1.3,
        "toSigmoidSinusMm": 1.5
       },
+      "burrHoles": [
+       [
+        -57.3,
+        -59.7,
+        -21.7
+       ]
+      ],
       "removed": "dx_retrosigmoid_l__craniotomy__removed"
      }
     ],
@@ -3440,6 +3554,13 @@
        "toTransverseSinusMm": 2.0,
        "toSigmoidSinusMm": 1.5
       },
+      "burrHoles": [
+       [
+        52.6,
+        -58.7,
+        -26.3
+       ]
+      ],
       "removed": "dx_farlateral_r__craniotomy__removed"
      },
      {
@@ -3496,6 +3617,13 @@
        "toTransverseSinusMm": 1.3,
        "toSigmoidSinusMm": 1.5
       },
+      "burrHoles": [
+       [
+        -57.3,
+        -59.7,
+        -21.7
+       ]
+      ],
       "removed": "dx_farlateral_l__craniotomy__removed"
      },
      {

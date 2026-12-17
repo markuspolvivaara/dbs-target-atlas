@@ -316,7 +316,7 @@ def stages(S: A.Skull, aid: str, loc: dict) -> dict:
                 "parts": {"strut": strut, "body": body & ~strut, "shippedClinoid": pt["clinoid"]},
                 "soft": pt["softMm"], "guard": pt["guard"],
                 "info": {"canal": {"lengthMm": cn["lengthMm"], "from": S.own(cn["C"][0]).round(2).tolist(), "to": S.own(cn["C"][-1]).round(2).tolist(),
-                                   "nerveRadiusMm": round(cn["r"], 2), **rinfo}, "strut": sinfo}, "canal": cn}
+                                   "nerveRadiusMm": round(cn["r"], 2), **rinfo}, "strut": sinfo, **burr_holes(S, pt)}, "canal": cn}
     if aid == "kawase":
         kw = A.kawase(S)
         return {"stages": [("craniotomy", kw["flap"]), ("rhomboid", kw["drill"] & ~kw["flap"])], "soft": 0.0, "guard": None,
@@ -325,7 +325,7 @@ def stages(S: A.Skull, aid: str, loc: dict) -> dict:
     if aid == "retrosigmoid":
         rs = A.retrosigmoid(S)
         return {"stages": [("craniotomy", rs["cut"])], "soft": rs["softMm"], "guard": None,
-                "info": {"keypoint": S.own(rs["keypoint"]).round(1).tolist(), "outlineMm2": rs["areaMm2"]}, "sinusRef": True}
+                "info": {"keypoint": S.own(rs["keypoint"]).round(1).tolist(), "outlineMm2": rs["areaMm2"], **burr_holes(S, rs)}, "sinusRef": True}
     if aid == "farlateral":
         rs = A.retrosigmoid(S)
         fl = A.far_lateral(S)
@@ -333,8 +333,19 @@ def stages(S: A.Skull, aid: str, loc: dict) -> dict:
         cond = condyle_third(S, loc)
         return {"stages": [("craniotomy", rs["cut"]), ("extension", ext)],
                 "outline": [("condyle", cond & ~(rs["cut"] | ext))], "soft": rs["softMm"], "guard": None,
-                "info": {"keypoint": S.own(rs["keypoint"]).round(1).tolist()}, "sinusRef": True}
+                "info": {"keypoint": S.own(rs["keypoint"]).round(1).tolist(), **burr_holes(S, rs)}, "sinusRef": True}
     raise KeyError(aid)
+
+
+def burr_holes(S: A.Skull, ap: dict) -> dict:
+    """A maker's burr holes (its craniotomy step's), in the model's frame, for the manifest: where they are, and for the
+    pterional where the sources place them and how far each was moved onto the flap (skullbase_v3_approach.py,
+    hole_onto_flap); the same order."""
+    out = {"burrHoles": np.round(S.own(np.array(ap["burrHoles"], float).reshape(-1, 3)), 1).tolist()}
+    if "burrHolesPlaced" in ap:
+        out["burrHolesPlaced"] = np.round(S.own(np.array(ap["burrHolesPlaced"], float)), 1).tolist()
+        out["burrHolesMovedMm"] = ap["burrHolesMovedMm"]
+    return out
 
 
 def condyle_third(S: A.Skull, loc: dict) -> np.ndarray:
@@ -552,7 +563,8 @@ def meshes(only: list[str] | None = None) -> int:
             st = [(k, MK[f"{aid}|{side}|stage|{k}"]) for k in stage_ids]
             outl = [(k.split("|")[-1], m) for k, m in MK.items() if k.startswith(f"{aid}|{side}|outline|")]
             soft, guard = a_info["soft"], MK.get(f"{aid}|{side}|guard")
-            rec = {"stages": [], "outline": [], "info": a_info["info"]}
+            # (the burr holes go with the craniotomy step's record: stage_holes)
+            rec = {"stages": [], "outline": [], "info": {k: v for k, v in a_info["info"].items() if k not in ("burrHoles", "burrHolesPlaced", "burrHolesMovedMm")}}
             pre = f"dx_{aid}_{side.lower()}"
             if (aid, side) in SHARED:
                 # the skull base module's own pieces: its copies of the cut bones, its bone removed
@@ -561,7 +573,7 @@ def meshes(only: list[str] | None = None) -> int:
                 rec["shared"] = SHARED[(aid, side)]
                 M = A.Removed(*_glb(sbman[g["removed"]]))
                 rec["stages"].append({"id": st[0][0], "name": STAGE_NAMES[(aid, st[0][0])], "bone": None, "removed": g["removed"],
-                                      "measured": measure_piece(aid, st[0][0], side, M, ctx)})
+                                      "measured": measure_piece(aid, st[0][0], side, M, ctx), **stage_holes(a_info, st[0][0])})
                 out.setdefault(aid, {})[side] = rec
                 print(aid, side, "shared with the skull base module's", g["removed"], flush=True)
                 continue
@@ -608,11 +620,12 @@ def meshes(only: list[str] | None = None) -> int:
                     main_bone = S.bone_names(m)
                     src = sbman[SB.slug(SB.split_pair(main_bone[0])[0])] if main_bone else sbman["sb_sphenoid_bone"]
                     name = STAGE_NAMES[(aid, sid_)]
-                    how = PIECE_HOW[(aid, sid_)]
+                    how = piece_how(aid, sid_, a_info)
                     items.append(entry(src, id=pid, name=name, type="bone", file=f"assets/{KIND}/{pid}.glb", category="bone",
                                        centroid={"L": c, "R": c}, schematic=True,
                                        derivation=f"{name}, {SIDE_WORD[side]} side, drawn by rule on this CT's bone: {M.ml} ml. {how}"))
-                    r = {"id": sid_, "name": name, "bone": pid, "measured": measure_piece(aid, sid_, side, M, ctx)}
+                    r = {"id": sid_, "name": name, "bone": pid, "measured": measure_piece(aid, sid_, side, M, ctx),
+                         **(stage_holes(a_info, sid_) if kind_ == "stages" else {})}
                     if kind_ == "stages":
                         rid = f"{pid}__removed"
                         items.append(entry(src, id=rid, name="Bone removed", type="soft", file=f"assets/{KIND}/{pid}.glb", category="removed",
@@ -648,6 +661,31 @@ def meshes(only: list[str] | None = None) -> int:
     MANIFEST.write_text(json.dumps(doc, indent=1, ensure_ascii=False))
     print("structures", len(items))
     return 0
+
+
+def stage_holes(a_info: dict, sid: str) -> dict:
+    """The burr holes of an approach's craniotomy step, for its stage record (the check that each lies within
+    A.HOLE_REACH_MM of the piece: tests/unit/burr-holes.test.ts)."""
+    inf = a_info["info"]
+    if sid != "craniotomy" or "burrHoles" not in inf:
+        return {}
+    return {k: inf[k] for k in ("burrHoles", "burrHolesPlaced", "burrHolesMovedMm") if k in inf}
+
+
+def piece_how(aid: str, sid: str, a_info: dict) -> str:
+    """A piece's description (PIECE_HOW); the clinoidectomy's craniotomy says how far this side's burr holes were moved
+    onto the flap by rule, if any was (measured; skullbase_v3_approach.py, hole_onto_flap)."""
+    how = PIECE_HOW[(aid, sid)]
+    mv = a_info["info"].get("burrHolesMovedMm") if (aid, sid) == ("clinoidectomy", "craniotomy") else None
+    if mv and any(d > 0 for d in mv):
+        names = ("the keyhole", "the frontal hole", "the temporal hole", "the posterior hole")
+        moved = [f"{n_} moved {d:.0f} mm" for n_, d in zip(names, mv) if d > 0]
+        how = how.replace("four burr holes (pipeline/skullbase_v3_approach.py, pterional)",
+                          "four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side "
+                          + " and ".join(moved) + " onto the flap by rule from where the sources place "
+                          + ("it" if len(moved) == 1 else "them") + ")")
+        assert how != PIECE_HOW[(aid, sid)], "piece_how: the clinoidectomy craniotomy's text has changed"
+    return how
 
 
 def _glb(it: dict):
