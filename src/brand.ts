@@ -12,6 +12,9 @@ export interface Section {
   id: 'dbs' | 'tracts' | 'skullbase' | 'cortex' | 'spine' | 'skullbase-v1' | 'skullbase-ct' | 'brainstem' | 'ventricles' | 'vascular'
     | 'dissection';
   name: string;
+  /** a shorter name for the header's section chip on a phone (below 600 px), where the full one leaves the page tabs
+   * no room (the dissection's: the review's UI-3); left out, the name */
+  short?: string;
   /** path from the site root */
   path: string;
   status: 'live' | 'soon';
@@ -70,7 +73,7 @@ export const SECTIONS: Section[] = [
   },
   // modules still being built, under Beta (after the others, whatever their order here)
   {
-    id: 'dissection', name: 'Skull base dissection', path: 'dissection/', status: 'live', beta: true,
+    id: 'dissection', name: 'Skull base dissection', short: 'Dissection', path: 'dissection/', status: 'live', beta: true,
     summary: 'A step-by-step companion to a cadaver dissection lab, on the skull base model: four approaches in 25 steps (the extradural anterior clinoidectomy and the Kawase anterior petrosectomy supine, the retrosigmoid and the far lateral approach prone), with what to find and what is at risk in each.',
   },
 ];

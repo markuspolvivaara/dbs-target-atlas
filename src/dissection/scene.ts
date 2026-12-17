@@ -5,7 +5,7 @@ import { geomOf, kindOf, LM, SB, SB_MANIFEST } from '../skullbase';
 import { FLOOR_CUT_MM, SB_GROUP } from '../skullbase/groups';
 import { skullPlan, skullScene, type SkullPlan } from '../skullbase/scene';
 import { boneOf, DX_LANDMARKS, DX_STRUCTURES, dxSideOf, PIECE_OF, registerDissectionData, stageIds, type DxSide } from './bone';
-import { CCJ, CCJ_STRUCTURES } from './ccj';
+import { CCJ, CCJ_LABEL_NEAR, CCJ_STRUCTURES } from './ccj';
 import { DEFAULT_APPROACH, DISSECTION_APPROACH, stepOf } from './index';
 import type { DissectionState } from './state';
 import type { Approach, BoneStage, Step } from './types';
@@ -32,7 +32,21 @@ registerDissectionData();
  * alone, in its own frame (ccjPlan): the skull base model is not drawn with it.
  */
 
-export interface DissectionPlan extends SkullPlan { step: number }
+export interface DissectionPlan extends SkullPlan {
+  step: number;
+  /** the next stage of bone, for the legend's row, also while its outline is turned off (toRemove is then left out) */
+  toRemoveRow?: string[];
+  /** on a plan with no camera aim of its own (the craniocervical steps): the place its structures in `ids` are labelled
+   * at their point nearest (the framing centre) among the points the step's own view shows them at (Viewer.anchorFor's
+   * `seen`), the others at their centroid (the page's labels; on the skull base model the aim's target, for the nerves
+   * and vessels) */
+  labelNear?: { at: V3; ids: string[] };
+}
+
+/** What the legend's "To be removed" row hides when its eye is closed: the outline only, never the piece of bone it
+ * outlines (the piece is the bone still drawn at that step: hiding it showed the bone as already removed, the review's
+ * MOD-5). Kept in the link's hidden ids like any other row's. */
+export const TO_REMOVE_OUTLINE = 'dx_to_remove_outline';
 
 /** the vault's cut in the specimen display: the skull base module's own cut-away above the cranial floor (mm above the
  * hypophysial fossa) */
@@ -126,6 +140,13 @@ function centreOf(ids: string[], sd: 'L' | 'R'): V3 | null {
   return [0, 1, 2].map((i) => pts.reduce((t, p) => t + p[i], 0) / pts.length) as V3;
 }
 
+/** How far the "to be removed" outline reaches through the bone in front of it, where the approach's side gives it
+ * (Approach.toRemoveReachMm; left out, the viewer's default). */
+function reachOf(a: Approach, sd: 'L' | 'R'): { toRemoveReachMm?: number } {
+  const r = a.toRemoveReachMm?.[sd];
+  return r === undefined ? {} : { toRemoveReachMm: r };
+}
+
 /** The step that takes the next stage of bone after this one (none from the approach's last stage on). */
 export function nextStageStep(a: Approach, step: Step): Step | undefined {
   return a.steps.find((x) => x.n > step.n && !x.scene && rankIn(a, x.bone) > rankIn(a, step.bone));
@@ -157,6 +178,11 @@ function ccjPlan(a: Approach, step: Step, sd: 'L' | 'R'): DissectionPlan {
   const looks = new Map<string, Look>();
   for (const st of CCJ_STRUCTURES) looks.set(st.id, st.type === 'bone' || find.has(st.id) ? 'primary' : 'context');
   const soft = [...find].filter((id) => CCJ.get(id)?.type !== 'bone');
+  // (the centre the viewer frames, the mean of the landmarks' centroids on the side shown: the artery and C1 are
+  // labelled at their point nearest it, not at a centroid off the structure, the verifiers' V3 on batch 1)
+  const cs = [...find].flatMap((id) => { const c = CCJ.get(id)?.centroid?.[sd]; return c ? [c] : []; });
+  const near = cs.length ? [0, 1, 2].map((i) => cs.reduce((t, c) => t + c[i], 0) / cs.length) as V3 : undefined;
+  const nearIds = [...find].filter((id) => CCJ_LABEL_NEAR.has(id));
   return {
     title: `${a.name}, step ${step.n}: ${step.title}`,
     accent: 'ctx',
@@ -168,12 +194,14 @@ function ccjPlan(a: Approach, step: Step, sd: 'L' | 'R'): DissectionPlan {
     warn: step.atRisk.filter((id) => looks.has(id)),
     group: 'ccj',
     step: step.n,
+    ...(near ? { labelNear: { at: near, ids: nearIds } } : {}),
   };
 }
 
 export function dissectionPlan(s: DissectionState): DissectionPlan {
-  const a = DISSECTION_APPROACH.get(s.approach) ?? DISSECTION_APPROACH.get(DEFAULT_APPROACH)!;
-  const step = stepOf(a.id, s.step);
+  // (the entry page draws the default approach's overview, whichever approach was shown before it: the review's MOD-6)
+  const a = (s.entry ? undefined : DISSECTION_APPROACH.get(s.approach)) ?? DISSECTION_APPROACH.get(DEFAULT_APPROACH)!;
+  const step = s.entry ? undefined : stepOf(a.id, s.step);
   const sd = side(s);
   if (step?.scene === 'ccj' && !s.entry) return ccjPlan(a, step, sd);
   // (the overview draws the approach's last stage; the entry page the default approach's overview)
@@ -225,9 +253,10 @@ export function dissectionPlan(s: DissectionState): DissectionPlan {
   const meshes = find.filter((id) => SB.has(id) && looks.get(id) !== 'hidden');
   const lms = find.filter((id) => LM.has(id));
   if (s.sel && LM.has(s.sel) && !lms.includes(s.sel)) lms.push(s.sel);
-  // (framed on what the step draws in full; a step of bone and points only, on the approach's own region)
+  // (framed on what the step draws in full; a step of bone and points only, on the approach's own region, as the side
+  // shown has it: its own piece of bone, not the skull base module's right-side one, the review's MOD-3)
   const soft = meshes.filter((id) => SB.get(id)!.type !== 'bone');
-  const focusIds = soft.length ? meshes : a.frame;
+  const focusIds = soft.length ? meshes : idsOnSide(a.frame, sd, a, step);
   const centre = centreOf(focusIds.length ? focusIds : lms, sd);
   return {
     ...base,
@@ -242,7 +271,13 @@ export function dissectionPlan(s: DissectionState): DissectionPlan {
     // pieces of bone a step names, removed or outline-only)
     outline: meshes.filter((id) => (!pieces.includes(id) && SB.get(id)?.type !== 'bone') || pieces.includes(id)),
     warn: (step?.atRisk ?? []).filter((id) => looks.get(id) && looks.get(id) !== 'hidden'),
-    ...(toRemove.length ? { toRemove } : {}),
+    // (the legend's eye on its row turns the outline off, not the bone: TO_REMOVE_OUTLINE)
+    ...(toRemove.length && !s.hidden.includes(TO_REMOVE_OUTLINE) ? { toRemove } : {}),
+    ...(toRemove.length ? { toRemoveRow: toRemove } : {}),
+    ...(toRemove.length && B ? reachOf(a, sd) : {}),
+    // (the table display only: a large desktop window is as wide, and its read-through frames as before, the verifiers'
+    // R1 on batch 1)
+    ...(step?.wideRadius !== undefined && s.table ? { wideRadius: step.wideRadius } : {}),
     // ("from inside" for the prone approaches, "from above" for the supine ones: the vault is open)
     ...(centre ? { aim: a.station === 'prone' ? insideAim(centre, sd) : aboveAim(centre, sd) } : {}),
     group: SB_GROUP.has(a.view) ? a.view : base.group,
@@ -267,5 +302,6 @@ const catalog = (() => {
 export const dissectionScene: SceneSource<DissectionState, DissectionPlan> = {
   catalog,
   plan: dissectionPlan,
-  planKey: (s) => `${s.entry ? 'entry' : s.approach}|${s.step}|${side(s)}|${s.calvarium ? 'calvarium' : s.specimen ? 'specimen' : 'brain'}|${s.sel}`,
+  // (the table display changes the plan only on a step framed otherwise on a wide stage there: Step.wideRadius)
+  planKey: (s) => `${s.entry ? 'entry' : s.approach}|${s.step}|${side(s)}|${s.calvarium ? 'calvarium' : s.specimen ? 'specimen' : 'brain'}|${s.sel}|${s.hidden.includes(TO_REMOVE_OUTLINE) ? 'no-outline' : ''}|${s.table && !s.entry && stepOf(s.approach, s.step)?.wideRadius !== undefined ? 'table' : ''}`,
 };

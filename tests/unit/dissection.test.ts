@@ -113,8 +113,11 @@ describe('skull base dissection: the steps as data', () => {
     }
   });
 
-  it('each approach frames structures of the model', () => {
-    for (const a of DISSECTION_APPROACHES) for (const id of a.frame) expect(STRUCTURES.has(id), `${a.id}: ${id}`).toBe(true);
+  it('each approach frames structures of the model; a piece of this module’s bone is named for both sides', () => {
+    for (const a of DISSECTION_APPROACHES) for (const id of a.frame) expect(STRUCTURES.has(id) || DX_IDS.has(id), `${a.id}: ${id}`).toBe(true);
+    // (the skull base module's own approach pieces have one place, the right side's: never a frame, the review's MOD-3)
+    for (const a of DISSECTION_APPROACHES) for (const id of a.frame) expect(id.startsWith('sb_appr_'), `${a.id}: ${id}`).toBe(false);
+    for (const a of DISSECTION_APPROACHES) for (const id of a.frame.filter((x) => /^dx_[a-z]+_r__/.test(x))) expect(a.frame, `${a.id}: ${id}`).toContain(id.replace(/_r__/, '_l__'));
   });
 
   it('each step opens with a camera a link can hold', () => {
@@ -303,6 +306,12 @@ describe('skull base dissection: the link', () => {
     expect(decodeDissection('#/atlas?a=retrosigmoid&st=7').step).toBe(0);
     expect(decodeDissection('#/atlas?a=retrosigmoid&st=x').step).toBe(0);
     expect(decodeDissection('#/atlas?a=nowhere&st=2').approach).toBe('retrosigmoid');
+    // an approach the module does not have: the default approach's overview, not its step of that number (MOD-7)
+    expect(decodeDissection('#/atlas?a=nowhere&st=2').step).toBe(0);
+    expect(decodeDissection('#/atlas?a=nowhere&st=5&h=L')).toMatchObject({ entry: false, approach: 'retrosigmoid', step: 0, hemi: 'L' });
+    // a step is digits only
+    for (const st of ['2abc', '2.5', '-2', ' 2', '2e0', '0x2']) expect(decodeDissection(`#/atlas?a=kawase&st=${encodeURIComponent(st)}`).step, st).toBe(0);
+    expect(decodeDissection('#/atlas?a=kawase&st=02').step).toBe(2);
     expect(decodeDissection('#/atlas?a=retrosigmoid&h=B').hemi).toBe('R');
     expect(decodeDissection('#/atlas?a=retrosigmoid&st=3&sp=1').specimen).toBe(true);
     expect(decodeDissection('#/atlas?a=retrosigmoid&st=3').specimen).toBe(false);
@@ -572,5 +581,216 @@ describe('the Beta set of modules', () => {
     expect(decodeDissection('#/sources').page).toBe('sources');
     expect(encodeDissection({ ...decodeDissection('#/credits') })).toBe('#/credits');
     expect(encodeDissection(decodeDissection('#/sources'))).toBe('#/sources');
+  });
+});
+
+// ---------------------------------------------------------------- milestone 6, fix batch 1 (M6-REVIEW.txt)
+
+describe('skull base dissection: the review’s fixes (milestone 6, batch 1)', async () => {
+  const { scene, state, index } = await v3Modules();
+  const plan = (hash: string) => {
+    const s = state.decodeDissection(hash);
+    s.cutAbove = s.calvarium ? scene.CALVARIUM_CUT_MM : s.specimen ? scene.SPECIMEN_CUT_MM : null;
+    return scene.dissectionPlan(s);
+  };
+  const { DISSECTION_APPROACHES: APPROACHES, printRefIds } = await import('../../src/dissection');
+
+  it('every step’s camera target and framing centre lie on the side shown, with and without the calvarium removed (MOD-3)', () => {
+    for (const a of APPROACHES) for (const st of [0, ...a.steps.filter((x) => !x.scene).map((x) => x.n)]) for (const h of ['R', 'L'] as const) {
+      for (const cv of a.station === 'supine' ? ['', '&cv=1'] : ['']) {
+        const id = `${a.id} ${st}${h}${cv}`;
+        const p = plan(`#/atlas?a=${a.id}&st=${st}&h=${h}${cv}`);
+        const sign = h === 'R' ? 1 : -1;
+        expect(Math.sign(p.aim!.target[0]), id).toBe(sign);
+        // the viewer frames the mean of the focus structures' centroids on the side shown
+        const pts = p.focusIds.map((x) => index.SB.get(x)?.centroid?.[h]).filter((c) => !!c).map((c) => c as number[]);
+        expect(pts.length, id).toBeGreaterThan(0);
+        const cx = pts.reduce((t, c) => t + c[0], 0) / pts.length;
+        expect(Math.sign(cx), id).toBe(sign);
+        // none of the skull base module's own right-side approach pieces is framed on the left
+        if (h === 'L') for (const x of p.focusIds) expect(x.startsWith('sb_appr_'), `${id}: ${x}`).toBe(false);
+      }
+    }
+    // the left clinoidectomy's step 1, from above: within a few millimetres of the left clinoid (it was 17 mm off)
+    const l1 = plan('#/atlas?a=clinoidectomy&st=1&h=L&cv=1');
+    const c = index.SB.get('dx_clinoidectomy_l__clinoid')!.centroid!.L as number[];
+    expect(Math.hypot(...l1.aim!.target.map((v, i) => v - c[i]))).toBeLessThan(6);
+  });
+
+  it('the entry page draws the default approach’s overview, whichever approach the page showed before (MOD-6)', () => {
+    const fresh = plan('#/atlas?h=R');
+    const s = state.decodeDissection('#/atlas?h=R');
+    s.approach = 'kawase';
+    const after = scene.dissectionPlan(s);
+    expect([after.group, after.camera, after.focusIds]).toEqual([fresh.group, fresh.camera, fresh.focusIds]);
+    expect(after.group).toBe('retrosigmoid');
+  });
+
+  it('the legend’s eye on "To be removed" turns the outline off, not the bone it outlines (MOD-5)', () => {
+    for (const h of ['R', 'L']) {
+      const x = `dx_kawase_${h.toLowerCase()}__rhomboid`;
+      const on = plan(`#/atlas?a=kawase&st=3&h=${h}`);
+      const off = plan(`#/atlas?a=kawase&st=3&h=${h}&hid=${scene.TO_REMOVE_OUTLINE}`);
+      expect(on.toRemove).toEqual([x]);
+      expect(off.toRemove).toBeUndefined();
+      // the row stays in the legend, and the piece is still the bone drawn at that step
+      expect(off.toRemoveRow).toEqual([x]);
+      expect([on.looks.get(x), off.looks.get(x)]).toEqual(['primary', 'primary']);
+    }
+    // the plan is drawn anew when the eye is used
+    const key = (hash: string) => scene.dissectionScene.planKey(state.decodeDissection(hash));
+    expect(key(`#/atlas?a=kawase&st=3&hid=${scene.TO_REMOVE_OUTLINE}`)).not.toBe(key('#/atlas?a=kawase&st=3'));
+  });
+
+  it('the "to be removed" outline reaches the clinoidectomy’s pieces under the bone, and says where the Kawase left one shows (UI-1)', () => {
+    for (const h of ['R', 'L']) for (const n of [1, 2, 3, 4]) expect(plan(`#/atlas?a=clinoidectomy&st=${n}&h=${h}`).toRemoveReachMm, `${n}${h}`).toBe(40);
+    // (kept well short of the skull's width: it never shows through the whole head)
+    for (const a of APPROACHES) for (const r of Object.values(a.toRemoveReachMm ?? {})) expect(r, a.id).toBeLessThanOrEqual(40);
+    for (const n of [1, 2, 3, 4]) expect(plan(`#/atlas?a=kawase&st=${n}&h=R`).toRemoveReachMm, `kawase ${n}`).toBeUndefined();
+    expect(APPROACHES.find((a) => a.id === 'kawase')!.toRemoveFromAbove).toEqual(['L']);
+    // the retrosigmoid and far lateral keep the viewer's own reach
+    expect(plan('#/atlas?a=retrosigmoid&st=2&h=L').toRemoveReachMm).toBeUndefined();
+  });
+
+  it('the Kawase steps frame the middle fossa on a wide, short stage at the table (UI-12; the table display only, R1)', () => {
+    for (const n of [1, 2, 3, 4]) for (const h of ['R', 'L']) {
+      const p = plan(`#/atlas?a=kawase&st=${n}&h=${h}&t=1`);
+      expect([p.minRadius, p.wideRadius], `${n}${h}`).toEqual([80, 45]);
+      // (read through, a large desktop window is as wide: framed as before, the verifiers' R1 on batch 1)
+      expect(plan(`#/atlas?a=kawase&st=${n}&h=${h}`).wideRadius, `${n}${h} read through`).toBeUndefined();
+    }
+    expect(plan('#/atlas?a=kawase&st=5&h=R&t=1').wideRadius).toBeUndefined();
+    expect(plan('#/atlas?a=retrosigmoid&st=1&h=R&t=1').wideRadius).toBeUndefined();
+    // the plan is drawn anew when the table display turns on or off on those steps only
+    const key = (hash: string) => scene.dissectionScene.planKey(state.decodeDissection(hash));
+    expect(key('#/atlas?a=kawase&st=1&t=1')).not.toBe(key('#/atlas?a=kawase&st=1'));
+    for (const hash of ['#/atlas?a=kawase&st=5', '#/atlas?a=retrosigmoid&st=1', '#/atlas?a=kawase', '#/atlas']) expect(key(`${hash}${hash.includes('?') ? '&' : '?'}t=1`), hash).toBe(key(hash));
+  });
+
+  it('two structures share a file only as a piece and its "bone removed" twin, which the viewer draws as objects of their own (MOD-1)', () => {
+    const byFile = new Map<string, string[]>();
+    for (const st of [...index.SB_MANIFEST.structures, ...DX_FILE.structures]) byFile.set(st.file, [...(byFile.get(st.file) ?? []), st.id]);
+    const shared = [...byFile.values()].filter((ids) => ids.length > 1);
+    expect(shared.length).toBeGreaterThan(0);
+    for (const ids of shared) {
+      expect(ids.length, ids.join(' ')).toBe(2);
+      const [a, b] = [...ids].sort();
+      expect(b, ids.join(' ')).toBe(`${a}__removed`);
+    }
+  });
+
+  it('the printed Sources line has the full citation of every paper a printed line names, the optional steps’ too (UI-13)', () => {
+    for (const a of APPROACHES) {
+      const refs = printRefIds(a);
+      for (const st of a.steps) for (const x of [...st.do, ...st.limits, ...st.options, ...(st.endpoint ?? [])]) {
+        for (const r of x.refIds) expect(refs, `${st.id}: ${r}`).toContain(r);
+      }
+      for (const r of refs) expect(DISSECTION_REF.get(r)?.citation, `${a.id}: ${r}`).toBeTruthy();
+    }
+  });
+
+  it('Kawase step 3 marks the arcuate eminence on the bone over the superior semicircular canal (KAW-2); far lateral step 6 cites Payman’s Fig. 9A and 9B (FAR-1)', () => {
+    const k3 = ALL.find((x) => x.id === 'kawase-3')!.find.find((f) => f.label === 'Arcuate eminence')!;
+    expect(k3.ids).toEqual(['lm_bone_over_the_superior_semicircular_canal_r', 'lm_bone_over_the_superior_semicircular_canal_l']);
+    // (the same point the rhomboid takes as its eminence corner)
+    const corner = (DX_FILE.approaches.kawase.R as unknown as { info: { corners: number[][] } }).info.corners[3];
+    expect(index.LM.get('lm_bone_over_the_superior_semicircular_canal_r')!.ras).toEqual(corner);
+    const f6 = ALL.find((x) => x.id === 'farlateral-6')!.do.find((x) => x.text.startsWith('Artery towards the medulla'))!;
+    expect(f6.fig).toEqual([{ ref: 'payman2022', label: 'Fig. 9A, 9B' }]);
+  });
+
+  it('the abbreviations the owner spells out, in every hand-written text the page can show (its steps, notes and lines)', async () => {
+    const g = globalThis as unknown as { document?: unknown };
+    g.document = { querySelector: (q: string) => (q.includes('sb-model') ? { content: 'v3' } : null) };
+    try {
+      const page = await import('../../src/ui/dissection-atlas');
+      const { CCJ_NOTE, RULE_NOTE } = await import('../../src/dissection/ccj');
+      const texts = [...ALL.flatMap(stepTexts), ...APPROACHES.flatMap((a) => [a.name, ...Object.values(a.toRemoveNote ?? {}), ...(a.specimenNote ? [a.specimenNote.text] : [])]),
+        page.AWAKE_NOTE, page.LOCATED_NOTE, page.FROM_ABOVE_NOTE, page.COPY_NOTE, page.PIECE_NOTE, CCJ_NOTE, RULE_NOTE];
+      for (const t of texts) {
+        expect(t).not.toMatch(/\b(OS|OC|IAM|IAC)\b/);
+        expect(t).not.toMatch(/\bV3\b(?! segment of the vertebral artery)/);
+        expect(t).not.toMatch(/internal auditory|acoustic canal/i);
+      }
+    } finally {
+      delete g.document;
+    }
+  });
+
+  // TODO(A8, KAW-6): un-skip when batch 2 has rebuilt the dissection manifest with "the mandibular nerve" in place of
+  // "V3" (pipeline/skullbase_v3_dissection.py:683-685: the Kawase rhomboid's and the left guide's derivations, shown on
+  // step 5's "how drawn" fold and the pieces' cards). The skull base module's name for the nerve, "Mandibular nerve (V3)"
+  // (sbv3-manifest.json, a selected structure's card title and tooltip on this page), the owner kept on 17 Dec 2026 (the
+  // full name first, then the abbreviation): the pattern allows it. The generated JSON is not edited by hand.
+  it.skip('the abbreviations the owner spells out, in every generated text the page can show (cards, derivations, names)', () => {
+    const texts = [...DX_FILE.structures.flatMap((x) => [x.derivation]), ...DX_FILE.landmarks.map((l) => l.how ?? ''),
+      ...(CCJ_FILE.structures as { derivation?: string; name?: string }[]).flatMap((x) => [x.derivation ?? '', x.name ?? '']),
+      ...index.SB_MANIFEST.structures.map((x) => x.name), ...DX_FILE.structures.map((x) => (x as { name?: string }).name ?? '')];
+    for (const t of texts) {
+      expect(t).not.toMatch(/\b(OS|OC|IAM|IAC)\b/);
+      expect(t).not.toMatch(/(?<!Mandibular nerve \()\bV3\b(?! segment of the vertebral artery)/);
+      expect(t).not.toMatch(/internal auditory|acoustic canal/i);
+    }
+  });
+});
+
+describe('skull base dissection: the owner’s accepted wording and batch 1’s minor findings (milestone 6, batch 3)', async () => {
+  const { scene, state } = await v3Modules();
+  const bone = await import('../../src/dissection/bone');
+  const step = (id: string) => ALL.find((x) => x.id === id)!;
+  const plan = (hash: string) => {
+    const s = state.decodeDissection(hash);
+    s.cutAbove = s.calvarium ? scene.CALVARIUM_CUT_MM : s.specimen ? scene.SPECIMEN_CUT_MM : null;
+    return scene.dissectionPlan(s);
+  };
+
+  it('the owner’s decisions on the review’s wording: the fissure’s nerves at risk (CLI-4), lab sentences (KAW-4, FAR-5), the extended approach an option (RET-1)', () => {
+    // (CLI-4: the trochlear nerve and V1 at risk at clinoidectomy step 2, both among its landmarks so that they are drawn)
+    const c2 = step('clinoidectomy-2');
+    expect(c2.atRisk).toEqual(['tb_trochlear_nerve_iv', 'tb_ophthalmic_nerve_v1']);
+    for (const id of c2.atRisk) expect(c2.find.some((f) => f.ids.includes(id)), id).toBe(true);
+    expect(c2.notShown.some((t) => t === 'The lacrimal nerve (most superficial in the fissure, Mishra 2017) and the frontal nerve: not in this model.')).toBe(true);
+    for (const h of ['R', 'L']) expect(plan(`#/atlas?a=clinoidectomy&st=2&h=${h}`).warn, h).toEqual(['tb_trochlear_nerve_iv', 'tb_ophthalmic_nerve_v1']);
+    // (KAW-4 and FAR-5: the lab's own sentences, no paper)
+    const lab = (id: string, start: string) => [...step(id).do, ...step(id).limits].find((x) => x.text.startsWith(start))!;
+    expect([lab('kawase-6', 'The superior petrosal sinus and tentorium').kind, lab('kawase-6', 'The superior petrosal sinus and tentorium').refIds]).toEqual(['lab', []]);
+    expect([lab('farlateral-5', 'Posterior fossa dura').kind, lab('farlateral-5', 'Posterior fossa dura').refIds]).toEqual(['lab', []]);
+    // (RET-1: the limit stays sourced; what the paper does beyond it is an option with its paper and figure)
+    const r4 = step('retrosigmoid-4');
+    expect(r4.limits.find((x) => x.text === 'Do not mobilise the sinuses.')).toMatchObject({ kind: 'sourced', refIds: ['rodriguezrubio2021'] });
+    expect(r4.options.map((o) => [o.refIds, o.fig])).toEqual([[['rodriguezrubio2021'], [{ ref: 'rodriguezrubio2021', label: 'Fig. 4' }]]]);
+  });
+
+  it('what the model has said as such: no step says the model has no dura (CLI-2); the nerves in the meatus stop short of its fundus at Kawase steps 3 to 6 (KAW-9)', () => {
+    for (const s of ALL) for (const t of stepTexts(s)) expect(t, s.id).not.toMatch(/model has no dura/);
+    for (const n of [4, 5, 6]) expect(step(`kawase-${n}`).notShown.some((t) => t.startsWith('The facial and vestibulocochlear nerves at the lateral end of the internal acoustic meatus')), `kawase-${n}`).toBe(true);
+    expect(step('kawase-3').notShown.some((t) => /nerves in it are drawn, stopping a few millimetres short of its fundus/.test(t))).toBe(true);
+  });
+
+  it('a card’s mark says what the structure is: a copy of a cut bone is this CT’s own bone, a piece is cut out of it by rule, a guide is drawn by rule (MOD-2)', () => {
+    for (const st of DX_FILE.structures) expect(bone.dxKindOf(st.id), st.id).toBeDefined();
+    // (the copies are the entries that stand in for a skull base bone; the guide is the left Kawase rhomboid's outline)
+    for (const st of DX_FILE.structures) expect(bone.dxKindOf(st.id) === 'copy', st.id).toBe(!!st.replaces);
+    expect(DX_FILE.structures.filter((st) => bone.dxKindOf(st.id) === 'guide').map((st) => st.id)).toEqual(['dx_kawase_l__guide']);
+    for (const id of ['dx_kawase_r__rhomboid', 'dx_kawase_r__rhomboid__removed', 'dx_farlateral_l__condyle']) expect(bone.dxKindOf(id), id).toBe('piece');
+    // (the skull base module's own structures open its card, not this module's)
+    expect(bone.dxKindOf('sb_occipital_bone')).toBeUndefined();
+  });
+
+  it('the craniocervical steps label the artery and C1 at their point nearest the framing centre, on the side shown (V3)', async () => {
+    const ccj = await import('../../src/dissection/ccj');
+    for (const n of [1, 2]) for (const h of ['R', 'L'] as const) {
+      const p = plan(`#/atlas?a=farlateral&st=${n}&h=${h}`);
+      const id = `${n}${h}`;
+      expect(p.group, id).toBe('ccj');
+      // (the centre the viewer frames: the mean of the step's landmarks' centroids on the side shown)
+      const cs = p.focusIds.map((x) => ccj.CCJ.get(x)!.centroid![h]);
+      const mean = [0, 1, 2].map((i) => cs.reduce((t, c) => t + c[i], 0) / cs.length);
+      expect(p.labelNear!.at.map((v) => +v.toFixed(6)), id).toEqual(mean.map((v) => +v.toFixed(6)));
+      expect(Math.sign(p.labelNear!.at[0]), id).toBe(h === 'R' ? 1 : -1);
+      expect([...p.labelNear!.ids].sort(), id).toEqual(['sp_ccj_c1', 'sp_ccj_vertebral_artery']);
+    }
+    // (the skull base model's plans label at the aim's target: no labelNear there)
+    expect(plan('#/atlas?a=farlateral&st=3&h=R').labelNear).toBeUndefined();
   });
 });

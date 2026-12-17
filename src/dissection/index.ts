@@ -24,3 +24,15 @@ export function stepTexts(s: Step): string[] {
     ...s.options.map((o) => o.text), ...s.notShown, ...s.find.map((f) => f.label),
     ...(s.drawn ?? []).flatMap((d) => [d.name, ...d.course.map((x) => x.text), d.width, ...(d.onModel ?? [])])];
 }
+
+/** The sentences an approach's printed page shows with their papers' short labels: each step's do, limits, optional
+ * steps and endpoint (src/ui/dissection-atlas.ts, printSummary). */
+export function printedSentences(a: Approach): { text: string; refIds: string[] }[] {
+  return a.steps.flatMap((st) => [...st.do, ...st.limits, ...st.options, ...(st.endpoint ?? [])]);
+}
+
+/** The papers of an approach's printed "Sources" line: every paper a printed sentence names by its short label, the
+ * optional steps' too (a short label with no citation beside it could not be looked up on paper: the review's UI-13). */
+export function printRefIds(a: Approach): string[] {
+  return [...new Set(printedSentences(a).flatMap((x) => x.refIds))];
+}
