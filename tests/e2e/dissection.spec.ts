@@ -635,12 +635,17 @@ async function canvasPixels(page: Page): Promise<number[]> {
 }
 const changed = (a: number[], b: number[]) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; return n; };
 
-test('dissection: the "to be removed" outline shows in the step’s own view where the legend and the card say so; its eye hides the outline, not the bone (UI-1, MOD-5)', async ({ page }) => {
-  const g = guard(page);
-  await page.goto('about:blank');
-  // the outline's pixels: the view with the outline, against the same view with it turned off by the legend's eye
-  for (const [hash, piece] of [['a=clinoidectomy&st=2&h=R', 'dx_clinoidectomy_r__roof'], ['a=clinoidectomy&st=3&h=L', 'dx_clinoidectomy_l__roof'],
-    ['a=clinoidectomy&st=4&h=R', 'dx_clinoidectomy_r__clinoid'], ['a=kawase&st=3&h=R', 'dx_kawase_r__rhomboid'], ['a=kawase&st=2&h=L&cv=1', 'dx_kawase_l__rhomboid']] as [string, string][]) {
+/** The "to be removed" outline (UI-1, MOD-5): one test per view, and one for the left Kawase steps' note. (One test that
+ * loaded all of them, each twice, ran out of CI's 120 s, at a different place each time: pull request 97.) */
+const UI1 = 'dissection: the "to be removed" outline shows in the step’s own view where the legend and the card say so; its eye hides the outline, not the bone (UI-1, MOD-5)';
+const UI1_VIEWS: [string, string][] = [['a=clinoidectomy&st=2&h=R', 'dx_clinoidectomy_r__roof'], ['a=clinoidectomy&st=3&h=L', 'dx_clinoidectomy_l__roof'],
+  ['a=clinoidectomy&st=4&h=R', 'dx_clinoidectomy_r__clinoid'], ['a=kawase&st=3&h=R', 'dx_kawase_r__rhomboid'], ['a=kawase&st=2&h=L&cv=1', 'dx_kawase_l__rhomboid']];
+
+for (const [hash, piece] of UI1_VIEWS) {
+  test(`${UI1}: ${hash}`, async ({ page }) => {
+    const g = guard(page);
+    await page.goto('about:blank');
+    // the outline's pixels: the view with the outline, against the same view with it turned off by the legend's eye
     await page.goto(`./dissection/#/atlas?${hash}&lb=0`);
     await page.reload();
     await settle(page);
@@ -664,7 +669,14 @@ test('dissection: the "to be removed" outline shows in the step’s own view whe
     await expect(row).toHaveClass(/off/);
     await row.locator('button.eye').click();
     await expect.poll(async () => (await page.evaluate(() => (window as unknown as { __atlas: { state(): { hidden: string[] } } }).__atlas.state().hidden))).toEqual([]);
-  }
+    expect(g.external).toEqual([]);
+    expect(g.errors).toEqual([]);
+  });
+}
+
+test(`${UI1}: the left Kawase steps' note`, async ({ page }) => {
+  const g = guard(page);
+  await page.goto('about:blank');
   // the left Kawase steps: the rhomboid lies under the bone below the window in the step's own view; the note and the
   // legend say it shows with the calvarium removed
   await page.goto('./dissection/#/atlas?a=kawase&st=2&h=L');
@@ -928,6 +940,55 @@ test('dissection: the Kawase steps frame the middle fossa on a wide stage at the
   expect(g.errors).toEqual([]);
 });
 
+/**
+ * The craniocervical step's labels drawn now (n), and those off their structure (off): each label's leader starts on
+ * its structure as drawn: the nearest of its vertices on screen within a few pixels; and the structure is what is seen
+ * there: the viewer's pick (a click or hover) at the dot's centre and round its rim gives it, not a structure in front
+ * of it (step 1 left: the artery's end lay behind the dural sac). With `minimise`, read as the legend's minimising ends,
+ * before the next frame: the legend has asked for the picture's shift to change, and the picture and its labels on
+ * screen are still the last frame's.
+ */
+async function craniocervicalLabels(page: Page, minimise = false) {
+  return page.evaluate(async (minimise) => {
+    if (minimise) {
+      const box = document.querySelector('.legend-box') as HTMLDetailsElement;
+      box.open = false;
+      // (the legend's own handler runs first: it asks the viewer for the new shift; this one ends before any frame)
+      await new Promise((r) => box.addEventListener('toggle', r, { once: true }));
+    }
+    type N = { visible: boolean; geometry: { getAttribute(n: string): { count: number; getX(i: number): number; getY(i: number): number; getZ(i: number): number } }; position: { clone(): { set(x: number, y: number, z: number): unknown } }; updateMatrixWorld(): void; localToWorld(v: unknown): unknown };
+    const v = (window as unknown as { __atlas: { viewer: { host: HTMLElement; camera: unknown; renderer: { domElement: HTMLElement }; items: Map<string, { kind: string; nodes: Record<string, N | undefined> }> } } }).__atlas.viewer;
+    const r0 = v.renderer.domElement.getBoundingClientRect();
+    // (what the viewer's pick gives at a place on the stage: the structure a click or hover there selects)
+    const pick = (x: number, y: number) => ((v as any).pick(r0.left + x, r0.top + y, false) as { id: string | null } | null)?.id ?? null;
+    const ID: Record<string, string> = { 'V3 segment': 'sp_ccj_vertebral_artery', 'C1 posterior arch': 'sp_ccj_c1', 'C1: posterior arch': 'sp_ccj_c1', 'C1 root': 'sp_ccj_root_c1', 'C2 root': 'sp_ccj_root_c2', 'Occipital bone': 'sp_ccj_occiput' };
+    const W = v.host.clientWidth, H = v.host.clientHeight;
+    const labels = [...document.querySelectorAll<HTMLElement>('.labels > *')].filter((l) => !l.hidden);
+    const lines = [...document.querySelectorAll('.leaders line')];
+    return { n: labels.length, off: labels.map((l, i) => {
+      const text = l.textContent.replace(/\n/g, ' ');
+      const id = Object.entries(ID).find(([k]) => text.startsWith(k))?.[1];
+      const ax = Number(lines[i].getAttribute('x1')), ay = Number(lines[i].getAttribute('y1'));
+      let d = Infinity;
+      for (const n of Object.values(v.items.get(id ?? '')?.nodes ?? {})) {
+        if (!n?.visible) continue;
+        const pos = n.geometry.getAttribute('position');
+        n.updateMatrixWorld();
+        for (let k = 0; k < pos.count; k++) {
+          const q = n.position.clone() as { set(x: number, y: number, z: number): unknown; project(c: unknown): { x: number; y: number } };
+          q.set(pos.getX(k), pos.getY(k), pos.getZ(k));
+          n.localToWorld(q);
+          const p = q.project(v.camera);
+          d = Math.min(d, Math.hypot((p.x + 1) / 2 * W - ax, (1 - p.y) / 2 * H - ay));
+        }
+      }
+      // (the dot: radius 2 px, ui/stage.ts)
+      const seen = [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].map(([dx, dy]) => pick(ax + dx, ay + dy));
+      return { text, id: id ?? null, d: Math.round(d), seen: seen.filter((x) => x !== id) };
+    }).filter((x) => !x.id || x.d > 4 || x.seen.length) };
+  }, minimise);
+}
+
 test('dissection: on the craniocervical steps every label points at its own structure, seen under its dot (the artery and C1 at their point nearest the step’s region that the view shows: V3 and its follow-up)', async ({ page }) => {
   const g = guard(page);
   await page.goto('about:blank');
@@ -936,46 +997,37 @@ test('dissection: on the craniocervical steps every label points at its own stru
     await page.goto(`./dissection/#/atlas?${hash}`);
     await page.reload();
     await settle(page);
-    // each label's leader starts on its structure as drawn: the nearest of its vertices on screen within a few pixels;
-    // and the structure is what is seen there: the viewer's pick (a click or hover) at the dot's centre and round its rim
-    // gives it, not a structure in front of it (step 1 left: the artery's end lay behind the dural sac)
-    const { n, off } = await page.evaluate(() => {
-      type N = { visible: boolean; geometry: { getAttribute(n: string): { count: number; getX(i: number): number; getY(i: number): number; getZ(i: number): number } }; position: { clone(): { set(x: number, y: number, z: number): unknown } }; updateMatrixWorld(): void; localToWorld(v: unknown): unknown };
-      const v = (window as unknown as { __atlas: { viewer: { host: HTMLElement; camera: unknown; renderer: { domElement: HTMLElement }; items: Map<string, { kind: string; nodes: Record<string, N | undefined> }> } } }).__atlas.viewer;
-      const r0 = v.renderer.domElement.getBoundingClientRect();
-      // (what the viewer's pick gives at a place on the stage: the structure a click or hover there selects)
-      const pick = (x: number, y: number) => ((v as any).pick(r0.left + x, r0.top + y, false) as { id: string | null } | null)?.id ?? null;
-      const ID: Record<string, string> = { 'V3 segment': 'sp_ccj_vertebral_artery', 'C1 posterior arch': 'sp_ccj_c1', 'C1: posterior arch': 'sp_ccj_c1', 'C1 root': 'sp_ccj_root_c1', 'C2 root': 'sp_ccj_root_c2', 'Occipital bone': 'sp_ccj_occiput' };
-      const W = v.host.clientWidth, H = v.host.clientHeight;
-      const labels = [...document.querySelectorAll<HTMLElement>('.labels > *')].filter((l) => !l.hidden);
-      const lines = [...document.querySelectorAll('.leaders line')];
-      return { n: labels.length, off: labels.map((l, i) => {
-        const text = l.textContent.replace(/\n/g, ' ');
-        const id = Object.entries(ID).find(([k]) => text.startsWith(k))?.[1];
-        const ax = Number(lines[i].getAttribute('x1')), ay = Number(lines[i].getAttribute('y1'));
-        let d = Infinity;
-        for (const n of Object.values(v.items.get(id ?? '')?.nodes ?? {})) {
-          if (!n?.visible) continue;
-          const pos = n.geometry.getAttribute('position');
-          n.updateMatrixWorld();
-          for (let k = 0; k < pos.count; k++) {
-            const q = n.position.clone() as { set(x: number, y: number, z: number): unknown; project(c: unknown): { x: number; y: number } };
-            q.set(pos.getX(k), pos.getY(k), pos.getZ(k));
-            n.localToWorld(q);
-            const p = q.project(v.camera);
-            d = Math.min(d, Math.hypot((p.x + 1) / 2 * W - ax, (1 - p.y) / 2 * H - ay));
-          }
-        }
-        // (the dot: radius 2 px, ui/stage.ts)
-        const seen = [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].map(([dx, dy]) => pick(ax + dx, ay + dy));
-        return { text, id: id ?? null, d: Math.round(d), seen: seen.filter((x) => x !== id) };
-      }).filter((x) => !x.id || x.d > 4 || x.seen.length) };
-    });
+    // each label's leader starts on its structure as drawn, and the structure is what is seen there (craniocervicalLabels)
+    const { n, off } = await craniocervicalLabels(page);
     expect(off, hash).toEqual([]);
     all += n;
   }
   // (the step's four labels on each side: 16)
   expect(all).toBe(16);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+test('dissection: on the craniocervical steps a label’s dot is on its structure also while the legend changes the picture’s shift, before the next frame: the viewer’s pick goes by the picture on screen (pull request 97’s CI)', async ({ page }) => {
+  const g = guard(page);
+  await page.goto('about:blank');
+  // (step 1 left, where CI's label check picked the dural sac: the legend's box had grown and asked for a new shift, which
+  // the camera took at once, while the picture and its labels waited for the next frame, on CI 0.4 s later)
+  const hash = 'a=farlateral&st=1&h=L';
+  await page.goto(`./dissection/#/atlas?${hash}`);
+  await page.reload();
+  await settle(page);
+  const shift = () => page.evaluate(() => { const c = (window as unknown as { __atlas: { viewer: { camera: { view: { enabled: boolean; offsetX: number } | null } } } }).__atlas.viewer.camera; return c.view?.enabled ? -c.view.offsetX : 0; });
+  expect(await shift(), hash).toBeGreaterThan(0);
+  const before = await craniocervicalLabels(page, true);
+  expect(before.off, hash).toEqual([]);
+  expect(before.n, hash).toBe(4);
+  // the next frame draws the picture and its labels with the legend's new shift: none, the legend minimised
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(await shift(), hash).toBe(0);
+  const after = await craniocervicalLabels(page);
+  expect(after.off, hash).toEqual([]);
+  expect(after.n, hash).toBe(4);
   expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
 });

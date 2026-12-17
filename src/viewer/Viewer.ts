@@ -342,6 +342,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     head.position.set(0.3, 0.6, 1);
     this.camera.add(head);
     this.scene.add(this.camera);
+    // (a shift asked for since the last frame is taken as the scene is drawn: see setViewShift)
+    this.scene.onBeforeRender = () => { if (this.drawnShift !== this.viewShift) this.applyViewShift(); };
 
     // (a section's plan may follow the setting too)
     this.unsubPrefs = onViewPrefs(() => { if (this.state) this.plan = this.source.plan(this.state); this.restyle(); });
@@ -418,21 +420,29 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   };
 
   private viewShift = 0;
+  /** the shift the camera's projection has: the one the picture on screen was drawn with (see setViewShift) */
+  private drawnShift = 0;
   /**
    * Move the picture's centre `px` pixels to the right (0: centred), so that the model's middle sits in the middle
    * of what an overlay on the left (the legend) leaves free. The camera, its target and the link are unchanged; only
    * the projection is offset, so picking and the labels follow it.
+   *
+   * The camera takes the new shift when the scene is next drawn (the scene's onBeforeRender), not at once: the legend's
+   * box asks for it between frames, as its rows change its width, and until the next frame the picture on screen and
+   * its labels keep the shift they were drawn with, so a pick there (a hover, a click) goes by them too. Taken at once,
+   * a pick in between went by a picture not yet drawn: on a slow machine a frame can take 0.4 s, and a pick at a label's
+   * dot then gave what lay 8 px beside it (the craniocervical labels' check on pull request 97's CI).
    */
   setViewShift(px: number): void {
     const v = Math.round(px);
     if (v === this.viewShift) return;
     this.viewShift = v;
-    this.applyViewShift();
     this.invalidate();
   }
 
   private applyViewShift(): void {
     const w = Math.max(1, this.host.clientWidth), h = Math.max(1, this.host.clientHeight);
+    this.drawnShift = this.viewShift;
     // (not with an endoscope: the 3D view is then drawn in a rectangle of its own, with its own aspect)
     if (this.viewShift && !this.endoCfg) this.camera.setViewOffset(w, h, -this.viewShift, 0, w, h);
     else this.camera.clearViewOffset();
