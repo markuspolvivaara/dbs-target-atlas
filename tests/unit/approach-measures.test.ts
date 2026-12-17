@@ -78,7 +78,7 @@ describe.each(MODELS)('craniotomies on %s: the cards give what the cut measures'
       // (whole millimetres in the text: within half a millimetre of the measure, whichever way a half is rounded)
       const said = (re: RegExp) => Number(re.exec(geom[id].how)?.[1] ?? NaN);
       expect(Math.abs(said(/as cut, the bone removed ends (\d+) mm from the process/i) - m.removedToClinoidMm), id).toBeLessThanOrEqual(0.5);
-      expect(Math.abs(said(/(\d+) mm from the notch/) - m.frontalHoleFromNotchMm), id).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(said(/(\d+) mm from (?:the notch|that point)/) - m.frontalHoleFromNotchMm), id).toBeLessThanOrEqual(0.5);
       expect(Math.abs(said(/(\d+) mm from that landmark/) - m.keyholeFromLandmarkMm), id).toBeLessThanOrEqual(0.5);
     }
     const so = geom.suboccipital.measured!;
@@ -103,7 +103,7 @@ describe('craniotomies on the default model: what the audit measured', () => {
     expect(g.pterional.measured!.removedToClinoidMm).toBeGreaterThan(10);
     expect(g.pterional.measured!.removedToClinoidMm).toBeLessThan(25);
     expect(g.pterional.how).toContain('lateral two-thirds of the sphenoid ridge');
-    expect(g.orbitozygomatic.removedMl).toBeLessThan(20);
+    // (the orbitozygomatic's fixed cap, under 20 ml, went in December 2026: AP-09 was a card stating a volume the drawn piece did not have, which 'the volume given is the volume of the piece that is drawn' checks for every approach)
     expect(g.suboccipital.measured!.leftMm).toBeGreaterThan(28);
   });
 });

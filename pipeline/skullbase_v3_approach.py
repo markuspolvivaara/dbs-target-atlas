@@ -136,8 +136,15 @@ OZ_NOTCH_LATERAL_MM = 4.0   # the orbitozygomatic bar: from this far lateral to 
 #                             first orbital cut lateral to the supraorbital ridge) ...
 OZ_PAST_FZ_MM = 5.0         # ... to this far lateral to the frontozygomatic suture (the last cut "just lateral" to it) ...
 OZ_ROOF_MM = 25.0           # ... with the orbital roof this far back from the rim (towards the superior orbital fissure; illustrative)
-OZ_RIM_ABOVE_MM = 8.0       # (the rim's bone from this far above the frontozygomatic process's landmark ...
-OZ_RIM_BELOW_MM = 8.0       # ... to this far below it)
+OZ_RIM_ABOVE_MM = 8.0       # (the rim's bone from this far above the higher of the two points read (Skull.own_lm) for the
+#                             supraorbital notch and the zygomatic process of the frontal bone. On v3's right they are the
+#                             right's own, located by right_points(): a point near the notch (on the orbital roof's
+#                             under-surface, a few mm behind the margin) and the upper end of the frontozygomatic suture,
+#                             which lies below the fitted model's label on the process (3.5 mm on the left). On v1 they
+#                             are Z-Anatomy's points as Skull.lm gives them, x made positive ...
+OZ_RIM_BELOW_MM = 8.0       # ... down to this far below the point for the process: v1 (Z-Anatomy's point on the process) ...
+OZ_RIM_BELOW_OWN_MM = 0.0   # ... and on v3's right down to the suture's upper end itself (the owner's choice, December 2026:
+#                             8 mm below it took most of the drilled sphenoid ridge into the orbital piece); illustrative)
 OZ_ARCH_FRONT_MM = 8.0      # the zygomatic arch: from this far in front of the zygomatic bone's back end ...
 OZ_ARCH_ROOT_Y = 0.0        # ... back to its root in front of the articular tubercle (y in the frame; illustrative) ...
 OZ_ARCH_HALF_MM = 7.0       # ... the arch's bone this far above and below its line, lateral of OZ_ARCH_LATERAL_MM
@@ -195,6 +202,18 @@ ARCH_MIN_MM = 5.0           # a bar shorter than this, front to back, is not the
 KW_ABOVE_MM = 1.0           # (the rhomboid's prism reaches this far above its highest corner)
 KW_WALL_MM = 12.0           # the pyramid behind the apex-eminence line drilled through to the posterior fossa, up to this far
 KW_APEX_MEDIAL_MM = 1.0     # ... but not more than this medial to the petrous apex (the clivus stays)
+# the right side's own points. The fitted model has one point per name, and four the pterional craniotomy (and the
+# orbitozygomatic, which is drawn on it) reads lie on the left: Skull.lm reflects them (abs(x)), so until December 2026 the
+# right pterional's burr holes and its ridge drilling stood on the left's points reflected (found by the dissection module,
+# milestone 4). On v3 the right takes its own (Skull.own_lm): this CT's own right landmarks where v3 has them, else located
+# on this skull by rule (right_points()). The lateral supraorbital outline, placed by hand on the points as Skull.lm gives
+# them, is left as it was.
+RIGHT_FROM_V3 = ("Foramen spinosum", "Anterior clinoid process")     # src/data/generated/sbv3-landmarks.json, side R
+RIGHT_LOCATED = ("Zygomatic process of frontal bone", "(Supra-orbital notch)")
+RIGHT_OWN = RIGHT_FROM_V3 + RIGHT_LOCATED
+FZ_CONTACT_MM = 1.0     # the frontozygomatic suture: the frontal bone's surface points this near the zygomatic bone's (as v3's
+                        # skull is divided into bones by the fitted model; the pterion's rule in skullbase_v3_dissection.py) ...
+FZ_TOP_MM = 1.0         # ... its upper end: those within this of the highest, their middle, carried out to the outer surface
 
 
 def unit(v) -> np.ndarray:
@@ -314,9 +333,24 @@ class Skull:
         return ndimage.map_coordinates(self.b, ijk, order=1, mode="constant") > K.SURFACE_LEVEL
 
     def lm(self, name: str) -> np.ndarray:
+        """The fitted model's point for a name, on the right (x taken positive). The fitted model has one point per name,
+        on one side: for a name it has on the left only, this is the left's point reflected (own_lm())."""
         p = self.lms[name].copy()
         p[0] = abs(p[0])          # the right side
         return p
+
+    def own_lm(self, name: str) -> np.ndarray:
+        """This side's own point: as lm(), except on v3's right for the names in RIGHT_OWN, which the fitted model has on
+        the left only (lm() would give the left's point reflected): there the right's own (right_points())."""
+        if PROFILE == "v3" and self.side == "R" and not self.mirror and name in RIGHT_OWN:
+            return self.right_points()[name]["ras"].copy()
+        return self.lm(name)
+
+    def right_points(self) -> dict:
+        """The right's own points for RIGHT_OWN (computed once): {name: {"ras", "how", "reflected"}}."""
+        if getattr(self, "_right_points", None) is None:
+            self._right_points = right_points(self)
+        return self._right_points
 
     def surface(self, p: np.ndarray, n: np.ndarray, reach: float = OUT_MM) -> np.ndarray:
         """The first bone met coming from p + reach*n towards p (and on past it, up to reach)."""
@@ -669,13 +703,13 @@ def soft_cut(cut: np.ndarray, soft_mm: float) -> np.ndarray:
 def pterional(S: Skull) -> dict:
     """Four burr holes joined (Yilmaz 2025; three in Sevgi 2026), and the lateral two-thirds of the sphenoid ridge drilled."""
     lat = np.array([1.0, 0, 0])
-    pter = S.lm("Sphenoidal angle of parietal bone")
+    pter = S.own_lm("Sphenoidal angle of parietal bone")
     n_p = S.outward(pter)
-    zyg = S.lm("Zygomatic process of frontal bone")
+    zyg = S.own_lm("Zygomatic process of frontal bone")
     keyhole = S.surface(zyg + np.array([0, -3.0, 6.0]), S.outward(zyg))
-    so = S.lm("(Supra-orbital notch)")
+    so = S.own_lm("(Supra-orbital notch)")
     frontal = S.surface(so + np.array([10.0, -8.0, 20.0]), S.outward(so))
-    fs = S.lm("Foramen spinosum")
+    fs = S.own_lm("Foramen spinosum")
     root = S.surface(np.array([0, fs[1], fs[2] + 14.0]) + lat * 30, lat)
     post = S.surface(pter + np.array([0, -30.0, 18.0]), S.outward(pter + np.array([0, -30.0, 18.0])))
     holes = np.array([frontal, keyhole, root, post])
@@ -693,7 +727,7 @@ def pterional(S: Skull) -> dict:
     m = round_footprint(S, whole, m, n_p, PT_ROUND_MM)
     free = inside_outline(S, whole, n_p, PT_EDGE_MM)
     m = no_slots(S, whole, m, n_p, SLOT_MM) | (m & free)
-    acp = S.lm("Anterior clinoid process")
+    acp = S.own_lm("Anterior clinoid process")
     ridge0 = S.surface(pter, n_p)
     reach = RIDGE_SHARE * np.linalg.norm(acp - ridge0)
     stop = ridge0 + reach * unit(acp - ridge0)
@@ -721,11 +755,19 @@ def pterional(S: Skull) -> dict:
     clinoid |= ndimage.binary_dilation(clinoid, iterations=int(np.ceil(2 * PT_SOFT_MM / STEP))) & (S.b <= K.SURFACE_LEVEL) & ~(m | drill)
     # (what the card says of the holes and of the ridge is measured: each hole is put onto the bone's surface after its
     # offsets, and how near the bone removed comes to the clinoid process is read off the removed piece: Removed)
+    # (on v3's right the points named are this side's own: right_points(); the card says so)
+    own = PROFILE == "v3" and S.side == "R" and not S.mirror
     how = ("A flap through the skull joining four burr holes on this skull: the keyhole just above the frontozygomatic suture "
-           "(Yilmaz 2025, Sevgi 2026; placed from the model's zygomatic process of the frontal bone, 6 mm up and 3 mm back, then "
+           "(Yilmaz 2025, Sevgi 2026; placed from "
+           + ("the suture's upper end as located on this skull" if own else "the model's zygomatic process of the frontal bone")
+           + ", 6 mm up and 3 mm back, then "
            f"onto the bone's surface: {np.linalg.norm(keyhole - zyg):.0f} mm from that landmark); a frontal hole near the "
-           "superior orbital rim (Yilmaz 2025; placed 20 mm above, 10 mm lateral to and 8 mm behind the supraorbital notch, then "
-           f"onto the bone's surface: {np.linalg.norm(frontal - so):.0f} mm from the notch, "
+           "superior orbital rim (Yilmaz 2025; placed 20 mm above, 10 mm lateral to and 8 mm behind "
+           # (on v3's right the point the rule finds lies on the orbital roof's under-surface, a few mm behind the margin:
+           # right_points(); the owner's wording, December 2026)
+           + ("a point near the supraorbital notch, a few mm behind the margin (as located on this skull)" if own else
+              "the supraorbital notch") + ", then "
+           f"onto the bone's surface: {np.linalg.norm(frontal - so):.0f} mm from " + ("that point" if own else "the notch") + ", "
            f"{np.linalg.norm(frontal - keyhole):.0f} mm from the keyhole); a temporal hole on the squama near the zygomatic root "
            "(Sevgi 2026; here 14 mm above the level of the foramen spinosum); and a posterior hole below the superior temporal "
            "line (Yilmaz 2025: near the coronal suture; here 30 mm behind and 18 mm above the pterion, illustrative). Then the "
@@ -748,14 +790,21 @@ def pterional(S: Skull) -> dict:
            f"cuts it, behind the zygomatic bone (which stays), leaving no slot under bone it keeps narrower than "
            f"{2 * SLOT_MM:g} mm, the "
            f"corners where the cranial floor is kept rounded over {PT_ROUND_MM:g} mm and its edge smoothed over {PT_SOFT_MM:.0f} mm (illustrative). "
-           f"Burr holes: {fmt(keyhole)}, {fmt(frontal)}, {fmt(root)}, {fmt(post)}.")
+           f"Burr holes: {fmt(keyhole)}, {fmt(frontal)}, {fmt(root)}, {fmt(post)}."
+           # (the owner's sentence, verbatim, December 2026)
+           + (" The points it is placed from are this side's own: the foramen spinosum and the anterior clinoid process's tip "
+              "as found on this CT; the pterion, the frontozygomatic suture's upper end and the supraorbital notch from the "
+              "fitted model, the last two located by rule and approximate." if own else ""))
+    landmarks = {n_: {"ras": S.own_lm(n_).round(2).tolist(), "how": S.right_points()[n_]["how"],
+                      "reflectedWas": S.lm(n_).round(2).tolist()} for n_ in RIGHT_OWN} if own else None
     return {"id": "pterional", "name": "Pterional (frontotemporal) craniotomy", "cut": m | drill, "drill": drill, "clinoid": clinoid,
             "ridge": drill & ~m,
             "how": how, "softMm": PT_SOFT_MM, "guard": ~free,
             "burrHoles": [keyhole.round(1).tolist(), frontal.round(1).tolist(), root.round(1).tolist(), post.round(1).tolist()],
             "measured": {"keyholeFromLandmarkMm": round(float(np.linalg.norm(keyhole - zyg)), 1),
                          "frontalHoleFromNotchMm": round(float(np.linalg.norm(frontal - so)), 1)},
-            "measure": lambda M: {"<<clinoid>>": f"{M.nearest(acp):.0f}", "removedToClinoidMm": round(M.nearest(acp), 1)}}
+            "measure": lambda M: {"<<clinoid>>": f"{M.nearest(acp):.0f}", "removedToClinoidMm": round(M.nearest(acp), 1)},
+            **({"landmarks": landmarks} if landmarks else {})}
 
 
 def basal_edge(S: "Skull", opening: np.ndarray, start: np.ndarray, acp: np.ndarray, reach: float) -> np.ndarray:
@@ -794,6 +843,70 @@ def basal_edge(S: "Skull", opening: np.ndarray, start: np.ndarray, acp: np.ndarr
         names = np.array(S.znames)[S.zl[j]].astype(str)
         other = ~(np.char.startswith(names, "Sphenoid bone") | np.char.startswith(names, "Temporal bone") | np.char.startswith(names, "Frontal bone"))
         out[tuple(idx[other].T)] = False
+    return out
+
+
+def side_verts(S: "Skull", base: str, side: str) -> np.ndarray:
+    """A bone's vertices on the model's skull (v3: divided into bones by the fitted model) on one side of the midline."""
+    sx = 1 if side == "R" else -1
+    names = [n for n in S.bones if n == base or n == f"{base}.{side.lower()}"]
+    V = np.vstack([np.array(S.bones[n]["verts"], float) for n in names])
+    return V[V[:, 0] * sx > 0]
+
+
+def frontozygomatic_top(S: "Skull", side: str) -> np.ndarray:
+    """The upper end of the frontozygomatic suture on one side (in the model's frame; right_points())."""
+    F, Z = side_verts(S, "Frontal bone", side), side_verts(S, "Zygomatic bone", side)
+    c = F[cKDTree(Z).query(F)[0] <= FZ_CONTACT_MM]
+    m = c[c[:, 2] >= c[:, 2].max() - FZ_TOP_MM].mean(0)
+    return S.surface(m, S.outward(m))
+
+
+def supraorbital_notch(S: "Skull", side: str) -> np.ndarray:
+    """The supraorbital notch on one side, located by rule (in the model's frame; right_points())."""
+    runs = [np.array(r, float)[:, :3] for r in S.ex["lines"][f"Ophthalmic nerve.{side.lower()}"]["runs"]]
+    P = max(runs, key=lambda r: r[:, 1].max())
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    t = np.arange(0, s[-1], 0.25)
+    P = np.c_[[np.interp(t, s, P[:, k]) for k in range(3)]].T
+    turn = P[np.argmax(P[:, 1] - P[:, 2])]
+    F = side_verts(S, "Frontal bone", side)
+    return F[cKDTree(F).query(turn)[1]]
+
+
+def right_points(S: "Skull") -> dict:
+    """The right's own points for the names the fitted model has on the left only (RIGHT_OWN), in the model's frame:
+    {name: {"ras", "how", "reflected" (what Skull.lm gives: the left's point reflected)}}. v3's own right landmarks for
+    RIGHT_FROM_V3; the other two located by rule on this skull, which there (the CT is defaced in front of the orbits) is
+    the fitted model (skullbase_v3_skull.py):
+      the zygomatic process of the frontal bone: the upper end of the frontozygomatic suture, where the frontal bone meets
+        the zygomatic bone as v3's skull is divided into bones (the frontal bone's surface points within FZ_CONTACT_MM of
+        the zygomatic bone's, those within FZ_TOP_MM of the highest, their middle), carried out to the outer surface;
+      the supraorbital notch: the frontal bone's surface point nearest the supraorbital nerve (of the ophthalmic nerve's
+        branches as the fitted model draws them, the one reaching furthest forward) at the nerve's most forward-and-
+        downward point (the largest y - z: a drawing choice). The point found lies on the orbital roof's under-surface
+        near the notch, a few mm behind the margin (as the fitted model's left label does): the cards say "a point near
+        the supraorbital notch".
+    The same rules on the left come 4.7 and 4.3 mm from the fitted model's left points (REPORT, December 2026)."""
+    out = {}
+    v3 = {l["name"]: l for l in json.loads((REPO / "src" / "data" / "generated" / "sbv3-landmarks.json").read_text())
+          if l.get("side") == "R"}
+    for name in RIGHT_FROM_V3:
+        out[name] = {"ras": np.array(v3[name]["ras"], float), "how": "This CT's own right landmark (sbv3-landmarks.json): "
+                     + (v3[name].get("how") or v3[name].get("placed"))}
+    out["Zygomatic process of frontal bone"] = {
+        "ras": frontozygomatic_top(S, "R"),
+        "how": ("Located on this skull by rule: the upper end of the frontozygomatic suture, where the frontal bone meets the "
+                "zygomatic bone as the fitted model divides this skull into bones (the frontal bone's surface points within "
+                f"{FZ_CONTACT_MM:g} mm of the zygomatic bone's, those within {FZ_TOP_MM:g} mm of the highest, their middle), on the "
+                "outer surface.")}
+    out["(Supra-orbital notch)"] = {
+        "ras": supraorbital_notch(S, "R"),
+        "how": ("Located on this skull by rule: the frontal bone's surface point nearest the supraorbital nerve as the fitted "
+                "model draws it (nearest the nerve's most forward-and-downward point). It lies on the orbital roof's "
+                "under-surface near the notch, a few mm behind the margin.")}
+    for name, v in out.items():
+        v["reflected"] = S.lm(name)
     return out
 
 
@@ -1254,10 +1367,11 @@ def orbitozygomatic(S: Skull) -> dict:
     frontozygomatic suture, and the zygomatic arch from in front of its root to the zygomatic bone (its anterior and
     posterior cuts)."""
     pt = pterional(S)
-    notch, fz = S.lm("(Supra-orbital notch)"), S.lm("Zygomatic process of frontal bone")
+    own = PROFILE == "v3" and S.side == "R" and not S.mirror     # (the right's own points: right_points(), as pterional())
+    notch, fz = S.own_lm("(Supra-orbital notch)"), S.own_lm("Zygomatic process of frontal bone")
     x0, x1 = notch[0] + OZ_NOTCH_LATERAL_MM, fz[0] + OZ_PAST_FZ_MM
     rim_y = min(notch[1], fz[1])
-    z_lo, z_hi = fz[2] - OZ_RIM_BELOW_MM, max(notch[2], fz[2]) + OZ_RIM_ABOVE_MM
+    z_lo, z_hi = fz[2] - (OZ_RIM_BELOW_OWN_MM if own else OZ_RIM_BELOW_MM), max(notch[2], fz[2]) + OZ_RIM_ABOVE_MM
 
     def bar(P):     # the rim and the roof behind it: above the orbit, below the anterior fossa's floor level at the rim
         return (P[:, 0] >= x0) & (P[:, 0] <= x1) & (P[:, 1] >= rim_y - OZ_ROOF_MM) & (P[:, 2] >= z_lo) & (P[:, 2] <= z_hi)
@@ -1281,8 +1395,10 @@ def orbitozygomatic(S: Skull) -> dict:
     # (each piece with the faint bone at its surface, so no skin of it is left)
     orbit, zyg = (ndimage.binary_dilation(x, iterations=2) & (S.b > 0.05) for x in (orbit, zyg))
     how = (pt["how"].replace(" behind the zygomatic bone (which stays),", " behind the zygomatic bone,") + " Then the orbitozygomatic piece (the two-piece craniotomy, Yilmaz 2025): the superolateral orbital rim from "
-           f"{OZ_NOTCH_LATERAL_MM:g} mm lateral to the supraorbital notch to {OZ_PAST_FZ_MM:g} mm lateral to the frontozygomatic suture "
-           f"(the model's zygomatic process of the frontal bone), with the orbital roof {OZ_ROOF_MM:g} mm back from the rim (illustrative), "
+           f"{OZ_NOTCH_LATERAL_MM:g} mm lateral to " + ("the point near the supraorbital notch" if own else "the supraorbital notch")
+           + f" to {OZ_PAST_FZ_MM:g} mm lateral to the frontozygomatic suture "
+           + ("(its upper end as located on this skull)" if own else "(the model's zygomatic process of the frontal bone)")
+           + f", with the orbital roof {OZ_ROOF_MM:g} mm back from the rim (illustrative), "
            f"the zygoma's frontal process and its body down to {OZ_ZYGOMA_BELOW_MM:g} mm below the arch's level (Yilmaz 2025: the cut from the "
            "zygomatic body to the inferior orbital fissure about 1 cm below its frontal and temporal processes; its medial part with "
            f"the infraorbital rim, medial of x = {OZ_ZYGOMA_LATERAL_MM:g} mm, kept; illustrative), and the zygomatic arch from "
@@ -1291,7 +1407,7 @@ def orbitozygomatic(S: Skull) -> dict:
     return {"id": "orbitozygomatic", "name": "Orbitozygomatic craniotomy", "cut": pt["cut"] | orbit | zyg, "how": how,
             "softMm": pt["softMm"], "guard": pt["guard"] & ~orbit & ~zyg, "burrHoles": pt["burrHoles"],
             "measured": pt["measured"], "measure": pt["measure"], "clinoid": pt["clinoid"] & ~(orbit | zyg),
-            "ridge": pt["ridge"] & ~(orbit | zyg)}
+            "ridge": pt["ridge"] & ~(orbit | zyg), **({"landmarks": pt["landmarks"]} if "landmarks" in pt else {})}
 
 
 def far_lateral(S: Skull) -> dict:
@@ -1663,7 +1779,9 @@ def remeasure() -> int:
 def main(only: list[str] | None = None) -> int:
     """All the approaches, or (only) those named, the others' entries in approach.json kept as they are."""
     S = Skull()
-    res = json.loads((BUILD / "approach.json").read_text()) if only and (BUILD / "approach.json").exists() else {}
+    # (the others' entries kept as their JSON text, read one at a time: all of them held as lists, with the cuts on top,
+    # ran past the desktop's 6 GB cap)
+    res = approach_entries((BUILD / "approach.json").read_text()) if only and (BUILD / "approach.json").exists() else {}
     makers = MAKERS
     for ap in (makers[k](S) for k in makers if not only or k in only):
         cut, soft, guard = ap["cut"], ap.get("softMm", 0.0), ap.get("guard")
@@ -1710,7 +1828,7 @@ def main(only: list[str] | None = None) -> int:
             ap["how"] = ap["how"].replace("<<ridgeMl>>", f"{Mr.ml:.1f}")
         measured_how(ap, M)
         res[ap["id"]].update({"how": ap["how"], "removedMl": M.ml,
-                              **{k: ap[k] for k in ("bregma", "span", "keypoint", "measured", "corners", "guide", "root") if k in ap}})
+                              **{k: ap[k] for k in ("bregma", "span", "keypoint", "measured", "corners", "guide", "root", "landmarks") if k in ap}})
         print(ap["id"], ": bones", sorted(cutb), "remeshed with them", sorted(touched - cutb), "removed", res[ap["id"]]["removedMl"], "ml")
         # (each approach kept as its JSON text from here: all of them held as lists ran past the desktop's 6 GB cap; the
         # file is written as json.dumps(res) would write it)
@@ -1720,6 +1838,25 @@ def main(only: list[str] | None = None) -> int:
     BUILD.mkdir(parents=True, exist_ok=True)
     (BUILD / "approach.json").write_text(approach_text(res))
     return 0
+
+
+def approach_entries(text: str) -> dict:
+    """approach.json's entries, each as its JSON text exactly as written (approach_text), parsed one at a time to find
+    where it ends."""
+    dec = json.JSONDecoder()
+    out = {}
+    i = text.index("{") + 1
+    while True:
+        while text[i] in " \t\r\n,":
+            i += 1
+        if text[i] == "}":
+            return out
+        key, i = dec.raw_decode(text, i)
+        while text[i] in " \t\r\n:":
+            i += 1
+        start = i
+        _, i = dec.raw_decode(text, i)
+        out[key] = text[start:i]
 
 
 def approach_text(res: dict) -> str:
