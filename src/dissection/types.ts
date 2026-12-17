@@ -85,8 +85,8 @@ export interface Step {
   bone: BoneStage;
   /** how far round its landmarks the camera frames (mm; default 80 before the craniotomy, 45 after) */
   radius?: number;
-  /** ... on a wide, short stage (width at least 1.5 times its height: a tablet held upright at the table): the step's
-   * region rather than the whole head (left out: `radius`) */
+  /** ... on a wide, short stage (width at least 1.5 times its height: a tablet held upright at the table), in the table
+   * display only: the step's region rather than the whole head (left out: `radius`) */
   wideRadius?: number;
   /** the brain's shape at this step (a named morph target of the shipped model, 0..1), right side only (MORPH_SIDE) */
   morphs: Record<string, number>;

@@ -652,13 +652,19 @@ describe('skull base dissection: the review’s fixes (milestone 6, batch 1)', a
     expect(plan('#/atlas?a=retrosigmoid&st=2&h=L').toRemoveReachMm).toBeUndefined();
   });
 
-  it('the Kawase steps frame the middle fossa on a wide, short stage (UI-12)', () => {
+  it('the Kawase steps frame the middle fossa on a wide, short stage at the table (UI-12; the table display only, R1)', () => {
     for (const n of [1, 2, 3, 4]) for (const h of ['R', 'L']) {
-      const p = plan(`#/atlas?a=kawase&st=${n}&h=${h}`);
+      const p = plan(`#/atlas?a=kawase&st=${n}&h=${h}&t=1`);
       expect([p.minRadius, p.wideRadius], `${n}${h}`).toEqual([80, 45]);
+      // (read through, a large desktop window is as wide: framed as before, the verifiers' R1 on batch 1)
+      expect(plan(`#/atlas?a=kawase&st=${n}&h=${h}`).wideRadius, `${n}${h} read through`).toBeUndefined();
     }
-    expect(plan('#/atlas?a=kawase&st=5&h=R').wideRadius).toBeUndefined();
-    expect(plan('#/atlas?a=retrosigmoid&st=1&h=R').wideRadius).toBeUndefined();
+    expect(plan('#/atlas?a=kawase&st=5&h=R&t=1').wideRadius).toBeUndefined();
+    expect(plan('#/atlas?a=retrosigmoid&st=1&h=R&t=1').wideRadius).toBeUndefined();
+    // the plan is drawn anew when the table display turns on or off on those steps only
+    const key = (hash: string) => scene.dissectionScene.planKey(state.decodeDissection(hash));
+    expect(key('#/atlas?a=kawase&st=1&t=1')).not.toBe(key('#/atlas?a=kawase&st=1'));
+    for (const hash of ['#/atlas?a=kawase&st=5', '#/atlas?a=retrosigmoid&st=1', '#/atlas?a=kawase', '#/atlas']) expect(key(`${hash}${hash.includes('?') ? '&' : '?'}t=1`), hash).toBe(key(hash));
   });
 
   it('two structures share a file only as a piece and its "bone removed" twin, which the viewer draws as objects of their own (MOD-1)', () => {
@@ -769,5 +775,22 @@ describe('skull base dissection: the owner’s accepted wording and batch 1’s 
     for (const id of ['dx_kawase_r__rhomboid', 'dx_kawase_r__rhomboid__removed', 'dx_farlateral_l__condyle']) expect(bone.dxKindOf(id), id).toBe('piece');
     // (the skull base module's own structures open its card, not this module's)
     expect(bone.dxKindOf('sb_occipital_bone')).toBeUndefined();
+  });
+
+  it('the craniocervical steps label the artery and C1 at their point nearest the framing centre, on the side shown (V3)', async () => {
+    const ccj = await import('../../src/dissection/ccj');
+    for (const n of [1, 2]) for (const h of ['R', 'L'] as const) {
+      const p = plan(`#/atlas?a=farlateral&st=${n}&h=${h}`);
+      const id = `${n}${h}`;
+      expect(p.group, id).toBe('ccj');
+      // (the centre the viewer frames: the mean of the step's landmarks' centroids on the side shown)
+      const cs = p.focusIds.map((x) => ccj.CCJ.get(x)!.centroid![h]);
+      const mean = [0, 1, 2].map((i) => cs.reduce((t, c) => t + c[i], 0) / cs.length);
+      expect(p.labelNear!.at.map((v) => +v.toFixed(6)), id).toEqual(mean.map((v) => +v.toFixed(6)));
+      expect(Math.sign(p.labelNear!.at[0]), id).toBe(h === 'R' ? 1 : -1);
+      expect([...p.labelNear!.ids].sort(), id).toEqual(['sp_ccj_c1', 'sp_ccj_vertebral_artery']);
+    }
+    // (the skull base model's plans label at the aim's target: no labelNear there)
+    expect(plan('#/atlas?a=farlateral&st=3&h=R').labelNear).toBeUndefined();
   });
 });

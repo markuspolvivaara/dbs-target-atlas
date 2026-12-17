@@ -596,21 +596,26 @@ body[data-dxtable] .dissection .dx-tbl-bar {
   .atlas.dissection .stage, .atlas.dissection .panel, .atlas.dissection .dx-tbl-text, .atlas.dissection .dx-tbl-bar { display: none !important; }
   .atlas.dissection:not([hidden]) { display: block !important; height: auto !important; padding: 0 !important; }
   /* (8.5 pt and 10 mm margins: the longest approach, the Kawase one, fits one US Letter page with its sources, the
-     review's UI-7; at 9 pt and 12 mm its sources went to a second page) */
-  .atlas.dissection .dx-print { display: block; color: #000; background: #fff; font-size: 8.5pt; line-height: 1.27; }
+     review's UI-7; at 9 pt and 12 mm its sources went to a second page. The 10 mm are the page's own, `@page dx`
+     below: every other section keeps its 12 mm, the verifiers' R2 on batch 1) */
+  .atlas.dissection .dx-print { display: block; page: dx; color: #000; background: #fff; font-size: 8.5pt; line-height: 1.27; }
   .dx-print h1 { font-size: 14pt; margin: 0 0 2pt; }
   .dx-print h2 { font-size: 10.5pt; margin: 0 0 1pt; }
   .dx-print h3 { font-size: 10pt; margin: 0 0 1pt; }
   .dx-print .dx-pr-station { font-size: 12pt; margin: 8pt 0 3pt; }
-  /* a white sheet, also where the browser prints backgrounds (the screen's grey showed below the summary: UI-6) */
-  html:has(.atlas.dissection), body:has(.atlas.dissection) { background: #fff !important; }
+  /* a white sheet, also where the browser prints backgrounds (the screen's grey showed below the summary: UI-6), with
+     the page's margins too: in the dark theme they printed near-black (the verifiers' V1 on batch 1). The steps' page
+     only (the module's Sources and Credits pages print as every other section's) */
+  html:has(.atlas.dissection:not([hidden])), body:has(.atlas.dissection:not([hidden])) { background: #fff !important; }
+  html:has(.atlas.dissection:not([hidden])) { color-scheme: light !important; }
   .dx-pr-note { margin: 0 0 6pt; font-style: italic; }
   .dx-pr-steps { list-style: none; margin: 0; padding: 0; }
   .dx-pr-steps > li { break-inside: avoid; page-break-inside: avoid; margin: 0 0 5pt; padding-top: 3pt; border-top: 0.5pt solid #999; }
   .dx-pr-line { margin: 0 0 1pt; }
   .dx-pr-src { color: #444; font-size: 8pt; }
   .dx-pr-refs { margin: 6pt 0 0; font-size: 7.5pt; color: #333; break-inside: avoid; }
-  @page { margin: 10mm; }
+  @page { margin: 12mm; }
+  @page dx { margin: 10mm; }
 }
 @media print and (orientation: landscape) { .dx-pr-steps { columns: 2; column-gap: 8mm; } }
 .textview-note { color: var(--muted); font-size: 14px; }

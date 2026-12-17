@@ -248,8 +248,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   private removeMasked: { all: THREE.MeshBasicMaterial; halo: THREE.MeshBasicMaterial }[] = [];
   /** a label's anchor on a structure nearest a place (anchorFor's `near`), by structure, side and place */
   private nearCache = new Map<string, THREE.Vector3>();
-  /** the preset framed last, where the plan frames a wide stage otherwise: whether it was framed wide, and the camera's
-   * place and target it gave (world); see reframeOnResize */
+  /** the preset framed last: whether it was framed wide (ScenePlan.wideRadius), and the camera's place and target it
+   * gave (world); see reframeOnResize */
   private framed: { preset: CameraPreset; wide: boolean; pos: THREE.Vector3; tgt: THREE.Vector3 } | null = null;
   private unsubPrefs: () => void;
   private endo: Endoscope | null = null;
@@ -771,7 +771,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
       this.setCamera(new THREE.Vector3(...s.cam.pos), new THREE.Vector3(...s.cam.tgt), !initial);
     } else if (opts.animateCamera || (planChanged && !s.cam.pos) || (prev && prev.hemi !== s.hemi && !s.cam.pos)) {
       this.goPreset(s.cam.preset ?? p.camera, !initial && opts.animateCamera);
-    }
+    } else if (planChanged) this.reframeOnResize();
     this.renderer.domElement.setAttribute('aria-label', this.describe());
     this.invalidate();
     await loads;
@@ -1248,7 +1248,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     const centre = pts.reduce((a, b) => a.add(b), new THREE.Vector3()).divideScalar(pts.length);
     // (a wide, short stage frames the plan's region, where it gives one: a whole head fitted to its height leaves the
     // region small and the sides of the stage empty, the review's UI-12)
-    const wide = p.wideRadius !== undefined && this.camera.aspect >= 1.5;
+    const wide = this.framesWide();
     let radius = (wide ? p.wideRadius : p.minRadius) ?? 14;
     for (const q of pts) radius = Math.max(radius, q.distanceTo(centre) + 10);
     // cortical areas in view need a wider frame
@@ -1342,16 +1342,23 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     dir.normalize();
     const pos = centre.clone().addScaledVector(dir, this.distFor(radius));
     this.setCamera(pos, centre, animate);
-    // (where the plan frames a wide stage otherwise, what was framed: see resize)
-    if (this.plan.wideRadius !== undefined) this.framed = { preset, wide, pos: this.toWorld(pos), tgt: this.toWorld(centre) };
+    // (what was framed, and whether wide: see reframeOnResize)
+    this.framed = { preset, wide, pos: this.toWorld(pos), tgt: this.toWorld(centre) };
   }
 
-  /** A plan that frames a wide stage otherwise (ScenePlan.wideRadius): when the stage turns wide or back (the
-   * dissection's table display, which lays the page out anew after the step's view was framed), the view is framed
-   * again, if the camera is still where the preset put it. */
+  /** Whether the view is framed on the plan's wide-stage radius: the plan gives one (ScenePlan.wideRadius) and the stage
+   * is at least 1.5 times as wide as high. */
+  private framesWide(): boolean {
+    return this.plan?.wideRadius !== undefined && this.camera.aspect >= 1.5;
+  }
+
+  /** When the wide framing comes or goes (the stage turns wide or back: the dissection's table display, which lays the
+   * page out anew after the step's view was framed; or a new plan gives a wide-stage radius or drops it: the table
+   * display turned on or off), the view is framed again, if the camera is still where the preset put it. Where no plan
+   * gives one (every other section), nothing is framed again. */
   private reframeOnResize(): void {
     const f = this.framed;
-    if (!f || this.plan?.wideRadius === undefined || (this.camera.aspect >= 1.5) === f.wide) return;
+    if (!f || this.framesWide() === f.wide) return;
     const pos = this.anim ? this.anim.p1 : this.camera.position, tgt = this.anim ? this.anim.t1v : this.controls.target;
     if (pos.distanceTo(f.pos) < 0.5 && tgt.distanceTo(f.tgt) < 0.5) this.goPreset(f.preset, false);
   }

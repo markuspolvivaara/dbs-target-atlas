@@ -5,7 +5,7 @@ import { geomOf, kindOf, LM, SB, SB_MANIFEST } from '../skullbase';
 import { FLOOR_CUT_MM, SB_GROUP } from '../skullbase/groups';
 import { skullPlan, skullScene, type SkullPlan } from '../skullbase/scene';
 import { boneOf, DX_LANDMARKS, DX_STRUCTURES, dxSideOf, PIECE_OF, registerDissectionData, stageIds, type DxSide } from './bone';
-import { CCJ, CCJ_STRUCTURES } from './ccj';
+import { CCJ, CCJ_LABEL_NEAR, CCJ_STRUCTURES } from './ccj';
 import { DEFAULT_APPROACH, DISSECTION_APPROACH, stepOf } from './index';
 import type { DissectionState } from './state';
 import type { Approach, BoneStage, Step } from './types';
@@ -36,6 +36,10 @@ export interface DissectionPlan extends SkullPlan {
   step: number;
   /** the next stage of bone, for the legend's row, also while its outline is turned off (toRemove is then left out) */
   toRemoveRow?: string[];
+  /** on a plan with no camera aim of its own (the craniocervical steps): the place its structures in `ids` are labelled
+   * at their point nearest (the framing centre), the others at their centroid (the page's labels; on the skull base
+   * model the aim's target, for the nerves and vessels) */
+  labelNear?: { at: V3; ids: string[] };
 }
 
 /** What the legend's "To be removed" row hides when its eye is closed: the outline only, never the piece of bone it
@@ -173,6 +177,11 @@ function ccjPlan(a: Approach, step: Step, sd: 'L' | 'R'): DissectionPlan {
   const looks = new Map<string, Look>();
   for (const st of CCJ_STRUCTURES) looks.set(st.id, st.type === 'bone' || find.has(st.id) ? 'primary' : 'context');
   const soft = [...find].filter((id) => CCJ.get(id)?.type !== 'bone');
+  // (the centre the viewer frames, the mean of the landmarks' centroids on the side shown: the artery and C1 are
+  // labelled at their point nearest it, not at a centroid off the structure, the verifiers' V3 on batch 1)
+  const cs = [...find].flatMap((id) => { const c = CCJ.get(id)?.centroid?.[sd]; return c ? [c] : []; });
+  const near = cs.length ? [0, 1, 2].map((i) => cs.reduce((t, c) => t + c[i], 0) / cs.length) as V3 : undefined;
+  const nearIds = [...find].filter((id) => CCJ_LABEL_NEAR.has(id));
   return {
     title: `${a.name}, step ${step.n}: ${step.title}`,
     accent: 'ctx',
@@ -184,6 +193,7 @@ function ccjPlan(a: Approach, step: Step, sd: 'L' | 'R'): DissectionPlan {
     warn: step.atRisk.filter((id) => looks.has(id)),
     group: 'ccj',
     step: step.n,
+    ...(near ? { labelNear: { at: near, ids: nearIds } } : {}),
   };
 }
 
@@ -264,7 +274,9 @@ export function dissectionPlan(s: DissectionState): DissectionPlan {
     ...(toRemove.length && !s.hidden.includes(TO_REMOVE_OUTLINE) ? { toRemove } : {}),
     ...(toRemove.length ? { toRemoveRow: toRemove } : {}),
     ...(toRemove.length && B ? reachOf(a, sd) : {}),
-    ...(step?.wideRadius !== undefined ? { wideRadius: step.wideRadius } : {}),
+    // (the table display only: a large desktop window is as wide, and its read-through frames as before, the verifiers'
+    // R1 on batch 1)
+    ...(step?.wideRadius !== undefined && s.table ? { wideRadius: step.wideRadius } : {}),
     // ("from inside" for the prone approaches, "from above" for the supine ones: the vault is open)
     ...(centre ? { aim: a.station === 'prone' ? insideAim(centre, sd) : aboveAim(centre, sd) } : {}),
     group: SB_GROUP.has(a.view) ? a.view : base.group,
@@ -289,5 +301,6 @@ const catalog = (() => {
 export const dissectionScene: SceneSource<DissectionState, DissectionPlan> = {
   catalog,
   plan: dissectionPlan,
-  planKey: (s) => `${s.entry ? 'entry' : s.approach}|${s.step}|${side(s)}|${s.calvarium ? 'calvarium' : s.specimen ? 'specimen' : 'brain'}|${s.sel}|${s.hidden.includes(TO_REMOVE_OUTLINE) ? 'no-outline' : ''}`,
+  // (the table display changes the plan only on a step framed otherwise on a wide stage there: Step.wideRadius)
+  planKey: (s) => `${s.entry ? 'entry' : s.approach}|${s.step}|${side(s)}|${s.calvarium ? 'calvarium' : s.specimen ? 'specimen' : 'brain'}|${s.sel}|${s.hidden.includes(TO_REMOVE_OUTLINE) ? 'no-outline' : ''}|${s.table && !s.entry && stepOf(s.approach, s.step)?.wideRadius !== undefined ? 'table' : ''}`,
 };

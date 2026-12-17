@@ -1,3 +1,4 @@
+import { inflateSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -669,8 +670,15 @@ test('dissection: the "to be removed" outline shows in the step’s own view whe
   await page.goto('./dissection/#/atlas?a=kawase&st=2&h=L');
   await page.reload();
   await settle(page);
-  await expect(page.locator('.panel .dx-remove')).toContainText('it shows with Calvarium removed');
+  await expect(page.locator('.panel .dx-remove')).toContainText('it shows whole with Calvarium removed');
   await expect(page.locator('.legend3d li', { hasText: 'To be removed' })).toContainText('with Calvarium removed');
+  // (with the calvarium removed already, neither says so: the verifiers' R3 on batch 1)
+  await page.goto('./dissection/#/atlas?a=kawase&st=2&h=L&cv=1');
+  await page.reload();
+  await settle(page);
+  await expect(page.locator('.panel .dx-remove')).toContainText('outlined in this colour');
+  await expect(page.locator('.panel .dx-remove')).not.toContainText('Calvarium removed');
+  await expect(page.locator('.legend3d li', { hasText: 'To be removed' })).not.toContainText('Calvarium removed');
   await page.goto('./dissection/#/atlas?a=kawase&st=2&h=R');
   await page.reload();
   await settle(page);
@@ -825,6 +833,22 @@ test('dissection: on a phone the header’s tabs have room and the panel links S
   expect(g.errors).toEqual([]);
 });
 
+/** The PDF's page-wide rectangles filled darker than mid-grey: the sheet and its margins as printed with backgrounds
+ * (Chromium paints the page margins of a dark page near-black, 0.0706 0.0706 0.0706 rg over the whole page). */
+function darkSheets(buf: Buffer): string[] {
+  const s = buf.toString('latin1');
+  const out: string[] = [];
+  for (const m of s.matchAll(/stream\r?\n/g)) {
+    const st = m.index + m[0].length;
+    let d = '';
+    try { d = inflateSync(buf.subarray(st, s.indexOf('endstream', st))).toString('latin1'); } catch { continue; }
+    for (const f of d.matchAll(/([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+rg\s+(?:\/\w+\s+gs\s+)?[-\d.]+\s+[-\d.]+\s+([\d.]+)\s+([\d.]+)\s+re\s+f/g)) {
+      if (Number(f[4]) > 600 && Math.max(Number(f[1]), Number(f[2]), Number(f[3])) < 0.5) out.push(f[0].replace(/\s+/g, ' '));
+    }
+  }
+  return out;
+}
+
 test('dissection: printed, a white sheet; the entry page prints its list; the Kawase approach fits one US Letter page with its sources (UI-6, UI-7, UI-13)', async ({ page }) => {
   const g = guard(page);
   const pages = (buf: Buffer) => (buf.toString('latin1').match(/\/Type\s*\/Page(?![s\w])/g) ?? []).length;
@@ -845,9 +869,102 @@ test('dissection: printed, a white sheet; the entry page prints its list; the Ka
     await settle(page);
     await page.emulateMedia({ media: 'print' });
     await expect(pr.locator('.dx-pr-refs')).toContainText('Sources:');
+    // (on a page of its own, with its 10 mm margins: the other sections keep theirs, the verifiers' R2 on batch 1)
+    expect(await pr.evaluate((e) => getComputedStyle(e).page)).toBe('dx');
     for (const format of ['Letter', 'A4'] as const) expect(pages(await page.pdf({ format, printBackground: true, preferCSSPageSize: true })), `${h} ${format}`).toBe(1);
   }
-  await page.emulateMedia({ media: 'screen' });
+  // the dark theme, with backgrounds: a white sheet to its edges (the page margins printed near-black: the verifiers'
+  // V1 on batch 1)
+  await page.emulateMedia({ media: 'screen', colorScheme: 'dark' });
+  for (const hash of ['a=kawase&h=R', 'h=L']) {
+    await page.goto(`./dissection/#/atlas?${hash}`);
+    await page.reload();
+    await settle(page);
+    await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+    expect(await page.evaluate(() => [getComputedStyle(document.documentElement).colorScheme, getComputedStyle(document.body).backgroundColor]), hash).toEqual(['light', 'rgb(255, 255, 255)']);
+    for (const format of ['Letter', 'A4'] as const) {
+      const buf = await page.pdf({ format, printBackground: true, preferCSSPageSize: true });
+      expect(pages(buf), `${hash} ${format}`).toBe(1);
+      expect(darkSheets(buf), `${hash} ${format}`).toEqual([]);
+    }
+    await page.emulateMedia({ media: 'screen', colorScheme: 'dark' });
+  }
+  // (the check itself sees a dark page: the module's Sources page prints in the site's dark theme, as every section's)
+  await page.goto('./dissection/#/sources');
+  await page.reload();
+  await page.waitForSelector('body[data-ready="1"]');
+  expect(darkSheets(await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true })).length).toBeGreaterThan(0);
+  await page.emulateMedia({ media: 'screen', colorScheme: 'light' });
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+test('dissection: the Kawase steps frame the middle fossa on a wide stage at the table only, not on a wide desktop window read through (UI-12, R1)', async ({ page }) => {
+  const g = guard(page);
+  const dist = () => page.evaluate(() => {
+    const v = (window as unknown as { __atlas: { viewer: { camera: { position: { distanceTo(t: unknown): number } }; controls: { target: unknown } } } }).__atlas.viewer;
+    return v.camera.position.distanceTo(v.controls.target);
+  });
+  await page.goto('about:blank');
+  await page.goto('./dissection/#/atlas?a=kawase&st=1&h=R');
+  await settle(page);
+  const narrow = await dist();
+  // a wide, short window: its stage is wider than 1.5 times its height, read through
+  await page.setViewportSize({ width: 1600, height: 700 });
+  await page.goto('./dissection/#/atlas?a=kawase&st=3&h=L');
+  await page.reload();
+  await settle(page);
+  const box = (await page.locator('.stage').boundingBox())!;
+  expect(box.width / box.height).toBeGreaterThan(1.5);
+  expect(Math.abs((await dist()) - narrow)).toBeLessThan(1);
+  // at the table: the step's region, nearer; and back when the table display is turned off
+  await page.locator('[data-table]').click();
+  await expect(page.locator('body')).toHaveAttribute('data-dxtable', '1');
+  await expect.poll(dist).toBeLessThan(narrow * 0.75);
+  await page.locator('[data-table]').click();
+  await expect(page.locator('body')).not.toHaveAttribute('data-dxtable', '1');
+  await expect.poll(async () => Math.abs((await dist()) - narrow)).toBeLessThan(1);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+test('dissection: on the craniocervical steps every label points at its own structure (the artery and C1 at their point nearest the step’s region: V3)', async ({ page }) => {
+  const g = guard(page);
+  await page.goto('about:blank');
+  for (const hash of ['a=farlateral&st=1&h=R', 'a=farlateral&st=1&h=L', 'a=farlateral&st=2&h=R', 'a=farlateral&st=2&h=L']) {
+    await page.goto(`./dissection/#/atlas?${hash}`);
+    await page.reload();
+    await settle(page);
+    // each label's leader starts on its structure as drawn: the nearest of its vertices on screen within a few pixels
+    const off = await page.evaluate(() => {
+      type N = { visible: boolean; geometry: { getAttribute(n: string): { count: number; getX(i: number): number; getY(i: number): number; getZ(i: number): number } }; position: { clone(): { set(x: number, y: number, z: number): unknown } }; updateMatrixWorld(): void; localToWorld(v: unknown): unknown };
+      const v = (window as unknown as { __atlas: { viewer: { host: HTMLElement; camera: unknown; items: Map<string, { kind: string; nodes: Record<string, N | undefined> }> } } }).__atlas.viewer;
+      const ID: Record<string, string> = { 'V3 segment': 'sp_ccj_vertebral_artery', 'C1 posterior arch': 'sp_ccj_c1', 'C1: posterior arch': 'sp_ccj_c1', 'C1 root': 'sp_ccj_root_c1', 'C2 root': 'sp_ccj_root_c2', 'Occipital bone': 'sp_ccj_occiput' };
+      const W = v.host.clientWidth, H = v.host.clientHeight;
+      const labels = [...document.querySelectorAll<HTMLElement>('.labels > *')].filter((l) => !l.hidden);
+      const lines = [...document.querySelectorAll('.leaders line')];
+      return labels.map((l, i) => {
+        const text = l.textContent.replace(/\n/g, ' ');
+        const id = Object.entries(ID).find(([k]) => text.startsWith(k))?.[1];
+        const ax = Number(lines[i].getAttribute('x1')), ay = Number(lines[i].getAttribute('y1'));
+        let d = Infinity;
+        for (const n of Object.values(v.items.get(id ?? '')?.nodes ?? {})) {
+          if (!n?.visible) continue;
+          const pos = n.geometry.getAttribute('position');
+          n.updateMatrixWorld();
+          for (let k = 0; k < pos.count; k++) {
+            const q = n.position.clone() as { set(x: number, y: number, z: number): unknown; project(c: unknown): { x: number; y: number } };
+            q.set(pos.getX(k), pos.getY(k), pos.getZ(k));
+            n.localToWorld(q);
+            const p = q.project(v.camera);
+            d = Math.min(d, Math.hypot((p.x + 1) / 2 * W - ax, (1 - p.y) / 2 * H - ay));
+          }
+        }
+        return { text, id: id ?? null, d: Math.round(d) };
+      }).filter((x) => !x.id || x.d > 4);
+    });
+    expect(off, hash).toEqual([]);
+  }
   expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
 });
