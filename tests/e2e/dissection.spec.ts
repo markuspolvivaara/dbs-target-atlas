@@ -928,22 +928,28 @@ test('dissection: the Kawase steps frame the middle fossa on a wide stage at the
   expect(g.errors).toEqual([]);
 });
 
-test('dissection: on the craniocervical steps every label points at its own structure (the artery and C1 at their point nearest the step’s region: V3)', async ({ page }) => {
+test('dissection: on the craniocervical steps every label points at its own structure, seen under its dot (the artery and C1 at their point nearest the step’s region that the view shows: V3 and its follow-up)', async ({ page }) => {
   const g = guard(page);
   await page.goto('about:blank');
+  let all = 0;
   for (const hash of ['a=farlateral&st=1&h=R', 'a=farlateral&st=1&h=L', 'a=farlateral&st=2&h=R', 'a=farlateral&st=2&h=L']) {
     await page.goto(`./dissection/#/atlas?${hash}`);
     await page.reload();
     await settle(page);
-    // each label's leader starts on its structure as drawn: the nearest of its vertices on screen within a few pixels
-    const off = await page.evaluate(() => {
+    // each label's leader starts on its structure as drawn: the nearest of its vertices on screen within a few pixels;
+    // and the structure is what is seen there: the viewer's pick (a click or hover) at the dot's centre and round its rim
+    // gives it, not a structure in front of it (step 1 left: the artery's end lay behind the dural sac)
+    const { n, off } = await page.evaluate(() => {
       type N = { visible: boolean; geometry: { getAttribute(n: string): { count: number; getX(i: number): number; getY(i: number): number; getZ(i: number): number } }; position: { clone(): { set(x: number, y: number, z: number): unknown } }; updateMatrixWorld(): void; localToWorld(v: unknown): unknown };
-      const v = (window as unknown as { __atlas: { viewer: { host: HTMLElement; camera: unknown; items: Map<string, { kind: string; nodes: Record<string, N | undefined> }> } } }).__atlas.viewer;
+      const v = (window as unknown as { __atlas: { viewer: { host: HTMLElement; camera: unknown; renderer: { domElement: HTMLElement }; items: Map<string, { kind: string; nodes: Record<string, N | undefined> }> } } }).__atlas.viewer;
+      const r0 = v.renderer.domElement.getBoundingClientRect();
+      // (what the viewer's pick gives at a place on the stage: the structure a click or hover there selects)
+      const pick = (x: number, y: number) => ((v as any).pick(r0.left + x, r0.top + y, false) as { id: string | null } | null)?.id ?? null;
       const ID: Record<string, string> = { 'V3 segment': 'sp_ccj_vertebral_artery', 'C1 posterior arch': 'sp_ccj_c1', 'C1: posterior arch': 'sp_ccj_c1', 'C1 root': 'sp_ccj_root_c1', 'C2 root': 'sp_ccj_root_c2', 'Occipital bone': 'sp_ccj_occiput' };
       const W = v.host.clientWidth, H = v.host.clientHeight;
       const labels = [...document.querySelectorAll<HTMLElement>('.labels > *')].filter((l) => !l.hidden);
       const lines = [...document.querySelectorAll('.leaders line')];
-      return labels.map((l, i) => {
+      return { n: labels.length, off: labels.map((l, i) => {
         const text = l.textContent.replace(/\n/g, ' ');
         const id = Object.entries(ID).find(([k]) => text.startsWith(k))?.[1];
         const ax = Number(lines[i].getAttribute('x1')), ay = Number(lines[i].getAttribute('y1'));
@@ -960,11 +966,16 @@ test('dissection: on the craniocervical steps every label points at its own stru
             d = Math.min(d, Math.hypot((p.x + 1) / 2 * W - ax, (1 - p.y) / 2 * H - ay));
           }
         }
-        return { text, id: id ?? null, d: Math.round(d) };
-      }).filter((x) => !x.id || x.d > 4);
+        // (the dot: radius 2 px, ui/stage.ts)
+        const seen = [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].map(([dx, dy]) => pick(ax + dx, ay + dy));
+        return { text, id: id ?? null, d: Math.round(d), seen: seen.filter((x) => x !== id) };
+      }).filter((x) => !x.id || x.d > 4 || x.seen.length) };
     });
     expect(off, hash).toEqual([]);
+    all += n;
   }
+  // (the step's four labels on each side: 16)
+  expect(all).toBe(16);
   expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
 });

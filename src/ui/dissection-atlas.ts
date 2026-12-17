@@ -32,7 +32,7 @@ const tokenOf = (id: string) => SB.get(id)?.colour.token ?? CCJ.get(id)?.colour.
 export const AWAKE_NOTE = 'This browser will not keep the screen on: set the screen to stay on yourself.';
 
 /** What the "to be removed" note adds on a side whose steps' own view hides the outline under the bone round the
- * opening (Approach.toRemoveFromAbove). (The verifiers' V2 wording on batch 1, awaiting the owner.) */
+ * opening (Approach.toRemoveFromAbove). (The verifiers' V2 wording on batch 1, approved by the owner on 17 Dec 2026.) */
 export const FROM_ABOVE_NOTE = 'On this side most of it lies under the bone below the opening in the step’s own view: it shows whole with Calvarium removed.';
 
 /** The mark on a point this module locates on the CT itself (its card says how). */
@@ -582,10 +582,11 @@ export class DissectionAtlasPage {
       // (a nerve or vessel is labelled at its point nearest the region the step frames, not at its centroid: the facial
       // nerve's lies in the petrous bone, off its course in the cerebellopontine angle, the review's UI-10. On the
       // craniocervical steps the plan says which: the artery's centroid lies off the artery, C1's in its ring, the
-      // verifiers' V3 on batch 1)
+      // verifiers' V3 on batch 1; and there at its nearest point the step's own view shows, not one hidden behind
+      // another structure: the left artery's end in the dural sac, V3's follow-up)
       const ln = p.labelNear, aim = p.aim?.target;
       const near = (id: string) => (ln ? (ln.ids.includes(id) ? ln.at : undefined) : aim && LONG.has(SB.get(id)?.category ?? '') ? aim : undefined);
-      const anchor = (id: string) => this.viewer.anchorFor(id, near(id));
+      const anchor = (id: string) => this.viewer.anchorFor(id, near(id), !!ln?.ids.includes(id));
       for (const f of step && !this.s.entry ? step.find : []) {
         const ids = idsOnSide(f.ids, sd, a, step).filter((id) => !hidden.has(id) && (LM.has(id) || (p.looks.get(id) ?? 'hidden') !== 'hidden'));
         const id = ids.find((x) => x === this.s.sel) ?? ids[0];

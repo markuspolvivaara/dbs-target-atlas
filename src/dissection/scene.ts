@@ -37,8 +37,9 @@ export interface DissectionPlan extends SkullPlan {
   /** the next stage of bone, for the legend's row, also while its outline is turned off (toRemove is then left out) */
   toRemoveRow?: string[];
   /** on a plan with no camera aim of its own (the craniocervical steps): the place its structures in `ids` are labelled
-   * at their point nearest (the framing centre), the others at their centroid (the page's labels; on the skull base
-   * model the aim's target, for the nerves and vessels) */
+   * at their point nearest (the framing centre) among the points the step's own view shows them at (Viewer.anchorFor's
+   * `seen`), the others at their centroid (the page's labels; on the skull base model the aim's target, for the nerves
+   * and vessels) */
   labelNear?: { at: V3; ids: string[] };
 }
 

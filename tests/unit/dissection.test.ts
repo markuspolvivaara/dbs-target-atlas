@@ -719,16 +719,16 @@ describe('skull base dissection: the review’s fixes (milestone 6, batch 1)', a
 
   // TODO(A8, KAW-6): un-skip when batch 2 has rebuilt the dissection manifest with "the mandibular nerve" in place of
   // "V3" (pipeline/skullbase_v3_dissection.py:683-685: the Kawase rhomboid's and the left guide's derivations, shown on
-  // step 5's "how drawn" fold and the pieces' cards). Run now, it also finds the skull base module's name for the nerve,
-  // "Mandibular nerve (V3)" (sbv3-manifest.json), which the dissection page shows as a selected structure's card title and
-  // tooltip: a wording question for the owner (M6-FIX1-REPORT.txt). The generated JSON is not edited by hand.
+  // step 5's "how drawn" fold and the pieces' cards). The skull base module's name for the nerve, "Mandibular nerve (V3)"
+  // (sbv3-manifest.json, a selected structure's card title and tooltip on this page), the owner kept on 17 Dec 2026 (the
+  // full name first, then the abbreviation): the pattern allows it. The generated JSON is not edited by hand.
   it.skip('the abbreviations the owner spells out, in every generated text the page can show (cards, derivations, names)', () => {
     const texts = [...DX_FILE.structures.flatMap((x) => [x.derivation]), ...DX_FILE.landmarks.map((l) => l.how ?? ''),
       ...(CCJ_FILE.structures as { derivation?: string; name?: string }[]).flatMap((x) => [x.derivation ?? '', x.name ?? '']),
       ...index.SB_MANIFEST.structures.map((x) => x.name), ...DX_FILE.structures.map((x) => (x as { name?: string }).name ?? '')];
     for (const t of texts) {
       expect(t).not.toMatch(/\b(OS|OC|IAM|IAC)\b/);
-      expect(t).not.toMatch(/\bV3\b(?! segment of the vertebral artery)/);
+      expect(t).not.toMatch(/(?<!Mandibular nerve \()\bV3\b(?! segment of the vertebral artery)/);
       expect(t).not.toMatch(/internal auditory|acoustic canal/i);
     }
   });

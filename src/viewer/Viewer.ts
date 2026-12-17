@@ -96,6 +96,11 @@ const RAS_TO_WORLD = new THREE.Matrix4().makeRotationX(-Math.PI / 2); // (x, y, 
 /** in the endoscope's view, what lies this close behind a wall is what the pointer is on (it shows through) */
 /** a tap this near a marker's centre selects the marker (CSS pixels; half a 44 px finger target) */
 const TAP_MARKER_PX = 22;
+/** a label anchored where its structure is seen (anchorFor's `seen`) has its structure under the whole dot and round
+ * it: this far from the anchor every way (px; twice the dot's radius, ui/stage.ts layoutLabels), not on its edge */
+const LABEL_SEEN_PX = 4;
+/** the most points of a structure tried, nearest first, for one seen there (anchorFor's `seen`) */
+const SEEN_TRIES = 4000;
 /** a mesh drawn at or under this opacity is looked through when picking (the context and shell looks, a layer turned down) */
 const SEE_THROUGH_OPACITY = 0.5;
 /** the keyboard in the 3D view: a turn per key press, a move as a share of the camera's distance, a zoom step */
@@ -248,6 +253,9 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   private removeMasked: { all: THREE.MeshBasicMaterial; halo: THREE.MeshBasicMaterial }[] = [];
   /** a label's anchor on a structure nearest a place (anchorFor's `near`), by structure, side and place */
   private nearCache = new Map<string, THREE.Vector3>();
+  /** a label's anchor on a structure nearest a place among the points the view framed last shows it at (anchorFor's
+   * `seen`), by structure, side, place, view and stage size (null: none seen); emptied when what is drawn changes */
+  private seenCache = new Map<string, THREE.Vector3 | null>();
   /** the preset framed last: whether it was framed wide (ScenePlan.wideRadius), and the camera's place and target it
    * gave (world); see reframeOnResize */
   private framed: { preset: CameraPreset; wide: boolean; pos: THREE.Vector3; tgt: THREE.Vector3 } | null = null;
@@ -881,6 +889,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   }
 
   private restyle(): void {
+    // (what is drawn, and so what a label's anchor is seen at, may change here: anchorFor's `seen`)
+    this.seenCache.clear();
     if (!this.state || !this.plan) return;
     const s = this.state, p = this.plan;
     const hidden = new Set(s.hidden);
@@ -1108,10 +1118,64 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     return best;
   }
 
+  /** The point of a mesh structure, on one side, nearest a place (RAS mm) among the points where the view framed last
+   * (goPreset: a step's own view, whatever the camera does since) shows that structure: where the viewer's pick, a click
+   * or hover there, gives it, under the whole of a label's dot and round it (LABEL_SEEN_PX). So a label is not put on a
+   * part of it hidden behind another structure (the dissection's craniocervical steps: the drawn artery's end inside the
+   * dural sac, the verifiers' V3 follow-up). Null while anything is loading, without a framed view, or when no point is
+   * seen there (the caller then takes the nearest point); kept until what is drawn, the view framed or the stage's size
+   * changes. */
+  private nearestSeen(id: string, side: Side, near: readonly number[]): THREE.Vector3 | null {
+    const f = this.framed;
+    if (!f || this.loadingCount) return null;
+    const w = this.host.clientWidth, h = this.host.clientHeight;
+    const r1 = (v: THREE.Vector3) => v.toArray().map((x) => x.toFixed(1)).join(',');
+    const key = `${id}|${side}|${near.join(',')}|${r1(f.pos)}|${r1(f.tgt)}|${w}x${h}`;
+    const have = this.seenCache.get(key);
+    if (have !== undefined) return have;
+    const it = this.items.get(id);
+    const node = it?.kind === 'mesh' ? it.nodes[side] : undefined;
+    const pos = node?.geometry.getAttribute('position');
+    if (!node || !pos || !node.visible || !w || !h) return null;
+    node.updateMatrix();
+    // the structure's points nearest the place first
+    const q = new THREE.Vector3(...near), v = new THREE.Vector3();
+    const d2 = new Float64Array(pos.count);
+    for (let i = 0; i < pos.count; i++) d2[i] = v.fromBufferAttribute(pos, i).applyMatrix4(node.matrix).distanceToSquared(q);
+    const order = Array.from({ length: pos.count }, (_, i) => i).sort((a, b) => d2[a] - d2[b]);
+    // the view framed last, as its camera saw it (the camera alone, not its head light)
+    const cam = this.camera.clone(false);
+    cam.position.copy(f.pos);
+    cam.up.copy(this.camera.up);
+    cam.lookAt(f.tgt);
+    cam.updateMatrixWorld();
+    const ndc = new THREE.Vector2();
+    const shows = (x: number, y: number) => {
+      this.raycaster.setFromCamera(ndc.set(x, y), cam);
+      const hit = this.pickWith(false);
+      return hit?.kind === 'structure' && hit.id === id && hit.side === side;
+    };
+    const ox = 2 * LABEL_SEEN_PX / w, oy = 2 * LABEL_SEEN_PX / h;
+    let found: THREE.Vector3 | null = null;
+    let last = -1;
+    for (const i of order.slice(0, SEEN_TRIES)) {
+      // (a point shared by several vertices, the same distance, is tried once)
+      if (d2[i] === last) continue;
+      last = d2[i];
+      const ras = v.fromBufferAttribute(pos, i).applyMatrix4(node.matrix).clone();
+      const p = this.toWorld(ras).project(cam);
+      if (p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) continue;
+      if (shows(p.x, p.y) && shows(p.x + ox, p.y) && shows(p.x - ox, p.y) && shows(p.x, p.y + oy) && shows(p.x, p.y - oy)) { found = ras; break; }
+    }
+    this.seenCache.set(key, found);
+    return found;
+  }
+
   /** Screen anchor for a label: a marker's position, or a structure's centroid on a shown side; with `near` (RAS mm), a
    * mesh structure's point nearest that place instead (a long nerve whose centroid lies off its course in the view: the
-   * dissection's labels, the review's UI-10). */
-  anchorFor(id: string, near?: readonly number[]): { x: number; y: number } | null {
+   * dissection's labels, the review's UI-10), and with `seen` too, its nearest point that the view framed last shows
+   * (nearestSeen; the nearest point if none is seen). */
+  anchorFor(id: string, near?: readonly number[], seen = false): { x: number; y: number } | null {
     const w = this.host.clientWidth, h = this.host.clientHeight;
     const proj = (world: THREE.Vector3) => {
       const v = world.project(this.camera);
@@ -1127,7 +1191,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     if (!this.sideShown(side)) return null;
     const sa = this.surfaceAnchor(id, side);
     if (sa) return proj(this.toWorld(sa.pos));
-    const at = near ? this.nearestOn(id, side, near) : null;
+    const at = near ? (seen ? this.nearestSeen(id, side, near) : null) ?? this.nearestOn(id, side, near) : null;
     if (at) return proj(this.toWorld(at));
     const meta = this.cat.byId.get(id);
     if (!meta?.centroid) return null;
