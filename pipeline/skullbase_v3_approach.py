@@ -1214,7 +1214,11 @@ def drawn_flap(S: "Skull", cut: np.ndarray, box, soft_mm: float, part: np.ndarra
     each voxel above the surface level that is not in part is set to 0; the field of the part, and the field below the
     surface level round it, stay as they are (the owner's choice, 18 December 2026). The parts are 26-connected, so a
     fragment's voxel never shares a cell of the grid (2 x 2 x 2 voxels) with a voxel of the part above the surface
-    level: the surface read between voxels round the part (hole_reach) is the one the removed piece's mesh is drawn on."""
+    level: the surface read between voxels round the part (hole_reach) is the one the removed piece's mesh is drawn on.
+    This holds exactly on the whole flap's box (flap_part's). On a smaller box (hole_reach, hole_onto_flap) the smoothing
+    reflects at the box's faces, so a few voxels within 2.5 mm of a face read above the surface level there though they
+    are not in part, and are zeroed too (11 to 248 per call on this CT). They lie 24.8 mm or more from the point the box
+    is centred on, beyond the rule's search radius and every reach it reads, so no hole changes by them."""
     f = np.minimum(S.b[box], soft_cut(cut[box], soft_mm))
     return f if part is None else np.where((f > K.SURFACE_LEVEL) & ~part[box], 0.0, f).astype(np.float32)
 
