@@ -100,10 +100,13 @@ export interface OutlineUniforms { uOutlinePx: { value: number }; uResolution: {
  *
  * With `nearerMm`, the hull is depth-tested as if it lay that many millimetres nearer the camera (its place on the
  * screen unchanged): a piece cut flush out of the bone round it keeps its outline over that bone's surface, while what
- * stands further in front of it still covers the outline.
+ * stands further in front of it still covers the outline. The reach can be changed later through the material's
+ * `userData.uNearer` (a uniform of its own, so one material per reach is not needed).
  */
 export function outlineMaterial(colour: THREE.Color, u: OutlineUniforms, widthScale: number, maskBit?: number, nearerMm = 0): THREE.MeshBasicMaterial {
   const m = new THREE.MeshBasicMaterial({ color: colour.clone(), side: THREE.BackSide, depthWrite: false });
+  const uNearer = { value: nearerMm };
+  m.userData.uNearer = uNearer;
   if (maskBit) {
     // pass where (stencil & bit) != bit, i.e. the bit is not set; write nothing (keep)
     m.stencilWrite = true;
@@ -117,7 +120,7 @@ export function outlineMaterial(colour: THREE.Color, u: OutlineUniforms, widthSc
     sh.uniforms.uOutlinePx = u.uOutlinePx;
     sh.uniforms.uResolution = u.uResolution;
     sh.uniforms.uScale = { value: widthScale };
-    sh.uniforms.uNearer = { value: nearerMm };
+    sh.uniforms.uNearer = uNearer;
     sh.vertexShader = sh.vertexShader
       .replace('void main() {', 'uniform float uOutlinePx;\nuniform float uScale;\nuniform float uNearer;\nuniform vec2 uResolution;\nvoid main() {')
       .replace('#include <project_vertex>', /* glsl */ `#include <project_vertex>

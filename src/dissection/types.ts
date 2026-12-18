@@ -85,6 +85,9 @@ export interface Step {
   bone: BoneStage;
   /** how far round its landmarks the camera frames (mm; default 80 before the craniotomy, 45 after) */
   radius?: number;
+  /** ... on a wide, short stage (width at least 1.5 times its height: a tablet held upright at the table), in the table
+   * display only: the step's region rather than the whole head (left out: `radius`) */
+  wideRadius?: number;
   /** the brain's shape at this step (a named morph target of the shipped model, 0..1), right side only (MORPH_SIDE) */
   morphs: Record<string, number>;
   /** what the step names that the model does not have */
@@ -112,7 +115,16 @@ export interface Approach {
   /** the lab's statement for the specimen display, shown with every step while it is on (the prone approaches: the
    * empty posterior fossa) */
   specimenNote?: Sentence;
-  /** what the camera frames when a step's own landmarks are bone or points only (structure ids) */
+  /** what the camera frames when a step's own landmarks are bone or points only (structure ids; a piece of this
+   * module's bone named for both sides, as in `find`, frames the side shown) */
   frame: string[];
+  /** how far nearer the camera the "to be removed" outline is depth-tested, per side (mm), where the next stage lies
+   * deeper under the bone in front of it in the steps' own view than the viewer's default (15 mm) reaches; kept short of
+   * the skull's width, so that the outline never shows through the whole head */
+  toRemoveReachMm?: Partial<Record<'L' | 'R', number>>;
+  /** the sides on which the next stage lies hidden under the bone round the opening in the steps' own view, so that its
+   * outline shows only with the calvarium removed (a longer reach would draw it on the skull's outer face): their note
+   * and legend row say where it shows */
+  toRemoveFromAbove?: ('L' | 'R')[];
   steps: Step[];
 }

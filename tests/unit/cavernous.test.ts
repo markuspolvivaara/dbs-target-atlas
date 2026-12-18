@@ -131,7 +131,7 @@ describe('what the ten triangles hold (audit C-019)', () => {
   it('the far lateral approach names the hypoglossal canal as the limit of the condylar drilling, and what more drilling costs', () => {
     const claims = APPROACHES.find((a) => a.id === 'far_lateral')!.sections.find((x) => x.title === 'The craniectomy')!.claims;
     const i = claims.findIndex((cl) => /posterior 30–40 % of the occipital condyle/.test(cl.text));
-    expect(claims[i + 1].text).toBe('The hypoglossal canal is the anterior limit of the condylar drilling. Drilling the posterior third leaves the craniovertebral junction’s mechanics unchanged; drilling the posterior half or more generally makes it unstable and calls for fixation.');
+    expect(claims[i + 1].text).toBe('The hypoglossal canal is the anterior limit of the condylar drilling. Drilling up to the posterior third has no sequelae on the craniovertebral junction’s mechanics; drilling the posterior half or more generally makes it unstable and calls for fixation.');
     expect(claims[i + 1].refIds).toEqual(['luzzi2022', 'payman2022', 'pai2018']);
   });
 });

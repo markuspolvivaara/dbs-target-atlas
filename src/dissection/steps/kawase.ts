@@ -33,7 +33,14 @@ const HIATUS = find('Hiatus of the greater petrosal nerve', ...dxBoth('hiatus_of
 const IMPRESSION = find('Trigeminal impression', ...dxBoth('trigeminal_impression'));
 const AT_RISK = ['tb_internal_carotid_artery_petrous_and_lacerum_parts', 'tb_scala_tympani', 'tb_scala_vestibuli_vestibule_and_semicircular_canals', 'tb_facial_nerve_vii', 'tb_vestibulocochlear_nerve_viii'];
 
-const NO_DURA = 'The dura: the model has no dura.';
+/** the steps' framing on a wide, short stage (a tablet held upright at the table): the middle fossa, as steps 5 and 6
+ * frame it, rather than the whole head (the review's UI-12) */
+const WIDE = 45;
+
+const NO_DURA = 'The dura: not in this model.';
+// (the nerves stop short of the meatus' fundus on this model: the facial nerve's derivation gives the stretch not drawn;
+// the review's KAW-9)
+const MEATAL_NERVES = 'The facial and vestibulocochlear nerves at the lateral end of the internal acoustic meatus: this CT does not show the canal there, so they stop a few millimetres short of the fundus (facial nerve 4.9 mm right, 3.7 mm left).';
 const NO_RIDGE = 'The petrous ridge as a line: marked by one point, its crest above the internal acoustic meatus.';
 const EAR = 'The cochlea as its own structure: the model has the registered ear’s scala tympani, and its scala vestibuli drawn with the vestibule and the semicircular canals.';
 
@@ -54,8 +61,8 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     ifMissing: [lab('If the dural plane is gone, only the foramina remain.')],
     options: [],
     atRisk: [],
-    camera: 'subtemporal', bone: 'craniotomy', radius: 80, morphs: {},
-    notShown: ['The temporal dura and its tethering: the model has no dura.'],
+    camera: 'subtemporal', bone: 'craniotomy', radius: 80, wideRadius: WIDE, morphs: {},
+    notShown: ['The temporal dura and its tethering: not in this model.'],
   },
   {
     n: 2, title: 'The greater petrosal nerve',
@@ -71,7 +78,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     ifMissing: [],
     options: [opt('Sometimes the greater petrosal nerve has to be cut to avoid injury to the facial nerve during the dural dissection.', [FLORES])],
     atRisk: ['tb_internal_carotid_artery_petrous_and_lacerum_parts'],
-    camera: 'subtemporal', bone: 'craniotomy', radius: 80, morphs: {},
+    camera: 'subtemporal', bone: 'craniotomy', radius: 80, wideRadius: WIDE, morphs: {},
     notShown: [
       'The sphenopetrosal groove: not marked on this model; the nerve is drawn by rule from the geniculate ganglion towards foramen lacerum, and its hiatus is where it leaves the bone as drawn.',
       NO_DURA,
@@ -83,27 +90,29 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
       src('Mandibular nerve and the trigeminal ganglion, the greater petrosal nerve, the arcuate eminence, the petrous ridge.', [SEVGI, NGUYEN], [{ ref: SEVGI, label: 'Fig. 3A' }]),
       lab('Project the internal acoustic meatus from its porus on the posterior face and check it from above.'),
     ],
-    find: [V3, GANGLION, GSPN, find('Arcuate eminence', ...both('arcuate_eminence')), RIDGE, APEX, MEATUS, RHOMBOID],
+    // (the arcuate eminence marked where this CT's bone lies over the registered ear's superior semicircular canal, the
+    // rhomboid's own corner; the fitted model's eminence point lies 6 to 7 mm further forward: the review's KAW-2)
+    find: [V3, GANGLION, GSPN, find('Arcuate eminence', ...both('bone_over_the_superior_semicircular_canal')), RIDGE, APEX, MEATUS, RHOMBOID],
     limits: [
-      src('The 60° estimate between nerve and meatus varies, and the arcuate eminence does not reliably mark the superior semicircular canal.', [TAYEBI, NGUYEN, FLORES], [{ ref: NGUYEN, label: 'Table 4' }]),
+      src('The 60° estimate between the greater petrosal nerve and the meatus varies, and the arcuate eminence does not reliably mark the superior semicircular canal.', [TAYEBI, NGUYEN, FLORES], [{ ref: NGUYEN, label: 'Table 4' }]),
       lab('If the projection is uncertain, limit the window.'),
     ],
     ifMissing: [],
     options: [],
     atRisk: [],
-    camera: 'subtemporal', bone: 'craniotomy', radius: 80, morphs: {},
+    camera: 'subtemporal', bone: 'craniotomy', radius: 80, wideRadius: WIDE, morphs: {},
     notShown: [
-      'The rhomboid outline: the skull base module’s drawing on this model’s landmarks (its Kawase view), not a structure.',
+      'The rhomboid outline: drawn by the skull base module’s rule on this model’s landmarks (on the right, its Kawase view’s own), not a structure.',
       NO_RIDGE,
       'The superior semicircular canal on its own: the model draws the vestibule and the semicircular canals as one structure.',
-      'The projection of the meatus onto the floor: not drawn; the meatus is marked at its opening, and the nerves in it are drawn.',
+      'The projection of the meatus onto the floor: not drawn; the meatus is marked at its opening, and the nerves in it are drawn, stopping a few millimetres short of its fundus.',
     ],
   },
   {
     n: 4, title: 'The limits, named before drilling',
     do: [
       src('Petrous ridge, mandibular nerve, carotid under the greater petrosal nerve, internal acoustic meatus, cochlea.', [FLORES]),
-      lab('The cochlea lies in the angle between the nerve and the meatus, behind the carotid genu.'),
+      lab('The cochlea lies in the angle between the greater petrosal nerve and the meatus, behind the carotid genu.'),
       src('Inferior petrosal sinus limits depth.', [SIGNORETTI, RR]),
     ],
     find: [RIDGE, APEX, V3, CAROTID, GSPN, MEATUS, NERVES_VII_VIII, COCHLEA, find('Inferior petrosal sinus', 'sb_inferior_petrosal_sinus'), RHOMBOID],
@@ -114,11 +123,12 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     ifMissing: [],
     options: [opt('The drilling unroofs the internal acoustic meatus and exposes its dura.', [FLORES, SEVGI], [{ ref: FLORES, label: 'Fig. 3D' }])],
     atRisk: AT_RISK,
-    camera: 'subtemporal', bone: 'craniotomy', radius: 80, morphs: {},
+    camera: 'subtemporal', bone: 'craniotomy', radius: 80, wideRadius: WIDE, morphs: {},
     notShown: [
       NO_RIDGE,
       'The carotid genu as a point: not marked; the petrous carotid is drawn whole.',
       EAR,
+      MEATAL_NERVES,
     ],
   },
   {
@@ -141,7 +151,8 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     atRisk: AT_RISK,
     camera: 'subtemporal', bone: 'rhomboid', radius: 45, morphs: {},
     notShown: [
-      'The posterior fossa dura: the model has no dura.',
+      'The posterior fossa dura: not in this model.',
+      MEATAL_NERVES,
     ],
   },
   {
@@ -149,7 +160,9 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     do: [
       src('Facial and vestibulocochlear nerves with the anterior inferior cerebellar artery.', [SEVGI], [{ ref: SEVGI, label: 'Fig. 3C' }]),
       src('Abducens nerve towards Dorello’s canal.', [RR, SEVGI], [{ ref: SEVGI, label: 'Fig. 3D' }]),
-      src('The superior petrosal sinus and tentorium limit the view upwards.', [RR]),
+      // (the lab's: Rodriguez Rubio 2021 gives the limit for a petrous apicectomy through a retrosigmoid opening, the
+      // review's KAW-4; the owner's decision of 16 December 2026)
+      lab('The superior petrosal sinus and tentorium limit the view upwards.'),
       src('The trochlear nerve at the tentorial edge.', [TAYEBI, FLORES], [{ ref: TAYEBI, label: 'Fig. 6' }]),
     ],
     find: [
@@ -173,6 +186,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
       'Dorello’s canal as a canal: marked by one point, where the abducens nerve as drawn passes the petrous apex.',
       'The tentorium and its edge: not drawn in this model.',
       NO_DURA,
+      MEATAL_NERVES,
     ],
   },
 ];
@@ -180,6 +194,10 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
 export const KAWASE: Approach = {
   id: 'kawase', name: 'Anterior petrosectomy (Kawase)', station: 'supine', view: 'kawase', geom: 'kawase',
   toRemoveNote: { rhomboid: 'The petrous apex that step {n} drills, within the rhomboid: outlined in this colour.' },
+  // (on the left the rhomboid lies below the window's lower edge in the subtemporal view: a reach long enough to show
+  // it there drew it on the outer face of the zygomatic root and the squama; it shows with the calvarium removed. The
+  // right shows its part within the window at the viewer's own reach. The review's UI-1; M6-FIX1-REPORT.txt, D1)
+  toRemoveFromAbove: ['L'],
   frame: ['tb_trigeminal_ganglion', 'tb_greater_petrosal_nerve'],
   steps: steps.map((s) => ({ ...s, id: `kawase-${s.n}`, approach: 'kawase', station: 'supine' })),
 };

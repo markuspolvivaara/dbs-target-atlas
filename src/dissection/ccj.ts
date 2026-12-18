@@ -25,6 +25,14 @@ export const CCJ = new Map(CCJ_STRUCTURES.map((s) => [s.id, s]));
 /** the artery drawn by rule on this model */
 export const CCJ_ARTERY = 'sp_ccj_vertebral_artery';
 
+/** The structures of this model labelled at their point nearest the step's framing centre that the step's own view
+ * shows (DissectionPlan.labelNear), whose centroid lies off them: the artery, long and curved (its label pointed at C1's
+ * bone), and C1, a ring (its label pointed into the spinal canal). Measured on far lateral steps 1 and 2, both sides:
+ * the roots' and the occiput's centroids lie on them in these views, and the roots' points nearest the centre lie under
+ * C1's arch; the left artery's nearest point, its end, lies behind the dural sac in step 1's view, so the point is the
+ * nearest one seen (.claude/dissection-module/M6-FIX3-REPORT.txt, V3 and its follow-up). */
+export const CCJ_LABEL_NEAR: ReadonlySet<string> = new Set([CCJ_ARTERY, 'sp_ccj_c1']);
+
 /** The one line a step on this model says (and the Sources and Credits pages say at more length). */
 export const CCJ_NOTE = 'Drawn on another person’s CT: the Spine module’s craniocervical model, in its own frame, not the skull base model of the other steps.';
 

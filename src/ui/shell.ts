@@ -119,7 +119,8 @@ function sectionSwitch(current: Section): HTMLElement {
   const btn = h('button', {
     type: 'button', class: 'section-chip', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'section-menu',
     title: 'Switch section',
-  }, current.name, current.beta ? h('span', { class: 'beta-mark' }, 'Beta') : null, h('span', { class: 'caret', 'aria-hidden': 'true' }, '▾')) as HTMLButtonElement;
+  }, ...(current.short ? [h('span', { class: 'chip-long' }, current.name), h('span', { class: 'chip-short' }, current.short)] : [current.name]),
+  current.beta ? h('span', { class: 'beta-mark' }, 'Beta') : null, h('span', { class: 'caret', 'aria-hidden': 'true' }, '▾')) as HTMLButtonElement;
   const wrap = h('div', { class: 'section-switch' }, btn, menu);
   const open = (focus: number | null) => {
     menu.hidden = false;

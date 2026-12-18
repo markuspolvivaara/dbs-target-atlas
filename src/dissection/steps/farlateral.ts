@@ -14,14 +14,17 @@ import { both, dxBoth, find, lab, LUZZI, opt, PAYMAN, piece, SEVGI, SPECIMEN_NOT
  * support map (.claude/dissection-module/refs/REPORT.txt, statements P2.1.1 to P2.7.4) marks it fully supported by the
  * papers read in full. Figures are cited by their label, checked in the saved texts (refs/texts/).
  *
- * Drawn on the skull base module's far lateral view (Skull base v3). Its piece of bone removed is drawn on its own,
- * not as an extension of the retrosigmoid piece, and takes the posterior third of the occipital condyle with it; the
- * cards say so. C1 is not in this model (PLAN.md section 10): steps 1 and 2 are drawn on the Spine module's
- * craniocervical model instead (another adult's CT, in its own frame, not registered to the skull base model: Step.scene
- * 'ccj', src/dissection/ccj.ts), with the V3 segment of the vertebral artery drawn on it by rule (milestone 5). The
- * `find` ids of steps 3 to 7 are quoted from
- * src/data/generated/sbv3-manifest.json and sbv3-landmarks.json; what the model lacks is under `notShown` (gap list:
- * .claude/dissection-module/gaps/REPORT.txt, rows P2.1 to P2.7).
+ * Drawn on the skull base module's far lateral view (Skull base v3), the bone in two stages on either side (milestone
+ * 4: src/dissection/bone.ts): the retrosigmoid craniotomy and its extension to the foramen magnum, both drawn removed
+ * from step 3 on; the extension is cut without the occipital condyle. The condyle's posterior third (the condylar
+ * extension) is an outline only, drawn as bone and outlined where step 7 compares it; no step removes it, and no card
+ * says it is removed. C1 is not in this model (PLAN.md section 10): steps 1
+ * and 2 are drawn on the Spine module's craniocervical model instead (another adult's CT, in its own frame, not
+ * registered to the skull base model: Step.scene 'ccj', src/dissection/ccj.ts), with the V3 segment of the vertebral
+ * artery drawn on it by rule (milestone 5). The `find` ids of steps 3 to 7 are quoted from
+ * src/data/generated/sbv3-manifest.json, sbv3-landmarks.json and dissection-manifest.json (this module's pieces and
+ * points); what the model lacks is under `notShown` (gap list: .claude/dissection-module/gaps/REPORT.txt, rows P2.1 to
+ * P2.7).
  */
 
 const VA = find('Vertebral artery (in this CT)', 'sb_vertebral_artery');
@@ -35,8 +38,8 @@ const JUGULAR = find('Jugular foramen', ...both('jugular_foramen'));
 const IX_XI = find('Glossopharyngeal, vagus and accessory nerves (IX–XI)', 'tb_glossopharyngeal_nerve_ix', 'tb_vagus_nerve_x', 'tb_accessory_nerve_xi');
 const XII = find('Hypoglossal nerve (XII)', 'tb_hypoglossal_nerve_xii');
 
-const POSTERIOR_CONDYLAR = 'The posterior condylar canal: not seen on this CT’s bone as drawn (looked for on slices behind the condyle); a canal narrower than the model’s 0.5 mm grid would not show.';
-const NO_C1 = 'C1, its lateral mass and the atlanto-occipital joint: not in this model.';
+const POSTERIOR_CONDYLAR = 'The posterior condylar canal: not found on this CT’s raw scan (searched for canals about 1.5 mm wide or wider); on the left the floor under the lowest part of the sigmoid sinus is thin, and at its thinnest point a small opening cannot be ruled out; the bone as drawn closes it.';
+const NO_C1 = 'C1, its lateral mass and the atlanto-occipital joint: not in this model as bones of their own (on the left the top of C1’s lateral mass is drawn fused to the condyle).';
 
 // ---------------------------------------------------------------- steps 1 and 2: the craniocervical model
 // (src/dissection/ccj.ts: the Spine module's junction model, another adult's CT, in its own frame; the ids quoted from
@@ -60,7 +63,7 @@ const V3_DRAWN: RuleDrawn = {
     src('Out of the C1 foramen it turns posteromedially round the superior articular process of C1.', [PAYMAN]),
     src('It runs horizontally above the posterior arch of C1, in the groove on the arch.', [PAYMAN, SEVGI]),
     src('The suboccipital nerve (C1) runs beneath it, above the arch.', [PAYMAN]),
-    src('It then enters the foramen magnum and pierces the dura: the drawing stops at the dural sac.', [PAYMAN]),
+    src('It then pierces the dura at the lateral margin of the foramen magnum: the drawing stops at the dural sac.', [PAYMAN]),
   ],
   // TODO(verify): a drawing width, not a measurement: none of the ten papers gives the artery's calibre here
   // (pipeline/spine_ccj.py V3_RADIUS)
@@ -153,7 +156,8 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
   {
     n: 5, title: 'Dural opening and vertebral entry',
     do: [
-      lab('Posterior fossa dura and cervical dura; one ipsilateral flap around the sinus margins, including the marginal sinus.'),
+      // (the owner's meaning, his draft B of the review's FAR-5, 16 December 2026)
+      lab('Posterior fossa dura and cervical dura; one ipsilateral flap along the sinus margins; where it crosses the marginal sinus, the sinus is controlled.'),
       src('Keep the flap clear of the vertebral entry.', [LUZZI]),
       lab('Bone work is finished first.'),
     ],
@@ -164,14 +168,16 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     atRisk: ['sb_vertebral_artery'],
     camera: 'farLateralLow', bone: 'extension', radius: 50, morphs: {},
     notShown: [
-      'The dura, the flap and the artery’s dural entry: the model has no dura.',
+      'The dura, the flap and the artery’s dural entry: not in this model.',
       'The marginal sinus: not in this model.',
     ],
   },
   {
     n: 6, title: 'Lower cranial nerves and vertebral artery',
     do: [
-      src('Artery towards the medulla; accessory nerve and C1 roots.', [SEVGI, PAYMAN], [{ ref: PAYMAN, label: 'Fig. 9A' }]),
+      // (Payman's Fig. 9: panel A the C1 and C2 rootlets, panel B the intradural vertebral artery and the lower cranial
+      // nerves; checked in refs/texts/payman2022.txt, the review's FAR-1)
+      src('Artery towards the medulla; accessory nerve and C1 roots.', [SEVGI, PAYMAN], [{ ref: PAYMAN, label: 'Fig. 9A, 9B' }]),
       lab('IX–XI; XII rootlets.'),
       lab('Compare the original and the extended viewing axes on one fixed bony target: a visible target need not admit two instruments.'),
     ],
@@ -184,6 +190,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     notShown: [
       'The C1 roots: not in this model.',
       'The hypoglossal rootlets: the nerve is drawn as one tube.',
+      'The accessory nerve’s spinal root, rising beside the upper cervical cord through the foramen magnum: not in this model; the nerve is drawn from the medulla to the jugular foramen.',
     ],
     specimenNote: SPECIMEN_NOTE,
   },
@@ -197,11 +204,11 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     limits: [],
     ifMissing: [],
     endpoint: [lab('Retrocondylar; condyle and joint intact.')],
-    options: [opt('Drilling the posterior third of the condyle leaves the craniovertebral junction’s biomechanics unchanged; the posterior half is generally associated with instability and the need for fixation.', [LUZZI])],
+    options: [opt('Drilling up to the posterior third of the condyle has no sequelae on the craniovertebral junction’s biomechanics; drilling the posterior half is generally associated with instability and the need for fixation.', [LUZZI])],
     atRisk: [],
     camera: 'farLateralLow', bone: 'extension', radius: 45, morphs: { farLateral: 1 },
     notShown: [
-      'The atlanto-occipital joint surface: not in this model.',
+      'The atlanto-occipital joint surface: not shown as such. The scan ends at or just below the joint; the condyle’s underside as drawn is partly cut flat on the right and fused with the top of C1 on the left.',
 
     ],
   },

@@ -37,4 +37,4 @@ export const NGUYEN = 'nguyenhd2026';
 export const SPECIMEN_NOTE: Sentence = lab('An empty posterior fossa exaggerates the working angle.');
 
 /** What no step can show on today's model. */
-export const NO_DURA = 'The dura and the dural opening: the model has no dura.';
+export const NO_DURA = 'The dura and the dural opening: not in this model.';

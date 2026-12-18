@@ -1,5 +1,5 @@
 import type { Approach, Step, StepOption } from '../types';
-import { both, dxBoth, find, lab, NO_DURA, piece, RR, SPECIMEN_NOTE, src } from './common';
+import { both, dxBoth, find, lab, NO_DURA, opt, piece, RR, SPECIMEN_NOTE, src } from './common';
 
 /**
  * Prone 1: the retrosigmoid approach, six steps (milestone 1 of the skull base dissection module).
@@ -84,8 +84,9 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     camera: 'retrosigmoid', bone: 'before', morphs: {},
     notShown: [
       'The asterion: not placed; this CT’s sutures are not traced, and the model’s division into bones is the fitted model’s.',
-      'The mastoid emissary foramen: not seen on this CT’s bone as drawn (looked for on slices along the sigmoid sinus); a canal narrower than the model’s 0.5 mm grid would not show.',
+      'The mastoid emissary foramen: not found on this CT’s raw scan (searched for canals about 1.5 mm wide or wider); on the left, the scan’s edge cuts off part of the outer bone beside the upper sigmoid sinus and the junction.',
       'The junction as a point: it is where the two traced sinuses meet.',
+      'The groove for the sigmoid sinus: not marked as a point; the traced sigmoid sinus lies in it.',
       'The saw cut of the vault: the specimen display opens the vault with a flat cut at a set height.',
     ],
   },
@@ -102,7 +103,8 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
       lab('Mark the dural opening but defer it until the far lateral bone work is done.'),
     ],
     ifMissing: [],
-    options: [],
+    // (what the paper does beyond the lab's limit: the review's RET-1, the owner's decision of 16 December 2026)
+    options: [opt('In the extended retrosigmoid approach the transverse and sigmoid sinuses are skeletonised and retracted; Y- or X-shaped dural flaps mobilise the sigmoid sinus forward and the transverse sinus upward.', [RR], [{ ref: RR, label: 'Fig. 4' }])],
     atRisk: ['tb_transverse_sinus', 'tb_sigmoid_sinus'],
     camera: 'retrosigmoid', bone: 'craniotomy', radius: 50, morphs: {},
     notShown: [

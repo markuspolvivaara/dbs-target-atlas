@@ -67,6 +67,23 @@ for (const sides of Object.values(DX_DATA.approaches)) {
 }
 export const dxSideOf = (id: string): 'L' | 'R' | undefined => SIDE_OF.get(id) ?? (DX_LM.get(id)?.side as 'L' | 'R' | undefined);
 
+/**
+ * What one of this module's structures is, for the mark on its card (the review's MOD-2): a side's `copy` of a bone its
+ * stages cut (this CT's own bone), a `piece` cut out of that bone by rule (a stage's piece, as bone or as bone removed,
+ * or a piece only ever outlined), or a `guide` drawn by rule (the left Kawase rhomboid's outline).
+ */
+export type DxKind = 'copy' | 'piece' | 'guide';
+const KIND_OF = new Map<string, DxKind>();
+for (const sides of Object.values(DX_DATA.approaches)) {
+  for (const sd of ['L', 'R'] as const) {
+    const b = sides[sd];
+    for (const id of b.copies) KIND_OF.set(id, 'copy');
+    for (const id of [...b.stages.flatMap((x) => [x.bone, x.removed]), ...b.outline.map((x) => x.bone)]) if (id) KIND_OF.set(id, 'piece');
+    if (b.guide) KIND_OF.set(b.guide, 'guide');
+  }
+}
+export const dxKindOf = (id: string): DxKind | undefined => (DX.has(id) ? KIND_OF.get(id) : undefined);
+
 /** For a stage piece drawn as bone: its stage, approach and side (so a step's Find can name it by the one id). */
 export const PIECE_OF = new Map<string, { approach: string; sd: 'L' | 'R'; stage: DxStage }>();
 for (const [approach, sides] of Object.entries(DX_DATA.approaches)) {

@@ -1,11 +1,11 @@
 import { geomOf, LM, SB } from '../skullbase';
 import { SB_GROUP } from '../skullbase/groups';
 import { legendRows } from '../skullbase/scene';
-import { DISSECTION_APPROACH, DISSECTION_APPROACHES, DEFAULT_APPROACH, STATIONS, stepOf } from '../dissection';
-import { boneOf, DX, DX_LM } from '../dissection/bone';
+import { DISSECTION_APPROACH, DISSECTION_APPROACHES, DEFAULT_APPROACH, printRefIds, STATIONS, stepOf } from '../dissection';
+import { boneOf, DX, DX_LM, dxKindOf } from '../dissection/bone';
 import { CCJ, CCJ_ARTERY, CCJ_NOTE, RULE_NOTE } from '../dissection/ccj';
 import { DISSECTION_REF } from '../dissection/references';
-import { dissectionScene, idsOnSide, nextStageStep, toRemoveOf, type DissectionPlan } from '../dissection/scene';
+import { dissectionScene, idsOnSide, nextStageStep, TO_REMOVE_OUTLINE, toRemoveOf, type DissectionPlan } from '../dissection/scene';
 import { encodeDissection, type DissectionState } from '../dissection/state';
 import type { Approach, FigRef, RuleDrawn, Sentence, Step, StepOption } from '../dissection/types';
 import { bindSwipe } from '../dissection/swipe';
@@ -22,6 +22,8 @@ import { clear, eyeIcon } from './widgets';
 type Update = (fn: (s: DissectionState) => void, opts?: { camera?: boolean }) => void;
 
 const SIDE_NAME = { R: 'right', L: 'left' } as const;
+/** the structures labelled at their point nearest the step's region (placeLabels) */
+const LONG = new Set(['nerve', 'artery', 'vein']);
 const STATION = { supine: 'Supine', prone: 'Prone' } as const;
 const nameOf = (id: string) => SB.get(id)?.name ?? LM.get(id)?.name ?? CCJ.get(id)?.name ?? id;
 const tokenOf = (id: string) => SB.get(id)?.colour.token ?? CCJ.get(id)?.colour.token ?? 'ctx';
@@ -29,8 +31,24 @@ const tokenOf = (id: string) => SB.get(id)?.colour.token ?? CCJ.get(id)?.colour.
 /** The one line the table display says where the browser will not keep the screen awake. */
 export const AWAKE_NOTE = 'This browser will not keep the screen on: set the screen to stay on yourself.';
 
+/** What the "to be removed" note adds on a side whose steps' own view hides the outline under the bone round the
+ * opening (Approach.toRemoveFromAbove). (The verifiers' V2 wording on batch 1, approved by the owner on 17 Dec 2026.) */
+export const FROM_ABOVE_NOTE = 'On this side most of it lies under the bone below the opening in the step’s own view: it shows whole with Calvarium removed.';
+
 /** The mark on a point this module locates on the CT itself (its card says how). */
 export const LOCATED_NOTE = 'Located on this CT by rule: its place is approximate.';
+
+/** The mark on a side's copy of a bone its stages cut: this CT's own bone, not drawn by rule (the review's MOD-2). */
+export const COPY_NOTE = 'This CT’s own bone, divided into bones by the fitted model, with the bone this approach removes cut out of it.';
+
+/** The mark on a piece of bone cut out by rule: a stage's piece, its "bone removed" twin, an outline-only piece. */
+export const PIECE_NOTE = 'Cut out of this CT’s bone by rule: its extent is illustrative.';
+
+/** A card's mark for one of this module's own structures, by what it is (a guide keeps the rule-drawn one). */
+const dxNote = (id: string): string => {
+  const k = dxKindOf(id);
+  return k === 'copy' ? COPY_NOTE : k === 'piece' ? PIECE_NOTE : RULE_NOTE;
+};
 
 /**
  * The skull base dissection's page: an approach's overview and its steps, one at a time, on the skull base model (v3)
@@ -54,7 +72,7 @@ export class DissectionAtlasPage {
   private lastKey = '';
   private lgGroups: LegendGroup[] = [];
   /** the "at the table" display: the step's text in large type, and the bar of Previous, the side and Next */
-  private tblText = h('section', { class: 'dx-tbl-text', 'aria-label': 'Step, at the table', hidden: true });
+  private tblText = h('section', { class: 'dx-tbl-text', 'aria-label': 'Step, at the table', hidden: true, tabindex: -1 });
   private tblBar = h('nav', { class: 'dx-tbl-bar', 'aria-label': 'Steps and side, at the table', hidden: true });
   private awakeLine = h('p', { class: 'dx-awake', role: 'status', hidden: true });
   /** the approach on one printed page (shown only in print) */
@@ -127,7 +145,8 @@ export class DissectionAtlasPage {
     const bottom = h('div', { class: 'stage-bottom' }, legendBox(this.legend, this.stage, () => this.viewer));
     this.stage.append(host, toolbar, this.leaders, this.labels, this.gizmo, bottom, this.tip, this.status.el);
     scrollHint(toolbar);
-    rovingToolbar(toolbar);
+    // (at the table the arrows change the step, also after a click on the toolbar left the focus on it)
+    rovingToolbar(toolbar, { arrows: () => !this.s?.table });
     this.viewer = new Viewer<DissectionState, DissectionPlan>(host, {
       hover: (info, x, y) => this.showTip(info, x, y),
       pick: (info) => { if (info.id && (info.kind === 'structure' || info.kind === 'marker')) this.update((s) => { s.sel = info.id; }); },
@@ -194,13 +213,48 @@ export class DissectionAtlasPage {
     if (key !== this.lastKey || !prev) {
       const stepChanged = !prev || prev.step !== s.step || prev.approach !== s.approach || prev.entry !== s.entry;
       this.lastKey = key;
+      // (the panel and the table's bar are drawn anew: the control that had the keyboard's focus takes it again)
+      const used = this.focusedControl();
       this.renderPanel();
       this.renderTable();
+      this.refocus(used);
       if (stepChanged) {
         this.body.scrollTop = 0; this.panel.scrollTop = 0; this.tblText.scrollTop = 0;
         if (prev) announce(this.heading(s));
       }
     }
+  }
+
+  /**
+   * The control of the panel or the table's text or bar that has the keyboard's focus, by what it does (the step it
+   * goes to, the side, the landmark it shows, the approach it opens), so that its twin in the panel drawn anew can take
+   * the focus back (the review's MOD-4 and UI-8: focus fell back to the page after every Next).
+   */
+  private focusedControl(): { root: HTMLElement; sel: string; nav: boolean } | null {
+    const el = document.activeElement;
+    if (!(el instanceof HTMLElement)) return null;
+    for (const root of [this.body, this.tblBar, this.tblText]) {
+      if (!root.contains(el)) continue;
+      for (const attr of ['data-step', 'data-hemi', 'data-find', 'data-go', 'data-approach']) {
+        const v = el.getAttribute(attr);
+        if (v !== null) return { root, sel: `[${attr}="${CSS.escape(v)}"]`, nav: attr === 'data-step' && (v === 'prev' || v === 'next') };
+      }
+      return { root, sel: '', nav: false };
+    }
+    return null;
+  }
+
+  /** The focus back on the rebuilt twin of the control used; Previous for a Next that the last step disabled, and the
+   * other way round; else the panel or the table's text itself, not the page. The panel is not scrolled to it (a new
+   * step's text opens at its top). */
+  private refocus(f: { root: HTMLElement; sel: string; nav: boolean } | null): void {
+    if (!f || (document.activeElement instanceof HTMLElement && f.root.contains(document.activeElement))) return;
+    const usable = (e: HTMLElement | null): e is HTMLElement => !!e && !(e as HTMLButtonElement).disabled && e.getClientRects().length > 0;
+    const find = (sel: string) => (sel ? f.root.querySelector<HTMLElement>(sel) : null);
+    let to: HTMLElement | null = find(f.sel);
+    if (!usable(to) && f.nav) to = [find('[data-step="prev"]'), find('[data-step="next"]')].find(usable) ?? null;
+    if (!usable(to)) to = f.root === this.body ? this.panel : f.root === this.tblText ? this.tblText : [...f.root.querySelectorAll<HTMLElement>('button')].find(usable) ?? null;
+    to?.focus({ preventScroll: true });
   }
 
   /** what the page shows, in words: the approach, the step and the side */
@@ -222,7 +276,7 @@ export class DissectionAtlasPage {
 
   private approachLink(a: Approach | null, text: string): HTMLElement {
     const href = encodeDissection({ ...this.s, entry: !a, approach: a?.id ?? this.s.approach, step: 0, sel: null, cam: { preset: null } });
-    return h('a', { href, onclick: (e: Event) => { e.preventDefault(); this.goApproach(a?.id ?? null); } }, text);
+    return h('a', { href, 'data-approach': a?.id ?? '', onclick: (e: Event) => { e.preventDefault(); this.goApproach(a?.id ?? null); } }, text);
   }
 
   /** The entry page: the four approaches by station, each with its steps' count and a link to its overview. */
@@ -237,18 +291,24 @@ export class DissectionAtlasPage {
           this.approachLink(a, a.name), h('p', { class: 'dx-landmarks' }, `${a.steps.length} steps`)))))));
   }
 
+  /** The module's other pages at the top of the panel (shown on a phone, where the header's tabs have room for one or
+   * two of the three: the review's UI-3). */
+  private pagesLine(): HTMLElement {
+    return h('p', { class: 'dx-pages' }, h('a', { href: '#/sources' }, 'Sources'), h('a', { href: '#/credits' }, 'Credits'));
+  }
+
   private renderPanel(): void {
     const s = this.s;
     if (s.entry) {
       clear(this.body);
-      this.body.append(this.entryCard(), ...this.selectedCard());
-      this.printBox.replaceChildren();
+      this.body.append(h('div', { class: 'dx-top' }, this.pagesLine()), this.entryCard(), ...this.selectedCard());
+      this.printBox.replaceChildren(...this.printEntry());
       return;
     }
     const a = DISSECTION_APPROACH.get(s.approach) ?? DISSECTION_APPROACH.get(DEFAULT_APPROACH)!;
     const step = stepOf(a.id, s.step);
     const nav = h('nav', { class: 'dx-steps', 'aria-label': 'Steps of the approach' },
-      h('p', { class: 'dx-all' }, this.approachLink(null, 'All approaches')),
+      h('div', { class: 'dx-top' }, h('p', { class: 'dx-all' }, this.approachLink(null, 'All approaches')), this.pagesLine()),
       h('ol', {},
         h('li', {}, this.stepLink(a, 0, 'Overview')),
         ...a.steps.map((st) => h('li', {}, this.stepLink(a, st.n, `${st.n}. ${st.title}`)))));
@@ -261,7 +321,7 @@ export class DissectionAtlasPage {
     const cur = this.s.step === n;
     const href = encodeDissection({ ...this.s, entry: false, approach: a.id, step: n, sel: null, cam: { preset: null } });
     return h('a', {
-      href, class: 'dx-step-link', ...(cur ? { 'aria-current': 'step' } : {}),
+      href, class: 'dx-step-link', 'data-go': String(n), ...(cur ? { 'aria-current': 'step' } : {}),
       onclick: (e: Event) => { e.preventDefault(); this.go(n); },
     }, text);
   }
@@ -302,9 +362,10 @@ export class DissectionAtlasPage {
       specimenNote ? [h('dt', {}, 'Specimen'), h('dd', {}, this.sentences([specimenNote]))] : null,
       ...(step.drawn ?? []).map((d) => this.drawnBlock(d)),
       // "On this model": how the pieces of bone the step names are drawn, and what is measured of them (the skull base
-      // module's own text for the craniotomy the right retrosigmoid shares with it)
+      // module's own text for the craniotomy the right retrosigmoid shares with it); a piece named before the step that
+      // takes it is still drawn as bone, hence "removes" (the review's CLI-5)
       step.bone !== 'before' && drawnHow.length
-        ? tech('how-drawn', 'On this model: how the bone removed is drawn', h('dd', {}, ...drawnHow.map((t) => h('p', {}, t)))) : null,
+        ? tech('how-drawn', 'On this model: how the bone this approach removes is drawn', h('dd', {}, ...drawnHow.map((t) => h('p', {}, t)))) : null,
       h('dt', {}, 'Not shown'), h('dd', {}, h('ul', { class: 'dx-list' }, ...step.notShown.map((t) => h('li', {}, t)))));
     // (in the table display, the full step under its own title there: its text, sources and what is not shown)
     if (inTable) return h('div', { class: 'dx-step dx-tbl-full' }, dl);
@@ -344,7 +405,10 @@ export class DissectionAtlasPage {
     if (!toRemoveOf(a, step, sd).length) return null;
     const by = nextStageStep(a, step)!;
     const text = (a.toRemoveNote?.[by.bone] ?? 'The bone that step {n} removes: outlined in this colour.').replace('{n}', String(by.n));
-    return h('p', { class: 'dx-remove' }, h('span', { class: 'dx-remove-swatch', 'aria-hidden': 'true' }), text);
+    // (where the steps' own view cannot show the outline honestly, the note says where it shows; not while the calvarium
+    // is removed already, as the legend's row: the verifiers' R3 on batch 1)
+    const above = !this.s.calvarium && a.toRemoveFromAbove?.includes(sd) ? ` ${FROM_ABOVE_NOTE}` : '';
+    return h('p', { class: 'dx-remove' }, h('span', { class: 'dx-remove-swatch', 'aria-hidden': 'true' }), text + above);
   }
 
   /** The step's landmarks: each picks its structure or point on the side shown; those on no side here are said so. */
@@ -369,7 +433,7 @@ export class DissectionAtlasPage {
       h('p', { class: 'eyebrow' }, `${STATION[a.station]} · ${a.steps.length} steps · ${SIDE_NAME[sd]} side`),
       h('h2', { id: 'dx-title' }, a.name),
       h('ol', { class: 'dx-overview-list' }, ...a.steps.map((st) => h('li', {},
-        h('a', { href: encodeDissection({ ...this.s, entry: false, step: st.n, sel: null, cam: { preset: null } }), onclick: (e: Event) => { e.preventDefault(); this.go(st.n); } }, st.title),
+        h('a', { href: encodeDissection({ ...this.s, entry: false, step: st.n, sel: null, cam: { preset: null } }), 'data-go': String(st.n), onclick: (e: Event) => { e.preventDefault(); this.go(st.n); } }, st.title),
         h('p', { class: 'dx-landmarks' }, st.find.map((f) => f.label).join(' · '))))),
       ends.length ? h('dl', {}, h('dt', {}, 'Endpoint'), h('dd', {}, this.sentences(ends))) : null,
       h('p', { class: 'aside schematic-note' }, 'Illustrative: drawn by rule on one CT’s skull from the published descriptions, with a template brain; not planned for a patient.'),
@@ -379,15 +443,17 @@ export class DissectionAtlasPage {
 
   /**
    * The approach on one printed page, from the same data: its steps with what to do, the landmarks, the limits and the
-   * endpoint, each sentence with its sources as short labels (the lab's own sentences carry none), and the optional steps. Shown only in print (the
-   * print styles hide the 3D view and the rest of the page).
+   * endpoint, each sentence with its sources as short labels (the lab's own sentences carry none), and the optional steps;
+   * then the full citation of every paper a short label names. Shown only in print (the print styles hide the 3D view
+   * and the rest of the page).
    */
   private printSummary(a: Approach): HTMLElement[] {
     const sd = this.s.hemi === 'L' ? 'L' : 'R';
     const short = (x: Sentence | StepOption): string => x.refIds.map((id) => DISSECTION_REF.get(id)?.shortLabel ?? id).join('; ');
     const lines = (label: string, list: (Sentence | StepOption)[]) => list.length ? h('p', { class: 'dx-pr-line' }, h('strong', {}, `${label}: `),
       ...list.flatMap((x, i) => [i ? ' ' : '', x.text, ...(x.refIds.length ? [' ', h('span', { class: 'dx-pr-src' }, `(${short(x)})`)] : [])])) : null;
-    const refs = [...new Set(a.steps.flatMap((st) => [...st.do, ...st.limits, ...(st.endpoint ?? [])].flatMap((x) => x.refIds)))];
+    // (every paper a printed line names by its short label, the optional steps' too)
+    const refs = printRefIds(a);
     return [
       h('h1', {}, `${a.name} · ${STATION[a.station]} · ${SIDE_NAME[sd]} side`),
       h('p', { class: 'dx-pr-note' }, 'Skull base dissection, Open Neuroanatomy Atlas. Teaching tool, not for surgical planning.'),
@@ -399,6 +465,18 @@ export class DissectionAtlasPage {
         lines('Optional', st.options),
         lines('Endpoint', st.endpoint ?? [])))),
       ...(refs.length ? [h('p', { class: 'dx-pr-refs' }, h('strong', {}, 'Sources: '), refs.map((id) => DISSECTION_REF.get(id)?.citation ?? id).join(' · '))] : [])];
+  }
+
+  /** The entry page on paper: the approaches by station, each with its steps (printing it gave a blank sheet: the
+   * review's UI-6). */
+  private printEntry(): HTMLElement[] {
+    return [
+      h('h1', {}, `Approaches · ${SIDE_NAME[this.s.hemi === 'L' ? 'L' : 'R']} side`),
+      h('p', { class: 'dx-pr-note' }, 'Skull base dissection, Open Neuroanatomy Atlas. Teaching tool, not for surgical planning.'),
+      ...STATIONS.flatMap((st) => [h('h2', { class: 'dx-pr-station' }, STATION[st]),
+        h('ol', { class: 'dx-pr-steps' }, ...DISSECTION_APPROACHES.filter((a) => a.station === st).map((a) => h('li', {},
+          h('h3', {}, `${a.name} (${a.steps.length} steps)`),
+          h('p', { class: 'dx-pr-line' }, a.steps.map((x) => `${x.n}. ${x.title}`).join(' · ')))))])];
   }
 
   /** What was picked in the 3D view or the Find list: its name, and a link to it in the skull base atlas. */
@@ -423,7 +501,7 @@ export class DissectionAtlasPage {
         h('button', { type: 'button', class: 'close', 'aria-label': 'Close', onclick: () => this.update((s) => { s.sel = null; }) }, '×'),
         h('p', { class: 'eyebrow' }, 'Selected'),
         h('h2', {}, nameOf(id)),
-        h('p', { class: 'aside schematic-note' }, 'derivation' in dx ? RULE_NOTE : LOCATED_NOTE),
+        h('p', { class: 'aside schematic-note' }, 'derivation' in dx ? dxNote(id) : LOCATED_NOTE),
         tech('how-drawn', 'derivation' in dx ? 'How it is drawn' : 'How it is located', h('p', {}, how)))];
     }
     if (!id || (!SB.has(id) && !LM.has(id))) return [];
@@ -461,8 +539,8 @@ export class DissectionAtlasPage {
     const bones = [...p.looks].filter(([id, l]) => l !== 'hidden' && (SB.get(id) ?? CCJ.get(id))?.type === 'bone').map(([id]) => id);
     if (bones.length) { this.legend.append(row('solid', 'sbBone', `Bones (${bones.length})`, bones)); this.lgGroups.push({ title: 'Bones', ids: bones }); }
     // the step's own: drawn in full (the rest of the view is dimmed)
-    // (the next stage of bone has a row of its own, after the others: its outline)
-    const rm = new Set(p.toRemove ?? []);
+    // (the next stage of bone has a row of its own, after the others: its outline, also while that is turned off)
+    const rm = new Set(p.toRemoveRow ?? p.toRemove ?? []);
     // (the craniocervical model: its soft structures one row each, the step's own in full and the rest dimmed)
     const ccjSoft = [...p.looks].filter(([id, l]) => l !== 'hidden' && CCJ.get(id) && CCJ.get(id)!.type !== 'bone');
     for (const [id, l] of ccjSoft) {
@@ -479,7 +557,10 @@ export class DissectionAtlasPage {
     const dimmed = [...p.looks].filter(([id, l]) => l === 'context' && SB.get(id) && SB.get(id)!.type !== 'bone').map(([id]) => id);
     if (dimmed.length) { this.legend.append(row('patch', 'ctx', `Dimmed: the rest of the view (${dimmed.length})`, dimmed)); this.lgGroups.push({ title: 'Dimmed', ids: dimmed }); }
     if (p.warn?.length) this.legend.append(row('solid', 'sbAtRisk', `At risk: warning colour (${p.warn.length})`, p.warn));
-    if (rm.size) this.legend.append(row('outline', 'sbToRemove', `To be removed: outline (${rm.size})`, [...rm]));
+    // (its eye turns the outline off and on, never the piece of bone it outlines: that is the bone still drawn at this
+    // step, the review's MOD-5)
+    const fromAbove = !this.s.calvarium && !!DISSECTION_APPROACH.get(this.s.approach)?.toRemoveFromAbove?.includes(this.s.hemi === 'L' ? 'L' : 'R');
+    if (rm.size) this.legend.append(row('outline', 'sbToRemove', `To be removed: outline (${rm.size})${fromAbove ? ', with Calvarium removed' : ''}`, [TO_REMOVE_OUTLINE]));
     if (p.markers.length) {
       this.legend.append(row('dot', 'ctx', `Landmarks (${p.markers.length})`, p.markers.map((m) => m.targetId)));
       this.lgGroups.push({ title: 'Landmarks', ids: p.markers.map((m) => m.targetId) });
@@ -498,19 +579,28 @@ export class DissectionAtlasPage {
       const step = stepOf(a.id, this.s.step);
       const sd = this.s.hemi === 'L' ? 'L' : 'R';
       const have = new Set<string>();
+      // (a nerve or vessel is labelled at its point nearest the region the step frames, not at its centroid: the facial
+      // nerve's lies in the petrous bone, off its course in the cerebellopontine angle, the review's UI-10. On the
+      // craniocervical steps the plan says which: the artery's centroid lies off the artery, C1's in its ring, the
+      // verifiers' V3 on batch 1; and there at its nearest point the step's own view shows, not one hidden behind
+      // another structure: the left artery's end in the dural sac, V3's follow-up)
+      const ln = p.labelNear, aim = p.aim?.target;
+      const near = (id: string) => (ln ? (ln.ids.includes(id) ? ln.at : undefined) : aim && LONG.has(SB.get(id)?.category ?? '') ? aim : undefined);
+      const anchor = (id: string) => this.viewer.anchorFor(id, near(id), !!ln?.ids.includes(id));
       for (const f of step && !this.s.entry ? step.find : []) {
         const ids = idsOnSide(f.ids, sd, a, step).filter((id) => !hidden.has(id) && (LM.has(id) || (p.looks.get(id) ?? 'hidden') !== 'hidden'));
         const id = ids.find((x) => x === this.s.sel) ?? ids[0];
         if (!id || have.has(id)) continue;
-        const at = this.viewer.anchorFor(id);
+        const at = anchor(id);
         if (!at) continue;
         have.add(id);
-        items.push({ id, text: f.label, ax: at.x, ay: at.y, cls: LM.has(id) ? 'mlabel' : 'slabel primary' });
+        // (a long name on two lines, never cut: the owner's names and their qualifiers in full, the review's UI-11)
+        items.push({ id, text: f.label, ax: at.x, ay: at.y, cls: LM.has(id) ? 'mlabel' : 'slabel primary', wrap: true });
       }
       const sel = this.s.sel;
       if (sel && !have.has(sel)) {
-        const at = this.viewer.anchorFor(sel);
-        if (at) items.push({ id: sel, text: nameOf(sel), ax: at.x, ay: at.y, cls: LM.has(sel) ? 'mlabel' : 'slabel primary' });
+        const at = anchor(sel);
+        if (at) items.push({ id: sel, text: nameOf(sel), ax: at.x, ay: at.y, cls: LM.has(sel) ? 'mlabel' : 'slabel primary', wrap: true });
       }
     }
     layoutLabels(items, this.stage.clientWidth, this.stage.clientHeight, this.labels, this.leaders, [this.s?.sel]);
@@ -537,6 +627,9 @@ export class DissectionAtlasPage {
     if (k === 'h' || k === 'H') { this.update((s) => { s.hemi = s.hemi === 'L' ? 'R' : 'L'; s.sel = null; s.cam = { preset: null }; }, { camera: true }); return true; }
     if (k === 'n' || k === 'N') { this.update((s) => { s.labels = s.labels === 'off' ? 'all' : 'off'; }); return true; }
     if (k === 's' || k === 'S') {
+      // (a step on the craniocervical model has neither display, and no button for one: the key does nothing there, so
+      // that no display is turned on unseen, the review's MOD-8)
+      if (!this.s.entry && stepOf(this.s.approach, this.s.step)?.scene === 'ccj') return false;
       // (the supine approaches: the calvarium removed, with its camera; the prone ones: the specimen display)
       const supine = !this.s.entry && DISSECTION_APPROACH.get(this.s.approach)?.station === 'supine';
       if (supine) this.update((s) => { s.calvarium = !s.calvarium; s.specimen = false; s.cam = { preset: null }; }, { camera: true });
@@ -619,7 +712,7 @@ export class DissectionAtlasPage {
         ...[this.toRemoveNote(a, step)].filter((x): x is HTMLElement => !!x),
         ...(step.n === m ? big('Endpoint', step.endpoint ?? []) : []),
         h('details', { class: 'dx-tbl-more' }, h('summary', {}, 'The full step: landmarks, sources, what is not shown'), this.stepCard(a, step, true)),
-      ] : [h('ol', { class: 'dx-tbl-list dx-tbl-overview' }, ...a.steps.map((st) => h('li', {}, h('button', { type: 'button', class: 'linklike', onclick: () => this.go(st.n) }, st.title)))),
+      ] : [h('ol', { class: 'dx-tbl-list dx-tbl-overview' }, ...a.steps.map((st) => h('li', {}, h('button', { type: 'button', class: 'linklike', 'data-go': String(st.n), onclick: () => this.go(st.n) }, st.title)))),
         h('p', {}, h('button', { type: 'button', class: 'linklike dx-tbl-all', onclick: () => this.goApproach(null) }, 'All approaches'))]));
     clear(this.tblBar);
     const sideBtn = (v: 'R' | 'L') => h('button', {
