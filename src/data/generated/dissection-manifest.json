@@ -269,7 +269,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Pterional craniotomy, right side, drawn by rule on this CT's bone: 12.7 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side the keyhole moved 7 mm and the temporal hole moved 2 mm onto the flap by rule from where the sources place them), without the drilled ridge.",
+   "derivation": "Pterional craniotomy, right side, drawn by rule on this CT's bone: 12.7 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side the keyhole moved 7 mm onto the flap by rule from where the sources place it), without the drilled ridge.",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -303,7 +303,7 @@
      31.52
     ]
    },
-   "derivation": "Pterional craniotomy (right), the bone this stage of the extradural anterior clinoidectomy removes: 12.7 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side the keyhole moved 7 mm and the temporal hole moved 2 mm onto the flap by rule from where the sources place them), without the drilled ridge.",
+   "derivation": "Pterional craniotomy (right), the bone this stage of the extradural anterior clinoidectomy removes: 12.7 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side the keyhole moved 7 mm onto the flap by rule from where the sources place it), without the drilled ridge.",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -2624,9 +2624,9 @@
         54.6
        ],
        [
-        59.1,
-        -4.8,
-        -3.7
+        58.5,
+        -6.1,
+        -5.5
        ],
        [
         66.4,
@@ -2659,13 +2659,13 @@
       "burrHolesMovedMm": [
        6.9,
        0.0,
-       2.3,
+       0.0,
        0.0
       ],
       "burrHolesOrbitMm": [
        2.45,
        9.84,
-       36.08,
+       36.45,
        46.11
       ],
       "removed": "dx_clinoidectomy_r__craniotomy__removed"

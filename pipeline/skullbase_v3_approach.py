@@ -863,6 +863,11 @@ def pterional(S: Skull) -> dict:
     def mv(k):
         if not own or moved[k] < HOLE_SAY_MM:
             return ""
+        # (the owner has approved words for the keyhole's move only: any other hole moved on this card stops the build
+        # rather than print a clause no one has approved, December 2026)
+        if k != 1:
+            raise SystemExit(f"pterional ({S.side}): burr hole {k} moved {moved[k]:.2f} mm by rule, and the card has no "
+                             "approved words for this hole moving")
         return (f"; then moved by rule {moved[k]:.0f} mm onto the flap" + (
             ", to the nearest point of the outer surface where the flap takes the bone and all the bone under it "
             f"(a hole of {HOLE_DISC_MM:g} mm radius, illustrative) lies {HOLE_ORBIT_MM:g} mm or more from the orbit"
@@ -1205,17 +1210,21 @@ def grid_crop(S: "Skull", centre: np.ndarray, radius: float):
 def drawn_flap(S: "Skull", cut: np.ndarray, box, soft_mm: float, part: np.ndarray | None = None) -> np.ndarray:
     """The bone a flap's cut removes as it is drawn, on a box of the grid: the bone where the cut, smoothed as soft_cut
     smooths it, takes it (min of the two; the removed piece is where this lies above the surface level). Only the box's
-    inside counts: the smoothing reads 4 sigma round each voxel. With part (flap_part()), only that part of it (0
-    elsewhere)."""
+    inside counts: the smoothing reads 4 sigma round each voxel. With part (flap_part()), its loose fragments left out:
+    each voxel above the surface level that is not in part is set to 0; the field of the part, and the field below the
+    surface level round it, stay as they are (the owner's choice, 18 December 2026). The parts are 26-connected, so a
+    fragment's voxel never shares a cell of the grid (2 x 2 x 2 voxels) with a voxel of the part above the surface
+    level: the surface read between voxels round the part (hole_reach) is the one the removed piece's mesh is drawn on."""
     f = np.minimum(S.b[box], soft_cut(cut[box], soft_mm))
-    return f if part is None else np.where(part[box], f, 0.0).astype(np.float32)
+    return f if part is None else np.where((f > K.SURFACE_LEVEL) & ~part[box], 0.0, f).astype(np.float32)
 
 
 def flap_part(S: "Skull", cut: np.ndarray, soft_mm: float) -> np.ndarray:
     """The flap as the hole rule reads it (v3; the owner's choice, 18 December 2026): the bone its cut removes as drawn
     (drawn_flap, above the surface level), its largest connected part only (26-connected, read on the whole flap): a
     fragment detached from the piece never counts as the flap (on this CT the mesher's smoothing erases such a fragment,
-    so a hole on it would lie off the piece drawn)."""
+    so a hole on it would lie off the piece drawn). drawn_flap(..., part) leaves out only the fragments' voxels above the
+    surface level; the rest of the field is kept."""
     ijk = np.argwhere(cut)
     pad = int(np.ceil(4 * soft_mm / STEP)) + 2
     lo = np.maximum(ijk.min(0) - pad, 0)
@@ -1231,9 +1240,10 @@ def flap_part(S: "Skull", cut: np.ndarray, soft_mm: float) -> np.ndarray:
 
 
 def hole_reach(S: "Skull", cut: np.ndarray, p: np.ndarray, soft_mm: float, part: np.ndarray) -> float:
-    """How far a burr hole lies from the bone its flap removes as drawn (drawn_flap, its largest part: flap_part(); 0
-    inside it), in mm: to the nearest voxel of it, then, when that is near, to the surface between voxels (the field read
-    every 0.1 mm, as the removed piece's mesh is drawn on it)."""
+    """How far a burr hole lies from the bone its flap removes as drawn (drawn_flap with its loose fragments left out:
+    its largest part, flap_part(); 0 inside it), in mm: to the nearest voxel of it, then, when that is near, to the
+    surface between voxels (the field read every 0.1 mm, as the removed piece's mesh is drawn on it: round the largest
+    part the field is the full one, so this is the same surface)."""
     box, a = grid_crop(S, p, HOLE_SEARCH_MM + 4 * soft_mm + 1)
     f = drawn_flap(S, cut, box, soft_mm, part)
     on = np.argwhere(f > K.SURFACE_LEVEL)
@@ -1418,7 +1428,8 @@ def hole_onto_flap(S: "Skull", start: np.ndarray, n: np.ndarray, cut: np.ndarray
     """A burr hole the flap does not reach, or whose disc comes too near the orbit, moved by rule (v3; the owner's
     choices, December 2026). From its placement as the sources describe (start), the nearest point of the bone's outer
     surface, seen along the flap's lines of sight (n), that is not the zygomatic bone (zyg), where the flap as drawn takes
-    the bone at the surface (drawn_flap, its largest part only: part, flap_part()), with the flap's run of bone under it
+    the bone at the surface (drawn_flap with its loose fragments left out: the voxels of its largest part, part,
+    flap_part(), above the surface level), with the flap's run of bone under it
     (whole), and where every line of sight
     within HOLE_DISC_MM of its own has its run of bone (run: the flap's, and beyond its outline, as far as the burr
     drills) HOLE_ORBIT_MM or more from the orbit (orbit: real_orbit(), the orbit's soft tissue on the raw CT)."""

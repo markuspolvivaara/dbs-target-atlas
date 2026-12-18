@@ -1809,7 +1809,8 @@ def validate() -> int:
     # orbit's soft tissue on the raw CT comes to the bone a hole of HOLE_DISC_MM drills, through the bone's full depth, as
     # skullbase_v3_approach.py measured it (hole_disc_orbit_mm: the pterional's holes are moved by rule until it holds;
     # the others' are measured), for every approach with burr holes and the dissection module's craniotomy steps, both
-    # sides; a hole with no measure fails
+    # sides; a hole with no measure fails. (A known limit: this reads the distances the build stored, burrHolesOrbitMm;
+    # it does not recompute them from the CT, so it checks the records, not the rule)
     from skullbase_v3_approach import HOLE_DISC_MM, HOLE_ORBIT_MM
     dx = json.loads((GEN / "dissection-manifest.json").read_text())
     holes = [(aid, a_["burrHoles"], a_.get("burrHolesOrbitMm")) for aid, a_ in aps.items() if a_.get("burrHoles")]

@@ -70,6 +70,19 @@ describe('the dissection module\'s burr holes lie on the bone their craniotomy r
     }
   });
 
+  it('the right temporal hole stays where the sources place it: the skull base pterional and orbitozygomatic, the dissection\'s right', () => {
+    // (the hole rule leaves out only a flap's loose fragments, so the right flap, which has none, is read as drawn and its
+    // temporal hole, 1.9 mm from the piece, is not moved: pipeline/skullbase_v3_approach.py, drawn_flap; the cards' words
+    // for a moved hole are approved for the keyhole only, and the build stops on any other: pterional, mv)
+    const AP = read('sbv3-approaches.json') as Record<string, { how: string; burrHoles: number[][]; burrHolesPlaced: number[][]; burrHolesMovedMm: number[] }>;
+    const right = CASES.find(([k]) => k === 'clinoidectomy R')![1];
+    for (const [k, rec] of [['pterional', AP.pterional], ['orbitozygomatic', AP.orbitozygomatic], ['clinoidectomy R', right]] as const) {
+      expect(rec.burrHolesMovedMm![2], `${k}: the temporal hole`).toBe(0);
+      expect(rec.burrHoles![2], `${k}: the temporal hole`).toEqual(rec.burrHolesPlaced![2]);
+    }
+    for (const k of ['pterional', 'orbitozygomatic']) expect(AP[k].how.split('then moved by rule').length - 1, k).toBe(1);
+  });
+
   it.each(CASES)('%s: every burr hole within 2 mm of the piece', async (k, st) => {
     const file = FILE.get(st.bone ?? st.removed)!;
     const { P, T } = await meshSoup(file);
