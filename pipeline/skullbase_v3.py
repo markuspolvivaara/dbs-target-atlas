@@ -1571,7 +1571,7 @@ def approach_items(items: list, ex2: dict, build: Path | None = None, kind: str 
         cut_ids = [f"sb_appr_{aid}__{SB.slug(b)[3:]}" for b in sorted({SB.split_pair(c)[0] for c in ap.get("cutBones", ap["bones"])})]
         summary[aid] = {"name": ap["name"], "side": ap["side"], "how": ap["how"], "removedMl": ap["removedMl"], "bones": ids, "cutBones": cut_ids,
                         "removed": sid, "burrHoles": ap["burrHoles"],
-                        **{k: ap[k] for k in ("burrHolesPlaced", "burrHolesMovedMm", "measured", "corners") if k in ap}}
+                        **{k: ap[k] for k in ("burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm", "measured", "corners") if k in ap}}
         if ap.get("clinoid"):   # the anterior clinoid process, as a piece of its own: bone until the view's clinoidectomy takes it
             cv, ct = np.array(ap["clinoid"]["verts"], float), np.array(ap["clinoid"]["tris"], int)
             ct = orient_outward(cv, ct)
@@ -1602,7 +1602,11 @@ def approach_items(items: list, ex2: dict, build: Path | None = None, kind: str 
                                          f"({ap['ridge']['ml']} ml): drawn as the bone removed, or as bone with the view's switch for the ridge off. "
                                          "The ridge between the anterior and middle fossae and the bone round the line from the pterion "
                                          "towards the anterior clinoid process, to two-thirds of the way, and the opening's edge where the "
-                                         "ridge starts, drawn by rule (pipeline/skullbase_v3_approach.py)."),
+                                         "ridge starts, "
+                                         # (v3's orbitozygomatic takes the thin bone its cut leaves beside them with the ridge: the
+                                         # owner's wording, December 2026)
+                                         + ("with the thin bone the cut leaves beside them, " if kind == KIND and aid == "orbitozygomatic" else "")
+                                         + "drawn by rule (pipeline/skullbase_v3_approach.py)."),
                           "centroid": {"L": rc, "R": rc}})
             summary[aid].update({"ridge": rid, "ridgeMl": ap["ridge"]["ml"]})
         if ap.get("guide"):     # an outline drawn on the bone (the Kawase rhomboid)
@@ -1801,6 +1805,21 @@ def validate() -> int:
             h = np.asarray(h, float)
             d = 0.0 if points_inside(h[None], P, T)[0] else float(point_triangle_distance(h, P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]).min())
             check(d <= HOLE_REACH_MM, f"{aid}: burr hole {k + 1} {h.tolist()} lies {d:.2f} mm from the bone removed (more than {HOLE_REACH_MM:g})")
+    # every burr hole's disc keeps HOLE_ORBIT_MM off the real orbit (the owner's choice, December 2026): how near the
+    # orbit's soft tissue on the raw CT comes to the bone a hole of HOLE_DISC_MM drills, through the bone's full depth, as
+    # skullbase_v3_approach.py measured it (hole_disc_orbit_mm: the pterional's holes are moved by rule until it holds;
+    # the others' are measured), for every approach with burr holes and the dissection module's craniotomy steps, both
+    # sides; a hole with no measure fails
+    from skullbase_v3_approach import HOLE_DISC_MM, HOLE_ORBIT_MM
+    dx = json.loads((GEN / "dissection-manifest.json").read_text())
+    holes = [(aid, a_["burrHoles"], a_.get("burrHolesOrbitMm")) for aid, a_ in aps.items() if a_.get("burrHoles")]
+    holes += [(f"dissection {aid} {sd} {st['id']}", st["burrHoles"], st.get("burrHolesOrbitMm"))
+              for aid, sides in dx["approaches"].items() for sd, rec in sides.items() for st in rec["stages"] if st.get("burrHoles")]
+    for name, hs, om in holes:
+        check(om is not None and len(om) == len(hs), f"{name}: no orbit distance for its burr holes")
+        for k, (h, d) in enumerate(zip(hs, om or [])):
+            check(d >= HOLE_ORBIT_MM, f"{name}: burr hole {k + 1} {h}: the real orbit {d} mm from the bone its {HOLE_DISC_MM:g} mm "
+                                      f"disc drills (less than {HOLE_ORBIT_MM:g})")
     # the orbitozygomatic takes the thin bone left beside its cut (skullbase_v3_approach.py, thin_by_cut; the owner's
     # choice, December 2026): none of the bone it leaves beside the cut is thin by that rule (the cranial floor and the
     # clinoid process's own piece apart)

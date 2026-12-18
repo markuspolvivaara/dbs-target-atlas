@@ -340,11 +340,14 @@ def stages(S: A.Skull, aid: str, loc: dict) -> dict:
 def burr_holes(S: A.Skull, ap: dict) -> dict:
     """A maker's burr holes (its craniotomy step's), in the model's frame, for the manifest: where they are, and for the
     pterional where the sources place them and how far each was moved onto the flap (skullbase_v3_approach.py,
-    hole_onto_flap); the same order."""
+    hole_onto_flap); how near the real orbit comes to the bone each one's disc drills (skullbase_v3.py validate()); the
+    same order."""
     out = {"burrHoles": np.round(S.own(np.array(ap["burrHoles"], float).reshape(-1, 3)), 1).tolist()}
     if "burrHolesPlaced" in ap:
         out["burrHolesPlaced"] = np.round(S.own(np.array(ap["burrHolesPlaced"], float)), 1).tolist()
         out["burrHolesMovedMm"] = ap["burrHolesMovedMm"]
+    if "burrHolesOrbitMm" in ap:
+        out["burrHolesOrbitMm"] = ap["burrHolesOrbitMm"]
     return out
 
 
@@ -564,7 +567,7 @@ def meshes(only: list[str] | None = None) -> int:
             outl = [(k.split("|")[-1], m) for k, m in MK.items() if k.startswith(f"{aid}|{side}|outline|")]
             soft, guard = a_info["soft"], MK.get(f"{aid}|{side}|guard")
             # (the burr holes go with the craniotomy step's record: stage_holes)
-            rec = {"stages": [], "outline": [], "info": {k: v for k, v in a_info["info"].items() if k not in ("burrHoles", "burrHolesPlaced", "burrHolesMovedMm")}}
+            rec = {"stages": [], "outline": [], "info": {k: v for k, v in a_info["info"].items() if k not in ("burrHoles", "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm")}}
             pre = f"dx_{aid}_{side.lower()}"
             if (aid, side) in SHARED:
                 # the skull base module's own pieces: its copies of the cut bones, its bone removed
@@ -665,21 +668,23 @@ def meshes(only: list[str] | None = None) -> int:
 
 def stage_holes(a_info: dict, sid: str) -> dict:
     """The burr holes of an approach's craniotomy step, for its stage record (the check that each lies within
-    A.HOLE_REACH_MM of the piece: tests/unit/burr-holes.test.ts)."""
+    A.HOLE_REACH_MM of the piece: tests/unit/burr-holes.test.ts; that its disc keeps A.HOLE_ORBIT_MM off the real orbit:
+    skullbase_v3.py validate())."""
     inf = a_info["info"]
     if sid != "craniotomy" or "burrHoles" not in inf:
         return {}
-    return {k: inf[k] for k in ("burrHoles", "burrHolesPlaced", "burrHolesMovedMm") if k in inf}
+    return {k: inf[k] for k in ("burrHoles", "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm") if k in inf}
 
 
 def piece_how(aid: str, sid: str, a_info: dict) -> str:
     """A piece's description (PIECE_HOW); the clinoidectomy's craniotomy says how far this side's burr holes were moved
-    onto the flap by rule, if any was (measured; skullbase_v3_approach.py, hole_onto_flap)."""
+    onto the flap by rule, if any was (measured; skullbase_v3_approach.py, hole_onto_flap; a hole moved less than
+    A.HOLE_SAY_MM is not named)."""
     how = PIECE_HOW[(aid, sid)]
     mv = a_info["info"].get("burrHolesMovedMm") if (aid, sid) == ("clinoidectomy", "craniotomy") else None
-    if mv and any(d > 0 for d in mv):
+    if mv and any(d >= A.HOLE_SAY_MM for d in mv):
         names = ("the keyhole", "the frontal hole", "the temporal hole", "the posterior hole")
-        moved = [f"{n_} moved {d:.0f} mm" for n_, d in zip(names, mv) if d > 0]
+        moved = [f"{n_} moved {d:.0f} mm" for n_, d in zip(names, mv) if d >= A.HOLE_SAY_MM]
         how = how.replace("four burr holes (pipeline/skullbase_v3_approach.py, pterional)",
                           "four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side "
                           + " and ".join(moved) + " onto the flap by rule from where the sources place "
