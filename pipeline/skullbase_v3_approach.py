@@ -136,8 +136,15 @@ OZ_NOTCH_LATERAL_MM = 4.0   # the orbitozygomatic bar: from this far lateral to 
 #                             first orbital cut lateral to the supraorbital ridge) ...
 OZ_PAST_FZ_MM = 5.0         # ... to this far lateral to the frontozygomatic suture (the last cut "just lateral" to it) ...
 OZ_ROOF_MM = 25.0           # ... with the orbital roof this far back from the rim (towards the superior orbital fissure; illustrative)
-OZ_RIM_ABOVE_MM = 8.0       # (the rim's bone from this far above the frontozygomatic process's landmark ...
-OZ_RIM_BELOW_MM = 8.0       # ... to this far below it)
+OZ_RIM_ABOVE_MM = 8.0       # (the rim's bone from this far above the higher of the two points read (Skull.own_lm) for the
+#                             supraorbital notch and the zygomatic process of the frontal bone. On v3's right they are the
+#                             right's own, located by right_points(): a point near the notch (on the orbital roof's
+#                             under-surface, a few mm behind the margin) and the upper end of the frontozygomatic suture,
+#                             which lies below the fitted model's label on the process (3.5 mm on the left). On v1 they
+#                             are Z-Anatomy's points as Skull.lm gives them, x made positive ...
+OZ_RIM_BELOW_MM = 8.0       # ... down to this far below the point for the process: v1 (Z-Anatomy's point on the process) ...
+OZ_RIM_BELOW_OWN_MM = 0.0   # ... and on v3's right down to the suture's upper end itself (the owner's choice, December 2026:
+#                             8 mm below it took most of the drilled sphenoid ridge into the orbital piece); illustrative)
 OZ_ARCH_FRONT_MM = 8.0      # the zygomatic arch: from this far in front of the zygomatic bone's back end ...
 OZ_ARCH_ROOT_Y = 0.0        # ... back to its root in front of the articular tubercle (y in the frame; illustrative) ...
 OZ_ARCH_HALF_MM = 7.0       # ... the arch's bone this far above and below its line, lateral of OZ_ARCH_LATERAL_MM
@@ -195,6 +202,46 @@ ARCH_MIN_MM = 5.0           # a bar shorter than this, front to back, is not the
 KW_ABOVE_MM = 1.0           # (the rhomboid's prism reaches this far above its highest corner)
 KW_WALL_MM = 12.0           # the pyramid behind the apex-eminence line drilled through to the posterior fossa, up to this far
 KW_APEX_MEDIAL_MM = 1.0     # ... but not more than this medial to the petrous apex (the clivus stays)
+# the right side's own points. The fitted model has one point per name, and four the pterional craniotomy (and the
+# orbitozygomatic, which is drawn on it) reads lie on the left: Skull.lm reflects them (abs(x)), so until December 2026 the
+# right pterional's burr holes and its ridge drilling stood on the left's points reflected (found by the dissection module,
+# milestone 4). On v3 the right takes its own (Skull.own_lm): this CT's own right landmarks where v3 has them, else located
+# on this skull by rule (right_points()). The lateral supraorbital outline, placed by hand on the points as Skull.lm gives
+# them, is left as it was.
+RIGHT_FROM_V3 = ("Foramen spinosum", "Anterior clinoid process")     # src/data/generated/sbv3-landmarks.json, side R
+RIGHT_LOCATED = ("Zygomatic process of frontal bone", "(Supra-orbital notch)")
+RIGHT_OWN = RIGHT_FROM_V3 + RIGHT_LOCATED
+FZ_CONTACT_MM = 1.0     # the frontozygomatic suture: the frontal bone's surface points this near the zygomatic bone's (as v3's
+                        # skull is divided into bones by the fitted model; the pterion's rule in skullbase_v3_dissection.py) ...
+FZ_TOP_MM = 1.0         # ... its upper end: those within this of the highest, their middle, carried out to the outer surface
+# the pterional's burr holes on its flap (v3; the owner's choice, December 2026): each lies within HOLE_REACH_MM of the
+# bone the flap removes as drawn. A hole placed as the sources describe that the flap does not reach is moved by rule
+# (hole_onto_flap()): on this CT the keyhole, placed from the frontozygomatic suture, lands on the thin lateral orbital
+# wall below the orbital roof's level, with the orbit's soft tissue a few millimetres behind it, where the flap stops at
+# the cranial floor's level (keep_floor) and keeps no pocket under bone it leaves (no_slots). "The flap" here is its
+# largest connected part only (flap_part(); the owner's choice, 18 December 2026): a fragment detached from the piece
+# never counts
+HOLE_REACH_MM = 2.0    # (the owner's bound, December 2026: a burr hole within this of the bone removed)
+HOLE_ORBIT_MM = EDGE_KEEP_MM    # (the bone under a moved hole kept this far off the orbit: the basal drilling's margin)
+HOLE_SEARCH_MM = 25.0   # (how far from its placement a hole is looked for: a search bound, not a drawing choice; nothing
+                        # found within it stops the build)
+# the hole as a disc (v3; the owner's choice, December 2026): a hole stays where it is placed when it is on the flap and
+# every line of sight within HOLE_DISC_MM of its own, through the bone's full depth (beyond the flap's outline too: the
+# burr drills the whole disc), keeps HOLE_ORBIT_MM off the orbit; otherwise it is moved by rule (hole_onto_flap)
+HOLE_DISC_MM = 5.0      # a burr hole's radius: illustrative. No source gives a burr-hole size; the repo's only drill sizes
+                        # are drill heads (the spine's 4 and 5 mm burrs, the endonasal 3 mm one)
+HOLE_SAY_MM = 0.5       # (a hole moved less than this is not said to have moved)
+# "the orbit" the hole rule keeps clear of is the real one, its soft tissue on the raw CT (v3; the owner's choice,
+# December 2026, after the raw-CT check of 17 December: what the rule had read as the orbit was mostly raw bone missing
+# from v3's bone field and intracranial tissue between that field and the cranial cavity mask). real_orbit():
+ORBIT_SOFT_HU = (-200.0, 150.0)   # soft tissue: above air's partial volume, not above bone's partial volume or the
+                                  # contrast (a classification band, the check's; its rim at the walls is taken up to
+                                  # K.BONE_HU)
+ORBIT_CAVITY_MM = 2.0   # (soft tissue reachable from the cranial cavity within this, crossing no bone, is not the orbit:
+                        # the band runs through a one-voxel bridge into intracranial tissue behind the greater wing)
+DEFACE_BLOCK = 100      # (the CT is defaced in front of the orbits: the fill is the scan's most common stored value, in
+                        # 26-connected blocks of at least this many voxels; real air holds that value in scattered voxels)
+CT_RAW = ROOT / "data" / "raw" / "topbrain" / "topcow_ct_011_0000.nii.gz"     # (the raw CT: skullbase_v3.CT_PATH)
 
 
 def unit(v) -> np.ndarray:
@@ -314,9 +361,24 @@ class Skull:
         return ndimage.map_coordinates(self.b, ijk, order=1, mode="constant") > K.SURFACE_LEVEL
 
     def lm(self, name: str) -> np.ndarray:
+        """The fitted model's point for a name, on the right (x taken positive). The fitted model has one point per name,
+        on one side: for a name it has on the left only, this is the left's point reflected (own_lm())."""
         p = self.lms[name].copy()
         p[0] = abs(p[0])          # the right side
         return p
+
+    def own_lm(self, name: str) -> np.ndarray:
+        """This side's own point: as lm(), except on v3's right for the names in RIGHT_OWN, which the fitted model has on
+        the left only (lm() would give the left's point reflected): there the right's own (right_points())."""
+        if PROFILE == "v3" and self.side == "R" and not self.mirror and name in RIGHT_OWN:
+            return self.right_points()[name]["ras"].copy()
+        return self.lm(name)
+
+    def right_points(self) -> dict:
+        """The right's own points for RIGHT_OWN (computed once): {name: {"ras", "how", "reflected"}}."""
+        if getattr(self, "_right_points", None) is None:
+            self._right_points = right_points(self)
+        return self._right_points
 
     def surface(self, p: np.ndarray, n: np.ndarray, reach: float = OUT_MM) -> np.ndarray:
         """The first bone met coming from p + reach*n towards p (and on past it, up to reach)."""
@@ -666,34 +728,105 @@ def soft_cut(cut: np.ndarray, soft_mm: float) -> np.ndarray:
     return ndimage.gaussian_filter(cut.astype(np.float32), soft_mm / STEP) if soft_mm > 0 else cut.astype(np.float32)
 
 
-def pterional(S: Skull) -> dict:
-    """Four burr holes joined (Yilmaz 2025; three in Sevgi 2026), and the lateral two-thirds of the sphenoid ridge drilled."""
+def pterional_frame(S: Skull) -> dict:
+    """The pterional's burr holes as the sources place them (frontal, keyhole, root, posterior: the order its outline
+    runs), the outline through them, the flap's direction (n) and the zygomatic bone its lines of sight pass through."""
     lat = np.array([1.0, 0, 0])
-    pter = S.lm("Sphenoidal angle of parietal bone")
+    pter = S.own_lm("Sphenoidal angle of parietal bone")
     n_p = S.outward(pter)
-    zyg = S.lm("Zygomatic process of frontal bone")
+    zyg = S.own_lm("Zygomatic process of frontal bone")
     keyhole = S.surface(zyg + np.array([0, -3.0, 6.0]), S.outward(zyg))
-    so = S.lm("(Supra-orbital notch)")
+    so = S.own_lm("(Supra-orbital notch)")
     frontal = S.surface(so + np.array([10.0, -8.0, 20.0]), S.outward(so))
-    fs = S.lm("Foramen spinosum")
+    fs = S.own_lm("Foramen spinosum")
     root = S.surface(np.array([0, fs[1], fs[2] + 14.0]) + lat * 30, lat)
     post = S.surface(pter + np.array([0, -30.0, 18.0]), S.outward(pter + np.array([0, -30.0, 18.0])))
-    holes = np.array([frontal, keyhole, root, post])
-    outline = oval(holes, n_p)
+    placed = np.array([frontal, keyhole, root, post])     # as the sources describe (the order the outline runs)
+    outline = oval(placed, n_p)
+    return {"pter": pter, "n": n_p, "zyg": zyg, "so": so, "placed": placed, "outline": outline,
+            "zygMask": zygomatic(S, outline)}
+
+
+def side_orbit(S: Skull) -> tuple[np.ndarray, dict]:
+    """The real orbit on the side the makers cut (v3; real_orbit()), as the pterional's hole rule reads it (its flap's
+    direction, the zygomatic bone its lines of sight pass through, the box round its keyhole as the sources place it);
+    computed once per side."""
+    cache = S.__dict__.setdefault("_orbits", {})
+    key = (S.side, S.mirror)
+    if key not in cache:
+        fr = pterional_frame(S)
+        cache[key] = real_orbit(S, fr["n"], fr["zygMask"], fr["placed"][1], PT_SOFT_MM)
+        print(f"real orbit ({S.side}): {cache[key][1]}", flush=True)
+    return cache[key]
+
+
+def disc_run(S: Skull, p: np.ndarray, n: np.ndarray) -> np.ndarray:
+    """The bone a burr hole at p drills, for a craniotomy whose holes the rule does not move: along every line of sight
+    within HOLE_DISC_MM of its own (seen along n), the skull's thickness there (Skull.flap through the disc's circle, a
+    step wider, no floor kept)."""
+    n = unit(n)
+    e1 = unit(np.cross(n, [0, 0, 1.0]) if abs(n[2]) < 0.9 else np.cross(n, [1.0, 0, 0]))
+    e2 = np.cross(n, e1)
+    t = np.linspace(0, 2 * np.pi, 64, endpoint=False)
+    return S.flap(p + (HOLE_DISC_MM + STEP) * (np.cos(t)[:, None] * e1 + np.sin(t)[:, None] * e2), n, floor=False)
+
+
+def holes_orbit_mm(S: Skull, holes, n: np.ndarray) -> list | None:
+    """v3: for a craniotomy whose burr holes the rule does not move, how near the real orbit comes to the bone each
+    hole's disc drills (mm; skullbase_v3.py validate() wants HOLE_ORBIT_MM or more)."""
+    if PROFILE != "v3" or not len(holes):
+        return None
+    orbit, _ = side_orbit(S)
+    out = [round(hole_disc_orbit_mm(S, np.asarray(h, float), n, disc_run(S, np.asarray(h, float), n), orbit), 2) for h in holes]
+    if not np.all(np.isfinite(out)):
+        raise SystemExit(f"a burr hole's disc has no bone under it, or there is no orbit: {out}")
+    return out
+
+
+def pterional(S: Skull) -> dict:
+    """Four burr holes joined (Yilmaz 2025; three in Sevgi 2026), and the lateral two-thirds of the sphenoid ridge drilled."""
+    fr = pterional_frame(S)
+    pter, n_p, zyg, so, placed, outline, zyg_m = (fr[k] for k in ("pter", "n", "zyg", "so", "placed", "outline", "zygMask"))
     # (the flap lies behind the zygomatic bone, which stays: its lines of sight pass through it to the squama and the
     # greater wing behind, and it is not cut)
     b0 = S.b
-    S.b = np.where(zygomatic(S, outline), 0.0, b0).astype(np.float32)
+    S.b = np.where(zyg_m, 0.0, b0).astype(np.float32)
     try:
         whole = S.flap(outline, n_p, smooth=True, floor=False)
         m = S.keep_floor(whole.copy())
+        # (v3: the run of bone beyond the outline too, as far as a hole on the flap's edge drills: the outline grown by
+        # HOLE_DISC_MM + HOLE_REACH_MM, for the disc of hole_onto_flap)
+        beyond = S.flap(grown(outline, n_p, HOLE_DISC_MM + HOLE_REACH_MM), n_p, smooth=True, floor=False) if PROFILE == "v3" else None
     finally:
         S.b = b0
     # (the corners the floor's rule leaves, rounded: the flap's outline seen face on smoothed)
     m = round_footprint(S, whole, m, n_p, PT_ROUND_MM)
     free = inside_outline(S, whole, n_p, PT_EDGE_MM)
     m = no_slots(S, whole, m, n_p, SLOT_MM) | (m & free)
-    acp = S.lm("Anterior clinoid process")
+    # (v3: each burr hole on the flap as drawn (its largest connected part only: flap_part()), within HOLE_REACH_MM of
+    # it, with the bone its disc drills HOLE_ORBIT_MM or more from the real orbit; a hole that is not is moved by rule
+    # (hole_onto_flap), a hole that is stays. The flap is not cut again: the outline stays the oval through the holes as
+    # the sources place them, and a moved hole lies on the flap's edge where the bone is taken)
+    holes = placed.copy()
+    orbit_mm = None
+    if PROFILE == "v3":
+        run = whole | beyond
+        orbit, _ = side_orbit(S)
+        part = flap_part(S, m, PT_SOFT_MM)
+        for k in range(len(holes)):
+            reach_k = hole_reach(S, m, holes[k], PT_SOFT_MM, part)
+            orbit_k = hole_disc_orbit_mm(S, holes[k], n_p, run, orbit)
+            if reach_k > HOLE_REACH_MM or orbit_k < HOLE_ORBIT_MM:
+                holes[k] = hole_onto_flap(S, placed[k], n_p, m, whole, run, zyg_m, orbit, PT_SOFT_MM, part)
+                print(f"pterional ({S.side}): burr hole {k} ({reach_k:.2f} mm from the flap, the orbit {orbit_k:.2f} mm from "
+                      f"its disc) moved, {placed[k].round(1).tolist()} -> {holes[k].round(1).tolist()}", flush=True)
+        orbit_mm = [hole_disc_orbit_mm(S, h, n_p, run, orbit) for h in holes]
+        if not np.all(np.isfinite(orbit_mm)):
+            raise SystemExit(f"pterional ({S.side}): a burr hole's disc has no bone under it, or there is no orbit: {orbit_mm}")
+        del run, beyond, part
+    frontal, keyhole, root, post = holes
+    moved = np.linalg.norm(holes - placed, axis=1)
+    acp = S.own_lm("Anterior clinoid process")
     ridge0 = S.surface(pter, n_p)
     reach = RIDGE_SHARE * np.linalg.norm(acp - ridge0)
     stop = ridge0 + reach * unit(acp - ridge0)
@@ -721,14 +854,38 @@ def pterional(S: Skull) -> dict:
     clinoid |= ndimage.binary_dilation(clinoid, iterations=int(np.ceil(2 * PT_SOFT_MM / STEP))) & (S.b <= K.SURFACE_LEVEL) & ~(m | drill)
     # (what the card says of the holes and of the ridge is measured: each hole is put onto the bone's surface after its
     # offsets, and how near the bone removed comes to the clinoid process is read off the removed piece: Removed)
+    # (on v3's right the points named are this side's own: right_points(); the card says so)
+    own = PROFILE == "v3" and S.side == "R" and not S.mirror
+    # (a hole moved onto the flap by rule says so, and how far, measured: hole_onto_flap(); the rule said once, at the
+    # first hole moved, the keyhole's clause first)
+    first = next((k for k in (1, 0, 2, 3) if moved[k] >= HOLE_SAY_MM), None)
+
+    def mv(k):
+        if not own or moved[k] < HOLE_SAY_MM:
+            return ""
+        # (the owner has approved words for the keyhole's move only: any other hole moved on this card stops the build
+        # rather than print a clause no one has approved, December 2026)
+        if k != 1:
+            raise SystemExit(f"pterional ({S.side}): burr hole {k} moved {moved[k]:.2f} mm by rule, and the card has no "
+                             "approved words for this hole moving")
+        return (f"; then moved by rule {moved[k]:.0f} mm onto the flap" + (
+            ", to the nearest point of the outer surface where the flap takes the bone and all the bone under it "
+            f"(a hole of {HOLE_DISC_MM:g} mm radius, illustrative) lies {HOLE_ORBIT_MM:g} mm or more from the orbit"
+            if k == first else ""))
     how = ("A flap through the skull joining four burr holes on this skull: the keyhole just above the frontozygomatic suture "
-           "(Yilmaz 2025, Sevgi 2026; placed from the model's zygomatic process of the frontal bone, 6 mm up and 3 mm back, then "
-           f"onto the bone's surface: {np.linalg.norm(keyhole - zyg):.0f} mm from that landmark); a frontal hole near the "
-           "superior orbital rim (Yilmaz 2025; placed 20 mm above, 10 mm lateral to and 8 mm behind the supraorbital notch, then "
-           f"onto the bone's surface: {np.linalg.norm(frontal - so):.0f} mm from the notch, "
-           f"{np.linalg.norm(frontal - keyhole):.0f} mm from the keyhole); a temporal hole on the squama near the zygomatic root "
-           "(Sevgi 2026; here 14 mm above the level of the foramen spinosum); and a posterior hole below the superior temporal "
-           "line (Yilmaz 2025: near the coronal suture; here 30 mm behind and 18 mm above the pterion, illustrative). Then the "
+           "(Yilmaz 2025, Sevgi 2026; placed from "
+           + ("the suture's upper end as located on this skull" if own else "the model's zygomatic process of the frontal bone")
+           + ", 6 mm up and 3 mm back, then "
+           f"onto the bone's surface: {np.linalg.norm(placed[1] - zyg):.0f} mm from that landmark" + mv(1) + "); a frontal hole near the "
+           "superior orbital rim (Yilmaz 2025; placed 20 mm above, 10 mm lateral to and 8 mm behind "
+           # (on v3's right the point the rule finds lies on the orbital roof's under-surface, a few mm behind the margin:
+           # right_points(); the owner's wording, December 2026)
+           + ("a point near the supraorbital notch, a few mm behind the margin (as located on this skull)" if own else
+              "the supraorbital notch") + ", then "
+           f"onto the bone's surface: {np.linalg.norm(placed[0] - so):.0f} mm from " + ("that point" if own else "the notch") + ", "
+           f"{np.linalg.norm(frontal - keyhole):.0f} mm from the keyhole" + mv(0) + "); a temporal hole on the squama near the zygomatic root "
+           "(Sevgi 2026; here 14 mm above the level of the foramen spinosum" + mv(2) + "); and a posterior hole below the superior temporal "
+           "line (Yilmaz 2025: near the coronal suture; here 30 mm behind and 18 mm above the pterion, illustrative" + mv(3) + "). Then the "
            "lateral two-thirds of the sphenoid ridge drilled, as in Yasargil's modification (Yilmaz 2025): the ridge between the "
            f"anterior and middle fossae as found on this skull, and the bone within {RIDGE_RADIUS_MM:.0f} mm of a line from the "
            "pterion towards the anterior clinoid process, each to two-thirds of the way from the pterion to the process's tip "
@@ -748,14 +905,27 @@ def pterional(S: Skull) -> dict:
            f"cuts it, behind the zygomatic bone (which stays), leaving no slot under bone it keeps narrower than "
            f"{2 * SLOT_MM:g} mm, the "
            f"corners where the cranial floor is kept rounded over {PT_ROUND_MM:g} mm and its edge smoothed over {PT_SOFT_MM:.0f} mm (illustrative). "
-           f"Burr holes: {fmt(keyhole)}, {fmt(frontal)}, {fmt(root)}, {fmt(post)}.")
+           f"Burr holes: {fmt(keyhole)}, {fmt(frontal)}, {fmt(root)}, {fmt(post)}."
+           # (the owner's sentence, verbatim, December 2026)
+           + (" The points it is placed from are this side's own: the foramen spinosum and the anterior clinoid process's tip "
+              "as found on this CT; the pterion, the frontozygomatic suture's upper end and the supraorbital notch from the "
+              "fitted model, the last two located by rule and approximate." if own else ""))
+    landmarks = {n_: {"ras": S.own_lm(n_).round(2).tolist(), "how": S.right_points()[n_]["how"],
+                      "reflectedWas": S.lm(n_).round(2).tolist()} for n_ in RIGHT_OWN} if own else None
     return {"id": "pterional", "name": "Pterional (frontotemporal) craniotomy", "cut": m | drill, "drill": drill, "clinoid": clinoid,
             "ridge": drill & ~m,
             "how": how, "softMm": PT_SOFT_MM, "guard": ~free,
             "burrHoles": [keyhole.round(1).tolist(), frontal.round(1).tolist(), root.round(1).tolist(), post.round(1).tolist()],
-            "measured": {"keyholeFromLandmarkMm": round(float(np.linalg.norm(keyhole - zyg)), 1),
-                         "frontalHoleFromNotchMm": round(float(np.linalg.norm(frontal - so)), 1)},
-            "measure": lambda M: {"<<clinoid>>": f"{M.nearest(acp):.0f}", "removedToClinoidMm": round(M.nearest(acp), 1)}}
+            # (v3: where the sources place them, before any was moved onto the flap, and how far each moved; the same order)
+            **({"burrHolesPlaced": [placed[k].round(1).tolist() for k in (1, 0, 2, 3)],
+                "burrHolesMovedMm": [round(float(moved[k]), 1) for k in (1, 0, 2, 3)],
+                # (how near the real orbit comes to the bone each hole's disc drills: validate() wants HOLE_ORBIT_MM or more)
+                "burrHolesOrbitMm": [round(float(orbit_mm[k]), 2) for k in (1, 0, 2, 3)]} if PROFILE == "v3" else {}),
+            "measured": {"keyholeFromLandmarkMm": round(float(np.linalg.norm(placed[1] - zyg)), 1),
+                         "frontalHoleFromNotchMm": round(float(np.linalg.norm(placed[0] - so)), 1),
+                         **({"keyholeMovedMm": round(float(moved[1]), 1)} if PROFILE == "v3" else {})},
+            "measure": lambda M: {"<<clinoid>>": f"{M.nearest(acp):.0f}", "removedToClinoidMm": round(M.nearest(acp), 1)},
+            **({"landmarks": landmarks} if landmarks else {})}
 
 
 def basal_edge(S: "Skull", opening: np.ndarray, start: np.ndarray, acp: np.ndarray, reach: float) -> np.ndarray:
@@ -794,6 +964,70 @@ def basal_edge(S: "Skull", opening: np.ndarray, start: np.ndarray, acp: np.ndarr
         names = np.array(S.znames)[S.zl[j]].astype(str)
         other = ~(np.char.startswith(names, "Sphenoid bone") | np.char.startswith(names, "Temporal bone") | np.char.startswith(names, "Frontal bone"))
         out[tuple(idx[other].T)] = False
+    return out
+
+
+def side_verts(S: "Skull", base: str, side: str) -> np.ndarray:
+    """A bone's vertices on the model's skull (v3: divided into bones by the fitted model) on one side of the midline."""
+    sx = 1 if side == "R" else -1
+    names = [n for n in S.bones if n == base or n == f"{base}.{side.lower()}"]
+    V = np.vstack([np.array(S.bones[n]["verts"], float) for n in names])
+    return V[V[:, 0] * sx > 0]
+
+
+def frontozygomatic_top(S: "Skull", side: str) -> np.ndarray:
+    """The upper end of the frontozygomatic suture on one side (in the model's frame; right_points())."""
+    F, Z = side_verts(S, "Frontal bone", side), side_verts(S, "Zygomatic bone", side)
+    c = F[cKDTree(Z).query(F)[0] <= FZ_CONTACT_MM]
+    m = c[c[:, 2] >= c[:, 2].max() - FZ_TOP_MM].mean(0)
+    return S.surface(m, S.outward(m))
+
+
+def supraorbital_notch(S: "Skull", side: str) -> np.ndarray:
+    """The supraorbital notch on one side, located by rule (in the model's frame; right_points())."""
+    runs = [np.array(r, float)[:, :3] for r in S.ex["lines"][f"Ophthalmic nerve.{side.lower()}"]["runs"]]
+    P = max(runs, key=lambda r: r[:, 1].max())
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    t = np.arange(0, s[-1], 0.25)
+    P = np.c_[[np.interp(t, s, P[:, k]) for k in range(3)]].T
+    turn = P[np.argmax(P[:, 1] - P[:, 2])]
+    F = side_verts(S, "Frontal bone", side)
+    return F[cKDTree(F).query(turn)[1]]
+
+
+def right_points(S: "Skull") -> dict:
+    """The right's own points for the names the fitted model has on the left only (RIGHT_OWN), in the model's frame:
+    {name: {"ras", "how", "reflected" (what Skull.lm gives: the left's point reflected)}}. v3's own right landmarks for
+    RIGHT_FROM_V3; the other two located by rule on this skull, which there (the CT is defaced in front of the orbits) is
+    the fitted model (skullbase_v3_skull.py):
+      the zygomatic process of the frontal bone: the upper end of the frontozygomatic suture, where the frontal bone meets
+        the zygomatic bone as v3's skull is divided into bones (the frontal bone's surface points within FZ_CONTACT_MM of
+        the zygomatic bone's, those within FZ_TOP_MM of the highest, their middle), carried out to the outer surface;
+      the supraorbital notch: the frontal bone's surface point nearest the supraorbital nerve (of the ophthalmic nerve's
+        branches as the fitted model draws them, the one reaching furthest forward) at the nerve's most forward-and-
+        downward point (the largest y - z: a drawing choice). The point found lies on the orbital roof's under-surface
+        near the notch, a few mm behind the margin (as the fitted model's left label does): the cards say "a point near
+        the supraorbital notch".
+    The same rules on the left come 4.7 and 4.3 mm from the fitted model's left points (REPORT, December 2026)."""
+    out = {}
+    v3 = {l["name"]: l for l in json.loads((REPO / "src" / "data" / "generated" / "sbv3-landmarks.json").read_text())
+          if l.get("side") == "R"}
+    for name in RIGHT_FROM_V3:
+        out[name] = {"ras": np.array(v3[name]["ras"], float), "how": "This CT's own right landmark (sbv3-landmarks.json): "
+                     + (v3[name].get("how") or v3[name].get("placed"))}
+    out["Zygomatic process of frontal bone"] = {
+        "ras": frontozygomatic_top(S, "R"),
+        "how": ("Located on this skull by rule: the upper end of the frontozygomatic suture, where the frontal bone meets the "
+                "zygomatic bone as the fitted model divides this skull into bones (the frontal bone's surface points within "
+                f"{FZ_CONTACT_MM:g} mm of the zygomatic bone's, those within {FZ_TOP_MM:g} mm of the highest, their middle), on the "
+                "outer surface.")}
+    out["(Supra-orbital notch)"] = {
+        "ras": supraorbital_notch(S, "R"),
+        "how": ("Located on this skull by rule: the frontal bone's surface point nearest the supraorbital nerve as the fitted "
+                "model draws it (nearest the nerve's most forward-and-downward point). It lies on the orbital roof's "
+                "under-surface near the notch, a few mm behind the margin.")}
+    for name, v in out.items():
+        v["reflected"] = S.lm(name)
     return out
 
 
@@ -836,11 +1070,13 @@ RIDGE_REACH_MM = 22.0   # the ridge's bone this near the opening's cut ...
 RIDGE_THIN_MM = 8.0     # ... with the cavity this near above and below it
 
 
-def thin_by_cut(S: "Skull", cut: np.ndarray) -> np.ndarray:
-    """v1: the thin bone a cut leaves beside it (thinner than about 2 x V1_THIN_MM: bone a ball of that radius does not
-    fit in), within V1_THIN_REACH_MM of the cut and not the cranial floor (as the orbital roofs). Z-Anatomy's sphenoid has sheets
-    this thin by the pterion, and the flap's smoothed depth leaves a crust of the outer table a voxel thick where the
-    surface curves: a smoothed cut edge would leave them as lace, so they go with the cut."""
+def thin_by_cut(S: "Skull", cut: np.ndarray, kept: np.ndarray | None = None) -> np.ndarray:
+    """v1 (and v3's orbitozygomatic): the thin bone a cut leaves beside it (thinner than about 2 x V1_THIN_MM: bone a
+    ball of that radius does not fit in), within V1_THIN_REACH_MM of the cut and not the cranial floor (as the orbital
+    roofs). Z-Anatomy's sphenoid has sheets this thin by the pterion, and the flap's smoothed depth leaves a crust of the
+    outer table a voxel thick where the surface curves: a smoothed cut edge would leave them as lace, so they go with the
+    cut. `kept`: the bone the cut leaves, when it is not the grid's bone outside the cut (the orbitozygomatic's check:
+    the bone left after the thin bone was taken)."""
     idx = np.argwhere(cut)
     if not len(idx):
         return cut
@@ -848,7 +1084,7 @@ def thin_by_cut(S: "Skull", cut: np.ndarray) -> np.ndarray:
     lo = np.maximum(idx.min(0) - pad, 0)
     hi = np.minimum(idx.max(0) + pad + 1, S.b.shape)
     box = tuple(slice(a, b) for a, b in zip(lo, hi))
-    rem = (S.b[box] > K.SURFACE_LEVEL) & ~cut[box]
+    rem = ((S.b[box] > K.SURFACE_LEVEL) & ~cut[box]) if kept is None else kept[box]
     r = int(round(V1_THIN_MM / STEP))
     ball = np.linalg.norm(np.mgrid[-r:r + 1, -r:r + 1, -r:r + 1], axis=0) <= r
     near = ndimage.distance_transform_edt(~cut[box]) * STEP <= V1_THIN_REACH_MM
@@ -869,6 +1105,7 @@ def thin_by_cut(S: "Skull", cut: np.ndarray) -> np.ndarray:
 
 V1_THIN_MM = 1.0
 V1_THIN_REACH_MM = 2.0
+
 
 
 def zygomatic(S: "Skull", near: np.ndarray, reach_mm: float = 45.0) -> np.ndarray:
@@ -957,6 +1194,278 @@ def round_footprint(S: "Skull", whole: np.ndarray, cut: np.ndarray, n: np.ndarra
     out = np.zeros_like(cut)
     out[tuple(iw[keep].T)] = True
     return out
+
+
+def grid_crop(S: "Skull", centre: np.ndarray, radius: float):
+    """A box of the bone grid round a point: its slices, and the affine of the box (index -> frame)."""
+    ijk = np.rint(nib.affines.apply_affine(S.inv, centre)).astype(int)
+    r = int(np.ceil(radius / STEP))
+    lo = np.maximum(ijk - r, 0)
+    hi = np.minimum(ijk + r + 1, S.b.shape)
+    a = S.a.copy()
+    a[:3, 3] = nib.affines.apply_affine(S.a, lo)
+    return tuple(slice(x, y) for x, y in zip(lo, hi)), a
+
+
+def drawn_flap(S: "Skull", cut: np.ndarray, box, soft_mm: float, part: np.ndarray | None = None) -> np.ndarray:
+    """The bone a flap's cut removes as it is drawn, on a box of the grid: the bone where the cut, smoothed as soft_cut
+    smooths it, takes it (min of the two; the removed piece is where this lies above the surface level). Only the box's
+    inside counts: the smoothing reads 4 sigma round each voxel. With part (flap_part()), its loose fragments left out:
+    each voxel above the surface level that is not in part is set to 0; the field of the part, and the field below the
+    surface level round it, stay as they are (the owner's choice, 18 December 2026). The parts are 26-connected, so a
+    fragment's voxel never shares a cell of the grid (2 x 2 x 2 voxels) with a voxel of the part above the surface
+    level: the surface read between voxels round the part (hole_reach) is the one the removed piece's mesh is drawn on.
+    This holds exactly on the whole flap's box (flap_part's). On a smaller box (hole_reach, hole_onto_flap) the smoothing
+    reflects at the box's faces, so a few voxels within 2.5 mm of a face read above the surface level there though they
+    are not in part, and are zeroed too (11 to 248 per call on this CT). They lie 24.8 mm or more from the point the box
+    is centred on, beyond the rule's search radius and every reach it reads, so no hole changes by them."""
+    f = np.minimum(S.b[box], soft_cut(cut[box], soft_mm))
+    return f if part is None else np.where((f > K.SURFACE_LEVEL) & ~part[box], 0.0, f).astype(np.float32)
+
+
+def flap_part(S: "Skull", cut: np.ndarray, soft_mm: float) -> np.ndarray:
+    """The flap as the hole rule reads it (v3; the owner's choice, 18 December 2026): the bone its cut removes as drawn
+    (drawn_flap, above the surface level), its largest connected part only (26-connected, read on the whole flap): a
+    fragment detached from the piece never counts as the flap (on this CT the mesher's smoothing erases such a fragment,
+    so a hole on it would lie off the piece drawn). drawn_flap(..., part) leaves out only the fragments' voxels above the
+    surface level; the rest of the field is kept."""
+    ijk = np.argwhere(cut)
+    pad = int(np.ceil(4 * soft_mm / STEP)) + 2
+    lo = np.maximum(ijk.min(0) - pad, 0)
+    hi = np.minimum(ijk.max(0) + pad + 1, S.b.shape)
+    box = tuple(slice(int(x), int(y)) for x, y in zip(lo, hi))
+    lab, n = ndimage.label(drawn_flap(S, cut, box, soft_mm) > K.SURFACE_LEVEL, np.ones((3, 3, 3)))
+    out = np.zeros(S.b.shape, bool)
+    if n:
+        size = np.bincount(lab.ravel())
+        size[0] = 0
+        out[box] = lab == size.argmax()
+    return out
+
+
+def hole_reach(S: "Skull", cut: np.ndarray, p: np.ndarray, soft_mm: float, part: np.ndarray) -> float:
+    """How far a burr hole lies from the bone its flap removes as drawn (drawn_flap with its loose fragments left out:
+    its largest part, flap_part(); 0 inside it), in mm: to the nearest voxel of it, then, when that is near, to the
+    surface between voxels (the field read every 0.1 mm, as the removed piece's mesh is drawn on it: round the largest
+    part the field is the full one, so this is the same surface)."""
+    box, a = grid_crop(S, p, HOLE_SEARCH_MM + 4 * soft_mm + 1)
+    f = drawn_flap(S, cut, box, soft_mm, part)
+    on = np.argwhere(f > K.SURFACE_LEVEL)
+    if not len(on):
+        return float("inf")
+    d0 = float(np.linalg.norm(nib.affines.apply_affine(a, on) - p, axis=1).min())
+    if d0 > 2 * HOLE_REACH_MM:
+        return d0
+    t = np.arange(-d0, d0 + 1e-6, 0.1)
+    G = np.stack(np.meshgrid(t, t, t, indexing="ij"), -1).reshape(-1, 3)
+    G = np.vstack([[0.0, 0.0, 0.0], G[np.linalg.norm(G, axis=1) <= d0]]) + p
+    hit = ndimage.map_coordinates(f, nib.affines.apply_affine(np.linalg.inv(a), G).T, order=1, mode="constant") > K.SURFACE_LEVEL
+    return float(np.linalg.norm(G[hit] - p, axis=1).min()) if hit.any() else d0
+
+
+def view_columns(S: "Skull", box, a: np.ndarray, n: np.ndarray):
+    """The lines of sight along n through a box of the grid (a: its affine), STEP apart seen face on: each voxel's
+    position (P), the columns' face-on positions (ucols, in STEP), each voxel's column (key) and its height along n (w)."""
+    n = unit(n)
+    e1 = unit(np.cross(n, [0, 0, 1.0]) if abs(n[2]) < 0.9 else np.cross(n, [1.0, 0, 0]))
+    e2 = np.cross(n, e1)
+    shape = tuple(s_.stop - s_.start for s_ in box)
+    P = nib.affines.apply_affine(a, np.indices(shape).reshape(3, -1).T)
+    ucols, key = np.unique(np.rint(np.c_[P @ e1, P @ e2] / STEP).astype(np.int64), axis=0, return_inverse=True)
+    return P.reshape(shape + (3,)), ucols, key.reshape(shape), (P @ n).reshape(shape)
+
+
+def column_top(key: np.ndarray, w: np.ndarray, mask: np.ndarray, nk: int) -> np.ndarray:
+    """Per column, the highest voxel of mask along n (-inf where it has none)."""
+    t_ = np.full(nk, -np.inf)
+    np.maximum.at(t_, key[mask], w[mask])
+    return t_
+
+
+def disc_barred(ucols: np.ndarray, flag: np.ndarray, mm: float) -> np.ndarray:
+    """The columns within mm of a flagged column, seen face on (a disc round each)."""
+    c = ucols - ucols.min(0)
+    img = np.zeros(tuple(c.max(0) + 1), bool)
+    img[tuple(c[flag].T)] = True
+    r = mm / STEP
+    k = int(np.ceil(r))
+    yy, xx = np.mgrid[-k:k + 1, -k:k + 1]
+    return ndimage.binary_dilation(img, (yy ** 2 + xx ** 2) <= r * r + 1e-9)[tuple(c.T)]
+
+
+_RAW: dict = {}
+
+
+def raw_ct() -> dict:
+    """The raw CT (v3), read once: its HU, the defacing fill (1 where defaced: DEFACE_BLOCK) and the affine from the
+    model's frame to its voxels (the frame as skullbase_v3.CT has it)."""
+    if not _RAW:
+        img = nib.load(str(CT_RAW))
+        stored = np.asanyarray(img.dataobj.get_unscaled())
+        vals, cnts = np.unique(stored, return_counts=True)
+        lab, _ = ndimage.label(stored == vals[np.argmax(cnts)], np.ones((3, 3, 3)))
+        del stored
+        size = np.bincount(lab.ravel())
+        size[0] = 0
+        defaced = (size >= DEFACE_BLOCK)[lab].astype(np.float32)
+        del lab
+        f = np.load(CT_BUILD / "frame.npz")
+        F = np.eye(4)
+        F[:3, :3] = f["R"].T
+        F[:3, 3] = -f["R"].T @ f["fossa"]
+        _RAW.update(hu=np.asanyarray(img.dataobj).astype(np.float32), defaced=defaced, inv=np.linalg.inv(F @ img.affine))
+    return _RAW
+
+
+def raw_hu(S: "Skull", P: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The raw CT's HU at points in the frame the makers cut in (trilinear; NaN outside the scan), and whether each is
+    unreadable there (outside the scan, or touching the defacing fill)."""
+    ct = raw_ct()
+    shape = P.shape[:-1]
+    q = nib.affines.apply_affine(ct["inv"], S.own(P.reshape(-1, 3))).T
+    inside = ((q >= 0) & (q <= np.array(ct["hu"].shape)[:, None] - 1)).all(0)
+    hu = ndimage.map_coordinates(ct["hu"], q, order=1, mode="nearest").astype(np.float32)
+    hu[~inside] = np.nan
+    fill = ndimage.map_coordinates(ct["defaced"], q, order=1, mode="constant", cval=0.0) > 0
+    return hu.reshape(shape), (~inside | fill).reshape(shape)
+
+
+def optic_nerve(S: "Skull") -> np.ndarray:
+    """v3's optic nerve on this side as it is routed through the CT (the shipped tube's centre line), in the frame the
+    makers cut in, every 0.25 mm."""
+    import skullbase_v3_cavernous as CAV
+    man = json.loads((REPO / "src" / "data" / "generated" / f"{GEN_PREFIX}-manifest.json").read_text())
+    it = next(i for i in man["structures"] if i["name"] == "Optic nerve (II)" and not any(
+        i.get(k) for k in ("pushedFrom", "approach", "forView", "tumourView", "herniationView")))
+    C = S.own(np.asarray(CAV.centre_lines(BUILD / Path(it["file"]).name)[S.side][0], float))
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]
+    t = np.arange(0, s[-1], 0.25)
+    return np.c_[[np.interp(t, s, C[:, k]) for k in range(3)]].T
+
+
+def real_orbit(S: "Skull", n: np.ndarray, zyg: np.ndarray, centre: np.ndarray, soft_mm: float,
+               soft_hu: tuple = ORBIT_SOFT_HU, defaced: bool = True) -> tuple[np.ndarray, dict]:
+    """The orbit the hole rule keeps clear of (v3; the owner's choice, December 2026): its soft tissue on the raw CT (the
+    raw-CT check's S1, its intracranial leak cut off). On the box the rule reads round the keyhole as the sources place it
+    (centre; the box hole_onto_flap read before the disc: a larger one lets the soft-tissue band run on medially past the
+    orbit's apex), among the voxels the rule can call the orbit (not bone as the flap sees it, the zygomatic bone (zyg)
+    passed through; not the cranial cavity; bone outward of them along the flap's line of sight, n):
+      - the soft tissue (soft_hu, readable) in one piece: of the pieces, the one holding most of the soft tissue joined
+        to v3's optic nerve (optic_nerve(); the nerve itself lies in none of them: in the orbit's middle the line of
+        sight leaves through the orbit's opening);
+      - with one voxel of its rim at the walls (above soft_hu, up to K.BONE_HU);
+      - less what can be reached from the cranial cavity within ORBIT_CAVITY_MM crossing no bone (field bone, or the raw
+        CT above soft_hu): of what is left, the piece holding most of the first;
+      - with defaced, the unreadable voxels the rule can call the orbit, in blocks within two voxels of it, joined (the
+        conservative choice: the HU there is the defacing fill's, not the anatomy's).
+    Returns the mask on the grid and its numbers."""
+    box, a = grid_crop(S, centre, HOLE_SEARCH_MM + HOLE_ORBIT_MM + 4 * soft_mm + 2)
+    P, ucols, key, w = view_columns(S, box, a, n)
+    nk = len(ucols)
+    bone = S.b[box] > K.SURFACE_LEVEL
+    seen = bone & ~zyg[box]
+    cav = S.cavity[box]
+    may = ~seen & ~cav & (w < column_top(key, w, seen, nk)[key])
+    hu, unread = raw_hu(S, P)
+    h = np.where(unread, np.nan, hu)
+    with np.errstate(invalid="ignore"):
+        soft = (h > soft_hu[0]) & (h <= soft_hu[1])
+        hard = bone | (h > soft_hu[1])
+        rim_hu = (h > soft_hu[1]) & (h <= K.BONE_HU)
+    lab, _ = ndimage.label(soft & ~bone & ~cav)
+    ij = np.rint(nib.affines.apply_affine(np.linalg.inv(a), optic_nerve(S))).astype(int)
+    ij = ij[((ij >= 0) & (ij < np.array(lab.shape))).all(1)]
+    on = lab[tuple(ij.T)]
+    if not (on > 0).any():
+        raise SystemExit(f"real_orbit ({S.side}): the optic nerve meets no soft tissue in the box round {centre.round(1)}")
+    joined = lab == np.bincount(on[on > 0]).argmax()
+    del lab
+    pieces, _ = ndimage.label(may & soft)
+    held = np.bincount(pieces[joined & (pieces > 0)], minlength=2)
+    held[0] = 0
+    core = pieces == held.argmax()
+    del pieces
+    orbit = core | (ndimage.binary_dilation(core) & may & rim_hu)
+    cranial = ndimage.binary_dilation(cav, structure=np.ones((3, 3, 3)), iterations=int(round(ORBIT_CAVITY_MM / STEP)),
+                                      mask=~hard)
+    left, _ = ndimage.label(orbit & ~cranial)
+    kept = np.bincount(left[core & (left > 0)], minlength=2)
+    kept[0] = 0
+    cut = left == kept.argmax()
+    del left
+    out = cut.copy()
+    if defaced:
+        blocks, _ = ndimage.label(may & unread)
+        touch = np.unique(blocks[ndimage.binary_dilation(cut, iterations=2) & (blocks > 0)])
+        out |= np.isin(blocks, touch[touch > 0])
+        del blocks
+    near_cav = ndimage.distance_transform_edt(~cav) * STEP <= 1.0
+    info = {"voxels": int(cut.sum()), "ml": round(float(cut.sum()) * STEP ** 3 / 1000, 2),
+            "medianHU": round(float(np.nanmedian(h[cut])), 1), "within1mmOfCavity": int((cut & near_cav).sum()),
+            "beforeCut": int(orbit.sum()), "cranialSide": int((orbit & cranial).sum()), "defacedJoined": int((out & ~cut).sum()),
+            "nerveSoftPiece": int(joined.sum()), "heldByPiece": int(held.max()), "box": [[int(s_.start), int(s_.stop)] for s_ in box]}
+    full = np.zeros(S.b.shape, bool)
+    full[box] = out
+    return full, info
+
+
+def hole_disc_orbit_mm(S: "Skull", p: np.ndarray, n: np.ndarray, run: np.ndarray, orbit: np.ndarray) -> float:
+    """How near the orbit comes to the bone a burr hole at p drills (mm, between voxel centres): the run of bone (run: the
+    flap's, and beyond its outline) along every line of sight within HOLE_DISC_MM of the hole's own, seen along n, as
+    hole_onto_flap reads it; inf where the disc has no run or there is no orbit."""
+    n = unit(n)
+    e1 = unit(np.cross(n, [0, 0, 1.0]) if abs(n[2]) < 0.9 else np.cross(n, [1.0, 0, 0]))
+    e2 = np.cross(n, e1)
+    P = nib.affines.apply_affine(S.a, np.argwhere(run))
+    uv = np.rint(np.c_[P @ e1, P @ e2] / STEP).astype(np.int64)
+    up = np.rint(np.array([p @ e1, p @ e2]) / STEP).astype(np.int64)
+    r = HOLE_DISC_MM / STEP
+    sel = ((uv - up) ** 2).sum(1) <= r * r + 1e-9
+    O = np.argwhere(orbit)
+    if not sel.any() or not len(O):
+        return float("inf")
+    return float(cKDTree(nib.affines.apply_affine(S.a, O)).query(P[sel])[0].min())
+
+
+def hole_onto_flap(S: "Skull", start: np.ndarray, n: np.ndarray, cut: np.ndarray, whole: np.ndarray, run: np.ndarray,
+                   zyg: np.ndarray, orbit: np.ndarray, soft_mm: float, part: np.ndarray) -> np.ndarray:
+    """A burr hole the flap does not reach, or whose disc comes too near the orbit, moved by rule (v3; the owner's
+    choices, December 2026). From its placement as the sources describe (start), the nearest point of the bone's outer
+    surface, seen along the flap's lines of sight (n), that is not the zygomatic bone (zyg), where the flap as drawn takes
+    the bone at the surface (drawn_flap with its loose fragments left out: the voxels of its largest part, part,
+    flap_part(), above the surface level), with the flap's run of bone under it
+    (whole), and where every line of sight
+    within HOLE_DISC_MM of its own has its run of bone (run: the flap's, and beyond its outline, as far as the burr
+    drills) HOLE_ORBIT_MM or more from the orbit (orbit: real_orbit(), the orbit's soft tissue on the raw CT)."""
+    box, a = grid_crop(S, start, HOLE_SEARCH_MM + HOLE_DISC_MM + HOLE_ORBIT_MM + 4 * soft_mm + 2)
+    P, ucols, key, w = view_columns(S, box, a, n)
+    nk = len(ucols)
+    bone = S.b[box] > K.SURFACE_LEVEL
+    orb = orbit[box]
+    clear = ndimage.distance_transform_edt(~orb) * STEP if orb.any() else np.full(bone.shape, np.inf)
+    near = np.zeros(nk, bool)
+    near[key[run[box] & (clear < HOLE_ORBIT_MM)]] = True
+    barred = disc_barred(ucols, near, HOLE_DISC_MM)
+    under = np.zeros(nk, bool)
+    under[key[whole[box]]] = True
+    surf = bone & (w >= column_top(key, w, bone, nk)[key])
+    taken = drawn_flap(S, cut, box, soft_mm, part) > K.SURFACE_LEVEL
+    ok = surf & ~zyg[box] & taken & under[key] & ~barred[key]
+    Q = P[ok]
+    d = np.linalg.norm(Q - start, axis=1) if len(Q) else np.array([np.inf])
+    if d.min() > HOLE_SEARCH_MM:
+        raise SystemExit(f"burr hole at {start.round(1)}: no point within {HOLE_SEARCH_MM:g} mm that the flap reaches with "
+                         f"{HOLE_ORBIT_MM:g} mm kept over the orbit under a disc of {HOLE_DISC_MM:g} mm")
+    return S.surface(Q[int(np.argmin(d))], n, 2.0)
+
+
+def grown(outline: np.ndarray, n: np.ndarray, mm: float) -> np.ndarray:
+    """An outline grown by mm seen along n: each point moved that far out from the outline's centre."""
+    n = unit(n)
+    c = outline.mean(0)
+    d = outline - c
+    d = d - np.outer(d @ n, n)
+    return outline + mm * d / np.linalg.norm(d, axis=1, keepdims=True)
 
 
 def oval(points: np.ndarray, n: np.ndarray) -> np.ndarray:
@@ -1093,6 +1602,7 @@ def lateral_supraorbital(S: Skull) -> dict:
            f"{LSO_MEAN_AREA:.0f} mm² (Cha 2012) (illustrative). The outline is a smooth curve through those points and the cut's edge is smoothed over "
            f"{LSO_SOFT_MM:.0f} mm (illustrative). Burr hole: {fmt(outline[LSO_BURR_HOLE])}.")
     return {"id": "lso", "name": "Lateral supraorbital craniotomy", "cut": m, "how": how, "burrHoles": [outline[LSO_BURR_HOLE].round(1).tolist()],
+            **({"burrHolesOrbitMm": holes_orbit_mm(S, [outline[LSO_BURR_HOLE]], n)} if PROFILE == "v3" else {}),
             "outline": outline.round(1).tolist(), "areaMm2": round(area), "softMm": LSO_SOFT_MM, "measured": {"outlineMm2": round(area)},
             "measure": lambda M: {"<<flap>>": f"{M.area:.0f}", "<<against>>": against_mean(round(M.area), round(LSO_MEAN_AREA))}}
 
@@ -1157,6 +1667,7 @@ def retrosigmoid(S: Skull) -> dict:
            f"{RS_DRILL_BEHIND_MM} mm behind and below it (Jian 2021). The bone removed covers about <<flap>> mm² seen face on; its edge smoothed over "
            f"{RS_SOFT_MM:.0f} mm (illustrative). Keypoint: {fmt(key)}; burr hole: {fmt(drill)}.")
     return {"id": "retrosigmoid", "name": "Retrosigmoid craniotomy", "cut": m, "how": how, "burrHoles": [drill.round(1).tolist()],
+            **({"burrHolesOrbitMm": holes_orbit_mm(S, [drill], n)} if PROFILE == "v3" else {}),
             "keypoint": key.round(1).tolist(), "outline": outline.round(1).tolist(), "areaMm2": round(area), "softMm": RS_SOFT_MM,
             "measure": lambda M: {"<<flap>>": f"{M.area:.0f}", "<<sinuses>>": beside_sinuses(M.off(trn, r_t), M.off(sig, r_s)),
                                   "toTransverseSinusMm": round(M.off(trn, r_t), 1), "toSigmoidSinusMm": round(M.off(sig, r_s), 1)}}
@@ -1195,6 +1706,7 @@ def interhemispheric(S: Skull) -> dict:
            "<<flap>> mm² seen face on (illustrative: the sources describe a right precoronal parasagittal or frontoparietal "
            f"midline craniotomy without giving its size). Bregma here: {fmt(b)}, where this skull's frontal and parietal bones meet at the midline.")
     return {"id": "interhemispheric", "name": "Right parasagittal craniotomy", "cut": m, "how": how, "burrHoles": [b.round(1).tolist()],
+            **({"burrHolesOrbitMm": holes_orbit_mm(S, [b], n)} if PROFILE == "v3" else {}),
             "bregma": b.round(1).tolist(), "span": [round(float(b[1]) - IH_BACK_MM, 1), round(float(b[1]) + IH_FRONT_MM, 1)],
             "areaMm2": round(area), "measure": lambda M: {"<<flap>>": f"{M.area:.0f}"}}
 
@@ -1254,10 +1766,11 @@ def orbitozygomatic(S: Skull) -> dict:
     frontozygomatic suture, and the zygomatic arch from in front of its root to the zygomatic bone (its anterior and
     posterior cuts)."""
     pt = pterional(S)
-    notch, fz = S.lm("(Supra-orbital notch)"), S.lm("Zygomatic process of frontal bone")
+    own = PROFILE == "v3" and S.side == "R" and not S.mirror     # (the right's own points: right_points(), as pterional())
+    notch, fz = S.own_lm("(Supra-orbital notch)"), S.own_lm("Zygomatic process of frontal bone")
     x0, x1 = notch[0] + OZ_NOTCH_LATERAL_MM, fz[0] + OZ_PAST_FZ_MM
     rim_y = min(notch[1], fz[1])
-    z_lo, z_hi = fz[2] - OZ_RIM_BELOW_MM, max(notch[2], fz[2]) + OZ_RIM_ABOVE_MM
+    z_lo, z_hi = fz[2] - (OZ_RIM_BELOW_OWN_MM if own else OZ_RIM_BELOW_MM), max(notch[2], fz[2]) + OZ_RIM_ABOVE_MM
 
     def bar(P):     # the rim and the roof behind it: above the orbit, below the anterior fossa's floor level at the rim
         return (P[:, 0] >= x0) & (P[:, 0] <= x1) & (P[:, 1] >= rim_y - OZ_ROOF_MM) & (P[:, 2] >= z_lo) & (P[:, 2] <= z_hi)
@@ -1280,18 +1793,53 @@ def orbitozygomatic(S: Skull) -> dict:
     zyg |= S.region(zygoma, Z.mean(0), float(np.linalg.norm(np.ptp(Z, 0)) / 2 + 2))
     # (each piece with the faint bone at its surface, so no skin of it is left)
     orbit, zyg = (ndimage.binary_dilation(x, iterations=2) & (S.b > 0.05) for x in (orbit, zyg))
+    cut = pt["cut"] | orbit | zyg
+    clinoid = pt["clinoid"] & ~(orbit | zyg)
+    ridge = pt["ridge"] & ~(orbit | zyg)
+    thin_ml = left_ml = None
+    if PROFILE == "v3":
+        # (v3: the thin bone left beside the cut taken with it, as v1 takes it beside every cut (thin_by_cut, its
+        # numbers): the orbital box leaves thin plates of the orbit's walls at the orbital apex beside the drilled ridge,
+        # which the smoothed cut edge wore into a lattice of strips (the owner's choice, December 2026). The clinoid
+        # process stays a piece of its own; what lies beside the drilled ridge is that piece's, so its switch puts it
+        # back with the ridge.)
+        cut0 = cut.copy()
+        thin = thin_by_cut(S, cut0) & ~clinoid
+        idx = np.argwhere(thin)
+        if len(idx):
+            pad = int(np.ceil(V1_THIN_REACH_MM / STEP)) + 2
+            lo = np.maximum(idx.min(0) - pad, 0)
+            hi = np.minimum(idx.max(0) + pad + 1, S.b.shape)
+            box = tuple(slice(a, b) for a, b in zip(lo, hi))
+            by_ridge = ndimage.distance_transform_edt(~ridge[box]) * STEP <= V1_THIN_REACH_MM
+            ridge[box] |= thin[box] & by_ridge
+        cut |= thin
+        thin_ml = round(float(thin.sum()) * STEP ** 3 / 1000, 2)
+        # (the check, skullbase_v3.py validate: none of the bone left beside the cut is thin by the rule, the cranial floor
+        # and the clinoid process's own piece apart, as the rule leaves them)
+        left = thin_by_cut(S, cut0, (S.b > K.SURFACE_LEVEL) & ~cut) & ~clinoid
+        left_ml = round(float(left.sum()) * STEP ** 3 / 1000, 3)
+        del cut0, thin, left
     how = (pt["how"].replace(" behind the zygomatic bone (which stays),", " behind the zygomatic bone,") + " Then the orbitozygomatic piece (the two-piece craniotomy, Yilmaz 2025): the superolateral orbital rim from "
-           f"{OZ_NOTCH_LATERAL_MM:g} mm lateral to the supraorbital notch to {OZ_PAST_FZ_MM:g} mm lateral to the frontozygomatic suture "
-           f"(the model's zygomatic process of the frontal bone), with the orbital roof {OZ_ROOF_MM:g} mm back from the rim (illustrative), "
+           f"{OZ_NOTCH_LATERAL_MM:g} mm lateral to " + ("the point near the supraorbital notch" if own else "the supraorbital notch")
+           + f" to {OZ_PAST_FZ_MM:g} mm lateral to the frontozygomatic suture "
+           + ("(its upper end as located on this skull)" if own else "(the model's zygomatic process of the frontal bone)")
+           # (on v3's right the box's floor is that upper end: OZ_RIM_BELOW_OWN_MM; the owner's wording, December 2026)
+           + f", with the orbital roof {OZ_ROOF_MM:g} mm back from the rim"
+           + (", both down to the level of that upper end" if own else "") + " (illustrative), "
            f"the zygoma's frontal process and its body down to {OZ_ZYGOMA_BELOW_MM:g} mm below the arch's level (Yilmaz 2025: the cut from the "
            "zygomatic body to the inferior orbital fissure about 1 cm below its frontal and temporal processes; its medial part with "
            f"the infraorbital rim, medial of x = {OZ_ZYGOMA_LATERAL_MM:g} mm, kept; illustrative), and the zygomatic arch from "
            f"{OZ_ARCH_FRONT_MM:g} mm in front of the zygomatic bone's back end back to its root in front of the articular tubercle "
-           f"(y = {OZ_ARCH_ROOT_Y:g} mm here; illustrative).")
-    return {"id": "orbitozygomatic", "name": "Orbitozygomatic craniotomy", "cut": pt["cut"] | orbit | zyg, "how": how,
+           f"(y = {OZ_ARCH_ROOT_Y:g} mm here; illustrative)."
+           + (f" Thin bone the cut leaves beside it (thinner than {2 * V1_THIN_MM:g} mm, within {V1_THIN_REACH_MM:g} mm of the "
+              "cut, not the cranial floor) is taken with it, as a smoothed edge would wear it into strips (illustrative)."
+              if PROFILE == "v3" else ""))
+    return {"id": "orbitozygomatic", "name": "Orbitozygomatic craniotomy", "cut": cut, "how": how,
             "softMm": pt["softMm"], "guard": pt["guard"] & ~orbit & ~zyg, "burrHoles": pt["burrHoles"],
-            "measured": pt["measured"], "measure": pt["measure"], "clinoid": pt["clinoid"] & ~(orbit | zyg),
-            "ridge": pt["ridge"] & ~(orbit | zyg)}
+            "measured": {**pt["measured"], **({"thinTakenMl": thin_ml, "thinLeftMl": left_ml} if thin_ml is not None else {})},
+            "measure": pt["measure"], "clinoid": clinoid, "ridge": ridge,
+            **{k: pt[k] for k in ("landmarks", "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm") if k in pt}}
 
 
 def far_lateral(S: Skull) -> dict:
@@ -1663,7 +2211,9 @@ def remeasure() -> int:
 def main(only: list[str] | None = None) -> int:
     """All the approaches, or (only) those named, the others' entries in approach.json kept as they are."""
     S = Skull()
-    res = json.loads((BUILD / "approach.json").read_text()) if only and (BUILD / "approach.json").exists() else {}
+    # (the others' entries kept as their JSON text, read one at a time: all of them held as lists, with the cuts on top,
+    # ran past the desktop's 6 GB cap)
+    res = approach_entries((BUILD / "approach.json").read_text()) if only and (BUILD / "approach.json").exists() else {}
     makers = MAKERS
     for ap in (makers[k](S) for k in makers if not only or k in only):
         cut, soft, guard = ap["cut"], ap.get("softMm", 0.0), ap.get("guard")
@@ -1710,7 +2260,8 @@ def main(only: list[str] | None = None) -> int:
             ap["how"] = ap["how"].replace("<<ridgeMl>>", f"{Mr.ml:.1f}")
         measured_how(ap, M)
         res[ap["id"]].update({"how": ap["how"], "removedMl": M.ml,
-                              **{k: ap[k] for k in ("bregma", "span", "keypoint", "measured", "corners", "guide", "root") if k in ap}})
+                              **{k: ap[k] for k in ("bregma", "span", "keypoint", "measured", "corners", "guide", "root", "landmarks",
+                                       "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm") if k in ap}})
         print(ap["id"], ": bones", sorted(cutb), "remeshed with them", sorted(touched - cutb), "removed", res[ap["id"]]["removedMl"], "ml")
         # (each approach kept as its JSON text from here: all of them held as lists ran past the desktop's 6 GB cap; the
         # file is written as json.dumps(res) would write it)
@@ -1720,6 +2271,25 @@ def main(only: list[str] | None = None) -> int:
     BUILD.mkdir(parents=True, exist_ok=True)
     (BUILD / "approach.json").write_text(approach_text(res))
     return 0
+
+
+def approach_entries(text: str) -> dict:
+    """approach.json's entries, each as its JSON text exactly as written (approach_text), parsed one at a time to find
+    where it ends."""
+    dec = json.JSONDecoder()
+    out = {}
+    i = text.index("{") + 1
+    while True:
+        while text[i] in " \t\r\n,":
+            i += 1
+        if text[i] == "}":
+            return out
+        key, i = dec.raw_decode(text, i)
+        while text[i] in " \t\r\n:":
+            i += 1
+        start = i
+        _, i = dec.raw_decode(text, i)
+        out[key] = text[start:i]
 
 
 def approach_text(res: dict) -> str:

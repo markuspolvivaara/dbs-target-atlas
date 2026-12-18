@@ -37,6 +37,8 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-17', section: 'dissection', kind: 'correction', prs: [97],
+    text: 'Skull base dissection (Beta): going back a step no longer shows bone as already removed, the left clinoidectomy is framed on its own side, and the outline of bone still to be removed now shows in the clinoidectomy’s steps. After a review, many steps’ texts are worded more exactly, labels sit on their structures, and printing, phones and the keyboard work better.' },
   { date: '2026-12-16', section: 'skullbase', kind: 'correction', prs: [95],
     text: 'Skull base: V2 and the abducens nerve are rerouted clear of the sphenoid sinus, which closes two holes the model had beside the right foramen rotundum.' },
   { date: '2026-12-16', section: 'skullbase', kind: 'correction', prs: [94],
