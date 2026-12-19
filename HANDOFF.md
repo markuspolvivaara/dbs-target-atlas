@@ -3,6 +3,17 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Soft edge of the orbitozygomatic's region-drawn pieces: the comb of strips (desktop, 2026-12-19)
+- **Branch:** `fix/v3-soft-edge` on 542d699 (origin/main after pull request 98); two local commits; not pushed, no pull request.
+- **What:** the orbitozygomatic's orbital box, arch box and zygoma piece are drawn as regions of space; their smoothed edge now reads each region whole, air included (`soft_edge()`, `Skull.space()`, `orbitozygomatic()`'s `solid`, `pipeline/skullbase_v3_approach.py`). Before, the edge was read off their bone alone, so the orbital roof (a plate about 1 mm thick) stayed half taken and was drawn as a comb of strips. `Skull.soft()`, the cut mask, the thin rule and v1 are unchanged; every other cut's field is identical.
+- **Numbers:** comb teeth 0 (were 8-15 per plane); kept bone lost 0.0044 ml (largest group 4 voxels); removed 22.0 -> 22.5 ml, face on 4175 -> 4196 mm2; clinoid 0.2, ridge 0.6, thin rule 0.82 / 0.0, burr holes all unchanged. The removed piece was open at the default reduction, so it is reduced gently (`soft_surface()`, `config.LEVEL_DECIMATION_AGGRESSION`): 78552 faces, closed.
+- **Check:** `measured.halfTakenInSolidVox` (484 before, 5 after) must be 20 or less (`validate()`); `tests/unit/soft-edge.test.ts`.
+- **Wording:** no word changed; only the number 22.0 -> 22.5 ml (the removed piece's card and source text, the methods page). PR 98's approved "What changed" entry added (`[98, '2026-12-18']` in MERGED). This branch's own entry is a draft in the report, awaiting the owner.
+- **Known, not fixed:** half-taken thin bone at flap edges (retrosigmoid R, LSO R, dissection clinoidectomy L); the dissection's left far lateral condyle (region-drawn, rule not applied: costs 0.021 ml on the right); the apex needle (the seal loop); a sliver at the box's floor (the thin rule's bone).
+- **Runs (this desktop, final tree):** v3 finalize 1478/1478; tsc clean; lint 0 errors (928 warnings); vitest 777 passed, 5 skipped (782, 50 files); build (dist equals a fresh build); Playwright (CI=1, 2 workers, full) 309 passed, 1 skipped, 0 failed (11.7 min).
+- **MacBook:** retake skullv3-orbitozygomatic.
+- **Details:** `.claude/fable-jobs-2026-12-07/reset/oz-comb/fix2/REPORT-FIX.txt`, `PR-BODY.txt`.
+
 ## Right pterional from the right side's own points, fourth pass (desktop, 2026-12-18)
 - **Branch:** `fix/v3-pterional-right`; origin/main merged in after pull request 97 (b75687a; merge commit e0ec49b); local commits only (two from the second pass, two from the third, six from this one); not pushed, no pull request.
 - **What (all passes):** the right pterional craniotomy (and the orbitozygomatic drawn on it, and the dissection module's clinoidectomy, which uses the same maker) is placed from the right's own points (`Skull.own_lm`, `right_points` in `pipeline/skullbase_v3_approach.py`), not the fitted model's left points reflected. A burr hole the flap does not reach is moved by rule onto it (`hole_onto_flap`); the flap is not cut again through the moved holes. The orbitozygomatic takes the thin bone left beside its cut (`thin_by_cut`). Checks: `skullbase_v3.py validate()` (every v3 burr hole within 2 mm of its removed piece; the LSO left out by name) and `tests/unit/burr-holes.test.ts` (the dissection's craniotomy steps).
