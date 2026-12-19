@@ -1826,6 +1826,13 @@ def validate() -> int:
     # clinoid process's own piece apart)
     oz = aps.get("orbitozygomatic", {}).get("measured", {})
     check(oz.get("thinLeftMl") == 0, f"orbitozygomatic: {oz.get('thinLeftMl')} ml of thin bone left beside the cut")
+    # the orbitozygomatic's smoothed edge reads its pieces' regions whole (skullbase_v3_approach.py, soft_edge()): no
+    # group of the bone the cut takes is left half taken and drawn inside them (half_taken(): the largest such group, in
+    # voxels). A check's bound, not anatomy: before the rule (December 2026) the largest group was 484 voxels (the comb
+    # of strips at the orbital roof's cut edge), after it 5; the bound fails the first by far and leaves room for noise.
+    HALF_TAKEN_MAX_VOX = 20
+    check(oz.get("halfTakenInSolidVox") is not None and oz["halfTakenInSolidVox"] <= HALF_TAKEN_MAX_VOX,
+          f"orbitozygomatic: a group of {oz.get('halfTakenInSolidVox')} voxels of bone half taken inside its pieces (more than {HALF_TAKEN_MAX_VOX})")
     for nerve, sides in fit["nerves"].items():
         for s, r in sides.items():
             check(r["boneCrossedMm"] <= 2.0, f"{nerve} {s}: crosses {r['boneCrossedMm']} mm of bone")

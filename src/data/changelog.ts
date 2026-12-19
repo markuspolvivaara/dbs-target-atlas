@@ -37,6 +37,8 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-18', section: 'skullbase', kind: 'correction', prs: [98],
+    text: 'Skull base: the right pterional craniotomy, and the orbitozygomatic drawn on it, are now placed from the right side’s own landmarks; four of its points had been the left side’s, mirrored. The pterional’s burr holes now lie within 2 mm of the flap, and the keyhole is moved by rule clear of the orbit, on both sides in the dissection module too.' },
   { date: '2026-12-17', section: 'dissection', kind: 'correction', prs: [97],
     text: 'Skull base dissection (Beta): going back a step no longer shows bone as already removed, the left clinoidectomy is framed on its own side, and the outline of bone still to be removed now shows in the clinoidectomy’s steps. After a review, many steps’ texts are worded more exactly, labels sit on their structures, and printing, phones and the keyboard work better.' },
   { date: '2026-12-16', section: 'skullbase', kind: 'correction', prs: [95],

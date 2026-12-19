@@ -77,6 +77,7 @@ FLOOR_NEAR_MM = 6.0     # bone is floor when its nearest cavity, within this, li
 SLOT_MM = 1.5           # a slot or pocket narrower than about twice this, left by a flap in the bone it keeps, is not cut
 SEAL_APART_MM = 1.5     # (a pinhole: open to the outside this far or more from the opening)
 SEAL_MM = 2.0           # a pinhole the smoothed cut edge would wear through thin bone beside a flap: the bone this far round it kept
+HALF_TAKEN_DEEP_MM = 1.5    # (half_taken(), the model check's measure: bone of the cut this far from kept bone is not its edge)
 RIDGE_RADIUS_MM = 6.0   # the lateral sphenoid ridge is drilled this far around its line (illustrative)
 EDGE_SHARE = 0.5        # basal drilling: the opening's edge where the ridge starts taken back towards the cavity, over this
                         # share of the ridge drilling's reach from the pterion (the residual sphenoid wing and temporal squama:
@@ -620,21 +621,25 @@ class Skull:
         out[tuple(idx[other].T)] = True
         return out
 
-    def region(self, pred, centre: np.ndarray, radius: float) -> np.ndarray:
-        """Grid mask of the bone within radius of centre where pred(points in the frame) holds."""
+    def space(self, pred, centre: np.ndarray, radius: float) -> np.ndarray:
+        """Grid mask of the space within radius of centre where pred(points in the frame) holds, air included."""
         corners = np.array([centre - radius, centre + radius])
         ijk, P = self._grid_box(np.array([[x, y, z] for x in corners[:, 0] for y in corners[:, 1] for z in corners[:, 2]]))
         sel = (np.linalg.norm(P - centre, axis=1) <= radius) & pred(P)
         mask = np.zeros(self.b.shape, bool)
         mask[tuple(ijk[sel].T)] = True
-        return mask & (self.b > K.SURFACE_LEVEL)
+        return mask
+
+    def region(self, pred, centre: np.ndarray, radius: float) -> np.ndarray:
+        """Grid mask of the bone within radius of centre where pred(points in the frame) holds."""
+        return self.space(pred, centre, radius) & (self.b > K.SURFACE_LEVEL)
 
     def cut_bones(self, cut: np.ndarray, only: set[str], soft_mm: float = 0.0, guard: np.ndarray | None = None,
-                  keep: np.ndarray | None = None) -> dict:
+                  keep: np.ndarray | None = None, air: np.ndarray | None = None) -> dict:
         """The bones in `only`, cut: v2's mesh away from the cut, the cut mask's surface within BAND_MM of it (each new face
-        given to the bone of the nearest v2 face); with soft_mm, the cut's edge smoothed (soft_cut).
-        {bone name: {verts, tris, ao}}"""
-        new = self.mesh_bones(self.b * (1.0 - self.soft(cut, soft_mm, guard, keep)), only=None, split=False)
+        given to the bone of the nearest v2 face); with soft_mm, the cut's edge smoothed (soft_cut), read off the cut and
+        `air` (the air of the pieces drawn as regions of space: soft_edge()). {bone name: {verts, tris, ao}}"""
+        new = self.mesh_bones(self.b * (1.0 - self.soft(soft_edge(cut, air), soft_mm, guard, keep)), only=None, split=False)
         dist = (ndimage.distance_transform_edt(~cut) * STEP).astype(np.float32)
 
         def dist_at(P):
@@ -720,6 +725,48 @@ def flakes(V: np.ndarray, T: np.ndarray, near: np.ndarray) -> np.ndarray:
     area = np.bincount(lab, weights=m.area_faces)
     close = np.bincount(lab, weights=near.astype(float)) > 0
     return (close & (area < FLAKE_MM2))[lab]
+
+
+def soft_edge(mask: np.ndarray, air: np.ndarray | None) -> np.ndarray:
+    """What a cut's smoothed edge is read off (Skull.soft): the mask, and where a piece of it is drawn as a region of
+    space (the orbitozygomatic's orbital box, arch box and zygoma piece), that region's air too, so the region is read
+    whole: g then depends only on where a voxel lies against the region, not on how thick its bone is. Read off the
+    bone alone, the Gaussian is diluted by the air on both faces of a plate about 1 mm thick (g about 0.52 where it
+    should be 1), and the thin bone inside the cut stays half taken and is drawn as one strip per voxel layer (the comb
+    of strips at the orbital roof's cut edge, December 2026). The cut mask itself, and all read off it, is unchanged."""
+    return mask if air is None else mask | air
+
+
+def soft_surface(S: "Skull", field: np.ndarray, faces: int):
+    """A smoothed cut's piece, meshed (isosurface of min(b, g) at the surface level). On v3, where the default
+    reduction leaves the piece open (an edge not shared by exactly two faces: a plate about 1 mm thick folded flat, as
+    audit MA-17 found), it is reduced gently instead (config.LEVEL_DECIMATION_AGGRESSION, as build.level_surface
+    reduces thin plates): it may keep more faces than `faces`."""
+    m = isosurface(field, S.a, K.SURFACE_LEVEL, 0.6, faces)
+    if PROFILE == "v3" and not m.is_watertight:
+        import config as C
+        g = isosurface(field, S.a, K.SURFACE_LEVEL, 0.6, faces, aggression=C.LEVEL_DECIMATION_AGGRESSION)
+        if g.is_watertight:
+            print(f"  (a piece open at the default reduction, {len(m.faces)} faces: reduced gently, {len(g.faces)} faces, closed)")
+            return g
+    return m
+
+
+def half_taken(S: "Skull", cut: np.ndarray, g: np.ndarray, solid: np.ndarray) -> int:
+    """The model check's measure (skullbase_v3.py validate): bone the cut takes that the kept bones' mesh still draws,
+    inside the regions of space a cut's pieces are drawn as: voxels of the cut where the kept field b x (1 - g), after the
+    mesher's smoothing (the 0.6-voxel Gaussian of mesh_bones), lies above the surface level, farther than
+    HALF_TAKEN_DEEP_MM from any bone the cut keeps (the normal smoothed edge reaches about 0.5 mm into the cut), within
+    `solid`. The largest 26-connected group, in voxels. (A check's measure, not anatomy.)"""
+    idx = np.argwhere(solid)
+    pad = int(np.ceil(HALF_TAKEN_DEEP_MM / STEP)) + 8
+    lo, hi = np.maximum(idx.min(0) - pad, 0), np.minimum(idx.max(0) + pad + 1, S.b.shape)
+    box = tuple(slice(a, b) for a, b in zip(lo, hi))
+    Fs = ndimage.gaussian_filter(S.b[box] * (1.0 - g[box]), 0.6)
+    kept = (S.b[box] > K.SURFACE_LEVEL) & ~cut[box]
+    fire = cut[box] & solid[box] & (Fs > K.SURFACE_LEVEL) & (ndimage.distance_transform_edt(~kept) * STEP > HALF_TAKEN_DEEP_MM)
+    lab, n = ndimage.label(fire, np.ones((3, 3, 3)))
+    return int(np.bincount(lab.ravel())[1:].max()) if n else 0
 
 
 def soft_cut(cut: np.ndarray, soft_mm: float) -> np.ndarray:
@@ -1218,7 +1265,11 @@ def drawn_flap(S: "Skull", cut: np.ndarray, box, soft_mm: float, part: np.ndarra
     This holds exactly on the whole flap's box (flap_part's). On a smaller box (hole_reach, hole_onto_flap) the smoothing
     reflects at the box's faces, so a few voxels within 2.5 mm of a face read above the surface level there though they
     are not in part, and are zeroed too (11 to 248 per call on this CT). They lie 24.8 mm or more from the point the box
-    is centred on, beyond the rule's search radius and every reach it reads, so no hole changes by them."""
+    is centred on, beyond the rule's search radius and every reach it reads, so no hole changes by them.
+    The flap read here is the pterional's, smoothed off its own cut alone: exactly as the pterional's removed piece is
+    drawn. The orbitozygomatic's removed piece, drawn on the same flap, reads its region-drawn pieces' air too
+    (soft_edge()); its holes are the pterional's, unchanged by that, and lie 0.0, 0.97, 1.58 and 0.28 mm from it as
+    drawn (0.0, 0.97, 1.56 and 0.29 before the region rule, December 2026)."""
     f = np.minimum(S.b[box], soft_cut(cut[box], soft_mm))
     return f if part is None else np.where((f > K.SURFACE_LEVEL) & ~part[box], 0.0, f).astype(np.float32)
 
@@ -1775,14 +1826,16 @@ def orbitozygomatic(S: Skull) -> dict:
     def bar(P):     # the rim and the roof behind it: above the orbit, below the anterior fossa's floor level at the rim
         return (P[:, 0] >= x0) & (P[:, 0] <= x1) & (P[:, 1] >= rim_y - OZ_ROOF_MM) & (P[:, 2] >= z_lo) & (P[:, 2] <= z_hi)
     c = np.array([(x0 + x1) / 2, rim_y - OZ_ROOF_MM / 2, (z_lo + z_hi) / 2])
-    orbit = S.region(bar, c, np.linalg.norm([x1 - x0, OZ_ROOF_MM + 15, z_hi - z_lo]) / 2 + 5)
+    # (each piece is drawn as a region of space: its bone the piece, the region whole read by the smoothed edge, soft_edge())
+    box = S.space(bar, c, np.linalg.norm([x1 - x0, OZ_ROOF_MM + 15, z_hi - z_lo]) / 2 + 5)
+    orbit = box & (S.b > K.SURFACE_LEVEL)
     Z = np.array(S.bones["Zygomatic bone.r"]["verts"], float)
     back = Z[np.argmin(Z[:, 1])]
     y_front = back[1] + OZ_ARCH_FRONT_MM
 
     def arch(P):
         return (P[:, 0] >= OZ_ARCH_LATERAL_MM) & (P[:, 1] <= y_front) & (P[:, 1] >= OZ_ARCH_ROOT_Y) & (np.abs(P[:, 2] - back[2]) <= OZ_ARCH_HALF_MM)
-    zyg = S.region(arch, np.array([back[0], (y_front + OZ_ARCH_ROOT_Y) / 2, back[2]]), 25.0)
+    space = S.space(arch, np.array([back[0], (y_front + OZ_ARCH_ROOT_Y) / 2, back[2]]), 25.0)
     # the zygoma itself: its frontal process and its body above the lower cut (Yilmaz 2025: from the zygomatic body to the
     # inferior orbital fissure, about 1 cm below its frontal and temporal processes), lateral to the infraorbital rim
     zi = S.znames.index("Zygomatic bone.r")
@@ -1790,9 +1843,13 @@ def orbitozygomatic(S: Skull) -> dict:
 
     def zygoma(P):
         return (S.zl[ztree.query(P)[1]] == zi) & (P[:, 2] >= back[2] - OZ_ZYGOMA_BELOW_MM) & (P[:, 0] >= OZ_ZYGOMA_LATERAL_MM)
-    zyg |= S.region(zygoma, Z.mean(0), float(np.linalg.norm(np.ptp(Z, 0)) / 2 + 2))
+    space |= S.space(zygoma, Z.mean(0), float(np.linalg.norm(np.ptp(Z, 0)) / 2 + 2))
+    zyg = space & (S.b > K.SURFACE_LEVEL)
     # (each piece with the faint bone at its surface, so no skin of it is left)
     orbit, zyg = (ndimage.binary_dilation(x, iterations=2) & (S.b > 0.05) for x in (orbit, zyg))
+    # the pieces as drawn in space, for the smoothed edge (v3: soft_edge()): each region whole and its drawn shell
+    solid = (box | space | orbit | zyg) if PROFILE == "v3" else None
+    del box, space
     cut = pt["cut"] | orbit | zyg
     clinoid = pt["clinoid"] & ~(orbit | zyg)
     ridge = pt["ridge"] & ~(orbit | zyg)
@@ -1838,7 +1895,7 @@ def orbitozygomatic(S: Skull) -> dict:
     return {"id": "orbitozygomatic", "name": "Orbitozygomatic craniotomy", "cut": cut, "how": how,
             "softMm": pt["softMm"], "guard": pt["guard"] & ~orbit & ~zyg, "burrHoles": pt["burrHoles"],
             "measured": {**pt["measured"], **({"thinTakenMl": thin_ml, "thinLeftMl": left_ml} if thin_ml is not None else {})},
-            "measure": pt["measure"], "clinoid": clinoid, "ridge": ridge,
+            "measure": pt["measure"], "clinoid": clinoid, "ridge": ridge, **({"solid": solid} if solid is not None else {}),
             **{k: pt[k] for k in ("landmarks", "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm") if k in pt}}
 
 
@@ -2233,10 +2290,16 @@ def main(only: list[str] | None = None) -> int:
         keep = S.whole_bones(cut_all, cutb) if soft else None
         if protect is not None and keep is not None:
             keep = keep | protect      # (the smoothing takes nothing within a margin: soft())
-        bones = S.cut_bones(cut_all, only=touched, soft_mm=soft, guard=guard, keep=keep)
+        # (a cut whose pieces are drawn as regions of space: its smoothed edge reads each region whole, soft_edge())
+        solid = ap.get("solid") if soft else None
+        air = solid & (S.b <= K.SURFACE_LEVEL) if solid is not None else None
+        bones = S.cut_bones(cut_all, only=touched, soft_mm=soft, guard=guard, keep=keep, air=air)
+        if solid is not None:       # (the model check's measure: half-taken bone inside the regions, half_taken())
+            ap["measured"]["halfTakenInSolidVox"] = half_taken(S, cut_all, S.soft(soft_edge(cut_all, air), soft, guard, keep), solid)
+        del solid
         # the bone removed: where the cut takes more than half of the bone (its smoothed edge, as the cut bones have it)
-        removed = isosurface(np.minimum(S.b, S.soft(cut, soft, guard, keep)) if soft else cut.astype(np.float32), S.a,
-                             K.SURFACE_LEVEL if soft else 0.5, 0.6, 60_000)
+        removed = (soft_surface(S, np.minimum(S.b, S.soft(soft_edge(cut, air), soft, guard, keep)), 60_000) if soft
+                   else isosurface(cut.astype(np.float32), S.a, 0.5, 0.6, 60_000))
         res[ap["id"]] = {"name": ap["name"], "side": ap.get("side", "R"), "bones": bones, "cutBones": sorted(cutb),
                          "burrHoles": ap["burrHoles"],
                          "removed": {"verts": np.asarray(removed.vertices).round(3).tolist(), "tris": np.asarray(removed.faces).tolist()}}
@@ -2244,16 +2307,16 @@ def main(only: list[str] | None = None) -> int:
         # count the bone its smoothed edge leaves standing)
         M = Removed(np.asarray(removed.vertices).round(3), np.asarray(removed.faces))
         if cl is not None:      # the clinoid process: the bone the switch takes, as the cut bones leave it
-            piece = isosurface(np.minimum(S.b, S.soft(cl, soft, guard, keep)) if soft else cl.astype(np.float32), S.a,
-                               K.SURFACE_LEVEL if soft else 0.5, 0.6, 30_000)
+            piece = (soft_surface(S, np.minimum(S.b, S.soft(cl, soft, guard, keep)), 30_000) if soft
+                     else isosurface(cl.astype(np.float32), S.a, 0.5, 0.6, 30_000))
             Mc = Removed(np.asarray(piece.vertices).round(3), np.asarray(piece.faces))
             res[ap["id"]]["clinoid"] = {"verts": np.asarray(piece.vertices).round(3).tolist(), "tris": np.asarray(piece.faces).tolist(),
                                         "ml": Mc.ml}
             ap["how"] = ap["how"].replace("<<clinoidMl>>", f"{Mc.ml:.1f}")
         rg = ap.get("ridge")
         if rg is not None:      # the drilled ridge: the bone the ridge switch puts back
-            piece = isosurface(np.minimum(S.b, S.soft(rg, soft, guard, keep)) if soft else rg.astype(np.float32), S.a,
-                               K.SURFACE_LEVEL if soft else 0.5, 0.6, 40_000)
+            piece = (soft_surface(S, np.minimum(S.b, S.soft(rg, soft, guard, keep)), 40_000) if soft
+                     else isosurface(rg.astype(np.float32), S.a, 0.5, 0.6, 40_000))
             Mr = Removed(np.asarray(piece.vertices).round(3), np.asarray(piece.faces))
             res[ap["id"]]["ridge"] = {"verts": np.asarray(piece.vertices).round(3).tolist(), "tris": np.asarray(piece.faces).tolist(),
                                       "ml": Mr.ml}
