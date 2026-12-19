@@ -2253,6 +2253,10 @@ def remeasure() -> int:
         for piece, token in (("clinoid", "<<clinoidMl>>"), ("ridge", "<<ridgeMl>>")):    # (the switches' pieces, as main() meshed them)
             if piece in r:
                 ap["how"] = ap["how"].replace(token, f"{r[piece]['ml']:.1f}")
+        # (the model check's measure is read off the smoothed field main() meshed, not off the cut: kept as main() wrote it,
+        # like the meshes, so that validate() still finds it)
+        if "halfTakenInSolidVox" in r.get("measured", {}):
+            ap.setdefault("measured", {})["halfTakenInSolidVox"] = r["measured"]["halfTakenInSolidVox"]
         measured_how(ap, M)
         r["how"], r["measured"], r["removedMl"] = ap["how"], ap["measured"], M.ml
         summary[k]["how"], summary[k]["measured"], summary[k]["removedMl"] = r["how"], r["measured"], r["removedMl"]
