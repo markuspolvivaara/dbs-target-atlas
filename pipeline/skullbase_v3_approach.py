@@ -588,10 +588,13 @@ class Skull:
             if not holes.any():
                 break
             holes = np.isin(lab, np.unique(lab[holes]))
-            if PROFILE == "v1":     # (a pinhole is bone outside the cut worn through: a part of the cut itself that opens
-                holes &= ~cut       # to the outside apart from the rest, as a drilled ridge, is not put back)
-                if not holes.any():
-                    break
+            # (a pinhole is bone outside the cut worn through: a part of the cut itself that opens to the outside apart
+            # from the rest, as a drilled ridge, is not put back. On v3 too since December 2026: putting it back had left
+            # a thin needle of the bone the cut takes by the optic nerve at the orbital apex; the seal round such holes
+            # had also kept 0.03 to 0.06 ml of bone per cut round the apex and the optic canal, which now goes)
+            holes &= ~cut
+            if not holes.any():
+                break
             seal = ndimage.binary_dilation(holes, iterations=int(round(SEAL_MM / STEP))) & ~cut
             g[seal | holes] = 0.0
         return g

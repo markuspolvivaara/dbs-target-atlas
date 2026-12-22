@@ -59,7 +59,7 @@
   },
   "cameraToRootMm": 35.0,
   "rootVisiblePct": 55,
-  "craniotomyBelowRootMm": 30.03,
+  "craniotomyBelowRootMm": 30.19,
   "arteries": [
    {
     "name": "Superior cerebellar artery",
@@ -186,8 +186,8 @@
    }
   ],
   "lateralAim": {
-   "lineAheadOfMeatusMm": 27.45,
-   "eminenceAheadOfMeatusMm": 16.5
+   "lineAheadOfMeatusMm": 27.54,
+   "eminenceAheadOfMeatusMm": 16.0
   },
   "views": {
    "along": {
