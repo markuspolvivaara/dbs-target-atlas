@@ -106,7 +106,8 @@ def source_centroid(mask: np.ndarray, aff: np.ndarray, weights: np.ndarray | Non
 
 
 def isosurface(data: np.ndarray, aff: np.ndarray, level: float, sigma: float, faces: int,
-               keep_point: np.ndarray | None = None, min_area_frac: float = 0.03) -> trimesh.Trimesh:
+               keep_point: np.ndarray | None = None, min_area_frac: float = 0.03,
+               aggression: int | None = None) -> trimesh.Trimesh:
     vol = ndimage.gaussian_filter(data, sigma) if sigma > 0 else data
     vol = np.pad(vol, 2)
     verts, tris, _, _ = measure.marching_cubes(vol, level=level)
@@ -121,7 +122,7 @@ def isosurface(data: np.ndarray, aff: np.ndarray, level: float, sigma: float, fa
     elif len(parts) > 1:
         total = sum(p.area for p in parts)
         m = trimesh.util.concatenate([p for p in parts if p.area >= min_area_frac * total])
-    return finish_surface(m, faces)
+    return finish_surface(m, faces, aggression)
 
 
 def level_surface(data: np.ndarray, keep: np.ndarray, aff: np.ndarray, level: float, faces: int) -> trimesh.Trimesh:
@@ -163,11 +164,13 @@ def level_surface(data: np.ndarray, keep: np.ndarray, aff: np.ndarray, level: fl
     return wound_outward(m)
 
 
-def finish_surface(m: trimesh.Trimesh, faces: int) -> trimesh.Trimesh:
-    """A marching-cubes surface smoothed (Taubin), reduced to `faces` triangles and wound outward."""
+def finish_surface(m: trimesh.Trimesh, faces: int, aggression: int | None = None) -> trimesh.Trimesh:
+    """A marching-cubes surface smoothed (Taubin), reduced to `faces` triangles and wound outward. With `aggression`
+    (config.LEVEL_DECIMATION_AGGRESSION), reduced gently: it may stop short of `faces` (MA-17: level_surface)."""
     trimesh.smoothing.filter_taubin(m, lamb=0.5, nu=0.53, iterations=12)
     if len(m.faces) > faces:
-        m = m.simplify_quadric_decimation(face_count=faces)
+        m = (m.simplify_quadric_decimation(face_count=faces) if aggression is None
+             else m.simplify_quadric_decimation(face_count=faces, aggression=aggression))
     m.fix_normals()
     return wound_outward(m)
 
