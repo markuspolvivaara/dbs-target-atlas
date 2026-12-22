@@ -3,6 +3,18 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## The CT's solid bone always shows; the apex spike; the far lateral condyle (desktop, 2026-12-22)
+- **Branch:** `fix/v3-bone-field` on 5bbb0fc; origin/main merged in after pull request 99 (merge commit); local commits only; not pushed, no pull request.
+- **A (`pipeline/skullbase_v3_skull.py`):** inside the scan the bone field is at least the CT's own bone above 400 HU (`solid_ct`: v2's mask without its rule-drawn walls, softened as the CT's bone, faded by the scan-edge blend alone), taken before the face split. The outer-zone patch had dropped it where the model has no bone: the left lateral orbital wall and pterion, a strip across the frontal bone, the right lateral orbital rim, both mastoids. Gained 9.602 ml, lost 0. The bone cards' share leaves out surface the CT now draws (Frontal 47 -> 35 %, Temporal 31 -> 26, Parietal 25 -> 24, Sphenoid 4 -> 3).
+- **S (`Skull.soft()`):** the seal loop no longer puts back holes inside the cut on v3 (v1's rule): the thin needle at the orbital apex goes; up to 0.064 ml of kept bone per cut (0.03-0.06 on the pterional, orbitozygomatic and clinoidectomies) round the apex and the optic canal goes with it (the owner's choice).
+- **C (`skullbase_v3_dissection.py`):** the far lateral's condyle piece reads its region of space whole (`soft_edge()`), both sides: the left condyle's lace gone; 0.0024 ml (L) and 0.0205 ml (R) of kept bone.
+- **Holes:** right keyhole placed (52.5, 43.4, 24.5), moved 11.3 mm (was 6.9) to (50.6, 35.1, 31.9); left keyhole moved 4.7 (was 8.8), 11.6 mm above the left frontozygomatic top (was 15.7), the left flap one part; left temporal hole 3.1 mm as before; the others' moved-by 0. Both keyholes on the 1.5 mm orbit bound.
+- **Wording:** one sentence on the methods page, new wording drafted for the owner (confirm before any push). Every other change is a number. Pull request 99's approved "What changed" entry added (`[99, '2026-12-22']`). This branch's own entry is a draft in the report.
+- **Known:** the forehead lattice in cut views; the brow's double plate; the defacing's stair-steps on the lateral rims; the keyholes on the orbit bound; flap-edge strips left at the pterional flap's upper edge (206 voxels) and LSO (56); the box-floor sliver; va-manifest's bone centroids stale (as before).
+- **Runs (this desktop, final tree):** v3 finalize 1478/1478; tsc clean; lint 0 errors (928 warnings); vitest 777 passed, 5 skipped (782, 50 files); build (dist equals a fresh build); Playwright (CI=1, 2 workers, full) 309 passed, 1 skipped, 0 failed (11.4 min).
+- **MacBook:** retake every skullv3-* picture baseline (the skull changed everywhere).
+- **Details:** `.claude/fable-jobs-2026-12-07/reset/left-gap/fix/REPORT-FIX.txt`, `PR-BODY.txt`.
+
 ## Soft edge of the orbitozygomatic's region-drawn pieces: the comb of strips (desktop, 2026-12-19)
 - **Branch:** `fix/v3-soft-edge` on 542d699 (origin/main after pull request 98); two local commits; not pushed, no pull request.
 - **What:** the orbitozygomatic's orbital box, arch box and zygoma piece are drawn as regions of space; their smoothed edge now reads each region whole, air included (`soft_edge()`, `Skull.space()`, `orbitozygomatic()`'s `solid`, `pipeline/skullbase_v3_approach.py`). Before, the edge was read off their bone alone, so the orbital roof (a plate about 1 mm thick) stayed half taken and was drawn as a comb of strips. `Skull.soft()`, the cut mask, the thin rule and v1 are unchanged; every other cut's field is identical.
