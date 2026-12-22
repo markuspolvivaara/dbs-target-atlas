@@ -37,6 +37,8 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-22', section: 'skullbase', kind: 'correction', prs: [99],
+    text: 'Skull base: in the orbitozygomatic view, the cut edge of the orbital roof no longer shows a comb of thin bone strips; thin bone inside the cut is now taken whole. The bone removed measures 22.5 ml (was 22.0).' },
   { date: '2026-12-18', section: 'skullbase', kind: 'correction', prs: [98],
     text: 'Skull base: the right pterional craniotomy, and the orbitozygomatic drawn on it, are now placed from the right side’s own landmarks; four of its points had been the left side’s, mirrored. The pterional’s burr holes now lie within 2 mm of the flap, and the keyhole is moved by rule clear of the orbit, on both sides in the dissection module too.' },
   { date: '2026-12-17', section: 'dissection', kind: 'correction', prs: [97],
