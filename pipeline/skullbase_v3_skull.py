@@ -34,11 +34,13 @@ How:
      bone envelope, its holes closed over ENVELOPE_MM) the rule-drawn walls are not this patient's surface but ridges and
      a shelf over the frontal sinus: there, and within PATCH_REACH_MM of them, the fitted model stands in for the CT,
      blended in over PATCH_MM. Inside the scan the CT's own solid bone (above K.BONE_HU on the CT) never gives way to it:
-     the field there is at least that bone, softened as the CT's bone is (solid_ct): most of those walls lie along the
-     scan's defacing (the face blanked out before release, which removed the brow ridges, the glabella and the nasion
-     from the CT; measured in December 2026), and where the model has no bone the patch had dropped the CT's cortical
-     bone with them (the left lateral orbital wall and pterion, a strip across the frontal bone, the right lateral
-     orbital rim, both mastoids: about 5.7 ml).
+     where the patch acts, the field is at least the CT's own softened field wherever that bone is solid (the smaller of
+     the CT's field and its solid bone softened as the CT's bone is, solid_ct, faded by the scan-edge blend alone), so
+     the CT's solid bone shows there with the CT's own surface, and where the patch does not act nothing changes: most
+     of those walls lie along the scan's defacing (the face blanked out before release, which removed the brow ridges,
+     the glabella and the nasion from the CT; measured in December 2026), and where the model has no bone the patch had
+     dropped the CT's cortical bone with them (the left lateral orbital wall and pterion, a strip across the frontal
+     bone, the right lateral orbital rim, both mastoids: about 5.7 ml).
      Two corrections near the nerves of the cavernous sinus (the audit of November 2026, finding MB-06: the maxillary
      and abducens nerves lay 50 to 70 % and 25 to 30 % under the bone drawn here):
        inside the cavernous sinuses (as skullbase_v3_cavernous.py draws them, grown THIN_SINUS_GROW_MM) the CT's
@@ -309,11 +311,10 @@ def soften(p: np.ndarray, walls: np.ndarray) -> np.ndarray:
                       np.clip(ndimage.gaussian_filter(walls.astype(np.float32), WALL_SOFT_MM / STEP) * WALL_GAIN, 0, 1))
 
 
-def solid_ct(p: np.ndarray, inside_mm: np.ndarray) -> np.ndarray:
-    """The CT's own solid bone as the field draws it, on the CT's grid: v2's mask without its rule-drawn walls (p) where
-    the raw CT is above K.BONE_HU, softened as the CT's bone is (CT_SOFT_MM, CT_GAIN) and faded over the last BLEND_MM
-    inside the scan's edge exactly as the CT's part of the field is there (the scan-edge blend alone, not the outer-zone
-    patch). The CT's values on the grid as thin_rule_out_of_sinuses reads them (ndimage.map_coordinates, linear)."""
+def solid_ct(p: np.ndarray) -> np.ndarray:
+    """The CT's own solid bone, on the CT's grid: v2's mask without its rule-drawn walls (p) where the raw CT is above
+    K.BONE_HU, softened as the CT's bone is (CT_SOFT_MM, CT_GAIN, clipped to 0..1), without the scan-edge blend (main()
+    applies it). The CT's values on the grid as thin_rule_out_of_sinuses reads them (ndimage.map_coordinates, linear)."""
     ct, _ = K.load_ct()
     scale = (np.array(ct.shape) - 1) / (np.array(p.shape) - 1)
     hu = np.empty(p.shape, np.float32)
@@ -323,7 +324,7 @@ def solid_ct(p: np.ndarray, inside_mm: np.ndarray) -> np.ndarray:
     del ct
     solid = (p > 0.5) & (hu > K.BONE_HU)
     del hu
-    return np.clip(inside_mm / BLEND_MM, 0, 1) * np.clip(ndimage.gaussian_filter(solid.astype(np.float32), CT_SOFT_MM / STEP) * CT_GAIN, 0, 1)
+    return np.clip(ndimage.gaussian_filter(solid.astype(np.float32), CT_SOFT_MM / STEP) * CT_GAIN, 0, 1)
 
 
 def thin_rule_out_of_sinuses(b: np.ndarray, p: np.ndarray, walls: np.ndarray, a_f: np.ndarray) -> dict:
@@ -612,11 +613,14 @@ def main() -> int:
     field = (1 - w) * zocc
     field[sl] += w[sl] * b
     del w
-    # the CT's own solid bone always shows inside the scan: the patch never takes it (solid_ct). Here, on the cranium's
-    # field before the face is split off (its `near` mask is read off this field), so the face stays the model
-    # throughout and the carved courses and the meatus act on the result as before (put after the face split instead,
-    # about 0.02 ml of the field differs: the prototype's check of December 2026)
-    keep = solid_ct(p, inside_mm)
+    # the CT's own solid bone always shows inside the scan: the patch never takes it. The term is the CT's own softened
+    # field b (as blended on the line above) wherever its bone is solid (min with solid_ct), faded by the scan-edge blend
+    # alone: where the patch does not act the field is already at least that (w = the scan-edge blend there), so
+    # nothing changes; where it acts, the CT's solid bone shows with the CT's own surface. Here, on the cranium's field
+    # before the face is split off (its `near` mask is read off this field), so the face stays the model throughout and
+    # the carved courses and the meatus act on the result as before (put after the face split instead, about 0.02 ml of
+    # the field differs: the prototype's check of December 2026)
+    keep = np.clip(inside_mm / BLEND_MM, 0, 1) * np.minimum(solid_ct(p), b)
     ct_drawn = keep > field[sl]          # (there the surface is the CT's, not the model's: `beyond` below)
     field[sl] = np.maximum(field[sl], keep)
     del keep

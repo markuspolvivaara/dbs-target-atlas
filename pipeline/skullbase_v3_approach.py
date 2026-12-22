@@ -820,7 +820,14 @@ def pterional_frame(S: Skull) -> dict:
     pter = S.own_lm("Sphenoidal angle of parietal bone")
     n_p = S.outward(pter)
     zyg = S.own_lm("Zygomatic process of frontal bone")
-    keyhole = S.surface(zyg + np.array([0, -3.0, 6.0]), S.outward(zyg))
+    # (the keyhole's target goes onto the bone along the flap's line of sight n_p, the direction the flap is cut along and
+    # hole_onto_flap reads the outer surface along, not along the line from the skull's centre: at the frontozygomatic
+    # region that line runs nearly straight forward and, with the CT's own lateral orbital rim drawn (skullbase_v3_skull.py,
+    # step 4), meets the rim's front crest first, 6 mm in front of the suture on the right (December 2026). The keyhole
+    # only: its target is the one hole built by an offset from a landmark at the skull's front-lateral corner; the other
+    # holes keep the radial line (sent along n_p as well, they move by millimetres and the card's guard stops the build,
+    # measured). v1 keeps the radial line: its model has no restored rim, and v1 is not rebuilt with this rule.)
+    keyhole = S.surface(zyg + np.array([0, -3.0, 6.0]), S.outward(zyg) if PROFILE == "v1" else n_p)
     so = S.own_lm("(Supra-orbital notch)")
     frontal = S.surface(so + np.array([10.0, -8.0, 20.0]), S.outward(so))
     fs = S.own_lm("Foramen spinosum")
@@ -1076,8 +1083,19 @@ def supraorbital_notch(S: "Skull", side: str) -> np.ndarray:
     t = np.arange(0, s[-1], 0.25)
     P = np.c_[[np.interp(t, s, P[:, k]) for k in range(3)]].T
     turn = P[np.argmax(P[:, 1] - P[:, 2])]
-    F = side_verts(S, "Frontal bone", side)
-    return F[cKDTree(F).query(turn)[1]]
+    # (the nearest point ON the frontal bone's surface, its triangles, not its nearest vertex: the skull is re-meshed
+    # whenever its field changes, and the nearest vertex moved 1.7 mm with one re-mesh, the frontal burr hole with it,
+    # December 2026)
+    import trimesh
+    sx = 1 if side == "R" else -1
+    T = []
+    for n in (n for n in S.bones if n == "Frontal bone" or n == f"Frontal bone.{side.lower()}"):
+        V = np.array(S.bones[n]["verts"], float)
+        t = np.array(S.bones[n]["tris"], int)
+        T.append(V[t[(V[t][:, :, 0] * sx > 0).all(1)]])      # (its triangles on this side, as side_verts keeps its vertices)
+    T = np.vstack(T)
+    q = trimesh.triangles.closest_point(T, np.repeat(turn[None], len(T), 0))
+    return q[int(np.argmin(np.linalg.norm(q - turn, axis=1)))]
 
 
 def right_points(S: "Skull") -> dict:
