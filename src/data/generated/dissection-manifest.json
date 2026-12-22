@@ -114,7 +114,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 223528,
+   "bytes": 223544,
    "refIds": [],
    "id": "dx_clinoidectomy_r__sphenoid_bone",
    "name": "Sphenoid bone",
@@ -565,7 +565,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 44024,
+   "bytes": 44032,
    "refIds": [],
    "id": "dx_clinoidectomy_l__ethmoid_bone",
    "name": "Ethmoid bone",
@@ -655,7 +655,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 265216,
+   "bytes": 265312,
    "refIds": [],
    "id": "dx_clinoidectomy_l__parietal_bone",
    "name": "Parietal bone",
@@ -700,7 +700,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 183076,
+   "bytes": 183120,
    "refIds": [],
    "id": "dx_clinoidectomy_l__sphenoid_bone",
    "name": "Sphenoid bone",
@@ -710,12 +710,12 @@
    "replaces": "sb_sphenoid_bone",
    "centroid": {
     "L": [
-     -18.09,
+     -18.1,
      7.15,
      -6.55
     ],
     "R": [
-     -18.09,
+     -18.1,
      7.15,
      -6.55
     ]
@@ -745,7 +745,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 397628,
+   "bytes": 397588,
    "refIds": [],
    "id": "dx_clinoidectomy_l__temporal_bone",
    "name": "Temporal bone",
@@ -790,7 +790,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 67008,
+   "bytes": 67032,
    "refIds": [],
    "id": "dx_clinoidectomy_l__zygomatic_bone",
    "name": "Zygomatic bone",
@@ -1196,7 +1196,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 298840,
+   "bytes": 298860,
    "refIds": [],
    "id": "dx_kawase_r__parietal_bone",
    "name": "Parietal bone",
@@ -1241,7 +1241,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 245664,
+   "bytes": 245780,
    "refIds": [],
    "id": "dx_kawase_r__sphenoid_bone",
    "name": "Sphenoid bone",
@@ -1489,7 +1489,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 225656,
+   "bytes": 225732,
    "refIds": [],
    "id": "dx_kawase_l__occipital_bone",
    "name": "Occipital bone",
@@ -1500,12 +1500,12 @@
    "centroid": {
     "L": [
      -22.69,
-     -59.42,
+     -59.41,
      -21.11
     ],
     "R": [
      -22.69,
-     -59.42,
+     -59.41,
      -21.11
     ]
    },
@@ -1579,7 +1579,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 209948,
+   "bytes": 209964,
    "refIds": [],
    "id": "dx_kawase_l__sphenoid_bone",
    "name": "Sphenoid bone",
@@ -2369,7 +2369,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 383464,
+   "bytes": 383512,
    "refIds": [],
    "id": "dx_farlateral_l__temporal_bone",
    "name": "Temporal bone",

@@ -677,19 +677,41 @@ class Skull:
             tc = cKDTree(cent[np.isin(lab, ids)])
             _, k = tc.query(C[take])
             orphan_to[cand[take]] = lab[np.isin(lab, ids)][k]
-        out = {}
+        taken = {}
         for n in sorted(only):
-            v, t, ao = orig[n]
+            v, t, _ = orig[n]
             dv = dist_at(v)
             gone = (dv <= BAND_MM)[t].any(1)
+            taken[n] = (gone, float(dv[t[gone]].max()) + 0.5 if gone.any() else BAND_MM)    # the patch covers every face taken away
+        # by a suture, the new surface over one bone's faces taken away can go to its neighbour (the bone of the nearest
+        # face), whose own reach may end short of them: a long thin face taken away was then covered by neither, a pinhole
+        # in the kept bone (the orbitozygomatic's frontal bone by the coronal suture, December 2026). So a new face lying on
+        # a face taken away (within SUTURE_MM of it) is in its bone's patch up to the farthest reach of them all. (v3 only:
+        # v1's meshes are not rebuilt with it.)
+        far = max(r for _, r in taken.values())
+        whose = np.where(orphan_to >= 0, orphan_to, new_lab)
+        cand = np.nonzero(np.isin(whose, ids) & (new_d <= far))[0] if PROFILE == "v3" else np.zeros(0, int)
+        on_taken = np.zeros(len(NF), bool)
+        if len(cand):
+            pts = np.vstack([on_faces(orig[n][0], orig[n][1][g], STEP) for n, (g, _) in taken.items()])
+            if len(pts):        # (its centre or a corner on one: a face across the edge of the faces taken away is in too)
+                Q = np.concatenate([NV[NF[cand]], NV[NF[cand]].mean(1)[:, None]], axis=1)
+                on_taken[cand] = (cKDTree(pts).query(Q.reshape(-1, 3))[0] <= SUTURE_MM).reshape(-1, 4).any(1)
+        out, added = {}, 0
+        for n in sorted(only):
+            v, t, ao = orig[n]
+            gone, reach = taken[n]
             keep = t[~gone]
-            reach = float(dv[t[gone]].max()) + 0.5 if gone.any() else BAND_MM    # the patch covers every face taken away
-            own = ((new_lab == names.index(n)) | (orphan_to == names.index(n))) & (new_d <= reach)
+            mine = (new_lab == names.index(n)) | (orphan_to == names.index(n))
+            own = mine & ((new_d <= reach) | on_taken)
+            added += int((own & (new_d > reach)).sum())
             patch = NF[own]
             used_o, inv_o = np.unique(keep, return_inverse=True)
             used_p, inv_p = np.unique(patch, return_inverse=True)
             V2, T2, A2 = np.vstack([v[used_o], NV[used_p]]), np.vstack([inv_o.reshape(-1, 3), inv_p.reshape(-1, 3) + len(used_o)]), np.r_[ao[used_o], NA[used_p]]
             out[n] = {"verts": V2.round(3).tolist(), "tris": T2.tolist(), "ao": A2.round(3).tolist()}
+        if added:
+            print(f"  (cut bones: {added} new faces on faces taken away, past their own bone's reach, put in its patch)")
         return out
 
     def mesh_bones(self, b: np.ndarray, only: set[str] | None, split: bool = True) -> dict:
@@ -717,6 +739,19 @@ class Skull:
             used, inv_i = np.unique(sel, return_inverse=True)
             out[n] = {"verts": V[used].round(3).tolist(), "tris": inv_i.reshape(-1, 3).tolist(), "ao": ao[used].round(3).tolist()}
         return out
+
+
+def on_faces(V: np.ndarray, T: np.ndarray, step: float) -> np.ndarray:
+    """Points on each triangle, about `step` apart or closer (each edge cut into equal parts no longer than step)."""
+    if not len(T):
+        return np.zeros((0, 3))
+    P = V[T]
+    n = np.maximum(1, np.ceil(np.linalg.norm(P - np.roll(P, 1, axis=1), axis=2).max(1) / step).astype(int))
+    out = []
+    for k in np.unique(n):
+        ij = np.array([(i, j) for i in range(k + 1) for j in range(k + 1 - i)], float) / k
+        out.append(np.einsum("pk,fkd->fpd", np.c_[1 - ij.sum(1), ij], P[n == k]).reshape(-1, 3))
+    return np.vstack(out)
 
 
 def flakes(V: np.ndarray, T: np.ndarray, near: np.ndarray) -> np.ndarray:

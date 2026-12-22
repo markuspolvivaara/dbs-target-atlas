@@ -4527,7 +4527,7 @@
    "name": "Sphenoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__sphenoid_bone.glb",
-   "bytes": 418916,
+   "bytes": 418928,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4572,7 +4572,7 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__temporal_bone.glb",
-   "bytes": 747468,
+   "bytes": 747488,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4617,7 +4617,7 @@
    "name": "Zygomatic bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__zygomatic_bone.glb",
-   "bytes": 106568,
+   "bytes": 106580,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4787,7 +4787,7 @@
    "name": "Frontal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_lso__frontal_bone.glb",
-   "bytes": 596864,
+   "bytes": 596740,
    "refIds": [],
    "category": "bone",
    "approach": "lso",
@@ -4877,7 +4877,7 @@
    "name": "Sphenoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_lso__sphenoid_bone.glb",
-   "bytes": 415744,
+   "bytes": 415784,
    "refIds": [],
    "category": "bone",
    "approach": "lso",
@@ -4957,7 +4957,7 @@
    "name": "Frontal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_interhemispheric__frontal_bone.glb",
-   "bytes": 579292,
+   "bytes": 579288,
    "refIds": [],
    "category": "bone",
    "approach": "interhemispheric",
@@ -5207,7 +5207,7 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_retrosigmoid__temporal_bone.glb",
-   "bytes": 761752,
+   "bytes": 761804,
    "refIds": [],
    "category": "bone",
    "approach": "retrosigmoid",
@@ -5332,7 +5332,7 @@
    "name": "Maxilla",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__maxilla.glb",
-   "bytes": 253216,
+   "bytes": 253264,
    "refIds": [],
    "category": "bone",
    "approach": "orbitozygomatic",
@@ -5377,7 +5377,7 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__parietal_bone.glb",
-   "bytes": 543868,
+   "bytes": 543924,
    "refIds": [],
    "category": "bone",
    "approach": "orbitozygomatic",
@@ -5390,8 +5390,8 @@
      56.57
     ],
     "R": [
-     40.2,
-     -45.31,
+     40.21,
+     -45.3,
      59.23
     ]
    }
@@ -5422,7 +5422,7 @@
    "name": "Sphenoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__sphenoid_bone.glb",
-   "bytes": 419096,
+   "bytes": 419144,
    "refIds": [],
    "category": "bone",
    "approach": "orbitozygomatic",
@@ -5436,7 +5436,7 @@
     ],
     "R": [
      19.35,
-     8.91,
+     8.92,
      -5.55
     ]
    }
@@ -5467,7 +5467,7 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__temporal_bone.glb",
-   "bytes": 743120,
+   "bytes": 743192,
    "refIds": [],
    "category": "bone",
    "approach": "orbitozygomatic",
@@ -5482,7 +5482,7 @@
     "R": [
      47.6,
      -24.74,
-     -19.63
+     -19.62
     ]
    }
   },
@@ -5512,7 +5512,7 @@
    "name": "Zygomatic bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__zygomatic_bone.glb",
-   "bytes": 71608,
+   "bytes": 71632,
    "refIds": [],
    "category": "bone",
    "approach": "orbitozygomatic",
@@ -5525,8 +5525,8 @@
      -5.81
     ],
     "R": [
-     37.15,
-     27.66,
+     37.12,
+     27.67,
      -19.76
     ]
    }
@@ -5727,7 +5727,7 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_far_lateral__temporal_bone.glb",
-   "bytes": 762192,
+   "bytes": 762236,
    "refIds": [],
    "category": "bone",
    "approach": "far_lateral",
@@ -5852,7 +5852,7 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_kawase__parietal_bone.glb",
-   "bytes": 557508,
+   "bytes": 557528,
    "refIds": [],
    "category": "bone",
    "approach": "kawase",
@@ -5897,7 +5897,7 @@
    "name": "Sphenoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_kawase__sphenoid_bone.glb",
-   "bytes": 429096,
+   "bytes": 429212,
    "refIds": [],
    "category": "bone",
    "approach": "kawase",
@@ -6192,7 +6192,7 @@
    "name": "Sphenoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_subtemporal__sphenoid_bone.glb",
-   "bytes": 434356,
+   "bytes": 434352,
    "refIds": [],
    "category": "bone",
    "approach": "subtemporal",
@@ -6237,7 +6237,7 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_subtemporal__temporal_bone.glb",
-   "bytes": 753412,
+   "bytes": 753452,
    "refIds": [],
    "category": "bone",
    "approach": "subtemporal",
@@ -6250,7 +6250,7 @@
      -14.67
     ],
     "R": [
-     47.42,
+     47.43,
      -23.86,
      -19.98
     ]
