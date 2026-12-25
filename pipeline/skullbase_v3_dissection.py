@@ -330,9 +330,12 @@ def stages(S: A.Skull, aid: str, loc: dict) -> dict:
         rs = A.retrosigmoid(S)
         fl = A.far_lateral(S)
         ext = fl["flap"] & ~rs["cut"]
-        cond = condyle_third(S, loc)
+        cond, space = condyle_third(S, loc)
+        # (the condyle's piece is drawn as a region of space: its smoothed edge reads that region whole, its air too, on
+        # both sides, as the skull base module's orbitozygomatic reads its region-drawn pieces: soft_edge())
         return {"stages": [("craniotomy", rs["cut"]), ("extension", ext)],
                 "outline": [("condyle", cond & ~(rs["cut"] | ext))], "soft": rs["softMm"], "guard": None,
+                "air": {"condyle": space & (S.b <= K.SURFACE_LEVEL)},
                 "info": {"keypoint": S.own(rs["keypoint"]).round(1).tolist(), **burr_holes(S, rs)}, "sinusRef": True}
     raise KeyError(aid)
 
@@ -351,14 +354,15 @@ def burr_holes(S: A.Skull, ap: dict) -> dict:
     return out
 
 
-def condyle_third(S: A.Skull, loc: dict) -> np.ndarray:
+def condyle_third(S: A.Skull, loc: dict) -> tuple[np.ndarray, np.ndarray]:
     """The condylar extension (Luzzi 2022, Pai 2018: the condyle's posterior third), as the skull base module draws it,
-    on the occipital condyle as located on this CT (located())."""
+    on the occipital condyle as located on this CT (located()): (its bone, the region of space it is drawn as)."""
     cond = S.own(loc["condyle"][S.side]["ras"])
     near = S.region(lambda P: np.ones(len(P), bool), cond, A.FL_CONDYLE_MM)
     P = nib.affines.apply_affine(S.a, np.argwhere(near))
     y_cut = P[:, 1].min() + A.FL_CONDYLE_SHARE * (P[:, 1].max() - P[:, 1].min())
-    return S.region(lambda Q: Q[:, 1] <= y_cut, cond, A.FL_CONDYLE_MM)
+    space = S.space(lambda Q: Q[:, 1] <= y_cut, cond, A.FL_CONDYLE_MM)
+    return space & (S.b > K.SURFACE_LEVEL), space
 
 
 APPROACHES = ("clinoidectomy", "kawase", "retrosigmoid", "farlateral")
@@ -468,6 +472,8 @@ def masks(only: list[str] | None = None) -> int:
                 res[f"{aid}|{side}|part|{sid}"] = m
             if st.get("guard") is not None:
                 res[f"{aid}|{side}|guard"] = st["guard"]
+            for sid, m in st.get("air", {}).items():
+                res[f"{aid}|{side}|air|{sid}"] = m
             info["approaches"].setdefault(aid, {})[side] = {"soft": st["soft"], "info": st["info"],
                                                             "ml": {k: round(float(m.sum()) * STEP ** 3 / 1000, 2) for k, m in st["stages"]}}
             print(aid, side, info["approaches"][aid][side]["ml"], flush=True)
@@ -566,6 +572,11 @@ def meshes(only: list[str] | None = None) -> int:
             st = [(k, MK[f"{aid}|{side}|stage|{k}"]) for k in stage_ids]
             outl = [(k.split("|")[-1], m) for k, m in MK.items() if k.startswith(f"{aid}|{side}|outline|")]
             soft, guard = a_info["soft"], MK.get(f"{aid}|{side}|guard")
+            # (the air of the pieces drawn as regions of space, by piece: their smoothed edge reads it, soft_edge())
+            airs = {k.split("|")[-1]: m for k, m in MK.items() if k.startswith(f"{aid}|{side}|air|")}
+            air_all = None
+            for m in airs.values():
+                air_all = m if air_all is None else air_all | m
             # (the burr holes go with the craniotomy step's record: stage_holes)
             rec = {"stages": [], "outline": [], "info": {k: v for k, v in a_info["info"].items() if k not in ("burrHoles", "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm")}}
             pre = f"dx_{aid}_{side.lower()}"
@@ -586,7 +597,7 @@ def meshes(only: list[str] | None = None) -> int:
             cutb = set(S.bone_names(cut_all))
             touched = cutb | S.near_bones(cut_all, cutb)
             keep = S.whole_bones(cut_all, cutb) if soft else None
-            bones = S.cut_bones(cut_all, only=touched, soft_mm=soft, guard=guard, keep=keep)
+            bones = S.cut_bones(cut_all, only=touched, soft_mm=soft, guard=guard, keep=keep, air=air_all)
             by_base: dict[str, dict] = {}
             for n, b in bones.items():
                 base, sd = SB.split_pair(n)
@@ -613,7 +624,7 @@ def meshes(only: list[str] | None = None) -> int:
             for kind_, group in (("stages", st), ("outline", outl)):
                 for sid_, m in group:
                     lvl = K.SURFACE_LEVEL if soft else 0.5
-                    field = np.minimum(S.b, S.soft(m, soft, guard, keep)) if soft else m.astype(np.float32)
+                    field = np.minimum(S.b, S.soft(A.soft_edge(m, airs.get(sid_)), soft, guard, keep)) if soft else m.astype(np.float32)
                     piece = isosurface(field, S.a, lvl, 0.6, FACES.get(sid_, 20_000))
                     del field
                     V, T = np.asarray(piece.vertices).round(3), np.asarray(piece.faces)
@@ -653,7 +664,7 @@ def meshes(only: list[str] | None = None) -> int:
                                   "category": "guide", "schematic": True, "centroid": {"L": gc_, "R": gc_}})
                     rec["guide"] = gid
             out.setdefault(aid, {})[side] = rec
-            del cut_all, keep
+            del cut_all, keep, airs, air_all
             gc.collect()
     for it in items:        # (each belongs to its approach in this module: drawn only where a step plan names it)
         it.setdefault("approach", "dissection-" + it["id"].split("_")[1])
