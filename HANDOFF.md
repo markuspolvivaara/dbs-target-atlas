@@ -3,6 +3,16 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## The left keyhole from the frontozygomatic suture's upper end, as on the right (desktop, 2026-12-25)
+- **Branch:** `fix/v3-left-keyhole` on d47030f (the bone-field branch as pushed, pull request 101); local commits only; not pushed, no pull request.
+- **Rule (the owner's choice, 25 Dec):** in the dissection module the left pterional keyhole is placed from the frontozygomatic suture's upper end located on this skull by the right's rule (`frontozygomatic_top`, the same two numbers), not from the fitted model's left label. `skullbase_v3_dissection.py`: `located_frontozygomatic()` (read in the model's frame, before `on_side` reflects the grid: the rule reads the bone meshes, which stay in the model's frame), `own_left_landmarks()` takes it as it takes the located pterion and condyle; recorded in `approaches.clinoidectomy.L.info.landmarks` (ras, how, modelLabelWas) and `located.frontozygomatic.L`. `skullbase_v3_approach.py`: the right's how text is the constant `FZ_HOW` (same words). The left supraorbital notch stays the model's label.
+- **Numbers:** located left top (-42.71, 29.92, 20.14), 5.61 mm from the label. Left keyhole placed (-45.0, 28.8, 26.1), 6.5 mm from it, moved 1.6 mm (was 3.6) to (-45.8, 29.2, 27.5): 7.4 mm above the located top (was 12.4), orbit 1.73 mm (was 1.50). Other left holes unchanged (temporal still moved 3.1 mm). Left craniotomy 11.4 ml (was 11.6), ridge 1.2; seal cost 0.061 ml (was 0.064); flap one part; step-1 slits the same.
+- **Rebuilt:** dissection masks, meshes, compress (8 left clinoidectomy GLBs), landmarks, bytes; every right-side file and all of skull base v3 byte-identical; no v1, vascular or skull step.
+- **Wording:** two numbers in the left craniotomy piece's card ("11.6 ml" -> "11.4 ml", "the keyhole moved 4 mm" -> "2 mm"). Pull request 101 was still open: its approved "What changed" entry is not added yet.
+- **Runs (this desktop, final tree):** v3 finalize 1478/1478; tsc clean; lint 0 errors (928 warnings); vitest 777 passed, 5 skipped; build; Playwright (CI=1, 2 workers, full) 309 passed, 1 skipped, 0 failed (11.4 min).
+- **MacBook:** no baselines to retake (no dissection baselines exist).
+- **Details:** `.claude/fable-jobs-2026-12-07/reset/left-keyhole/REPORT-FIX.txt`, `PR-BODY.txt`.
+
 ## Bone-field branch: the methods sentence as the owner chose it (desktop, 2026-12-25)
 - **Wording:** on the methods page ("How this model is made") the brow ridges, the glabella and the nasion "are partly cut away in the CT" (was "are missing from the CT"). The owner chose it on 25 Dec; text only, commit e98ab37, then this rebuild of the site (the skull base bundle and its three pages).
 - **Owner's word (25 Dec):** push `fix/v3-bone-field` and open the pull request with auto-merge; the branch's "What changed" wording approved (it goes into the next pull request); next the left keyhole from the suture's upper end as on the right (a separate job), then the brow job.
