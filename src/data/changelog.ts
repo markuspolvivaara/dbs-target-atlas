@@ -37,6 +37,8 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-25', section: 'skullbase', kind: 'correction', prs: [101],
+    text: 'Skull base: the CT’s own solid bone is now drawn where the model used to stand in for it, which closes a gap at the left pterion and lateral orbital wall, restores the right lateral orbital rim and rounds out both mastoids (small air-cell pits remain). A thin spike of bone at the orbital apex is gone from the pterional and orbitozygomatic views, and a lacy plate on the left occipital condyle from the dissection module’s far lateral approach.' },
   { date: '2026-12-22', section: 'skullbase', kind: 'correction', prs: [99],
     text: 'Skull base: in the orbitozygomatic view, the cut edge of the orbital roof no longer shows a comb of thin bone strips; thin bone inside the cut is now taken whole. The bone removed measures 22.5 ml (was 22.0).' },
   { date: '2026-12-18', section: 'skullbase', kind: 'correction', prs: [98],
