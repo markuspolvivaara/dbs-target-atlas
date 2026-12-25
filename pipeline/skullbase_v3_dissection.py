@@ -77,15 +77,23 @@ CLINOID_SOFT = A.PT_SOFT_MM
 # ---------------------------------------------------------------------------------------------------------- sides
 def own_left_landmarks(S: A.Skull, loc: dict) -> dict:
     """The fitted model's landmarks for the left, in the reflected frame: a point the fitted model has on the left (or on
-    the midline) as it is, x negated; the two the makers need that it has on the right only, located on this CT."""
+    the midline) as it is, x negated; the two the makers need that it has on the right only, located on this CT; and the
+    frontozygomatic suture's upper end located by the right's rule, in place of the fitted model's left label for the
+    zygomatic process of the frontal bone (located_frontozygomatic())."""
     out = {}
     for lm in S.ex["landmarks"]:
         p = np.array(lm["ras"], float)
         if p[0] <= 1.0:
             out.setdefault(lm["name"], p * [-1.0, 1.0, 1.0])
-    for name, key in (("Sphenoidal angle of parietal bone", "pterion"), ("Occipital condyle", "condyle")):
+    for name, key in (("Sphenoidal angle of parietal bone", "pterion"), ("Occipital condyle", "condyle"),
+                      (FZ_NAME, "frontozygomatic")):
         out[name] = np.array(loc[key]["L"]["ras"], float) * [-1.0, 1.0, 1.0]
     return out
+
+
+def model_left_label(S: A.Skull, name: str) -> np.ndarray:
+    """The fitted model's own point for a name on the left (or the midline), in the model's frame (own_left_landmarks)."""
+    return next(np.array(lm["ras"], float) for lm in S.ex["landmarks"] if lm["name"] == name and lm["ras"][0] <= 1.0)
 
 
 @contextmanager
@@ -316,7 +324,12 @@ def stages(S: A.Skull, aid: str, loc: dict) -> dict:
                 "parts": {"strut": strut, "body": body & ~strut, "shippedClinoid": pt["clinoid"]},
                 "soft": pt["softMm"], "guard": pt["guard"],
                 "info": {"canal": {"lengthMm": cn["lengthMm"], "from": S.own(cn["C"][0]).round(2).tolist(), "to": S.own(cn["C"][-1]).round(2).tolist(),
-                                   "nerveRadiusMm": round(cn["r"], 2), **rinfo}, "strut": sinfo, **burr_holes(S, pt)}, "canal": cn}
+                                   "nerveRadiusMm": round(cn["r"], 2), **rinfo}, "strut": sinfo, **burr_holes(S, pt),
+                         # (the left's point located by rule in place of the fitted model's label, recorded as the skull base
+                         # module records the right's own points: its pterional's "landmarks"; in the model's frame)
+                         **({"landmarks": {FZ_NAME: {**loc["frontozygomatic"]["L"],
+                                                     "modelLabelWas": model_left_label(S, FZ_NAME).round(2).tolist()}}}
+                            if S.mirror else {})}, "canal": cn}
     if aid == "kawase":
         kw = A.kawase(S)
         return {"stages": [("craniotomy", kw["flap"]), ("rhomboid", kw["drill"] & ~kw["flap"])], "soft": 0.0, "guard": None,
@@ -422,9 +435,26 @@ def located_condyle(S: A.Skull, side: str) -> dict:
                     "of its vertical line, lateral to it (drawing choices).")}
 
 
+FZ_NAME = "Zygomatic process of frontal bone"
+
+
+def located_frontozygomatic(S: A.Skull, side: str) -> dict:
+    """The upper end of the frontozygomatic suture, where the pterional's keyhole is placed from: located by the skull base
+    module's rule for the right's own point (skullbase_v3_approach.frontozygomatic_top, its two numbers), the same rule on
+    the left (the owner's choice, 25 December 2026: the left's keyhole had started from the fitted model's left label for
+    the zygomatic process of the frontal bone, the right's from this point). In the model's frame: read before the grid is
+    seen in the reflected frame (on_side), since the rule reads the bone meshes, which stay in the model's frame."""
+    assert not S.mirror, "located_frontozygomatic: the grid must be in the model's frame"
+    p = A.frontozygomatic_top(S, side)
+    return {"ras": p.round(2).tolist(), "how": A.FZ_HOW}
+
+
 def located_basic(S: A.Skull) -> dict:
-    """The points the left's cuts need (both sides, so the right can be compared with the fitted model's)."""
-    return {"pterion": {s: located_pterion(S, s) for s in SIDES}, "condyle": {s: located_condyle(S, s) for s in SIDES}}
+    """The points the left's cuts need (the pterion and the condyle both sides, so the right can be compared with the
+    fitted model's; the frontozygomatic suture's upper end on the left only: the right's is the skull base module's own,
+    skullbase_v3_approach.right_points())."""
+    return {"pterion": {s: located_pterion(S, s) for s in SIDES}, "condyle": {s: located_condyle(S, s) for s in SIDES},
+            "frontozygomatic": {"L": located_frontozygomatic(S, "L")}}
 
 
 # ---------------------------------------------------------------------------------------------------------- run

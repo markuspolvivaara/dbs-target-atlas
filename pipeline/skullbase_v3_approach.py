@@ -1067,8 +1067,16 @@ def side_verts(S: "Skull", base: str, side: str) -> np.ndarray:
     return V[V[:, 0] * sx > 0]
 
 
+FZ_HOW = ("Located on this skull by rule: the upper end of the frontozygomatic suture, where the frontal bone meets the "
+          "zygomatic bone as the fitted model divides this skull into bones (the frontal bone's surface points within "
+          f"{FZ_CONTACT_MM:g} mm of the zygomatic bone's, those within {FZ_TOP_MM:g} mm of the highest, their middle), on the "
+          "outer surface.")
+
+
 def frontozygomatic_top(S: "Skull", side: str) -> np.ndarray:
-    """The upper end of the frontozygomatic suture on one side (in the model's frame; right_points())."""
+    """The upper end of the frontozygomatic suture on one side (in the model's frame: the right's in right_points(), the
+    left's in skullbase_v3_dissection.located_frontozygomatic()). Called with the grid in the model's frame only, never
+    under the dissection's reflected frame (on_side): there the grid's affine is reflected, the bone meshes it reads are not."""
     F, Z = side_verts(S, "Frontal bone", side), side_verts(S, "Zygomatic bone", side)
     c = F[cKDTree(Z).query(F)[0] <= FZ_CONTACT_MM]
     m = c[c[:, 2] >= c[:, 2].max() - FZ_TOP_MM].mean(0)
@@ -1111,19 +1119,16 @@ def right_points(S: "Skull") -> dict:
         downward point (the largest y - z: a drawing choice). The point found lies on the orbital roof's under-surface
         near the notch, a few mm behind the margin (as the fitted model's left label does): the cards say "a point near
         the supraorbital notch".
-    The same rules on the left come 4.7 and 4.3 mm from the fitted model's left points (REPORT, December 2026)."""
+    The same rules on the left come 4.7 and 4.3 mm from the fitted model's left points (REPORT, December 2026; 5.6 and
+    5.2 mm on the skull as rebuilt on 22 December). The dissection module's left keyhole is placed from the first rule's
+    point on the left too (located_frontozygomatic())."""
     out = {}
     v3 = {l["name"]: l for l in json.loads((REPO / "src" / "data" / "generated" / "sbv3-landmarks.json").read_text())
           if l.get("side") == "R"}
     for name in RIGHT_FROM_V3:
         out[name] = {"ras": np.array(v3[name]["ras"], float), "how": "This CT's own right landmark (sbv3-landmarks.json): "
                      + (v3[name].get("how") or v3[name].get("placed"))}
-    out["Zygomatic process of frontal bone"] = {
-        "ras": frontozygomatic_top(S, "R"),
-        "how": ("Located on this skull by rule: the upper end of the frontozygomatic suture, where the frontal bone meets the "
-                "zygomatic bone as the fitted model divides this skull into bones (the frontal bone's surface points within "
-                f"{FZ_CONTACT_MM:g} mm of the zygomatic bone's, those within {FZ_TOP_MM:g} mm of the highest, their middle), on the "
-                "outer surface.")}
+    out["Zygomatic process of frontal bone"] = {"ras": frontozygomatic_top(S, "R"), "how": FZ_HOW}
     out["(Supra-orbital notch)"] = {
         "ras": supraorbital_notch(S, "R"),
         "how": ("Located on this skull by rule: the frontal bone's surface point nearest the supraorbital nerve as the fitted "
