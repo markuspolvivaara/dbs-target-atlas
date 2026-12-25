@@ -3,6 +3,10 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Bone-field branch: the methods sentence as the owner chose it (desktop, 2026-12-25)
+- **Wording:** on the methods page ("How this model is made") the brow ridges, the glabella and the nasion "are partly cut away in the CT" (was "are missing from the CT"). The owner chose it on 25 Dec; text only, commit e98ab37, then this rebuild of the site (the skull base bundle and its three pages).
+- **Owner's word (25 Dec):** push `fix/v3-bone-field` and open the pull request with auto-merge; the branch's "What changed" wording approved (it goes into the next pull request); next the left keyhole from the suture's upper end as on the right (a separate job), then the brow job.
+
 ## Bone-field branch, second pass: the bone rule made local, the keyhole's start, the notch point (desktop, 2026-12-22, late)
 - **Branch:** `fix/v3-bone-field`, two more local commits on a26c00b; not pushed, no pull request.
 - **P1 (`skullbase_v3_skull.py`):** the CT's solid-bone term is `clip(inside_mm / BLEND_MM) * min(solid_ct(p), b)` (b = the CT's own softened field): identical to the field before the branch wherever the outer-zone patch does not act (0 voxels differ); gained 9.555 ml, lost 0; the gap window 5548/5548. The first version's partial-volume rise is gone: every item's depth in bone returns to before except the falx (right) and the olfactory groove meningioma (left), whose changed points lie in bone the fix restores; no greatest depth rises by either measure.
