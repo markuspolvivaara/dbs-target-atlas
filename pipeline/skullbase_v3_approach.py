@@ -1084,8 +1084,17 @@ def frontozygomatic_top(S: "Skull", side: str) -> np.ndarray:
     return S.surface(m, S.outward(m))
 
 
+NOTCH_HOW = ("Located on this skull by rule: the frontal bone's surface point nearest the supraorbital nerve as the fitted "
+             "model draws it (nearest the nerve's most forward-and-downward point). It lies on the orbital roof's "
+             "under-surface near the notch, a few mm behind the margin.")
+
+
 def supraorbital_notch(S: "Skull", side: str) -> np.ndarray:
-    """The supraorbital notch on one side, located by rule (in the model's frame; right_points())."""
+    """A point near the supraorbital notch on one side, located by rule (in the model's frame: the right's in
+    right_points(), the left's in skullbase_v3_dissection.located_notch()): read off the supraorbital nerve as the fitted
+    model draws it, not a notch seen on the CT (TODO(verify)). Called with the grid in the model's frame only, never under
+    the dissection's reflected frame (on_side), like frontozygomatic_top(): the nerve and the bone meshes it reads are not
+    reflected there."""
     runs = [np.array(r, float)[:, :3] for r in S.ex["lines"][f"Ophthalmic nerve.{side.lower()}"]["runs"]]
     P = max(runs, key=lambda r: r[:, 1].max())
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
@@ -1121,8 +1130,8 @@ def right_points(S: "Skull") -> dict:
         near the notch, a few mm behind the margin (as the fitted model's left label does): the cards say "a point near
         the supraorbital notch".
     The same rules on the left come 4.7 and 4.3 mm from the fitted model's left points (REPORT, December 2026; 5.6 and
-    5.2 mm on the skull as rebuilt on 22 December). The dissection module's left keyhole is placed from the first rule's
-    point on the left too (located_frontozygomatic())."""
+    5.2 mm on the skull as rebuilt on 22 December). The dissection module's left keyhole and left frontal burr hole are
+    placed from these rules' points on the left too (located_frontozygomatic(), located_notch())."""
     out = {}
     v3 = {l["name"]: l for l in json.loads((REPO / "src" / "data" / "generated" / "sbv3-landmarks.json").read_text())
           if l.get("side") == "R"}
@@ -1131,10 +1140,7 @@ def right_points(S: "Skull") -> dict:
                      + (v3[name].get("how") or v3[name].get("placed"))}
     out["Zygomatic process of frontal bone"] = {"ras": frontozygomatic_top(S, "R"), "how": FZ_HOW}
     out["(Supra-orbital notch)"] = {
-        "ras": supraorbital_notch(S, "R"),
-        "how": ("Located on this skull by rule: the frontal bone's surface point nearest the supraorbital nerve as the fitted "
-                "model draws it (nearest the nerve's most forward-and-downward point). It lies on the orbital roof's "
-                "under-surface near the notch, a few mm behind the margin.")}
+        "ras": supraorbital_notch(S, "R"), "how": NOTCH_HOW}
     for name, v in out.items():
         v["reflected"] = S.lm(name)
     return out
