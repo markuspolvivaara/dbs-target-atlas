@@ -102,6 +102,7 @@ const MERGED = new Map<number, string>([
   [98, '2026-12-18'],
   [99, '2026-12-22'],
   [101, '2026-12-25'],
+  [102, '2026-12-27'],
 ]);
 
 const KINDS: ChangeKind[] = ['correction', 'addition', 'site'];
