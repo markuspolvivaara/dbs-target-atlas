@@ -4437,7 +4437,7 @@
    "name": "Frontal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__frontal_bone.glb",
-   "bytes": 605936,
+   "bytes": 605972,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4450,7 +4450,7 @@
      41.87
     ],
     "R": [
-     24.06,
+     24.07,
      37.16,
      38.83
     ]
@@ -4482,7 +4482,7 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__parietal_bone.glb",
-   "bytes": 546320,
+   "bytes": 546324,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4832,7 +4832,7 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_lso__parietal_bone.glb",
-   "bytes": 556948,
+   "bytes": 557004,
    "refIds": [],
    "category": "bone",
    "approach": "lso",
@@ -5002,7 +5002,7 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_interhemispheric__parietal_bone.glb",
-   "bytes": 567104,
+   "bytes": 567056,
    "refIds": [],
    "category": "bone",
    "approach": "interhemispheric",
@@ -5017,7 +5017,7 @@
     "R": [
      40.38,
      -41.68,
-     59.17
+     59.18
     ]
    }
   },
@@ -5082,7 +5082,7 @@
    "name": "Occipital bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_suboccipital__occipital_bone.glb",
-   "bytes": 492736,
+   "bytes": 492828,
    "refIds": [],
    "category": "bone",
    "approach": "suboccipital",
@@ -5092,7 +5092,7 @@
     "L": [
      -23.51,
      -60.94,
-     -21.04
+     -21.05
     ],
     "R": [
      22.92,
@@ -5162,7 +5162,7 @@
    "name": "Occipital bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_retrosigmoid__occipital_bone.glb",
-   "bytes": 496532,
+   "bytes": 496488,
    "refIds": [],
    "category": "bone",
    "approach": "retrosigmoid",
@@ -5377,7 +5377,7 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__parietal_bone.glb",
-   "bytes": 550100,
+   "bytes": 549984,
    "refIds": [],
    "category": "bone",
    "approach": "orbitozygomatic",
@@ -5942,7 +5942,7 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_kawase__temporal_bone.glb",
-   "bytes": 827304,
+   "bytes": 827356,
    "refIds": [],
    "category": "bone",
    "approach": "kawase",
@@ -6147,7 +6147,7 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_subtemporal__parietal_bone.glb",
-   "bytes": 560992,
+   "bytes": 561008,
    "refIds": [],
    "category": "bone",
    "approach": "subtemporal",

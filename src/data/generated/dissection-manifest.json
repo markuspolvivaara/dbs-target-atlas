@@ -24,7 +24,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 371800,
+   "bytes": 371828,
    "refIds": [],
    "id": "dx_clinoidectomy_r__frontal_bone",
    "name": "Frontal bone",
@@ -69,7 +69,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 283708,
+   "bytes": 283724,
    "refIds": [],
    "id": "dx_clinoidectomy_r__parietal_bone",
    "name": "Parietal bone",
@@ -81,12 +81,12 @@
     "L": [
      40.04,
      -45.11,
-     59.4
+     59.41
     ],
     "R": [
      40.04,
      -45.11,
-     59.4
+     59.41
     ]
    },
    "derivation": "This CT's parietal bone with the bone of the right extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
@@ -610,7 +610,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 287680,
+   "bytes": 287664,
    "refIds": [],
    "id": "dx_clinoidectomy_l__frontal_bone",
    "name": "Frontal bone",
@@ -655,7 +655,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 267272,
+   "bytes": 267304,
    "refIds": [],
    "id": "dx_clinoidectomy_l__parietal_bone",
    "name": "Parietal bone",
@@ -1286,7 +1286,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 456352,
+   "bytes": 456404,
    "refIds": [],
    "id": "dx_kawase_r__temporal_bone",
    "name": "Temporal bone",
@@ -1534,7 +1534,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 275288,
+   "bytes": 275304,
    "refIds": [],
    "id": "dx_kawase_l__parietal_bone",
    "name": "Parietal bone",
@@ -1862,7 +1862,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 228360,
+   "bytes": 228352,
    "refIds": [],
    "id": "dx_retrosigmoid_l__occipital_bone",
    "name": "Occipital bone",
@@ -2031,7 +2031,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 269680,
+   "bytes": 269708,
    "refIds": [],
    "id": "dx_farlateral_r__occipital_bone",
    "name": "Occipital bone",
@@ -2042,12 +2042,12 @@
    "centroid": {
     "L": [
      22.16,
-     -57.41,
+     -57.4,
      -20.58
     ],
     "R": [
      22.16,
-     -57.41,
+     -57.4,
      -20.58
     ]
    },

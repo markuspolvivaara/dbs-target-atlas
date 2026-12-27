@@ -685,12 +685,13 @@ class Skull:
             taken[n] = (gone, float(dv[t[gone]].max()) + 0.5 if gone.any() else BAND_MM)    # the patch covers every face taken away
         # by a suture, the new surface over one bone's faces taken away can go to its neighbour (the bone of the nearest
         # face), whose own reach may end short of them: a long thin face taken away was then covered by neither, a pinhole
-        # in the kept bone (the orbitozygomatic's frontal bone by the coronal suture, December 2026). So a new face lying on
-        # a face taken away (within SUTURE_MM of it) is in its bone's patch up to the farthest reach of them all. (v3 only:
-        # v1's meshes are not rebuilt with it.)
-        far = max(r for _, r in taken.values())
+        # in the kept bone (the orbitozygomatic's frontal bone by the coronal suture, December 2026). And a new face over the
+        # far corner of a large face taken away can have its centre past every bone's reach (the dissection's left
+        # clinoidectomy, the frontal bone above the brow: 7.79 mm from the cut, the farthest reach 7.69). So a new face lying
+        # on a face taken away (within SUTURE_MM of it) is in its bone's patch however far its centre is from the cut. (v3
+        # only: v1's meshes are not rebuilt with it.)
         whose = np.where(orphan_to >= 0, orphan_to, new_lab)
-        cand = np.nonzero(np.isin(whose, ids) & (new_d <= far))[0] if PROFILE == "v3" else np.zeros(0, int)
+        cand = np.nonzero(np.isin(whose, ids))[0] if PROFILE == "v3" else np.zeros(0, int)
         on_taken = np.zeros(len(NF), bool)
         if len(cand):
             pts = np.vstack([on_faces(orig[n][0], orig[n][1][g], STEP) for n, (g, _) in taken.items()])
