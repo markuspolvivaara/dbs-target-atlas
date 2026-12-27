@@ -685,12 +685,13 @@ class Skull:
             taken[n] = (gone, float(dv[t[gone]].max()) + 0.5 if gone.any() else BAND_MM)    # the patch covers every face taken away
         # by a suture, the new surface over one bone's faces taken away can go to its neighbour (the bone of the nearest
         # face), whose own reach may end short of them: a long thin face taken away was then covered by neither, a pinhole
-        # in the kept bone (the orbitozygomatic's frontal bone by the coronal suture, December 2026). So a new face lying on
-        # a face taken away (within SUTURE_MM of it) is in its bone's patch up to the farthest reach of them all. (v3 only:
-        # v1's meshes are not rebuilt with it.)
-        far = max(r for _, r in taken.values())
+        # in the kept bone (the orbitozygomatic's frontal bone by the coronal suture, December 2026). And a new face over the
+        # far corner of a large face taken away can have its centre past every bone's reach (the dissection's left
+        # clinoidectomy, the frontal bone above the brow: 7.79 mm from the cut, the farthest reach 7.69). So a new face lying
+        # on a face taken away (within SUTURE_MM of it) is in its bone's patch however far its centre is from the cut. (v3
+        # only: v1's meshes are not rebuilt with it.)
         whose = np.where(orphan_to >= 0, orphan_to, new_lab)
-        cand = np.nonzero(np.isin(whose, ids) & (new_d <= far))[0] if PROFILE == "v3" else np.zeros(0, int)
+        cand = np.nonzero(np.isin(whose, ids))[0] if PROFILE == "v3" else np.zeros(0, int)
         on_taken = np.zeros(len(NF), bool)
         if len(cand):
             pts = np.vstack([on_faces(orig[n][0], orig[n][1][g], STEP) for n, (g, _) in taken.items()])
@@ -1067,8 +1068,16 @@ def side_verts(S: "Skull", base: str, side: str) -> np.ndarray:
     return V[V[:, 0] * sx > 0]
 
 
+FZ_HOW = ("Located on this skull by rule: the upper end of the frontozygomatic suture, where the frontal bone meets the "
+          "zygomatic bone as the fitted model divides this skull into bones (the frontal bone's surface points within "
+          f"{FZ_CONTACT_MM:g} mm of the zygomatic bone's, those within {FZ_TOP_MM:g} mm of the highest, their middle), on the "
+          "outer surface.")
+
+
 def frontozygomatic_top(S: "Skull", side: str) -> np.ndarray:
-    """The upper end of the frontozygomatic suture on one side (in the model's frame; right_points())."""
+    """The upper end of the frontozygomatic suture on one side (in the model's frame: the right's in right_points(), the
+    left's in skullbase_v3_dissection.located_frontozygomatic()). Called with the grid in the model's frame only, never
+    under the dissection's reflected frame (on_side): there the grid's affine is reflected, the bone meshes it reads are not."""
     F, Z = side_verts(S, "Frontal bone", side), side_verts(S, "Zygomatic bone", side)
     c = F[cKDTree(Z).query(F)[0] <= FZ_CONTACT_MM]
     m = c[c[:, 2] >= c[:, 2].max() - FZ_TOP_MM].mean(0)
@@ -1111,19 +1120,16 @@ def right_points(S: "Skull") -> dict:
         downward point (the largest y - z: a drawing choice). The point found lies on the orbital roof's under-surface
         near the notch, a few mm behind the margin (as the fitted model's left label does): the cards say "a point near
         the supraorbital notch".
-    The same rules on the left come 4.7 and 4.3 mm from the fitted model's left points (REPORT, December 2026)."""
+    The same rules on the left come 4.7 and 4.3 mm from the fitted model's left points (REPORT, December 2026; 5.6 and
+    5.2 mm on the skull as rebuilt on 22 December). The dissection module's left keyhole is placed from the first rule's
+    point on the left too (located_frontozygomatic())."""
     out = {}
     v3 = {l["name"]: l for l in json.loads((REPO / "src" / "data" / "generated" / "sbv3-landmarks.json").read_text())
           if l.get("side") == "R"}
     for name in RIGHT_FROM_V3:
         out[name] = {"ras": np.array(v3[name]["ras"], float), "how": "This CT's own right landmark (sbv3-landmarks.json): "
                      + (v3[name].get("how") or v3[name].get("placed"))}
-    out["Zygomatic process of frontal bone"] = {
-        "ras": frontozygomatic_top(S, "R"),
-        "how": ("Located on this skull by rule: the upper end of the frontozygomatic suture, where the frontal bone meets the "
-                "zygomatic bone as the fitted model divides this skull into bones (the frontal bone's surface points within "
-                f"{FZ_CONTACT_MM:g} mm of the zygomatic bone's, those within {FZ_TOP_MM:g} mm of the highest, their middle), on the "
-                "outer surface.")}
+    out["Zygomatic process of frontal bone"] = {"ras": frontozygomatic_top(S, "R"), "how": FZ_HOW}
     out["(Supra-orbital notch)"] = {
         "ras": supraorbital_notch(S, "R"),
         "how": ("Located on this skull by rule: the frontal bone's surface point nearest the supraorbital nerve as the fitted "
