@@ -18,7 +18,11 @@ How:
      correction carries on, fading, past the edge. So where the scan stops, the model continues the CT's own surface.
   3. The bones are rasterised on the CT's 0.5 mm grid, extended to hold them, with a soft edge like the CT's mask (each
      voxel near a bone's surface occupied by 0.5 minus its signed distance to it), so the model's part shows no grid
-     steps (solid where the mesh is closed, a SHELL_MM shell where it is not).
+     steps (solid where the mesh is closed, a SHELL_MM shell where it is not). The sign needs each mesh wound outward: a
+     closed one that encloses a negative volume is turned first (eight of Z-Anatomy's are inside out, seven left bones
+     and the vomer, listed in the report as "turned"; filled as they stood, the band round their surface came out the
+     wrong way round: bone just outside it, in steps, and none just inside it). Where the nearest point of the surface lies on an edge or a corner, the side is read from the mean normal
+     there, not from whichever of its faces was sampled last (which left crumbs along sharp edges, at the nasal bones).
   4. One bone field on that grid: the CT's bone mask inside the scan, the fitted model outside it, the CT giving way to
      the model over the last BLEND_MM inside the edge. The face (FACE_BONES) is the fitted model throughout, in the scan
      too: this CT resolves the thin facial bones (the orbital floors, the walls of the maxillary sinuses) only as beads,
@@ -41,6 +45,11 @@ How:
      the glabella and the nasion from the CT; measured in December 2026), and where the model has no bone the patch had
      dropped the CT's cortical bone with them (the left lateral orbital wall and pterion, a strip across the frontal
      bone, the right lateral orbital rim, both mastoids: about 5.7 ml).
+     After the face is split off, some of the scan's own cranial bone is still not drawn: beside the sutures, where the
+     face's fitted model stands in for it, and over the last BLEND_MM inside the scan's edge, where the CT gives way.
+     scan_bone() lays part of it back: where it closes an opening of the skull drawn so far (the left greater sphenoid
+     wing, the floor under the sphenoid sinus), and, beside the scan's air cells near its edge (both mastoids), up to the
+     scan's edge.
      Two corrections near the nerves of the cavernous sinus (the audit of November 2026, finding MB-06: the maxillary
      and abducens nerves lay 50 to 70 % and 25 to 30 % under the bone drawn here):
        inside the cavernous sinuses (as skullbase_v3_cavernous.py draws them, grown THIN_SINUS_GROW_MM) the CT's
@@ -82,6 +91,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import skullbase_ct as K  # noqa: E402
 from build import isosurface  # noqa: E402
+from meshcheck import orient_outward, signed_volume  # noqa: E402
 
 CT_BUILD = ROOT / "data" / "build" / "skullbase-ct"
 ZEXPORT = ROOT / "data" / "build" / "skullbase" / "export.json"
@@ -149,13 +159,20 @@ def edge_grid(shape: tuple) -> np.ndarray:
     return np.minimum(np.minimum(d[0][:, None, None], d[1][None, :, None]), d[2][None, None, :])
 
 
-def outer_zone(bone: np.ndarray, cavity: np.ndarray) -> np.ndarray:
-    """The voxels within OUTER_MM inside the skull's outer surface: the envelope of the bone and the cranial cavity
-    (closed over ENVELOPE_MM, which shuts the orbits and the nose, then filled) near the outside: the cavity and the
-    sinuses are inside it."""
+def envelope(solid: np.ndarray, pad: int = 0) -> np.ndarray:
+    """The skull's outline with its openings bridged: solid (the bone and the cranial cavity) closed over ENVELOPE_MM, which
+    shuts the orbits and the nose, then filled. pad: voxels of air added round the grid for the closing (without them the
+    closing reaches the grid's edge wherever the bone lies within ENVELOPE_MM of it)."""
     r = ENVELOPE_MM / STEP
-    closed = ndimage.distance_transform_edt(ndimage.distance_transform_edt(~(bone | cavity)) <= r) > r   # dilated, eroded by r
-    env = ndimage.binary_fill_holes(closed | bone | cavity)
+    closed = ndimage.distance_transform_edt(~np.pad(solid, pad)) <= r                     # dilated ...
+    closed = ndimage.distance_transform_edt(closed) > r                                   # ... and eroded by r
+    return ndimage.binary_fill_holes(closed[tuple(slice(pad, n + pad) for n in solid.shape)] | solid)
+
+
+def outer_zone(bone: np.ndarray, cavity: np.ndarray) -> np.ndarray:
+    """The voxels within OUTER_MM inside the skull's outer surface: the envelope of the bone and the cranial cavity near
+    the outside: the cavity and the sinuses are inside it."""
+    env = envelope(bone | cavity)
     return env & (ndimage.distance_transform_edt(env) <= OUTER_MM / STEP)
 
 
@@ -255,12 +272,43 @@ def fit_face(model: dict, names: list, ct_pts: np.ndarray, inside) -> tuple:
     return warp, rep
 
 
+def watertight(V: np.ndarray, T: np.ndarray) -> bool:
+    """Whether a mesh encloses a volume (duplicate vertices merged first)."""
+    import trimesh
+    return trimesh.Trimesh(V, T, process=True).is_watertight
+
+
+def side_normals(V: np.ndarray, T: np.ndarray, tri: np.ndarray, fn: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The normals that tell a mesh's inside from its outside at its corners and edges, where the nearest face's own
+    normal can point the wrong way (a sharp edge): at a corner the mean of the faces' normals there, each weighted by its
+    angle, at an edge the mean of its two faces' (the angle-weighted pseudonormals of Baerentzen and Aanaes, IEEE TVCG
+    2005). V, T: the mesh (vertices at one place counted as one); tri: its triangles' corners, fn: their unit normals.
+    Returns the unit normals per triangle's corner (n, 3, 3) and per triangle's edge (n, 3, 3; edge c runs from corner c
+    to the next)."""
+    unit = lambda x: x / np.maximum(np.linalg.norm(x, axis=1, keepdims=True), 1e-12)  # noqa: E731
+    _, same = np.unique(np.round(V, 5), axis=0, return_inverse=True)
+    M = same.ravel()[T]
+    nv = int(M.max()) + 1
+    corner = np.zeros((nv, 3))
+    for c in range(3):
+        p, q = unit(tri[:, (c + 1) % 3] - tri[:, c]), unit(tri[:, (c + 2) % 3] - tri[:, c])
+        np.add.at(corner, M[:, c], np.arccos(np.clip((p * q).sum(1), -1, 1))[:, None] * fn)
+    e = np.sort(np.stack([M[:, [0, 1]], M[:, [1, 2]], M[:, [2, 0]]], 1), 2).astype(np.int64)
+    key = e[..., 0] * nv + e[..., 1]
+    _, k = np.unique(key, return_inverse=True)
+    k = k.reshape(key.shape)
+    edge = np.zeros((int(k.max()) + 1, 3))
+    for c in range(3):
+        np.add.at(edge, k[:, c], fn)
+    return unit(corner)[M], unit(edge)[k]
+
+
 def rasterise(V: np.ndarray, T: np.ndarray, inv: np.ndarray, shape: tuple) -> tuple[np.ndarray, tuple]:
-    """A bone mesh as an occupancy (0..1) on the grid, with a soft edge like the CT's mask (whose bone is partial volume),
-    not the grid's steps: each voxel near the surface is occupied by 0.5 minus its signed distance to the surface (in
-    voxels; the sign from the face's normal), clipped; voxels further inside are 1. A closed mesh is solid (filled); an
-    open one a shell SHELL_MM thick around its surface. Returns the occupancy in the mesh's own box of the grid and that
-    box (slices)."""
+    """A bone mesh, wound outward, as an occupancy (0..1) on the grid, with a soft edge like the CT's mask (whose bone is
+    partial volume), not the grid's steps: each voxel near the surface is occupied by 0.5 minus its signed distance to the
+    surface (in voxels; the sign from the face's normal, at its edges and corners side_normals), clipped; voxels further
+    inside are 1. A closed mesh is solid (filled); an open one a shell SHELL_MM thick around its surface. Returns the
+    occupancy in the mesh's own box of the grid and that box (slices)."""
     ijk = nib.affines.apply_affine(inv, V)
     lo = np.maximum(np.floor(ijk.min(0)).astype(int) - 4, 0)
     hi = np.minimum(np.ceil(ijk.max(0)).astype(int) + 5, shape)
@@ -268,7 +316,8 @@ def rasterise(V: np.ndarray, T: np.ndarray, inv: np.ndarray, shape: tuple) -> tu
     tri = ijk[T] - lo
     fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
     fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-12)
-    # the surface sampled at a third of a voxel, each point with its face's normal
+    corner_n, edge_n = side_normals(V, T, tri, fn)
+    # the surface sampled at a third of a voxel, each point with its face's normal (at an edge or a corner: the mean there)
     edge = np.linalg.norm(tri - np.roll(tri, 1, axis=1), axis=2).max(1)
     k = np.maximum(1, np.ceil(edge * 3).astype(int))
     pts, nrm = [], []
@@ -280,14 +329,19 @@ def rasterise(V: np.ndarray, T: np.ndarray, inv: np.ndarray, shape: tuple) -> tu
         t3 = tri[sel]
         q = t3[:, None, 0] + bc[None, :, :1] * (t3[:, None, 1] - t3[:, None, 0]) + bc[None, :, 1:] * (t3[:, None, 2] - t3[:, None, 0])
         pts.append(q.reshape(-1, 3))
-        nrm.append(np.repeat(fn[sel], len(bc), axis=0))
+        nn = np.repeat(fn[sel][:, None], len(bc), axis=1)
+        a, c = u[ok], w[ok]                                 # (steps from corner 0 towards corner 1 and towards corner 2)
+        for on, k_e in ((c == 0, 0), (a + c == n, 1), (a == 0, 2)):
+            nn[:, on] = edge_n[sel, k_e][:, None]
+        for on, k_c in (((a == 0) & (c == 0), 0), (a == n, 1), (c == n, 2)):
+            nn[:, on] = corner_n[sel, k_c][:, None]
+        nrm.append(nn.reshape(-1, 3))
     pts, nrm = np.vstack(pts), np.vstack(nrm)
     m = np.zeros(hi - lo, bool)
     q = np.rint(pts).astype(int)
     q = q[((q >= 0) & (q < m.shape)).all(1)]
     m[tuple(q.T)] = True
-    import trimesh
-    closed = trimesh.Trimesh(V, T, process=True).is_watertight     # (duplicate vertices merged first)
+    closed = watertight(V, T)
     near = ndimage.binary_dilation(m, iterations=3 if closed else 3 + int(np.ceil(SHELL_MM / STEP)))
     idx = np.argwhere(near)
     d, j = cKDTree(pts).query(idx)
@@ -311,19 +365,22 @@ def soften(p: np.ndarray, walls: np.ndarray) -> np.ndarray:
                       np.clip(ndimage.gaussian_filter(walls.astype(np.float32), WALL_SOFT_MM / STEP) * WALL_GAIN, 0, 1))
 
 
-def solid_ct(p: np.ndarray) -> np.ndarray:
-    """The CT's own solid bone, on the CT's grid: v2's mask without its rule-drawn walls (p) where the raw CT is above
-    K.BONE_HU, softened as the CT's bone is (CT_SOFT_MM, CT_GAIN, clipped to 0..1), without the scan-edge blend (main()
-    applies it). The CT's values on the grid as thin_rule_out_of_sinuses reads them (ndimage.map_coordinates, linear)."""
+def ct_on_grid(shape: tuple) -> tuple[np.ndarray, np.ndarray]:
+    """The raw CT on the CT's grid: its HU as thin_rule_out_of_sinuses reads them (ndimage.map_coordinates, linear), and
+    whether the voxel nearest a grid point is blanked (the defacing's fill: the scan's most common stored value)."""
     ct, _ = K.load_ct()
-    scale = (np.array(ct.shape) - 1) / (np.array(p.shape) - 1)
-    hu = np.empty(p.shape, np.float32)
-    for i in range(p.shape[0]):     # (a plane at a time: the whole grid's coordinates at once would be 0.7 GB)
-        idx = np.indices((1,) + p.shape[1:], dtype=np.float32).reshape(3, -1) + np.array([[i], [0], [0]])
-        hu[i] = ndimage.map_coordinates(ct, idx * scale[:, None], order=1, mode="nearest").reshape(p.shape[1:])
-    del ct
-    solid = (p > 0.5) & (hu > K.BONE_HU)
-    del hu
+    scale = (np.array(ct.shape) - 1) / (np.array(shape) - 1)
+    hu = np.empty(shape, np.float32)
+    for i in range(shape[0]):       # (a plane at a time: the whole grid's coordinates at once would be 0.7 GB)
+        idx = np.indices((1,) + tuple(shape[1:]), dtype=np.float32).reshape(3, -1) + np.array([[i], [0], [0]])
+        hu[i] = ndimage.map_coordinates(ct, idx * scale[:, None], order=1, mode="nearest").reshape(shape[1:])
+    vals, counts = np.unique(ct, return_counts=True)
+    near = [np.rint(np.arange(n) * k).astype(int) for n, k in zip(shape, scale)]
+    return hu, ct[np.ix_(*near)] == vals[counts.argmax()]
+
+
+def soften_solid(solid: np.ndarray) -> np.ndarray:
+    """Solid bone (a mask) softened as the CT's bone is (CT_SOFT_MM, CT_GAIN, clipped to 0..1)."""
     return np.clip(ndimage.gaussian_filter(solid.astype(np.float32), CT_SOFT_MM / STEP) * CT_GAIN, 0, 1)
 
 
@@ -359,6 +416,140 @@ def thin_rule_out_of_sinuses(b: np.ndarray, p: np.ndarray, walls: np.ndarray, a_
     b[box] += delta
     return {"sinusGrowMm": THIN_SINUS_GROW_MM, "droppedMl": round(float(thin.sum()) * STEP ** 3 / 1000, 2),
             "medianHU": round(float(np.median(hu[thin])), 0) if thin.any() else None}
+
+
+def drawn(field: np.ndarray) -> np.ndarray:
+    """The voxels inside the surface drawn from the field (as isosurface smooths it)."""
+    return ndimage.gaussian_filter(field, 0.6) >= K.SURFACE_LEVEL
+
+
+def surface_distance(field: np.ndarray) -> np.ndarray:
+    """Each voxel's distance (voxels, positive outside) from the field's 0.5 surface; on its soft edge, what the field
+    itself says."""
+    bone = field > 0.5
+    d = np.where(bone, 0.5 - ndimage.distance_transform_edt(bone).astype(np.float32),
+                 ndimage.distance_transform_edt(~bone).astype(np.float32) - 0.5)
+    return np.where((field > 0.02) & (field < 0.98) & (np.abs(d) <= 1), 0.5 - field, d).astype(np.float32)
+
+
+def cranium_of_scan(solid: np.ndarray, face: np.ndarray, zocc: np.ndarray) -> np.ndarray:
+    """The part of the scan's solid bone that is the cranium's, not the face's (which is the fitted model throughout):
+    all of it outside the face's zone (face: the voxels nearest a facial bone of the fitted model); in that zone, what the
+    fitted face itself (zocc) does not cover, if it lies nearer the cranium's solid bone than the scan's bone the face
+    covers, or no more than SEAM_MM further."""
+    mm = lambda m: ndimage.distance_transform_edt(~m) * STEP  # noqa: E731
+    cranium = solid & ~face
+    covered = solid & face & (zocc > 0.5)
+    return cranium | (solid & face & ~covered & ((mm(cranium) - mm(covered)) < SEAM_MM))
+
+
+def closes_opening(before: np.ndarray, after: np.ndarray, inside: np.ndarray) -> np.ndarray:
+    """The voxels of bone in `after` and not in `before` that close an opening: within BLEND_MM of the voxel, the space not
+    drawn is one in `before` and falls into two or more in `after`, each with room for a ball of CLEAR_AIR_MM radius (not a
+    dent between two bumps), one of those smaller than the largest at least partly inside the scan (`inside`)."""
+    r = int(round(BLEND_MM / STEP))
+    k = np.arange(-r, r + 1)
+    ball = (k[:, None, None] ** 2 + k[None, :, None] ** 2 + k[None, None] ** 2) <= r * r
+    room = np.pad(ndimage.distance_transform_edt(~after) * STEP >= CLEAR_AIR_MM, r)
+    before, after, inside = np.pad(before, r), np.pad(after, r), np.pad(inside, r)      # (air round the grid)
+    out = np.zeros(before.shape, bool)
+    for v in np.argwhere(after & ~before):
+        box = tuple(slice(x - r, x + r + 1) for x in v)
+        spaces, n = ndimage.label(~after[box] & ball)
+        if n < 2:
+            continue
+        was, _ = ndimage.label(~before[box] & ball)
+        here = (spaces > 0) & (was == was[r, r, r]) & room[box]     # (what was one space with this voxel, and has room)
+        parts = np.unique(spaces[here])
+        if len(parts) > 1:
+            largest = parts[np.argmax(np.bincount(spaces.ravel())[parts])]
+            out[tuple(v)] = (here & inside[box] & (spaces != largest)).any()
+    return out[tuple(slice(r, -r) for _ in range(3))]
+
+
+def open_air_cells(bone: np.ndarray, field: np.ndarray, air: np.ndarray, sinuses: np.ndarray, a_x: np.ndarray) -> np.ndarray:
+    """The scan's air cells that the skull drawn so far (bone, of this field) leaves joined to the air outside it, in
+    practice the mastoids': the air the CT shows (air) within the skull's outline (envelope), of its separate spaces those
+    with room for a ball of CLEAR_AIR_MM radius that do not meet a sinus the fitted model draws (sinuses). So the frontal
+    sinus is left out: the scan's front is blanked there and has no front wall to give, and taking its cells in drew two
+    grooves on the forehead over it (tried in December 2026). A cell can be open through the ear canal as well as through
+    the missing wall, so this does not say that the wall beside it is open."""
+    outline = envelope(bone | K.cavity((field > 0.5).astype(np.float32), a_x, STEP), int(ENVELOPE_MM / STEP) + 4)
+    air = air & outline
+    del outline
+    space, _ = ndimage.label(air)
+    cells = np.setdiff1d(np.unique(space[ndimage.distance_transform_edt(air) * STEP >= CLEAR_AIR_MM]),
+                         np.r_[0, np.unique(space[sinuses & air])])
+    outside, _ = ndimage.label(~bone)
+    return np.isin(space, cells) & (outside == outside[0, 0, 0])
+
+
+def scan_bone(field: np.ndarray, zocc: np.ndarray, face: np.ndarray, b: np.ndarray, solid: np.ndarray, air: np.ndarray,
+              sinuses: np.ndarray, inside_mm: np.ndarray, a_x: np.ndarray, sl: tuple) -> tuple[np.ndarray, dict]:
+    """More of the scan's own cranial bone (cranium_of_scan) laid into the field (in place, by maximum: bone is only added),
+    after the face step, in two steps:
+      1. where it closes an opening of the skull drawn so far (closes_opening), with the cranium's scan bone within
+         CLEAR_AIR_MM of that; fading over the last BLEND_MM inside the scan's edge as the CT does everywhere;
+      2. near the scan's edge (the last BLEND_MM), beside air cells left open to the outside (open_air_cells), without that
+         fade: the cranium's scan bone not drawn yet within OUTER_MM of such a cell is drawn, and the scan's bone round it
+         up to a height over the surface drawn so far that falls from the height there to nothing over BLEND_MM, so that no
+         rim forms. This closes openings into the cells and also thickens the wall round them where it was closed (on the
+         left, seen from the side, about 180 mm2 of the one and 560 mm2 of the other, by about 1 mm, at most 2.75 mm).
+    The scan's bone is laid in as the CT's own softened field where its bone is solid (as `keep` in main()). No number of its
+    own: BLEND_MM, CLEAR_AIR_MM, OUTER_MM, ENVELOPE_MM and SEAM_MM are borrowed, each from the use its comment gives.
+    zocc: the fitted model on the grid; face: the voxels nearest a facial bone; b: the CT's softened field, solid: its
+    solid bone, air: the air it shows, inside_mm: the distance to the scan's edge (these four on the CT's grid, sl in the
+    field's); sinuses: the fitted model's. Returns the scan's bone laid in (on the CT's grid, 0 where none) and the report."""
+    def full(m):
+        out = np.zeros(field.shape, bool)
+        out[sl] = m
+        return out
+
+    def lay(m):
+        return np.minimum(soften_solid(m[sl]), b)
+    ml = lambda m: round(float(m.sum()) * STEP ** 3 / 1000, 3)  # noqa: E731
+    cranium = cranium_of_scan(full(solid), face, zocc)
+    was = drawn(field)
+    # 1. away from the edge: what closes an opening
+    fade = np.clip(inside_mm / BLEND_MM, 0, 1)
+    tried = field.copy()
+    tried[sl] = np.maximum(tried[sl], fade * lay(cranium))
+    closing = closes_opening(was, drawn(tried) | was, full(True))
+    del tried
+    laid = np.zeros(b.shape, np.float32)
+    if closing.any():
+        laid = fade * lay(cranium & (ndimage.distance_transform_edt(~closing) * STEP <= CLEAR_AIR_MM))
+        field[sl] = np.maximum(field[sl], laid)
+    del fade, closing
+    first = drawn(field)
+    closed_ml = ml(first & ~was)
+    del was
+    # 2. near the edge: over the open air cells
+    cells = open_air_cells(first, field, full(air), sinuses, a_x)
+    seed = np.zeros(field.shape, bool)
+    if cells.any():
+        seed = cranium & ~first & full(inside_mm < BLEND_MM) & (ndimage.distance_transform_edt(~cells) * STEP <= OUTER_MM)
+    del cells
+    if seed.any():
+        d = surface_distance(field)
+        # the seeds' height over the surface (voxels), the soft edge's reach with it, and its fall with distance from them
+        # (a step at a time, the neighbourhood alternating between 18 and 6 voxels: nearly round)
+        top = np.where(seed, np.maximum(d + 0.5, 0) + CT_SOFT_MM / STEP, 0).astype(np.float32)
+        n = int(round(BLEND_MM / STEP))
+        height, spread = top.copy(), top
+        for i in range(1, n):
+            spread = ndimage.grey_dilation(spread, footprint=ndimage.generate_binary_structure(3, 2 if i % 2 else 1))
+            np.maximum(height, spread * (1 - i / n), out=height)
+        del spread
+        height = np.maximum(ndimage.gaussian_filter(height, CT_SOFT_MM / STEP), top)      # (never under the seeds' own)
+        upto = np.where(height > 1e-3, np.clip(0.5 - (d - height), 0, 1), 0)[sl]          # (1e-3: the Gaussian's tail)
+        del d, top, height
+        near_edge = np.minimum(lay(cranium), upto).astype(np.float32)
+        field[sl] = np.maximum(field[sl], near_edge)
+        laid = np.maximum(laid, near_edge)
+    now = drawn(field)
+    return laid, {"closedMl": closed_ml, "atEdgeMl": ml(now & ~first), "seedsMl": ml(seed),
+                  "solidStillNotDrawnMl": ml(solid & ~now[sl])}
 
 
 def courses_to_clear() -> list:
@@ -586,12 +777,21 @@ def main() -> int:
     inv_x = np.linalg.inv(a_x)
     print("grid", b.shape, "->", shape, "offset", lo)
     zocc = np.zeros(shape, np.float32)
+    turned = []
     for n in names:
-        m, box = rasterise(tuned[n], np.array(ex["bones"][n]["tris"], int), inv_x, shape)
+        T = np.array(ex["bones"][n]["tris"], int)
+        out = orient_outward(tuned[n], T)       # (wound inside out, its edge would be drawn reversed: rasterise)
+        if (out != T).any():
+            turned.append(n)
+        assert not (watertight(tuned[n], out) and signed_volume(tuned[n], out) < 0), f"{n} is still inside out"
+        m, box = rasterise(tuned[n], out, inv_x, shape)
         zocc[box] = np.maximum(zocc[box], m)
+    print("inside out in the model, turned", turned)
+    sinuses = np.zeros(shape, bool)
     for n in SINUSES:    # the air sinuses are not bone (the model's frontal and sphenoid bones enclose them), but a wall
         if n in tuned:   # SHELL_MM thick is kept around them
             m, box = rasterise(tuned[n], np.array(ex["bones"][n]["tris"], int), inv_x, shape)
+            sinuses[box] |= m > 0.5
             air = ndimage.binary_erosion(m > 0.5, iterations=int(round(SHELL_MM / STEP)))
             zocc[box] = np.where(air, 0.0, zocc[box])
 
@@ -614,13 +814,17 @@ def main() -> int:
     field[sl] += w[sl] * b
     del w
     # the CT's own solid bone always shows inside the scan: the patch never takes it. The term is the CT's own softened
-    # field b (as blended on the line above) wherever its bone is solid (min with solid_ct), faded by the scan-edge blend
+    # field b (as blended on the line above) wherever its bone is solid (above K.BONE_HU), faded by the scan-edge blend
     # alone: where the patch does not act the field is already at least that (w = the scan-edge blend there), so
     # nothing changes; where it acts, the CT's solid bone shows with the CT's own surface. Here, on the cranium's field
     # before the face is split off (its `near` mask is read off this field), so the face stays the model throughout and
     # the carved courses and the meatus act on the result as before (put after the face split instead, about 0.02 ml of
     # the field differs: the prototype's check of December 2026)
-    keep = np.clip(inside_mm / BLEND_MM, 0, 1) * np.minimum(solid_ct(p), b)
+    hu, blanked = ct_on_grid(b.shape)
+    solid = (p > 0.5) & (hu > K.BONE_HU)            # the CT's own solid bone: v2's mask without its rule-drawn walls
+    ct_air = (hu < CLEAR_CT_AIR_HU) & ~blanked
+    del hu, blanked
+    keep = np.clip(inside_mm / BLEND_MM, 0, 1) * np.minimum(soften_solid(solid), b)
     ct_drawn = keep > field[sl]          # (there the surface is the CT's, not the model's: `beyond` below)
     field[sl] = np.maximum(field[sl], keep)
     del keep
@@ -634,6 +838,7 @@ def main() -> int:
         _, j = cKDTree(zp_all).query(nib.affines.apply_affine(a_x, idx[ch]))
         face[tuple(idx[ch].T)] = zf_all[j]
     del idx, near
+    nearest_face = face > 0.5
     face = ndimage.gaussian_filter(face, SEAM_MM / STEP)
     field = face * zocc + (1 - face) * field
     beyond = np.ones(shape, bool)        # where the model contributes: beyond the scan, near its edge, and the face
@@ -641,6 +846,13 @@ def main() -> int:
     del patch, ct_drawn
     beyond |= face > 0.5
     del face
+    # the scan's own cranial bone where the skull so drawn has an opening it closes, and beside the mastoids' air cells
+    # up to the scan's edge
+    pre = field[sl].copy()
+    laid, laid_rep = scan_bone(field, zocc, nearest_face, b, solid, ct_air, sinuses, inside_mm, a_x, sl)
+    beyond[sl] &= ~((laid > 0) & (laid >= pre))      # (its surface is the scan's)
+    del pre, laid, nearest_face, solid, ct_air, sinuses
+    print("the scan's own bone laid in", laid_rep)
 
     # the courses kept clear of it
     img = nib.load(K.CT)
@@ -678,7 +890,8 @@ def main() -> int:
         share[n] = round(float(v_beyond[used].mean()), 3)
     print("bones", {n: (len(bones[n]["tris"]), share[n]) for n in bones})
     report = {"fit": fit_rep, "face": face_rep, "edge": edge_rep, "faceBones": list(FACE_BONES), "seamMm": SEAM_MM, "blendMm": BLEND_MM, "edgeFitMm": EDGE_FIT_MM, "edgeSigmasMm": list(EDGE_SIGMAS),
-              "beyondScanShare": share, "faces": int(len(F)), "thinRuleOutOfSinuses": thin_rep, "cleared": clear_rep, "meatus": meatus_rep}
+              "beyondScanShare": share, "faces": int(len(F)), "turned": turned, "scanBone": laid_rep,
+              "thinRuleOutOfSinuses": thin_rep, "cleared": clear_rep, "meatus": meatus_rep}
     (BUILD / "skull.json").write_text(json.dumps({"bones": bones, "lines": carry_lines(ex, model0), "report": report}))
     np.savez_compressed(BUILD / "skull_bone.npz", b=field.astype(np.float16), a=a_x)
     return 0

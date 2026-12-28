@@ -227,7 +227,13 @@ def main() -> int:
     CH_ITEMS.write_text(json.dumps({"items": items, "measured": meas}, indent=1, ensure_ascii=False))
     merge()
     print("chiasm", meas)
-    return 0
+    # the nerves are now as they are shown (their roots cut before this step, the optic nerves' ends here): their share
+    # under the drawn bone measured on these meshes
+    import skullbase_v3_clearance as CLEAR
+    bad = [msg for ok, msg in CLEAR.bone_check(CLEAR.record_bone_contact()) if not ok]
+    if bad:
+        print("in the drawn bone:", bad)
+    return 1 if bad else 0
 
 
 def chiasm_mesh(F: dict, r_n: float) -> tuple[trimesh.Trimesh, np.ndarray, dict, dict]:
