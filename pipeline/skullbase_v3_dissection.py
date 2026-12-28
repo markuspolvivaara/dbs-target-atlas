@@ -326,6 +326,8 @@ def stages(S: A.Skull, aid: str, loc: dict) -> dict:
                 "soft": pt["softMm"], "guard": pt["guard"],
                 "info": {"canal": {"lengthMm": cn["lengthMm"], "from": S.own(cn["C"][0]).round(2).tolist(), "to": S.own(cn["C"][-1]).round(2).tolist(),
                                    "nerveRadiusMm": round(cn["r"], 2), **rinfo}, "strut": sinfo, **burr_holes(S, pt),
+                         # (the parts of the ridge's search drilled and dropped: the build's report only)
+                         **({"ridgeParts": pt["ridgeParts"]} if "ridgeParts" in pt else {}),
                          # (the left's points located by rule in place of the fitted model's labels, recorded as the skull
                          # base module records the right's own points: its pterional's "landmarks"; in the model's frame)
                          **({"landmarks": {n_: {**loc[key]["L"], "modelLabelWas": model_left_label(S, n_).round(2).tolist()}
@@ -622,7 +624,7 @@ def meshes(only: list[str] | None = None) -> int:
             for m in airs.values():
                 air_all = m if air_all is None else air_all | m
             # (the burr holes go with the craniotomy step's record: stage_holes)
-            rec = {"stages": [], "outline": [], "info": {k: v for k, v in a_info["info"].items() if k not in ("burrHoles", "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm")}}
+            rec = {"stages": [], "outline": [], "info": {k: v for k, v in a_info["info"].items() if k not in ("burrHoles", "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm", "ridgeParts")}}
             pre = f"dx_{aid}_{side.lower()}"
             if (aid, side) in SHARED:
                 # the skull base module's own pieces: its copies of the cut bones, its bone removed

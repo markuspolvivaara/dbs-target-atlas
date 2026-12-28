@@ -5359,7 +5359,7 @@
    "bytes": 36056,
    "refIds": [],
    "category": "bone",
-   "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
+   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
      -6.57,
@@ -5403,7 +5403,7 @@
    "bytes": 29356,
    "refIds": [],
    "category": "bone",
-   "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
+   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
      -8.07,
@@ -5447,7 +5447,7 @@
    "bytes": 264660,
    "refIds": [],
    "category": "bone",
-   "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
+   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
      -14.42,
@@ -5491,7 +5491,7 @@
    "bytes": 33572,
    "refIds": [],
    "category": "bone",
-   "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
+   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
      -2.5,
@@ -5579,7 +5579,7 @@
    "bytes": 87060,
    "refIds": [],
    "category": "bone",
-   "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
+   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
      -10.74,
@@ -5755,7 +5755,7 @@
    "bytes": 42952,
    "refIds": [],
    "category": "bone",
-   "derivation": "Cut at the midline (x = 0) into left and right halves. The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
+   "derivation": "Cut at the midline (x = 0) into left and right halves. The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
      -2.07,
@@ -5799,7 +5799,7 @@
    "bytes": 93212,
    "refIds": [],
    "category": "bone",
-   "derivation": "The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
+   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
      -42.17,

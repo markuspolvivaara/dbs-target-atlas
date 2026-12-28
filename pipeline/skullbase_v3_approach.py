@@ -928,23 +928,34 @@ def pterional(S: Skull) -> dict:
     def near_ridge(P):
         t = np.clip(((P - ridge0) @ seg) / (seg @ seg), 0, 1)
         return np.linalg.norm(P - (ridge0 + t[:, None] * seg), axis=1) <= RIDGE_RADIUS_MM
-    drill = S.region(near_ridge, (ridge0 + stop) / 2, np.linalg.norm(seg) / 2 + RIDGE_RADIUS_MM + 1)
+    line = S.region(near_ridge, (ridge0 + stop) / 2, np.linalg.norm(seg) / 2 + RIDGE_RADIUS_MM + 1)
     # (the ridge itself rarely lies on that line, on this CT nor on Z-Anatomy's skull: it is found from the skull too)
-    drill |= ridge_between_fossae(S, whole | drill, n_p, ridge0, acp, reach)
-    # basal drilling where the ridge starts: the flap's edge there, the thick base of the sphenoid wing and the residual
-    # temporal squama, taken back towards the cavity (a thick wedge, neither on the line nor a ridge between the fossae)
-    drill |= basal_edge(S, m | drill, ridge0, acp, reach)
-    # (a thin shelf of bone with the cavity or air on both sides: the smoothed cut averages the drilled bone with what lies
-    # round it, so the air and cavity next to it count as drilled too, or the smoothing would leave the shelf standing,
-    # as v1's cuts do throughout: Skull.soft)
-    drill |= ndimage.binary_dilation(drill, iterations=int(np.ceil(2 * PT_SOFT_MM / STEP))) & (S.b <= K.SURFACE_LEVEL)
+    found = ridge_between_fossae(S, whole | line, n_p, ridge0, acp, reach)
+
+    def drilling(ridge):
+        d = line | ridge
+        # basal drilling where the ridge starts: the flap's edge there, the thick base of the sphenoid wing and the residual
+        # temporal squama, taken back towards the cavity (a thick wedge, neither on the line nor a ridge between the fossae)
+        d |= basal_edge(S, m | d, ridge0, acp, reach)
+        # (a thin shelf of bone with the cavity or air on both sides: the smoothed cut averages the drilled bone with what
+        # lies round it, so the air and cavity next to it count as drilled too, or the smoothing would leave the shelf
+        # standing, as v1's cuts do throughout: Skull.soft)
+        return d | (ndimage.binary_dilation(d, iterations=int(np.ceil(2 * PT_SOFT_MM / STEP))) & (S.b <= K.SURFACE_LEVEL))
+    # (v3: only the ridge itself is drilled, not the scraps of the inner table found with it: main_ridge(). The search for
+    # the clinoid process below still leaves out all that was found, so its piece neither takes those scraps nor changes)
+    ridge_parts = None
+    if PROFILE == "v3":
+        ridge_only, ridge_parts = main_ridge(S, found)
+        drill, searched = drilling(ridge_only), drilling(found)
+    else:
+        drill = searched = drilling(found)
     # the anterior clinoid process, for the view's clinoidectomy (a switch: a piece of its own, drawn as bone until it is
     # taken): the rest of the ridge between the fossae, from where the drilling stops to the process's tip, and the bone
     # round the tip (on v3 the tip as found on this CT); the air beside it as the drilling's
     tip = clinoid_tip(S, acp)
-    rest = ridge_between_fossae(S, whole | drill, n_p, ridge0, acp, np.linalg.norm(acp - ridge0) + CLINOID_PAST_MM)
-    clinoid = (rest | S.region(lambda P: np.ones(len(P), bool), tip, CLINOID_TIP_MM)) & ~(m | drill)
-    clinoid |= ndimage.binary_dilation(clinoid, iterations=int(np.ceil(2 * PT_SOFT_MM / STEP))) & (S.b <= K.SURFACE_LEVEL) & ~(m | drill)
+    rest = ridge_between_fossae(S, whole | searched, n_p, ridge0, acp, np.linalg.norm(acp - ridge0) + CLINOID_PAST_MM)
+    clinoid = (rest | S.region(lambda P: np.ones(len(P), bool), tip, CLINOID_TIP_MM)) & ~(m | searched)
+    clinoid |= ndimage.binary_dilation(clinoid, iterations=int(np.ceil(2 * PT_SOFT_MM / STEP))) & (S.b <= K.SURFACE_LEVEL) & ~(m | searched)
     # (what the card says of the holes and of the ridge is measured: each hole is put onto the bone's surface after its
     # offsets, and how near the bone removed comes to the clinoid process is read off the removed piece: Removed)
     # (on v3's right the points named are this side's own: right_points(); the card says so)
@@ -1006,7 +1017,7 @@ def pterional(S: Skull) -> dict:
     landmarks = {n_: {"ras": S.own_lm(n_).round(2).tolist(), "how": S.right_points()[n_]["how"],
                       "reflectedWas": S.lm(n_).round(2).tolist()} for n_ in RIGHT_OWN} if own else None
     return {"id": "pterional", "name": "Pterional (frontotemporal) craniotomy", "cut": m | drill, "drill": drill, "clinoid": clinoid,
-            "ridge": drill & ~m,
+            "ridge": drill & ~m, **({"ridgeParts": ridge_parts} if ridge_parts else {}),
             "how": how, "softMm": PT_SOFT_MM, "guard": ~free,
             "burrHoles": [keyhole.round(1).tolist(), frontal.round(1).tolist(), root.round(1).tolist(), post.round(1).tolist()],
             # (v3: where the sources place them, before any was moved onto the flap, and how far each moved; the same order)
@@ -1183,6 +1194,34 @@ def ridge_between_fossae(S: "Skull", opened: np.ndarray, n: np.ndarray, start: n
 
 RIDGE_REACH_MM = 22.0   # the ridge's bone this near the opening's cut ...
 RIDGE_THIN_MM = 8.0     # ... with the cavity this near above and below it
+
+
+def main_ridge(S: "Skull", found: np.ndarray) -> tuple[np.ndarray, dict]:
+    """v3: what ridge_between_fossae() finds for the drilling, less the scraps that are not the ridge: its largest
+    connected part (26 neighbours) and every part that comes within 2 x PT_SOFT_MM of it. The search asks only that bone has
+    the cavity above and below it near the cut, never that it belongs to the ridge, so thin skin of the skull's inner table
+    passes too, in the forehead and in the temporal squama; drilled, it left a false pocket inside the left forehead and
+    worn patches on the squama's inner side (December 2026). The 2 mm is borrowed from the smoothing margin (the same
+    2 x PT_SOFT_MM by which the drilling spreads into the air beside it); it comes from no source, and nothing here measures
+    that the largest part is the ridge: that was looked at, on both sides. Returns the bone kept, and for the build's report
+    the parts: size in voxels, the nearest distance to the largest part between voxel centres (mm), and the middle (the
+    model's frame)."""
+    lab, n = ndimage.label(found, np.ones((3, 3, 3)))
+    if not n:
+        return found, {}
+    size = np.bincount(lab.ravel())
+    size[0] = 0
+    main = int(size.argmax())
+    idx = np.argwhere(found)
+    part = lab[tuple(idx.T)]
+    P = nib.affines.apply_affine(S.a, idx)
+    d = cKDTree(P[part == main]).query(P)[0]
+    parts = [{"voxels": int(size[i]), "fromMainMm": round(float(d[part == i].min()), 2),
+              "at": S.own(P[part == i].mean(0)).round(1).tolist(), "kept": bool(d[part == i].min() <= 2 * PT_SOFT_MM)}
+             for i in np.argsort(-size, kind="stable")[:n]]
+    keep = np.unique(part[d <= 2 * PT_SOFT_MM])
+    return np.isin(lab, keep), {"main": parts[0], "keptBeside": [p for p in parts[1:] if p["kept"]],
+                                "dropped": [p for p in parts if not p["kept"]]}
 
 
 def thin_by_cut(S: "Skull", cut: np.ndarray, kept: np.ndarray | None = None) -> np.ndarray:
@@ -1964,7 +2003,7 @@ def orbitozygomatic(S: Skull) -> dict:
             "softMm": pt["softMm"], "guard": pt["guard"] & ~orbit & ~zyg, "burrHoles": pt["burrHoles"],
             "measured": {**pt["measured"], **({"thinTakenMl": thin_ml, "thinLeftMl": left_ml} if thin_ml is not None else {})},
             "measure": pt["measure"], "clinoid": clinoid, "ridge": ridge, **({"solid": solid} if solid is not None else {}),
-            **{k: pt[k] for k in ("landmarks", "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm") if k in pt}}
+            **{k: pt[k] for k in ("landmarks", "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm", "ridgeParts") if k in pt}}
 
 
 def far_lateral(S: Skull) -> dict:
@@ -2396,7 +2435,7 @@ def main(only: list[str] | None = None) -> int:
         measured_how(ap, M)
         res[ap["id"]].update({"how": ap["how"], "removedMl": M.ml,
                               **{k: ap[k] for k in ("bregma", "span", "keypoint", "measured", "corners", "guide", "root", "landmarks",
-                                       "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm") if k in ap}})
+                                       "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm", "ridgeParts") if k in ap}})
         print(ap["id"], ": bones", sorted(cutb), "remeshed with them", sorted(touched - cutb), "removed", res[ap["id"]]["removedMl"], "ml")
         # (each approach kept as its JSON text from here: all of them held as lists ran past the desktop's 6 GB cap; the
         # file is written as json.dumps(res) would write it)

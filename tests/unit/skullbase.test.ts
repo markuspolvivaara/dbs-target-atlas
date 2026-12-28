@@ -816,7 +816,7 @@ describe('v3 surgical view: the pterional craniotomy and the template brain fitt
     for (const b of bones) expect(b.file, b.name).toMatch(/^assets\/skullbase-v3\//);         // v3's own meshes, not v2's
     for (const n of fit.skull.faceBones) {
       const b = bones.find((x) => x.name === n);
-      if (b) expect(b.derivation, n).toMatch(/fitted onto this CT throughout/);
+      if (b) expect(b.derivation, n).toMatch(/fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows/);
     }
     expect(bones.find((b) => b.name === 'Sphenoid bone')!.derivation).toMatch(/CT angiogram's bone surface/);
     // the refits bring the model closer to the CT's bone
