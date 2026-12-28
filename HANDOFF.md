@@ -325,6 +325,26 @@ the endoscope's image as before.
 - **"What changed"** entry, after the merge (draft, approved): "The endoscope's direction badges stood at the top-left corner of
   the views that have no endoscope; they now show only on the endoscope's image." (ventricles, correction).
 
+## MacBook: the 27 listed baselines retaken (MacBook, 2026-12-08)
+
+The "MacBook baselines to retake" lists above are done, as of `main` at `61211cc` (PR 79), 27 pictures in all:
+- v1's floor and six bone views (7);
+- v3's temporal-bone and ear views (3);
+- the eight views with the cerebellar arteries;
+- the seven spine views with a chosen see-through vertebra;
+- the two ventricle views.
+
+Each old PNG was deleted and the full suite run: Playwright wrote these 27, and the other 240 tests passed. So the
+stencil buffer of the outline fix changed no other macOS picture. Each new picture was compared with its old one and
+with this file's "Expect" notes. All matched:
+- v1 floor and bone views: "Bones (15)", the floor framed as in October;
+- v3 temporal-bone and ear views: "Landmarks (16)" and "(8)", the ear's points only;
+- v3 cerebellar arteries: round tubes where the blade-like pieces were;
+- spine: the chosen vertebra see-through with a light and dark rim, the screw and the approach clear inside;
+- ventricles: no badge at the top-left.
+
+A rerun of the 27 passed. `EXPECTED.md` is on the desktop only, so it was not used. Pushed in two commits.
+
 ## MacBook: the macOS picture baselines retaken (MacBook, 2026-12-07)
 
 The "MacBook baselines to retake" notes in the sections below are done, as of `main` at `9072ff6` (PR 72).
