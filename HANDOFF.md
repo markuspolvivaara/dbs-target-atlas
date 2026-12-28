@@ -3,6 +3,25 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## MacBook: the macOS picture baselines retaken on current `main` (MacBook, 2026-12-28)
+
+Every "MacBook: retake" note below is done, as of `main` at `7202568` (PR 102). Branch `test/macos-baselines-27`.
+- **Retaken, 40 pictures:** all 25 `skullv3-*` views, all ten `brainstem-*` views, and v1's `skull-arteries`,
+  `skull-nerves` (by a few faint pixels only) and `skull-near-*` for the petrous apex, the foramen magnum and the
+  hypophysial fossa. v1's other views were taken again too and came out the same.
+- **How:** the v3, v1 and brainstem PNGs were set aside and written afresh, so changes under the 1 % tolerance are in
+  them too. The other sections ran with `--update-snapshots=changed`: none was beyond the tolerance.
+- **Not retaken:** `skullv3-herniation-tonsillar` (the view is shelved, its test does not run). The home page and the
+  dissection page have no picture test.
+- **Checked:** looked at each new v3 and brainstem picture, six of them beside the old one. `smoke.spec.ts`: 144 of 146
+  passed; the Sylvian slider test and `brainstem-tracts` timed out with two workers on 8 GB of RAM and passed alone.
+  A rerun of the 49 retaken picture tests and their neighbours passed. `audit-fixes`, `dissection`, `changes` and `fold` were not run
+  here (no code changed).
+- **Koos IV legend:** "Nerves (10)", not the 11 noted under PR 81; the ear views show one nerve fewer as well. Taken to
+  follow from the redraw of VII and VIII (PR 94); not traced further.
+- **Port 4173** may be held by another project on the MacBook, and `reuseExistingServer` then tests that site. Look with
+  `lsof -i :4173` first.
+
 ## The patch seam's pinhole closed by rule (desktop, 2026-12-27)
 - **Branch:** `fix/v3-left-keyhole`, two more local commits on f99690d; not pushed, no pull request.
 - **Rule (`Skull.cut_bones()`, `pipeline/skullbase_v3_approach.py`, v3 only):** a fresh face lying on a face taken away (its centre or a corner within `SUTURE_MM`) is in its bone's patch however far its centre is from the cut; the `new_d <= far` limit is gone. No new number; v1's path unchanged, not rebuilt. This closes the pinhole the section below names as not fixed (left clinoidectomy, left forehead, 0.19 mm²), and a second, smaller one nobody had seen: 0.03 mm² in the lateral supraorbital view's right parietal copy at (61.9, 6.3, 44.5), on the live site too.
@@ -846,7 +865,8 @@ the endoscope's image as before.
 
 ## MacBook: the 27 listed baselines retaken (MacBook, 2026-12-08)
 
-The "MacBook baselines to retake" lists above are done, as of `main` at `61211cc` (PR 79), 27 pictures in all:
+(Superseded for v3, v1's arteries and the brainstem by the section of 28 December at the top.) The lists of 7 and 8
+December were done as of `main` at `61211cc` (PR 79), 27 pictures in all:
 - v1's floor and six bone views (7);
 - v3's temporal-bone and ear views (3);
 - the eight views with the cerebellar arteries;
