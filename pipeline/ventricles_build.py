@@ -7,6 +7,8 @@ its bone.
   pipeline/.venv/bin/python -I -W ignore pipeline/ventricles_build.py finalize
   pipeline/.venv/bin/python -I -W ignore pipeline/ventricles_build.py refresh      (after a rebuild of Skull base v3 alone:
                                                         the structures shown by reference, from its manifest again)
+  pipeline/.venv/bin/python -I -W ignore pipeline/ventricles_build.py skull        (after a rebuild of Skull base v3's skull,
+                                                        before refresh: the points and lines read off it again)
 
 The CT is Skull base v2's (TopBrain 2025 case 011, a CT angiogram). What comes from where:
   - The ventricles as this CT shows them. In its brain window the ventricular fluid is darker than the brain around
@@ -602,6 +604,104 @@ def trajectory(entry: np.ndarray, d: np.ndarray, vent: dict[str, np.ndarray], g:
             "entersAt": P[i0].round(1).tolist()}
 
 
+def on_skull(S: A.Skull, midline: float, vent: dict[str, np.ndarray], g: Grid) -> tuple[dict, dict, list, list]:
+    """What is read off the skull: the coronal suture's points, the ear canals' courses, the trajectories from Kocher's
+    points through the drawn ventricles (vent: each side's, on the grid) and the landmarks."""
+    # the skull's landmarks
+    bregma = A.bregma(S)
+    sut = {f"{s}{int(d)}": suture_point(S, midline + (d if s == "R" else -d)) for s in ("R", "L") for d in (15.0, 25.0, 30.0, 40.0)}
+    meatus, canal = {}, {}
+    for s in ("R", "L"):
+        meatus[s], canal[s] = ear_canal(S, s)
+    print("meatus", {s: m.round(1).tolist() for s, m in meatus.items()}, flush=True)
+    kocher = {}
+    for name, d in KOCHER.items():
+        for s in ("R", "L"):
+            sp = sut[f"{s}{int(d)}"]
+            for off in AP_OFFSETS:
+                kocher[(name, s, off)] = along_surface(S, sp, np.array([0.0, 1.0, 0.0]), KOCHER_ANTERIOR_MM + off)
+    # the trajectories
+    eam_l, eam_r = meatus["L"], meatus["R"]
+    on_line = lambda xx: eam_r + (xx - eam_r[0]) / (eam_l[0] - eam_r[0]) * (eam_l - eam_r)   # noqa: E731
+
+    def bone_at(P):
+        return S.bone_at(P)
+    rows = []
+    for (name, s, off), e in kocher.items():
+        sg = 1.0 if s == "R" else -1.0
+        n = skull_normal(S, e)
+        for tgt in TARGETS:
+            if tgt == "P":
+                d = -n
+                aim = None
+            else:
+                xt = {"IMC": midline + sg * CANTHUS_MM, "MAM": midline, "CMC": midline - sg * CANTHUS_MM}[tgt]
+                aim = on_line(xt)
+                d = unit(aim - e)
+            r = trajectory(e, d, vent, g, bone_at)
+            rows.append({"kocher": name, "side": s, "offsetMm": off, "target": tgt, "entry": e.round(2).tolist(), "direction": d.round(4).tolist(),
+                         **({"aim": aim.round(2).tolist()} if aim is not None else {}),
+                         "angleToNormalDeg": round(float(np.degrees(np.arccos(np.clip(d @ -n, -1, 1)))), 1), **r})
+    for r in rows:
+        if r["offsetMm"] == 0:
+            print(r["kocher"], r["side"], r["target"], r.get("ventricle"), r.get("depthMm"), r.get("missMm"), flush=True)
+    landmarks = [{"id": "lm_bregma", "name": "Bregma", "ras": bregma.round(2).tolist(), "side": "M",
+                  "how": "Where this CT's frontal and parietal bones meet at the midline, on the outer table (the names from the fitted Z-Anatomy model)."}]
+    for s in ("R", "L"):
+        landmarks.append({"id": f"lm_meatus_{s.lower()}", "name": "External acoustic meatus", "ras": meatus[s].round(2).tolist(), "side": s,
+                          "how": "The ear canal is the shortest way through air from the registered tympanic membrane to outside; the meatus is where it leaves the bone."})
+        for name, d in KOCHER.items():
+            landmarks.append({"id": f"lm_kocher_{name}_{s.lower()}", "name": f"Kocher's point ({'Chen 2025' if name == 'chen' else 'Park 2020'})",
+                              "ras": kocher[(name, s, 0.0)].round(2).tolist(), "side": s,
+                              "how": f"{KOCHER_ANTERIOR_MM:.0f} mm in front of the coronal suture along the outer table, {d:.0f} mm from the midline."})
+        landmarks.append({"id": f"lm_canthus_{s.lower()}", "name": "Medial canthus (projected)", "ras": on_line(midline + (CANTHUS_MM if s == "R" else -CANTHUS_MM)).round(2).tolist(),
+                          "side": s, "how": f"Not in this CT (it stops at the forehead): {CANTHUS_MM:.2f} mm from the midline (half Chen 2025's mean intercanthal distance), on the line between the external acoustic meatus, as Chen projects it."})
+    landmarks += access_landmarks(S, midline)
+    return sut, canal, rows, landmarks
+
+
+def sousa_lines(S: A.Skull, frame, target: np.ndarray, monro: dict[str, np.ndarray]) -> dict:
+    """Sousa 2025's line on each side, from the target through that side's foramen (its middle) out to the outer table."""
+    return {s: E.trajectory(target, monro[s], S.bone_at, frame, lambda x0: suture_point(S, x0)) for s in ("R", "L")}
+
+
+def skull_again() -> int:
+    """After a rebuild of the skull alone: everything this section reads off it, taken again as main() takes it (on_skull,
+    sousa_lines), through the ventricles as last drawn (drawn.npz, ve-etv.json: neither depends on the skull); then the
+    checks. Nothing is fitted or drawn anew. The endoscopic view's lines keep their stored target, foramen, direction and
+    angles; only where they leave the skull, and the distances from there, are taken again."""
+    from types import SimpleNamespace
+    S = A.Skull()
+    midline = float(np.median(np.array(S.ex["soft"]["Falx cerebri"]["verts"], float)[:, 0]))
+    g = Grid()
+    c = np.load(BUILD / "drawn.npz")
+    inside, lab, keys = c["inside"], c["lab"], c["keys"].tolist()
+    i0 = np.rint((c["lo"] - GRID_LO) / STEP).astype(int)
+    vent = {}
+    for s in ("R", "L"):
+        vent[s] = np.zeros(g.shape, bool)
+        vent[s][tuple(slice(i, i + n) for i, n in zip(i0, inside.shape))] = inside & np.isin(lab, [keys.index(s), keys.index(f"monro{s}")])
+    sut, canal, rows, landmarks = on_skull(S, midline, vent, g)
+    for path in (BUILD / "trajectories.json", GEN / f"{PREFIX}-trajectories.json"):
+        t = json.loads(path.read_text())
+        t.update(suture={k: v.round(2).tolist() for k, v in sut.items()}, canal=canal, trajectories=rows)
+        path.write_text(json.dumps(t, indent=1))
+    (BUILD / "landmarks.json").write_text(json.dumps(landmarks, indent=1))
+    (GEN / f"{PREFIX}-landmarks.json").write_text(json.dumps(landmarks, indent=1, ensure_ascii=False))
+    path = GEN / f"{PREFIX}-etv.json"
+    etv = json.loads(path.read_text())
+    f = etv["frame"]
+    frame = SimpleNamespace(o=np.array(f["origin"]), y=np.array(f["y"]), z=np.array(f["z"]))
+    for part in (etv, etv["hydrocephalus"]):
+        was, tgt = part["trajectories"], np.array(part["points"]["target"])
+        # (the foramen put on the stored direction, which is finer than the stored points)
+        monro = {s: tgt + np.linalg.norm(np.array(t["monro"]) - tgt) * np.array(t["direction"]) for s, t in was.items()}
+        for s, t in sousa_lines(S, frame, tgt, monro).items():
+            was[s].update({k: t[k] for k in ("entry", "depthMm", "depthToMonroMm", "fromMidlineMm", "fromCoronalSutureMm")})
+    path.write_text(json.dumps(etv, indent=1))
+    return validate()
+
+
 def main() -> int:
     BUILD.mkdir(parents=True, exist_ok=True)
     S = A.Skull()
@@ -779,56 +879,7 @@ def main() -> int:
     vrep["fit"] = fit
     print("drawn", vrep["drawnMl"], "temporal horns", fit["temporalHorn"], "foramina", fit["monroCt"], "aqueduct", fit["aqueductCt"],
           "fourth", fit["fourthCt"], "pieces", ncl, fit["drawnLargestShare"], flush=True)
-    # the skull's landmarks
-    bregma = A.bregma(S)
-    sut = {f"{s}{int(d)}": suture_point(S, midline + (d if s == "R" else -d)) for s in ("R", "L") for d in (15.0, 25.0, 30.0, 40.0)}
-    meatus, canal = {}, {}
-    for s in ("R", "L"):
-        meatus[s], canal[s] = ear_canal(S, s)
-    print("meatus", {s: m.round(1).tolist() for s, m in meatus.items()}, flush=True)
-    kocher = {}
-    for name, d in KOCHER.items():
-        for s in ("R", "L"):
-            sp = sut[f"{s}{int(d)}"]
-            for off in AP_OFFSETS:
-                kocher[(name, s, off)] = along_surface(S, sp, np.array([0.0, 1.0, 0.0]), KOCHER_ANTERIOR_MM + off)
-    # the trajectories
-    eam_l, eam_r = meatus["L"], meatus["R"]
-    on_line = lambda xx: eam_r + (xx - eam_r[0]) / (eam_l[0] - eam_r[0]) * (eam_l - eam_r)   # noqa: E731
-
-    def bone_at(P):
-        return S.bone_at(P)
-    rows = []
-    for (name, s, off), e in kocher.items():
-        sg = 1.0 if s == "R" else -1.0
-        n = skull_normal(S, e)
-        for tgt in TARGETS:
-            if tgt == "P":
-                d = -n
-                aim = None
-            else:
-                xt = {"IMC": midline + sg * CANTHUS_MM, "MAM": midline, "CMC": midline - sg * CANTHUS_MM}[tgt]
-                aim = on_line(xt)
-                d = unit(aim - e)
-            r = trajectory(e, d, vent, g, bone_at)
-            rows.append({"kocher": name, "side": s, "offsetMm": off, "target": tgt, "entry": e.round(2).tolist(), "direction": d.round(4).tolist(),
-                         **({"aim": aim.round(2).tolist()} if aim is not None else {}),
-                         "angleToNormalDeg": round(float(np.degrees(np.arccos(np.clip(d @ -n, -1, 1)))), 1), **r})
-    for r in rows:
-        if r["offsetMm"] == 0:
-            print(r["kocher"], r["side"], r["target"], r.get("ventricle"), r.get("depthMm"), r.get("missMm"), flush=True)
-    landmarks = [{"id": "lm_bregma", "name": "Bregma", "ras": bregma.round(2).tolist(), "side": "M",
-                  "how": "Where this CT's frontal and parietal bones meet at the midline, on the outer table (the names from the fitted Z-Anatomy model)."}]
-    for s in ("R", "L"):
-        landmarks.append({"id": f"lm_meatus_{s.lower()}", "name": "External acoustic meatus", "ras": meatus[s].round(2).tolist(), "side": s,
-                          "how": "The ear canal is the shortest way through air from the registered tympanic membrane to outside; the meatus is where it leaves the bone."})
-        for name, d in KOCHER.items():
-            landmarks.append({"id": f"lm_kocher_{name}_{s.lower()}", "name": f"Kocher's point ({'Chen 2025' if name == 'chen' else 'Park 2020'})",
-                              "ras": kocher[(name, s, 0.0)].round(2).tolist(), "side": s,
-                              "how": f"{KOCHER_ANTERIOR_MM:.0f} mm in front of the coronal suture along the outer table, {d:.0f} mm from the midline."})
-        landmarks.append({"id": f"lm_canthus_{s.lower()}", "name": "Medial canthus (projected)", "ras": on_line(midline + (CANTHUS_MM if s == "R" else -CANTHUS_MM)).round(2).tolist(),
-                          "side": s, "how": f"Not in this CT (it stops at the forehead): {CANTHUS_MM:.2f} mm from the midline (half Chen 2025's mean intercanthal distance), on the line between the external acoustic meatus, as Chen projects it."})
-    landmarks += access_landmarks(S, midline)
+    sut, canal, rows, landmarks = on_skull(S, midline, vent, g)
     # the endoscopic third ventriculostomy: its target, the landmarks around it, Sousa 2025's line through each foramen
     mb_pts = np.vstack([V for _, V, _ in deep["ve_mammillary_body"]])
     etv.update(trep)
@@ -838,11 +889,10 @@ def main() -> int:
     etv["points"] = {"target": etv_tgt.round(2).tolist(), "infundibularRecess": rec.round(2).tolist(), "basilarApex": apex.round(2).tolist(),
                      "mammillaryBodies": mb_pts.mean(0).round(2).tolist(),
                      "monro": {s: (0.5 * (fm[s]["a"] + fm[s]["b"])).round(2).tolist() for s in ("R", "L")}}
-    etv["trajectories"] = {s: E.trajectory(etv_tgt, 0.5 * (fm[s]["a"] + fm[s]["b"]), bone_at, frame, lambda x0: suture_point(S, x0))
-                           for s in ("R", "L")}
+    etv["trajectories"] = sousa_lines(S, frame, etv_tgt, {s: 0.5 * (fm[s]["a"] + fm[s]["b"]) for s in ("R", "L")})
     hrep["points"] = {"target": tgt_h.round(2).tolist(), "monro": {s: monro_h[s].round(2).tolist() for s in ("R", "L")},
                       "mammillaryBodies": (mb_pts + mb_shift).mean(0).round(2).tolist()}
-    hrep["trajectories"] = {s: E.trajectory(tgt_h, monro_h[s], bone_at, frame, lambda x0: suture_point(S, x0)) for s in ("R", "L")}
+    hrep["trajectories"] = sousa_lines(S, frame, tgt_h, monro_h)
     etv["hydrocephalus"] = hrep
     print("etv", {k: v for k, v in etv.items() if k not in ("points", "frame")}, flush=True)
     np.savez_compressed(BUILD / "etv.npz", **{f"{id_}|{n}|{sd}|{k}": a for id_, pcs in deep.items() for n, (sd, V, F) in enumerate(pcs)
@@ -1104,4 +1154,4 @@ def validate() -> int:
 
 if __name__ == "__main__":
     sys.exit(finalize() if sys.argv[1:] == ["finalize"] else refresh() if sys.argv[1:] == ["refresh"]
-             else landmarks_only() if sys.argv[1:] == ["landmarks"] else main())
+             else landmarks_only() if sys.argv[1:] == ["landmarks"] else skull_again() if sys.argv[1:] == ["skull"] else main())
