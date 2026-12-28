@@ -192,7 +192,11 @@ What is covered by which terms
    right Sylvian fissure opened, its frontal lobe lifted and its right
    hemisphere held off the falx as morph targets; and Z-Anatomy's cerebellum,
    brainstem and fourth ventricle (as in section 10, CC BY-SA) fitted into the
-   CT's posterior fossa, the tonsils drawn apart as a morph target.
+   CT's posterior fossa, the tonsils drawn apart as a morph target. The skull
+   base dissection module's bone removal and points (public/assets/dissection/,
+   src/data/generated/dissection-manifest.json) are cut out of and located on the
+   same CT's bone in the same way, on both sides (the project's own drawing), and
+   carry this section's terms.
 
 13. Ventricles section (public/assets/ventricles/, public/assets/ve-manifest.json,
    src/data/generated/ve-*.json): the ventricles segmented here from the

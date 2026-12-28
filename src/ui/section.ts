@@ -21,6 +21,15 @@ import { applyTheme, injectPaletteCss, paletteFor, storeTheme, storedTheme, VIEW
 /** the link keys whose change is another view (indication, group, view, region): a new history entry (see setState) */
 const VIEW_KEYS = ['i', 'g', 'v', 'r'];
 
+/** What a history entry stands for: the page and the view on it (its indication, group or region: the link keys
+ * VIEW_KEYS, by the section's linkFields), not the camera, a slider or a selection; and the state fields a section
+ * names in its `historyFields` (left out, as every section but the dissection's: none). Two states with the same value
+ * are one entry. */
+export function historyView(s: object, linkFields: Record<string, string>, historyFields: readonly string[] = []): string {
+  const fields = [...VIEW_KEYS.map((k) => linkFields[k]).filter(Boolean), ...historyFields];
+  return [(s as { page: string }).page, ...fields.map((f) => String((s as Record<string, unknown>)[f]))].join('\n');
+}
+
 /** A change to the view. `camera: false` marks the camera's own moves (the address follows them a moment later),
  * `camera: true` a change that moves the camera to the new view; left out, the camera stays where it is. */
 export type Update<S> = (fn: (s: S) => void, opts?: { camera?: boolean }) => void;
@@ -67,6 +76,9 @@ export interface SectionConfig<P extends string, S extends ViewState & { page: P
   sanitize(s: S): S;
   /** for the note on a link that names what the section does not have: link key → state field (see linknote.ts) */
   linkFields: Record<string, string>;
+  /** state fields whose change, made on the page, is also a new history entry (beside the page and the view keys: see
+   * historyView); left out, none. The dissection page's step, side and displays. */
+  historyFields?: string[];
   atlas(update: Update<S>): A;
   /** the other pages, in the order they stand in the page */
   pages(update: Update<S>, theme: ThemeControl): Record<Exclude<P, 'atlas'>, SectionPage<S>>;
@@ -156,9 +168,8 @@ export function bootSection<P extends string, S extends ViewState & { page: P },
 
   const address = addressSync();   // (the address is written only over the hash this page last wrote or read)
 
-  /** What a history entry stands for: the page and the view on it (its indication, group or region: the link keys
-   * VIEW_KEYS, by the section's linkFields), not the camera, a slider or a selection. */
-  const viewOf = (s: S): string => [s.page, ...VIEW_KEYS.map((k) => cfg.linkFields[k]).filter(Boolean).map((f) => String((s as Record<string, unknown>)[f]))].join('\n');
+  /** What a history entry stands for (see historyView). */
+  const viewOf = (s: S): string => historyView(s, cfg.linkFields, cfg.historyFields);
 
   function setState(next: S, opts: { camera: boolean; fromCamera?: boolean; fromPage?: boolean }): void {
     const pageChanged = next.page !== state.page;

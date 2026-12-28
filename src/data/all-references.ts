@@ -13,6 +13,7 @@ import { FORAMEN_REFS } from '../skullbase/foramina';
 import { TB_REFS } from '../skullbase/temporal';
 import { APPROACH_REFS } from '../skullbase/approaches';
 import { SB_METHOD_REFS } from '../skullbase/method-refs';
+import { DISSECTION_REFS } from '../dissection/references';
 import { SP_REFS } from '../spine';
 import { CTX_REFS } from '../cortex';
 
@@ -43,6 +44,7 @@ export const REFERENCE_LISTS: Record<string, AnyReference[]> = {
   'skullbase-temporal': from('skullbase-temporal', TB_REFS),
   'skullbase-approaches': from('skullbase-approaches', APPROACH_REFS),
   'skullbase-method': from('skullbase-method', SB_METHOD_REFS),
+  dissection: from('dissection', DISSECTION_REFS),
   spine: from('spine', [...SP_REFS].map(([id, r]) => ({ id, ...r }))),
   cortex: from('cortex', [...CTX_REFS].map(([id, r]) => ({ id, ...r }))),
 };

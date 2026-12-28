@@ -4,17 +4,19 @@ import type { Hemi, LayerKey } from '../state';
 import { APPROACH_GEOM, definitionFor, geomOf, isApproachPart, kindOf, LANDMARKS, LM, NOT_YET_SHOWN, REGIONS, SB, SB_MANIFEST, SB_MODEL, V1_FIT, V3_FIT, type Landmark, type SbModel } from '../skullbase';
 import { NEEDLE_ID, NEEDLE_NAME, needleRoomText, TRIGEMINAL } from '../skullbase/trigeminal';
 import { PERC_NOT_SHOWN, PERC_SECTIONS } from '../skullbase/trigeminal-text';
-import { HERNIATION, hnMm as mm2, hnPose, type Tonsillar } from '../skullbase/herniation';
+import { HERNIATION, HERNIATION_SHELVED, hnMm as mm2, hnPose, type Tonsillar } from '../skullbase/herniation';
 import { TONSILLAR_NOT_SHOWN, TONSILLAR_SECTIONS } from '../skullbase/herniation-text';
+import { CISTERN_IDS, CISTERNS, measuredIn, type CisternId } from '../skullbase/cisterns';
+import { CISTERN_NOTE, CISTERNS_NOT_SHOWN, CS_BORDERS, CS_EXPECTED, CS_SOURCES } from '../skullbase/cisterns-text';
 import { NEEDLE_TOKEN, needleObjects } from './skullbase-needle';
 import { APPROACH, APPROACH_REF, CAVERNOUS_INFO, ENDONASAL_INFO, INSULA, triangleClaims, V1_CAVERNOUS_NOT_SHOWN, V1_ENDONASAL_NOT_SHOWN, V1_TEXT, type ApproachClaim, type ApproachSection } from '../skullbase/approaches';
 import { measuredOn, TUMOUR_FAMILY, TUMOURS, tumourGroupId, type TumourFamily } from '../skullbase/tumours';
 import { CAVERNOUS } from '../skullbase/cavernous';
-import { TB_NOTES, TB_REF } from '../skullbase/temporal';
+import { TB_NOTES, TB_NOTES_V3, TB_REF } from '../skullbase/temporal';
 import { encodeSkull, stepState } from '../skullbase/state';
 import { TOUR, TOURS, type Tour } from '../skullbase/tours';
 import { combinedCut, FLOOR_CUT_MM, SB_GROUP, SB_GROUPS, viewGroup, type SbGroup } from '../skullbase/groups';
-import { skullScene, type SkullPlan } from '../skullbase/scene';
+import { legendRows, oneEach, skullScene, withParts, type SkullPlan } from '../skullbase/scene';
 import type { SkullState } from '../skullbase/state';
 import { Viewer, type PickInfo } from '../viewer/Viewer';
 import { announce, h, pointAt, touch } from './h';
@@ -40,11 +42,11 @@ const PRESETS: [CameraPreset, string, string, string][] = [
   ...(SB_MODEL === 'v3' ? [['anterolateral', 'Surgical (anterolateral)', '6', 'Surg'] as [CameraPreset, string, string, string]] : []),
 ];
 const LAYERS: [LayerKey, string][] = [['nuclei', 'Bones'], ['tracts', 'Vessels and nerves'], ['cortex', 'Soft tissue'], ['targets', 'Landmarks']];
-const KIND_LABEL = { bone: 'Bone', soft: 'Soft tissue', artery: 'Artery', vein: 'Vein or dural sinus', nerve: 'Nerve', labyrinth: 'Inner ear', ossicle: 'Ossicle', membrane: 'Membrane', ...(SB_MODEL === 'zanatomy'
+export const KIND_LABEL = { bone: 'Bone', soft: 'Soft tissue', artery: 'Artery', vein: 'Vein or dural sinus', nerve: 'Nerve', labyrinth: 'Inner ear', ossicle: 'Ossicle', membrane: 'Membrane', ...(SB_MODEL === 'zanatomy'
     // (v1's brain, hindbrain and ventricle are Z-Anatomy's own, in its own skull: nothing fitted)
     ? { brain: 'Brain', hindbrain: 'Cerebellum and brainstem', ventricle: 'Ventricle' }
-    : { brain: 'Brain (fitted template)', hindbrain: 'Cerebellum and brainstem (fitted model)', ventricle: 'Ventricle (fitted model)' }), removed: 'Bone removed', triangle: 'Surgical triangle', tumour: 'Tumour (drawn by rule)', guide: 'Guide line' } as const;
-const KIND_PLURAL: Record<string, string> = { 'Tumour (drawn by rule)': 'Tumour (drawn by rule)', 'Guide line': 'Guide lines', 'Surgical triangle': 'Surgical triangles', 'Soft tissue': 'Soft tissue', Artery: 'Arteries', 'Vein or dural sinus': 'Veins and dural sinuses', Nerve: 'Nerves', Ossicle: 'Ossicles', Membrane: 'Membranes' };
+    : { brain: 'Brain (fitted template)', hindbrain: 'Cerebellum and brainstem (fitted model)', ventricle: 'Ventricle (fitted model)' }), removed: 'Bone removed', triangle: 'Surgical triangle', tumour: 'Tumour (drawn by rule)', guide: 'Guide line', cistern: 'Cistern (from this CT)' } as const;
+export const KIND_PLURAL: Record<string, string> = { 'Cistern (from this CT)': 'Cisterns (from this CT)', 'Tumour (drawn by rule)': 'Tumour (drawn by rule)', 'Guide line': 'Guide lines', 'Surgical triangle': 'Surgical triangles', 'Soft tissue': 'Soft tissue', Artery: 'Arteries', 'Vein or dural sinus': 'Veins and dural sinuses', Nerve: 'Nerves', Ossicle: 'Ossicles', Membrane: 'Membranes' };
 const GROUP_ROWS: [SbGroup['kind'], string][] = SB_MODEL === 'v3'
   ? [['overview', 'Overview'], ['region', 'Each side'], ['system', 'Systems'], ['approach', 'Surgical views'], ['tumour', 'Tumours'], ['herniation', 'Herniation']]
   : SB_MODEL === 'zanatomy'
@@ -148,18 +150,19 @@ export function surgicalKeyRows(): [string, string][] {
   // (a herniation view's shapes only on the model that has them: v3)
   const herniationKey = (k: string) => Object.values(MORPH_UI).some((m) => m.scope === 'herniation' && m.key.toUpperCase() === k);
   for (const m of Object.values(MORPH_UI)) {
-    if (m.scope === 'herniation' && !HERNIATION) continue;
+    if (m.scope === 'herniation' && (!HERNIATION || HERNIATION_SHELVED)) continue;
     const k = m.key.toUpperCase();
     by.set(k, [...new Set([...(by.get(k) ?? []), m.label.charAt(0).toLowerCase() + m.label.slice(1)])]);
   }
   return [
     ...[...by].sort(([a], [b]) => a.localeCompare(b)).map(([k, labels]): [string, string] => [k, `${herniationKey(k) ? 'Herniation view' : 'Surgical view'}: ${labels.join('; ')} (on / off)`]),
-    ['[  ]', 'Surgical or herniation view: its first shape by a tenth'],
+    ['[  ]', HERNIATION && !HERNIATION_SHELVED ? 'Surgical or herniation view: its first shape by a tenth' : 'Surgical view: its first shape by a tenth'],
   ];
 }
 /** a list of sourced notes */
-const notesList = (name: string) => (TB_NOTES[name] ?? []).length
-  ? h('ul', { class: 'evidence' }, ...TB_NOTES[name].map((c) => h('li', {}, c.text, ' ', refLinksFrom(TB_REF, c.refIds))))
+const notesOf = (name: string) => [...(TB_NOTES[name] ?? []), ...(SB_MODEL === 'v3' ? TB_NOTES_V3[name] ?? [] : [])];
+const notesList = (name: string) => notesOf(name).length
+  ? h('ul', { class: 'evidence' }, ...notesOf(name).map((c) => h('li', {}, c.text, ' ', refLinksFrom(TB_REF, c.refIds))))
   : null;
 const nameOf = (id: string) => SB.get(id)?.name ?? LM.get(id)?.name ?? id;
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -245,6 +248,12 @@ export function atOpeningNote(o: NonNullable<ManifestStructure['atOpening']>): s
     + (thin ? 'Bone shown below 400 HU is what this model’s rules add: thin bone next to solid bone (down to 170 HU, which takes in some of the contrast in the veins beside it) and the walls of the sinuses. ' : '')
     + 'Z-Anatomy’s curve, fitted onto this skull, does not follow the CT’s own canals. The default model routes this nerve through them on the same CT'
     + (apart ? `; where this course is in bone or air, that route lies a median ${apart} from it.` : '.');
+}
+
+/** How a surgical view's craniotomy is drawn and how much bone it removes, as the pipeline measured it on the model (its
+ * "How the craniotomy is drawn" fold; the skull base dissection's steps show the same text) */
+export function craniotomyHow(geom: NonNullable<ReturnType<typeof geomOf>>): string {
+  return `${geom.how} Bone removed: ${geom.removedMl} ml (right side), drawn see-through.`;
 }
 
 export class SkullbaseAtlasPage {
@@ -564,19 +573,20 @@ export class SkullbaseAtlasPage {
     };
     const region = g.kind === 'region' ? REGIONS.find((r) => `near_${r.landmark.toLowerCase().replace(/[^a-z0-9]+/g, '_')}` === g.id) : undefined;
     const dist = (id: string) => region?.structures.find((x) => x.id === id)?.distanceMm;
-    const entry = (id: string) => h('span', { class: `sb-entry${hidden.has(id) ? ' off' : ''}` }, eye([id], nameOf(id)),
+    // (a tumour view's moved copy: its eye shows and hides its part's half drawn beside it too, as the legend's does)
+    const entry = (id: string) => h('span', { class: `sb-entry${hidden.has(id) ? ' off' : ''}` }, eye(withParts([id], g), nameOf(id)),
       btn(id, dist(id) !== undefined ? ` · ${fmtMm(dist(id)!)} mm` : ''));
     const listHead = (label: string, ids: string[]) => h('div', { class: 'list-head' }, h('p', { class: 'chips-label' }, `${label} (${ids.length})`),
       h('span', { class: 'list-actions' },
-        h('button', { type: 'button', class: 'linklike', onclick: () => show(ids, true) }, 'Show all'),
-        h('button', { type: 'button', class: 'linklike', onclick: () => show(ids, false) }, 'Hide all')));
+        h('button', { type: 'button', class: 'linklike', onclick: () => show(withParts(ids, g), true) }, 'Show all'),
+        h('button', { type: 'button', class: 'linklike', onclick: () => show(withParts(ids, g), false) }, 'Hide all')));
     // vessels, nerves and soft tissue: one list per kind; cranial nerves (I-XII) and artery systems each under
     // their own heading
     const beforeLists = pane.childElementCount;
     // what the view is about, listed first (the trigeminal neuralgia views: the nerve, the arteries beside it): also in
     // the lists by kind below
     if (g.key?.length) pane.append(h('p', { class: 'chips-label' }, 'In focus'), h('div', { class: 'chips wrap sb-list sb-focus' }, ...g.key.map(entry)));
-    for (const k of ['tumour', 'guide', 'brain', 'removed', 'nerve', 'labyrinth', 'ossicle', 'membrane', 'artery', 'vein', 'triangle', 'soft'] as const) {
+    for (const k of ['cistern', 'tumour', 'guide', 'brain', 'removed', 'nerve', 'labyrinth', 'ossicle', 'membrane', 'artery', 'vein', 'triangle', 'soft'] as const) {
       const ids = g.structures.filter((id) => { const st = SB.get(id); return st && st.type !== 'bone' && kindOf(st) === k; });
       if (!ids.length) continue;
       pane.append(listHead(KIND_PLURAL[KIND_LABEL[k]] ?? KIND_LABEL[k], ids));
@@ -587,7 +597,7 @@ export class SkullbaseAtlasPage {
           pane.append(h('div', { class: `cn-head single${nums ? '' : ' no-num'}` }, nums ? h('span', { class: 'cn-num' }, sg.num) : null, entry(sg.members[0])));
           continue;
         }
-        pane.append(h('div', { class: `cn-head${nums ? '' : ' no-num'}` }, nums ? h('span', { class: 'cn-num' }, sg.num) : null, eye(sg.members, sg.title),
+        pane.append(h('div', { class: `cn-head${nums ? '' : ' no-num'}` }, nums ? h('span', { class: 'cn-num' }, sg.num) : null, eye(withParts(sg.members, g), sg.title),
           h('span', {}, sg.trunk ? `${sg.title} and branches` : sg.title)),
           h('div', { class: `chips wrap sb-list cn-list${nums ? '' : ' no-num'}` }, ...sg.members.map(entry)));
       }
@@ -686,6 +696,7 @@ export class SkullbaseAtlasPage {
     if (lm) return this.landmarkCard(lm, close, defBlock, regions);
     if (!st) return h('p', {}, '');
     const k = kindOf(st);
+    if (k === 'cistern') return this.cisternCard(st, close);
     if (k === 'tumour' || k === 'guide') {
       return h('article', { class: 'card sel', style: `--accent: var(--c-${st.colour.token})` }, close,
         h('p', { class: 'eyebrow' }, KIND_LABEL[k]),
@@ -724,6 +735,41 @@ export class SkullbaseAtlasPage {
         st.atOpening ? tech('at-skull-base-measured', 'At the skull base (measured on this CT)', h('dd', {}, atOpeningNote(st.atOpening), ' ',
           h('a', { href: `../skullbase/#/atlas?g=floor&sel=${st.atOpening.routedId}` }, 'See the routed nerve in the default model'))) : null,
         st.type === 'bone' ? [h('dt', {}, 'Labelled landmarks'), h('dd', {}, `${LANDMARKS.filter((l) => l.bone === st.name).length}; open the bone’s group to see them.`)] : null,
+        ...tech('geometry', 'Geometry', h('dd', {}, `${st.source}. ${st.derivation} `, h('a', { href: '#/credits' }, 'Licence and attribution')))));
+  }
+
+  /** A cistern taken from this CT (v3): that it is the CT's fluid with its borders by rule, the rules with their sources,
+   * what was measured running through it, what the sources list and the measurement does not find, its volume and how
+   * much of it reads as fluid, the suprasellar top's shares, and what this CT does not show (cisterns-text.ts). */
+  private cisternCard(st: ManifestStructure, close: HTMLElement): HTMLElement {
+    const c = (CISTERN_IDS as readonly string[]).includes(String(st.cistern)) ? (st.cistern as CisternId) : null;
+    const k = c && CISTERNS ? CISTERNS.checks[c] : null;
+    const pct = (x: number) => `${Math.round(x * 100)} %`;
+    // (the report's own figures, as it gives them: 0.279 ml, 15.48 mm)
+    const num = (x: number) => String(x).replace('-', '−');
+    const m = c ? measuredIn(c) : { runs: [], touches: [] };
+    const found = new Set(m.runs.map((x) => x.name));
+    const missing = c ? CS_EXPECTED[c].filter((n) => !found.has(n)) : [];
+    const unlisted = c ? m.runs.map((x) => x.name).filter((n) => !CS_EXPECTED[c].includes(n)) : [];
+    const side = (x: { L?: number; R?: number }) => [x.L ? `left ${fmtMm(x.L)}` : '', x.R ? `right ${fmtMm(x.R)}` : ''].filter(Boolean).join(', ');
+    const t = k?.top;
+    return h('article', { class: 'card sel', style: `--accent: var(--c-${st.colour.token})` }, close,
+      h('p', { class: 'eyebrow' }, KIND_LABEL.cistern),
+      h('h2', {}, h('span', { class: 'swatch', style: `--c: var(--c-${st.colour.token})` }), st.name),
+      h('p', { class: 'aside schematic-note' }, CISTERN_NOTE),
+      h('dl', {},
+        c ? [h('dt', {}, 'Its borders (rules)'), h('dd', {}, this.claims(CS_BORDERS[c]))] : null,
+        c === 'suprasellar' && t ? [h('dt', {}, 'Its top (measured on this model)'), h('dd', {},
+          `Where the fluid ends on this CT (${pct(t.fluidEdge)} of its upper surface), capped level at the chiasm’s height on this CT, ${num(CISTERNS!.top.chiasmZ)} mm, for the rest (${pct(t.chiasmHeight)}).`)] : null,
+        [h('dt', {}, 'What runs through it (measured on this model)'), h('dd', {},
+          m.runs.length ? h('ul', { class: 'evidence' }, ...m.runs.map((x) => h('li', {}, `${x.name}: ${fmtMm(x.mm)} mm of its centre line (${side(x)})`))) : h('p', {}, 'Nothing measured.'),
+          m.touches.length ? h('p', { class: 'aside' }, `At its edge (under ${fmtMm(CISTERNS?.params.runsMinMm ?? 2)} mm): ${m.touches.map((x) => `${x.name} ${fmtMm(x.mm)} mm`).join('; ')}.`) : null,
+          missing.length ? h('p', { class: 'aside' }, `Listed by the sources but not measured running through it on this model: ${missing.join('; ')}.`) : null,
+          unlisted.length ? h('p', { class: 'aside' }, `Measured in this model; not listed by the sources: ${unlisted.join('; ')}.`) : null,
+          h('p', { class: 'aside' }, `A structure counts where at least half of a ring round its centre line, ${fmtMm(CISTERNS?.params.ringMm ?? 1)} mm outside it, lies in the cistern; the model’s arteries, nerves and the pituitary stalk are measured, not its veins.`))],
+        c ? [h('dt', {}, 'What the sources say'), h('dd', {}, this.claims(CS_SOURCES[c]))] : null,
+        k ? [h('dt', {}, 'Volume'), h('dd', {}, `${num(k.volumeMl)} ml as drawn; ${pct(k.fluidShare)} of it reads under ${num(CISTERNS!.params.fluidHU)} HU on this CT (blurred by ${num(CISTERNS!.params.blurMm)} mm).`)] : null,
+        [h('dt', {}, 'Not drawn'), h('dd', {}, CISTERNS_NOT_SHOWN)],
         ...tech('geometry', 'Geometry', h('dd', {}, `${st.source}. ${st.derivation} `, h('a', { href: '#/credits' }, 'Licence and attribution')))));
   }
 
@@ -947,7 +993,7 @@ export class SkullbaseAtlasPage {
       ...(tour && this.s.tour !== tour.id ? [h('p', {}, h('button', { type: 'button', class: 'btn tour-start', onclick: () => { this.tourFocus = 'next'; this.goStep(tour, 1); } }, `Take the tour: ${tour.title}`))] : []),
       h('dl', {},
         ...ap.sections.map((x) => [h('dt', {}, x.title), h('dd', {}, this.claims(x.claims), measured(x.measured))]),
-        ...tech('how-drawn', ap.geom && ap.geom !== ap.id ? `How the craniotomy is drawn (the ${APPROACH.get(ap.geom)?.name.toLowerCase() ?? ap.geom}’s)` : 'How the craniotomy is drawn', h('dd', {}, geom.how, ` Bone removed: ${geom.removedMl} ml (right side), drawn see-through.`)),
+        ...tech('how-drawn', ap.geom && ap.geom !== ap.id ? `How the craniotomy is drawn (the ${APPROACH.get(ap.geom)?.name.toLowerCase() ?? ap.geom}’s)` : 'How the craniotomy is drawn', h('dd', {}, craniotomyHow(geom))),
         v1 ? tech('how-fitted', ap.brain === 'hindbrain' ? 'The cerebellum and brainstem' : 'The brain', h('dd', {}, ap.brain === 'hindbrain'
           ? `Z-Anatomy’s own (BodyParts3D), nothing fitted: where they reached into or through this model’s bone (out of its cranial cavity) or into the arteries it draws (${V1_FIT.pfossa.clear.inBoneBefore} and ${V1_FIT.pfossa.clear.inVesselBefore} of their points), pushed clear (${V1_FIT.pfossa.clear.inBoneAfter} and ${V1_FIT.pfossa.clear.inVesselAfter} left, at most ${fmtMm(V1_FIT.pfossa.clear.maxMovedMm)} mm moved). Its folia and lobules are the model’s.`
           : `Z-Anatomy’s own cortex (BodyParts3D), nothing fitted: its gyrus and sulcus patches (which overlap and cut through one another) remade as closed surfaces, the temporal lobe apart from the rest, each part keeping its lobe; the opercula are found along its middle cerebral artery’s course in the fissure, and with no insular cortex in the model, the opened fissure’s floor is its white matter; where it reached into this model’s bone (${V1_FIT.brain.clear.R.inBoneWayBefore} points on the right), pushed 1 mm inside the cranial cavity by a smooth field in small steps (${V1_FIT.brain.clear.R.inBoneWayAfter} left, at most ${fmtMm(V1_FIT.brain.clear.R.maxMovedMm)} mm moved). The cavity is this model’s skull, rasterised (${Math.round(V1_FIT.brain.cavityMl)} ml).`)) : null,
@@ -1090,12 +1136,7 @@ export class SkullbaseAtlasPage {
     this.lgGroups = [];
     if (!p) return;
     const hidden = new Set(this.s.hidden);
-    const kinds = new Map<string, string[]>();
     const grp = SB_GROUP.get(this.s.grp);
-    for (const id of [...p.looks].filter(([id, l]) => (l === 'primary' || (l === 'ghost' && SB.get(id)?.approach) || (l === 'context' && (grp?.ghost?.includes(id) || grp?.shell?.includes(id)))) && ['soft', 'tube'].includes(SB.get(id)?.type ?? '')).map(([id]) => id)) {
-      const k = KIND_LABEL[kindOf(SB.get(id)!)];
-      kinds.set(k, [...(kinds.get(k) ?? []), id]);
-    }
     const row = (cls: string, token: string, text: string, ids: string[]) => {
       const off = ids.every((x) => hidden.has(x));
       return h('li', { class: off ? 'off' : '' },
@@ -1107,14 +1148,17 @@ export class SkullbaseAtlasPage {
     };
     const bones = [...p.looks].filter(([id, l]) => l !== 'hidden' && SB.get(id)?.type === 'bone').map(([id]) => id);
     if (this.s.layers.nuclei.on && bones.length) { this.legend.append(row('solid', 'sbBone', `Bones (${bones.length})`, bones)); this.lgGroups.push({ title: 'Bones', ids: bones }); }
-    for (const [k, ids] of kinds) {
-      this.lgGroups.push({ title: KIND_PLURAL[k] ?? k, ids });
-      const top = row(k === 'Soft tissue' ? 'patch' : 'solid', tokenOf(ids[0]), `${KIND_PLURAL[k] ?? k} (${ids.length})`, ids);
+    // (a tumour view's part and its moved copy, the part's left half drawn beside the copy, are one structure: the row
+    // counts and lists the copy, and its eye shows and hides both; scene.ts legendRows)
+    for (const { kind, listed, ids } of legendRows(p, grp)) {
+      const k = KIND_LABEL[kind];
+      this.lgGroups.push({ title: KIND_PLURAL[k] ?? k, ids: listed, also: ids });
+      const top = row(k === 'Soft tissue' ? 'patch' : 'solid', tokenOf(listed[0]), `${KIND_PLURAL[k] ?? k} (${listed.length})`, ids);
       this.legend.append(top);
       if (k !== KIND_LABEL.nerve && k !== KIND_LABEL.artery) continue;
       // each cranial nerve (I-XII) and each artery system on its own row, with its branches: folded under the group
       // until asked for, so that the legend starts short (the audit's UI-14)
-      const subs = subgroups(k === KIND_LABEL.nerve ? 'nerve' : 'artery', ids);
+      const subs = subgroups(k === KIND_LABEL.nerve ? 'nerve' : 'artery', listed);
       const open = this.legendUnfolded.has(k);
       const what = k === KIND_LABEL.nerve ? `${subs.length} nerves` : `${subs.length} artery systems`;
       top.append(h('button', {
@@ -1124,7 +1168,7 @@ export class SkullbaseAtlasPage {
       }, open ? '▾' : '▸'));
       if (!open) continue;
       for (const sg of subs) {
-        const r = row('solid', tokenOf(sg.members[0]), subLabel(sg), sg.members);
+        const r = row('solid', tokenOf(sg.members[0]), subLabel(sg), withParts(sg.members, grp));
         r.classList.add('lg-sub');
         this.legend.append(r);
       }
@@ -1135,7 +1179,7 @@ export class SkullbaseAtlasPage {
     }
     // the percutaneous route's needle (drawn by the page over the view, ui/skullbase-needle.ts)
     if (grp?.needle) this.legend.append(row('solid', NEEDLE_TOKEN, NEEDLE_NAME, [NEEDLE_ID]));
-    if (this.s.hidden.length) this.legend.append(h('li', { class: 'lg-actions' }, h('button', { type: 'button', class: 'linklike', onclick: () => this.update((s) => { s.hidden = []; }) }, `Show all (${this.s.hidden.length} hidden)`)));
+    if (this.s.hidden.length) this.legend.append(h('li', { class: 'lg-actions' }, h('button', { type: 'button', class: 'linklike', onclick: () => this.update((s) => { s.hidden = []; }) }, `Show all (${oneEach(this.s.hidden, grp).length} hidden)`)));
   }
 
   private placeLabels(): void {

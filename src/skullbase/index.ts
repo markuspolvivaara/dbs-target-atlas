@@ -6,11 +6,13 @@ import v3Fit from '../data/generated/sbv3-fit.json';
 import { SbManifestSchema, type ManifestStructure } from '../data/schema';
 import { APPROACH, APPROACH_REF, APPROACHES, V1_ABSENT, V1_NAMES } from './approaches';
 import { FORAMEN_CONTENTS, FORAMEN_REF, PASSAGES } from './foramina';
-import { TB_NOTES } from './temporal';
+import { TB_NOTES, TB_NOTES_V3 } from './temporal';
 import { SB_MODEL, type SbModel } from './model';
 import { TRIGEMINAL } from './trigeminal';
 import { HERNIATION, HN_TONSILLAR } from './herniation';
-import { TONSILLAR_SECTIONS } from './herniation-text';
+import { HERNIATION_SHELVED, TONSILLAR_SECTIONS } from './herniation-text';
+import { CISTERNS, crossCheckCisterns } from './cisterns';
+import { CS_BORDERS, CS_SOURCES } from './cisterns-text';
 
 /**
  * Skull-base section data. Three models share the section's code: the Z-Anatomy model (BodyParts3D, CC BY-SA;
@@ -109,7 +111,7 @@ const RegionSchema = z.object({
 });
 export const REGIONS = z.array(RegionSchema).parse(regionsJson);
 
-export type Kind = 'bone' | 'soft' | 'artery' | 'vein' | 'nerve' | 'labyrinth' | 'ossicle' | 'membrane' | 'brain' | 'hindbrain' | 'ventricle' | 'removed' | 'triangle' | 'tumour' | 'guide';
+export type Kind = 'bone' | 'soft' | 'artery' | 'vein' | 'nerve' | 'labyrinth' | 'ossicle' | 'membrane' | 'brain' | 'hindbrain' | 'ventricle' | 'removed' | 'triangle' | 'tumour' | 'guide' | 'cistern';
 export const kindOf = (m: ManifestStructure): Kind => (m.category ?? 'bone') as Kind;
 /** structures that belong to a surgical approach (a cut bone, or the bone removed): drawn only in that approach's view */
 export const isApproachPart = (m: ManifestStructure): boolean => !!m.approach;
@@ -364,7 +366,7 @@ export function crossCheckSb(): string[] {
   // P1-25); the ones each model is known not to have are listed in NOT_IN_MODEL
   const named = new Set([...LANDMARKS.map((l) => l.name), ...SB_MANIFEST.structures.map((s) => s.name)]);
   const absent = NOT_IN_MODEL[SB_MODEL];
-  for (const [what, table] of [['FORAMEN_CONTENTS', FORAMEN_CONTENTS], ['TB_NOTES', TB_NOTES], ['PASSAGES', PASSAGES]] as const)
+  for (const [what, table] of [['FORAMEN_CONTENTS', FORAMEN_CONTENTS], ['TB_NOTES', TB_NOTES], ['PASSAGES', PASSAGES], ...(SB_MODEL === 'v3' ? [['TB_NOTES_V3', TB_NOTES_V3]] as const : [])] as const)
     for (const k of Object.keys(table)) if (!named.has(k) && !absent.has(k)) errs.push(`${what}: "${k}" names nothing in this model`);
   for (const k of absent) if (named.has(k)) errs.push(`"${k}" is in this model now: remove it from NOT_IN_MODEL`);
   for (const [aid, g] of Object.entries(APPROACH_GEOM)) {
@@ -460,7 +462,11 @@ export function crossCheckSb(): string[] {
     for (const s of copies) if (!H.copies.some((c) => c.id === s.id)) errs.push(`herniation: the copy ${s.id} is not in the report`);
     const guide = SB.get(HN_TONSILLAR.guide);
     if (!guide || guide.category !== 'guide' || guide.herniationView !== HN_TONSILLAR.view) errs.push(`herniation: no guide ${HN_TONSILLAR.guide} for the view`);
-    for (const cl of TONSILLAR_SECTIONS.flatMap((x) => x.claims)) for (const r of cl.refIds) if (!APPROACH_REF.has(r)) errs.push(`herniation: unknown refId ${r}`);
+    // (the card's references are not in the shared list while the view is shelved: nothing shows them)
+    if (!HERNIATION_SHELVED) for (const cl of TONSILLAR_SECTIONS.flatMap((x) => x.claims)) for (const r of cl.refIds) if (!APPROACH_REF.has(r)) errs.push(`herniation: unknown refId ${r}`);
   } else if (SB_MANIFEST.structures.some((s) => s.herniationView)) errs.push(`herniation: the ${SB_MODEL} model has herniation copies but no report`);
+  // the cisterns taken from the CT (v3 only): the report's checks, each cistern in the manifest, its cards' references
+  errs.push(...crossCheckCisterns(CISTERNS, SB_MANIFEST.structures));
+  if (CISTERNS) for (const cl of [...Object.values(CS_BORDERS), ...Object.values(CS_SOURCES)].flat()) for (const r of cl.refIds) if (!APPROACH_REF.has(r)) errs.push(`cisterns: unknown refId ${r}`);
   return errs;
 }

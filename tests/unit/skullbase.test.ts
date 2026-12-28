@@ -7,10 +7,11 @@ import { meshSoup, nodeExtentsX, nodeMeans, nodeMorphs, pointsInside } from './g
 import sbModifications from '../../src/data/generated/sb-modifications.json';
 import { FORAMEN_CONTENTS } from '../../src/skullbase/foramina';
 import { atOpeningNote, inBoneNote } from '../../src/ui/skullbase-atlas';
-import { TB_NOTES, TB_REF, TB_REFS } from '../../src/skullbase/temporal';
+import { TB_NOTES, TB_NOTES_V3, TB_REF, TB_REFS } from '../../src/skullbase/temporal';
 import { APPROACH_REF, APPROACH_REFS, APPROACHES, CAVERNOUS_INFO, ENDONASAL_INFO } from '../../src/skullbase/approaches';
+import { CS_BORDERS, CS_SOURCES } from '../../src/skullbase/cisterns-text';
 import { PERC_SECTIONS } from '../../src/skullbase/trigeminal-text';
-import { TONSILLAR_SECTIONS } from '../../src/skullbase/herniation-text';
+import { HERNIATION_SHELVED, TONSILLAR_SECTIONS } from '../../src/skullbase/herniation-text';
 import { TRIGEMINAL } from '../../src/skullbase/trigeminal';
 
 describe('skull-base data (Z-Anatomy export)', () => {
@@ -498,7 +499,8 @@ describe('the temporal-bone model (v3: OpenEar specimen registered onto the CT)'
   it('every carried-over structure has both ears, on their sides; vessels are the CT model\'s own files, bone this model\'s', () => {
     // (the tumours, and the herniation views' copies and guide, have their own tests)
     for (const s of v3.structures.filter((x) => !x.id.startsWith('tm_') && !x.pushedFrom && !x.herniationView)) {
-      if (s.id.startsWith('tb_') || s.id.startsWith('br_') || s.id.startsWith('pf_')) {
+      // (the cisterns taken from the CT, skullbase_v3_cisterns.py, are this build's files too: skullbase-cisterns.test.ts)
+      if (s.id.startsWith('tb_') || s.id.startsWith('br_') || s.id.startsWith('pf_') || s.id.startsWith('cs_')) {
         if (s.id === 'tb_anterior_spinal_artery') {
           // its two halves run together down the front of the medulla, on the fitted medulla's midline (which is not
           // exactly the frame's): the left one left of the right one, the pair within 5 mm of the frame's midline
@@ -574,11 +576,11 @@ describe('the temporal-bone model (v3: OpenEar specimen registered onto the CT)'
   });
   it('notes name things the model shows, and cite references that exist', () => {
     const names = new Set([...v3.structures.map((s) => s.name), ...lms.map((l) => l.name)]);
-    for (const [name, claims] of Object.entries(TB_NOTES)) {
+    for (const [name, claims] of [...Object.entries(TB_NOTES), ...Object.entries(TB_NOTES_V3)]) {
       expect(names.has(name), name).toBe(true);
       for (const c of claims) for (const r of c.refIds) expect(TB_REF.has(r), r).toBe(true);
     }
-    const used = new Set(Object.values(TB_NOTES).flat().flatMap((c) => c.refIds));
+    const used = new Set([...Object.values(TB_NOTES), ...Object.values(TB_NOTES_V3)].flat().flatMap((c) => c.refIds));
     expect(TB_REFS.map((r) => r.id).filter((r) => !used.has(r))).toEqual([]);
   });
 });
@@ -1034,6 +1036,37 @@ describe('v3 surgical view: the pterional craniotomy and the template brain fitt
       }
     }
   });
+  it('v1’s cerebellar arteries are round tubes in every shape, on their trees, hardly in bone', async () => {
+    // (until December 2026 a per-point push tore them into straight bars up to 11 mm long and flattened them in the
+    // shapes: the right AICA 19.8 % flat in the far lateral view; now re-drawn by vessel_route.py's router, with
+    // Skull base v3's bounds for its routed courses)
+    type Pose = { flatShare: number; longestEdgeMm: number; p10Roundness: number; degenerateFaces: number; boneShare: number;
+      branchOutsideParentMm: number; trunkStartMovedMm: number };
+    // (the accepted exceptions, pending the owner's confirmation: skullbase_build.py's V1_ROUTE_EXCEPT)
+    const except: Record<string, Partial<Pose>> = {
+      'Posterior inferior cerebellar artery R farLateral': { branchOutsideParentMm: 0.15 },
+    };
+    const pf = ((await import('../../src/data/generated/sb-v1fit.json')).default as unknown as { pfossa: {
+      routedCourses: Record<string, Record<string, { poses: Record<string, Pose> }>> } }).pfossa;
+    expect(Object.keys(pf.routedCourses).sort()).toEqual(['Anterior inferior cerebellar artery', 'Posterior inferior cerebellar artery', 'Superior cerebellar artery']);
+    for (const [a, sides] of Object.entries(pf.routedCourses)) {
+      expect(Object.keys(sides).sort(), a).toEqual(['L', 'R']);
+      for (const [sd, { poses }] of Object.entries(sides)) {
+        expect(Object.keys(poses).sort(), `${a} ${sd}`).toEqual(['farLateral', 'farLateralBack', 'rest', 'retrosigmoid', 'telovelar']);
+        for (const [pose, m] of Object.entries(poses)) {
+          const at = `${a} ${sd} ${pose}`;
+          const ex = except[at] ?? {};
+          expect(m.flatShare, `${at}: flat`).toBeLessThan(0.01);
+          expect(m.longestEdgeMm, `${at}: longest edge`).toBeLessThanOrEqual(ex.longestEdgeMm ?? 3.0);
+          expect(m.p10Roundness, `${at}: roundness`).toBeGreaterThanOrEqual(ex.p10Roundness ?? 0.6);
+          expect(m.degenerateFaces, `${at}: degenerate faces`).toBe(0);
+          expect(m.boneShare, `${at}: in bone`).toBeLessThanOrEqual(ex.boneShare ?? 0.05);
+          expect(m.branchOutsideParentMm, `${at}: a branch's start outside its parent's tube`).toBeLessThanOrEqual(ex.branchOutsideParentMm ?? 0);
+          expect(m.trunkStartMovedMm, `${at}: the trunk off its start`).toBeLessThanOrEqual(0.3);
+        }
+      }
+    }
+  });
   it('v1’s far lateral shapes: the tonsil lifted, the medulla opened, no more of the cerebellum in bone than at rest', async () => {
     type Fl = { inBoneAfter: number; inVesselAfter: number; maxMovedMm: number };
     const pf = ((await import('../../src/data/generated/sb-v1fit.json')).default as unknown as { pfossa: {
@@ -1169,9 +1202,11 @@ describe('v3 surgical view: the pterional craniotomy and the template brain fitt
     expect(G3.SB_GROUP.get('trigeminal_percutaneous')!.aim).toEqual(tn.needle.views.overview);
     // the tonsillar herniation view (its own row, after the tumours): its sagittal camera from sbv3-herniation.json
     const hn = (await import('../../src/data/generated/sbv3-herniation.json')).default as unknown as { tonsillar: { cameras: { sagittal: { position: number[]; target: number[] } } } };
-    expect(G3.SB_GROUPS.filter((g) => g.kind === 'herniation').map((g) => [g.id, g.camera])).toEqual([['herniation_tonsillar', 'aim']]);
-    const { hnPose } = await import('../../src/skullbase/herniation');
-    expect(S3.skullPlan('herniation_tonsillar', null).aim).toEqual(hnPose(hn.tonsillar.cameras.sagittal));
+    expect(G3.SB_GROUPS.filter((g) => g.kind === 'herniation').map((g) => [g.id, g.camera])).toEqual(HERNIATION_SHELVED ? [] : [['herniation_tonsillar', 'aim']]);
+    if (!HERNIATION_SHELVED) {
+      const { hnPose } = await import('../../src/skullbase/herniation');
+      expect(S3.skullPlan('herniation_tonsillar', null).aim).toEqual(hnPose(hn.tonsillar.cameras.sagittal));
+    }
     expect(S3.skullPlan('trigeminal_mvd', null).aim).toEqual(tn.mvd.camera);
     expect(S3.skullPlan('trigeminal_percutaneous', null).drawn).toEqual([{ id: 'tn_needle', name: 'Needle path (drawn by rule)' }]);
     expect(S3.skullPlan('retrosigmoid', null).aim).toBeUndefined();
@@ -1196,7 +1231,8 @@ describe('v3 surgical view: the pterional craniotomy and the template brain fitt
   it('sourced content: references exist and are used, context structures exist', async () => {
     const { TUMOURS } = await import('../../src/skullbase/tumours');
     const tumourClaims = TUMOURS.flatMap((t) => [...t.sections.flatMap((x) => x.claims), ...t.grades.flatMap((g) => [g.definition, ...(g.notes ?? [])])]);
-    const used = new Set([...[...APPROACHES, ENDONASAL_INFO, CAVERNOUS_INFO, { sections: PERC_SECTIONS }, { sections: TONSILLAR_SECTIONS }].flatMap((a) => a.sections.flatMap((x) => x.claims)), ...tumourClaims].flatMap((c) => c.refIds));
+    const used = new Set([...[...APPROACHES, ENDONASAL_INFO, CAVERNOUS_INFO, { sections: PERC_SECTIONS }, { sections: HERNIATION_SHELVED ? [] : TONSILLAR_SECTIONS }].flatMap((a) => a.sections.flatMap((x) => x.claims)), ...tumourClaims,
+      ...[...Object.values(CS_BORDERS), ...Object.values(CS_SOURCES)].flat()].flatMap((c) => c.refIds));
     for (const r of used) expect(APPROACH_REF.has(r), r).toBe(true);
     expect(APPROACH_REFS.map((r) => r.id).filter((r) => !used.has(r))).toEqual([]);
     for (const a of APPROACHES) for (const n of a.context) expect(v3.structures.some((s) => s.name === n), n).toBe(true);
@@ -1394,6 +1430,29 @@ describe('v1 tumours: the same rules on the Z-Anatomy model, as far as it has ro
       expect(s.source, s.id).toBe('Drawn by rule on the Z-Anatomy model');
     }
   });
+  it('v1’s re-drawn cerebellar arteries in the Koos views: no more of a copy left inside than shipped, and a buried copy is caught', async () => {
+    // (skullbase_v3_tumours.V1_LEFT_MAX: the counts shipped before December 2026, any other grade and artery none; the
+    // self-check, BURIED_SELFTEST_MM, moves the resting tube 3 mm towards the tumour's centre, into its solid, and the
+    // same count must find it there, over the bound)
+    type N = { leftInside: number; selfCheck?: { shiftMm: number; counted: number } };
+    const rep = (await import('../../src/data/generated/sb-tumours.json')).default as unknown as { koos: Record<string, { nerves?: Record<string, N> }> };
+    const max: Record<string, number> = {
+      '3 Anterior inferior cerebellar artery': 8, '4 Anterior inferior cerebellar artery': 12, '4 Posterior inferior cerebellar artery': 6,
+    };
+    let checked = 0;
+    for (const [g, r] of Object.entries(rep.koos)) {
+      for (const a of ['Superior cerebellar artery', 'Anterior inferior cerebellar artery', 'Posterior inferior cerebellar artery']) {
+        const n = r.nerves?.[a];
+        if (!n) continue;
+        const cap = max[`${g} ${a}`] ?? 0;
+        expect(n.leftInside, `Koos ${g}, ${a}: left inside`).toBeLessThanOrEqual(cap);
+        expect(n.selfCheck?.shiftMm, `Koos ${g}, ${a}: self-check`).toBe(3);
+        expect(n.selfCheck!.counted, `Koos ${g}, ${a}: the buried tube counted`).toBeGreaterThan(cap);
+        checked += 1;
+      }
+    }
+    expect(checked).toBeGreaterThanOrEqual(3);
+  });
   it('a pushed or moved copy stands in for its part in its tumour view only', () => {
     const pushed = SB_MANIFEST.structures.filter((s) => s.pushedFrom && s.tumourView);
     expect(pushed.some((s) => s.name === 'Facial nerve (VII)')).toBe(true);
@@ -1405,6 +1464,55 @@ describe('v1 tumours: the same rules on the Z-Anatomy model, as far as it has ro
         expect(g.structures).not.toContain(p.replaces);
       }
     }
+  });
+});
+
+describe('the legend of the tumour and herniation views, on both models', async () => {
+  vi.resetModules();   // (v1, the default model: not the v3 modules an earlier block left loaded)
+  const v1 = { index: await import('../../src/skullbase'), groups: await import('../../src/skullbase/groups'), scene: await import('../../src/skullbase/scene') };
+  const models = { v1, v3: await v3Modules() };
+  it('each row counts the structures drawn in it, a part and its moved copy once (Koos IV said "(14)" for seven)', () => {
+    expect([models.v1.index.SB_MODEL, models.v3.index.SB_MODEL]).toEqual(['zanatomy', 'v3']);
+    let views = 0, folded = 0;
+    for (const [model, { index, groups, scene }] of Object.entries(models)) {
+      for (const g of groups.SB_GROUPS.filter((x) => x.kind === 'tumour' || x.kind === 'herniation')) {
+        views++;
+        const p = scene.skullPlan(g.id, null);
+        for (const r of scene.legendRows(p, g)) {
+          const at = `${model} ${g.id} ${r.kind}`;
+          // a structure drawn: a part, or the copy that stands in for it (its left half drawn beside it in the view)
+          const structures = new Set(r.ids.map((id) => { const s = index.SB.get(id)!; return s.pushedFrom ? s.replaces! : id; }));
+          expect(r.listed.length, at).toBe(structures.size);
+          expect(new Set(r.listed.map((id) => { const s = index.SB.get(id)!; return s.pushedFrom ? s.replaces! : id; })).size, at).toBe(r.listed.length);
+          // the row's eye shows and hides all it draws: each listed copy with the part's half beside it
+          expect(new Set(scene.withParts(r.listed, g)), at).toEqual(new Set(r.ids));
+          folded += r.ids.length - r.listed.length;
+        }
+      }
+    }
+    expect(views).toBeGreaterThan(20);
+    expect(folded).toBeGreaterThan(0);
+    const rows = (model: 'v1' | 'v3', id: string) => Object.fromEntries(models[model].scene.legendRows(models[model].scene.skullPlan(id, null), models[model].groups.SB_GROUP.get(id)).map((r) => [r.kind, r.listed.length]));
+    // (nerve 11 until December 2026: the meatus's contents as one label are no longer drawn, VII and VIII run through it)
+    expect(rows('v3', 'koos_iv')).toMatchObject({ hindbrain: 7, ventricle: 1, nerve: 10, artery: 7 });
+    expect(rows('v3', 'meningioma_petroclival')).toMatchObject({ hindbrain: 7, ventricle: 1, artery: 7 });
+    expect(rows('v1', 'koos_iv')).toMatchObject({ hindbrain: 7, ventricle: 1, nerve: 9, artery: 5 });
+  });
+  it('a part and its moved copy are selected as one: the plan names each with the other (only the copy lit until 12 December 2026)', () => {
+    let pairs = 0;
+    for (const [model, { groups, scene }] of Object.entries(models)) {
+      for (const g of groups.SB_GROUPS) {
+        const p = scene.skullPlan(g.id, null);
+        const drawn = (g.keepLeft ?? []).filter(([part]) => p.onlySide?.get(part) === 'L');
+        const want = new Map(drawn.flatMap(([part, copy]): [string, string[]][] => [[copy, [part]], [part, [copy]]]));
+        expect(p.together ?? new Map(), `${model} ${g.id}`).toEqual(want);
+        pairs += drawn.length;
+      }
+    }
+    expect(pairs).toBeGreaterThan(20);
+    const v3 = models.v3.scene.skullPlan('koos_iv', 'tb_anterior_inferior_cerebellar_artery__koos_4');
+    expect(v3.together?.get('tb_anterior_inferior_cerebellar_artery__koos_4')).toEqual(['tb_anterior_inferior_cerebellar_artery']);
+    expect(models.v1.scene.skullPlan('koos_iv', null).together?.get('sb_anterior_inferior_cerebellar_artery')).toEqual(['sb_anterior_inferior_cerebellar_artery__koos_4']);
   });
 });
 

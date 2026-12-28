@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { TARGETS } from '../../src/data/targets';
-import { pointsInside } from './glb';
+import { insideMask, pointsInside } from './glb';
 import { across, joined, nodeStats, PUBLIC, sideProblems, soup, volume, widthAt, type NodeStats } from './meshcheck';
 
 /**
@@ -37,6 +37,8 @@ const SECTIONS: { dir: string; box: Box; span: [number, number, number]; midline
   { dir: 'skullbase', box: ZANATOMY, span: [135, 175, 185], midlineAtZero: true },
   { dir: 'skullbase-ct', box: CT, span: [125, 150, 170], midlineAtZero: true },
   { dir: 'skullbase-v3', box: CT, span: [120, 145, 140], midlineAtZero: true },
+  // (the skull base dissection's bone, both sides in stages: each file one side's node; December 2026 140 x 168 x 151 mm)
+  { dir: 'dissection', box: CT, span: [120, 145, 130], midlineAtZero: true },
   { dir: 'ventricles', box: CT, span: [55, 85, 60], midlineAtZero: true },
   { dir: 'vascular', box: CT, span: [110, 130, 130], midlineAtZero: true },
   // (the CT's midline is the patient's own, up to 12 mm off x = 0 along the thoracic spine: L and R are compared)
@@ -49,7 +51,9 @@ interface SbStructure { id: string; name: string; file: string; type: string; ca
 // (the manifests as served)
 const served = <T>(name: string): T => JSON.parse(readFileSync(new URL(`assets/${name}`, PUBLIC), 'utf8')) as T;
 const manifest = served<{ volumes: Record<string, Volume> }>('manifest.json');
-const bsManifest = served<{ structures: { id: string; file: string }[]; fit: { widths: { part: string; z: number; modelMm: number; templateMm: number }[] } }>('bs-manifest.json');
+type BsWidth = { part: string; z: number; yMm: number; modelMm: number; templateMm: number };
+type BsArtery = { artery: string; side: string; routed: boolean; vertices: number; inside: number; deepestMm: number };
+const bsManifest = served<{ structures: { id: string; name: string; file: string; category?: string }[]; fit: { widths: BsWidth[]; drawnWidths: BsWidth[]; arteriesInSolids: BsArtery[] } }>('bs-manifest.json');
 const sbManifest = served<{ structures: SbStructure[] }>('sb-manifest.json');
 const sbv3Manifest = served<{ structures: SbStructure[] }>('sbv3-manifest.json');
 
@@ -106,17 +110,88 @@ describe('the brainstem section’s fitted brainstem (the audit’s MA-01: fitte
     expect(r.inShare).toBeLessThan(0.2);
   }, 60_000);
 
-  it('is as wide as the template’s brainstem at four levels, as its manifest says', async () => {
+  it('is as wide as the template’s brainstem at three levels (pons and medulla), as its manifest says', async () => {
     const S = await surface();
-    expect(bsManifest.fit.widths).toHaveLength(4);
+    expect(bsManifest.fit.widths).toHaveLength(3);
     for (const w of bsManifest.fit.widths) {
-      const mm = widthAt(S, w.z);
+      const mm = widthAt(S, w.z, w.yMm);
       expect(Math.abs(mm - w.modelMm), `${w.part} at z ${w.z}`).toBeLessThan(0.5);
       // (the build's own bounds: before the refit the medulla was 1.6 times the template's width)
       expect(mm / w.templateMm, `${w.part} at z ${w.z}`).toBeGreaterThan(0.8);
       expect(mm / w.templateMm, `${w.part} at z ${w.z}`).toBeLessThan(1.25);
     }
   }, 60_000);
+
+  it('is as wide as the template’s midbrain as drawn, the crus with it, as its manifest says', async () => {
+    // the outline as drawn: the six halves with the surface features. Until December 2026 the crus was not fitted and
+    // stood 5–9 mm out in the ambient cistern: 53.3 mm wide at z −14, the template's tissue 38.0 mm (1.40 times)
+    const drawn = ['bs_midbrain', 'bs_pons', 'bs_medulla', 'bs_olive', 'bs_pyramid', 'bs_superior_colliculus', 'bs_inferior_colliculus', 'bs_crus', 'bs_mgb']
+      .map((id) => bsManifest.structures.find((s) => s.id === id)!.file);
+    const S = joined(await Promise.all(drawn.map((f) => soup(f))));
+    expect(bsManifest.fit.drawnWidths).toHaveLength(3);
+    for (const w of bsManifest.fit.drawnWidths) {
+      const mm = widthAt(S, w.z, w.yMm);
+      expect(Math.abs(mm - w.modelMm), `${w.part} at z ${w.z}`).toBeLessThan(0.5);
+      expect(mm / w.templateMm, `${w.part} at z ${w.z}`).toBeGreaterThan(0.8);
+      expect(mm / w.templateMm, `${w.part} at z ${w.z}`).toBeLessThan(1.25);
+    }
+  }, 60_000);
+});
+
+/** The distance from the point (x, y, z) to the nearest of the triangles (P, T) (closest point on each triangle). */
+function nearestTriangleMm(x: number, y: number, z: number, P: Float64Array, T: Uint32Array): number {
+  let best = Infinity;
+  const p = [x, y, z];
+  for (let t = 0; t < T.length; t += 3) {
+    const a = [P[3 * T[t]], P[3 * T[t] + 1], P[3 * T[t] + 2]], b = [P[3 * T[t + 1]], P[3 * T[t + 1] + 1], P[3 * T[t + 1] + 2]];
+    const c = [P[3 * T[t + 2]], P[3 * T[t + 2] + 1], P[3 * T[t + 2] + 2]];
+    const sub = (u: number[], v: number[]) => [u[0] - v[0], u[1] - v[1], u[2] - v[2]];
+    const dot = (u: number[], v: number[]) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    const ab = sub(b, a), ac = sub(c, a), ap = sub(p, a);
+    // (Ericson, Real-Time Collision Detection, 5.1.5: the closest point by the region the point projects into)
+    const d1 = dot(ab, ap), d2 = dot(ac, ap);
+    let q: number[];
+    if (d1 <= 0 && d2 <= 0) q = a;
+    else {
+      const bp = sub(p, b), d3 = dot(ab, bp), d4 = dot(ac, bp);
+      const cp = sub(p, c), d5 = dot(ab, cp), d6 = dot(ac, cp);
+      const vc = d1 * d4 - d3 * d2, vb = d5 * d2 - d1 * d6, va = d3 * d6 - d5 * d4;
+      if (d3 >= 0 && d4 <= d3) q = b;
+      else if (d6 >= 0 && d5 <= d6) q = c;
+      else if (vc <= 0 && d1 >= 0 && d3 <= 0) { const v = d1 / (d1 - d3); q = [a[0] + v * ab[0], a[1] + v * ab[1], a[2] + v * ab[2]]; }
+      else if (vb <= 0 && d2 >= 0 && d6 <= 0) { const w = d2 / (d2 - d6); q = [a[0] + w * ac[0], a[1] + w * ac[1], a[2] + w * ac[2]]; }
+      else if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) { const w = (d4 - d3) / (d4 - d3 + (d5 - d6)); q = [b[0] + w * (c[0] - b[0]), b[1] + w * (c[1] - b[1]), b[2] + w * (c[2] - b[2])]; }
+      else { const den = 1 / (va + vb + vc), v = vb * den, w = vc * den; q = [a[0] + ab[0] * v + ac[0] * w, a[1] + ab[1] * v + ac[1] * w, a[2] + ab[2] * v + ac[2] * w]; }
+    }
+    const d = sub(p, q);
+    best = Math.min(best, dot(d, d));
+  }
+  return Math.sqrt(best);
+}
+
+describe('brainstem: the arteries run outside the brainstem they are drawn on', () => {
+  it('the posterior cerebral artery is clear of the crus and midbrain; no other artery deeper in than the build allows', async () => {
+    // the build's bounds (brainstem_build.py ARTERY_IN_MM, ARTERY_IN_OTHER_MM: 0.1 and 1.25 mm on its 0.25 mm grid), here
+    // measured exactly (to the nearest face of the solid the vertex lies in), with 0.1 mm for the grid's reading. Until
+    // December 2026 the posterior cerebral artery ran up to 1.9 mm into the crus where it rounds the peduncle
+    const solids = await Promise.all(['bs_midbrain', 'bs_crus', 'bs_pons', 'bs_medulla'].map((id) => soup(bsManifest.structures.find((s) => s.id === id)!.file)));
+    const arteries = bsManifest.structures.filter((s) => s.category === 'artery');
+    expect(arteries.length).toBe(7);
+    const bad: string[] = [];
+    for (const a of arteries) {
+      const t = await soup(a.file);
+      let deepest = 0;
+      for (const s of solids) {
+        const m = insideMask(t.P, s.P, s.T);
+        for (let i = 0; i < m.length; i++) if (m[i]) deepest = Math.max(deepest, nearestTriangleMm(t.P[3 * i], t.P[3 * i + 1], t.P[3 * i + 2], s.P, s.T));
+      }
+      const bound = (a.name === 'Posterior cerebral artery' ? 0.1 : 1.25) + 0.1;
+      if (deepest > bound) bad.push(`${a.name}: ${deepest.toFixed(2)} mm inside the brainstem (at most ${bound} mm)`);
+    }
+    expect(bad).toEqual([]);
+    // (and the build measured each of them: brainstem_build.py validate())
+    expect(new Set(bsManifest.fit.arteriesInSolids.map((a) => a.artery)).size).toBe(7);
+  }, 120_000);
 });
 
 const plain = (s: SbStructure) => !s.approach && !s.pushedFrom && !s.tumourView && !s.replaces && !s.forView;
@@ -127,13 +202,14 @@ describe('nerves and vessels against the skull-base bone they are drawn with', (
     const ss = sbv3Manifest.structures;
     // the CT's bones are pieces of one surface: closed only together
     const bone = joined(await Promise.all(bonesOf(ss).map((s) => soup(s.file))));
-    // in a bony canal or groove, so in the drawn bone: the facial nerve, the chorda tympani, the nerves in the
-    // internal acoustic meatus, the greater petrosal nerve
-    const inCanal = new Set(['Facial nerve (VII)', 'Chorda tympani', 'Nerves in the internal acoustic meatus (VII, VIII)', 'Greater petrosal nerve']);
+    // in a bony canal or groove, so in the drawn bone: the facial nerve, the chorda tympani, the greater petrosal nerve
+    const inCanal = new Set(['Facial nerve (VII)', 'Chorda tympani', 'Greater petrosal nerve']);
     // in the cisterns, the cavernous sinus and the orbit's fissure: V2 and VI ran 14 to 21 mm under the bone surface
     // (60 % and 27 % of their surface in bone) until the skull was carved round them
     const open = new Set(['Oculomotor nerve (III)', 'Trochlear nerve (IV)', 'Trigeminal nerve (V)', 'Ophthalmic nerve (V1)', 'Maxillary nerve (V2)',
       'Abducens nerve (VI)', 'Vestibulocochlear nerve (VIII)', 'Optic chiasm', 'Optic tract']);
+    // (VIII runs through the internal acoustic meatus since December 2026, which the skull is drawn as wide as the CT's
+    // bone mask leaves it: skullbase_v3_skull.widen_meatus; it is held to the open nerves' 5 % again)
     const nerves = ss.filter((s) => s.category === 'nerve' && plain(s));
     for (const n of open) expect(nerves.map((s) => s.name), n).toContain(n);
     const bad: string[] = [];

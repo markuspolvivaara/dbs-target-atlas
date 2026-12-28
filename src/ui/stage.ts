@@ -107,8 +107,10 @@ export function announce(text: string): void {
 /**
  * A toolbar is one stop for the Tab key (the pattern its role promises): the arrow keys, Home and End move between
  * its buttons, and Tab leaves it. Before, every button was a stop: 16 to 22 presses to pass each section's toolbar.
+ * `arrows`, where a page gives it: whether the left and right arrows are the toolbar's now; when it says no, they are
+ * left to the page (the dissection's table display, where they change the step: the review's UI-4).
  */
-export function rovingToolbar(toolbar: HTMLElement): void {
+export function rovingToolbar(toolbar: HTMLElement, opts: { arrows?: () => boolean } = {}): void {
   const buttons = () => [...toolbar.querySelectorAll<HTMLButtonElement>('button')].filter((b) => !b.disabled && b.offsetParent !== null);
   const stop = (b: HTMLButtonElement | undefined) => { for (const x of toolbar.querySelectorAll<HTMLButtonElement>('button')) x.tabIndex = x === b ? 0 : -1; };
   stop(toolbar.querySelector<HTMLButtonElement>('button') ?? undefined);
@@ -116,6 +118,7 @@ export function rovingToolbar(toolbar: HTMLElement): void {
   toolbar.addEventListener('keydown', (e) => {
     const k = e.key;
     if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+    if ((k === 'ArrowRight' || k === 'ArrowLeft') && opts.arrows && !opts.arrows()) return;
     const all = buttons(), i = all.indexOf(document.activeElement as HTMLButtonElement);
     if (i < 0) return;
     e.preventDefault();
@@ -220,7 +223,30 @@ export function scrollHint(el: HTMLElement): void {
   requestAnimationFrame(sync);
 }
 
-export interface LabelItem { id: string; text: string; ax: number; ay: number; cls: string }
+/** A name label in the 3D view. `wrap`: a name longer than a label's width goes on two lines (a last part in brackets
+ * on the second where both then fit) rather than ending in an ellipsis (the dissection's long names with their
+ * qualifiers, which must not be cut: the review's UI-11). */
+export interface LabelItem { id: string; text: string; ax: number; ay: number; cls: string; wrap?: boolean }
+
+/** A label's height on one line and on two (.mlabel, .slabel in styles.css: 19 px lines and a 1 px border each side). */
+const LABEL_H = 21, LABEL_H2 = 40;
+
+/** A long label's two lines: a last part in brackets on the second where both lines then fit (the first may then be a
+ * fifth wider than one line's width: `wider`), else as many words as fit on the first (the second may still end in an
+ * ellipsis); null when it cannot be split. */
+function splitLabel(it: LabelItem, family: string, cap: number, wider: number): [string, string] | null {
+  const words = it.text.split(' ');
+  if (words.length < 2) return null;
+  const width = (text: string) => labelWidth({ ...it, text }, family);
+  const q = it.text.lastIndexOf(' (');
+  if (q > 0) {
+    const a = it.text.slice(0, q), b = it.text.slice(q + 1);
+    if (width(a) <= wider && width(b) <= cap) return [a, b];
+  }
+  let k = words.length - 1;
+  while (k > 1 && width(words.slice(0, k).join(' ')) > cap) k--;
+  return [words.slice(0, k).join(' '), words.slice(k).join(' ')];
+}
 
 interface Box { x: number; y: number; w: number; h: number }
 /** What the page draws over the stage (toolbar, legend, read-out, compass, status, the angiogram's bar): a label under
@@ -272,13 +298,16 @@ export function layoutLabels(items: LabelItem[], W: number, H: number, labels: H
   const kept = new Set(keep.filter((x): x is string => !!x));
   const blocked = overlayBoxes(labels.parentElement);
   const family = items.length ? getComputedStyle(labels).fontFamily : '';
-  const placed: { it: LabelItem; x: number; y: number; w: number; h: number; left: boolean }[] = [];
+  const placed: { it: LabelItem; x: number; y: number; w: number; h: number; left: boolean; lines: string[] }[] = [];
   const over = (b: { x0: number; x1: number; y0: number; y1: number }, q: Box) => b.x0 < q.x + q.w && b.x1 > q.x && b.y0 < q.y + q.h && b.y1 > q.y;
   for (const it of [...items.filter((i) => kept.has(i.id)), ...items.filter((i) => !kept.has(i.id))]) {
     let dx = it.ax - W / 2, dy = it.ay - H / 2;
     const len = Math.hypot(dx, dy);
     if (len < 24) { dx = 0.7; dy = -0.7; } else { dx /= len; dy /= len; }
-    const w = Math.min(220, labelWidth(it, family), Math.max(60, W - 8)), hgt = 21;
+    const cap = Math.min(220, Math.max(60, W - 8)), wider = Math.min(264, Math.max(60, W - 8)), full = labelWidth(it, family);
+    const lines = it.wrap && full > cap ? splitLabel(it, family, cap, wider) : null;
+    const w = lines ? Math.min(wider, Math.max(...lines.map((t) => labelWidth({ ...it, text: t }, family)))) : Math.min(cap, full);
+    const hgt = lines ? LABEL_H2 : LABEL_H;
     // one try: the label on one side of its attach point, stepping down or up past what it meets
     const attempt = (flip: boolean, down: boolean) => {
       const sx = flip ? -dx : dx;
@@ -305,7 +334,7 @@ export function layoutLabels(items: LabelItem[], W: number, H: number, labels: H
       if (!a.hit) pick = a;
     }
     if (!kept.has(it.id) && pick.hit) continue;
-    placed.push({ it, x: pick.b.x0, y: pick.b.y0, w, h: hgt, left: pick.left });
+    placed.push({ it, x: pick.b.x0, y: pick.b.y0, w, h: hgt, left: pick.left, lines: lines ?? [it.text] });
   }
   while (labels.children.length < placed.length) labels.append(h('span', {}));
   [...labels.children].forEach((el, i) => {
@@ -313,8 +342,8 @@ export function layoutLabels(items: LabelItem[], W: number, H: number, labels: H
     const q = placed[i];
     if (!q) { e.hidden = true; return; }
     e.hidden = false;
-    e.className = q.it.cls;
-    e.textContent = q.it.text;
+    e.className = q.lines.length > 1 ? `${q.it.cls} two` : q.it.cls;
+    e.textContent = q.lines.join('\n');
     e.style.transform = `translate(${Math.round(q.x)}px, ${Math.round(q.y)}px)`;
     // (the width the layout kept free, no more: a wider label reached into its neighbour's; a longer name ends in an
     // ellipsis)

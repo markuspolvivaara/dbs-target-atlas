@@ -567,31 +567,25 @@ def route(a: np.ndarray, b: np.ndarray, push: np.ndarray, amount: float) -> np.n
 
 # ---------------------------------------------------------------- early veins (the shunt's drainage)
 EARLY_SPEED = 250.0      # mm/s: contrast running on from a shunt through this CT's veins and sinuses (illustrative)
-DOWN_SLACK_MM = 20.0     # downstream: on a way to the jugular veins at most this much longer than the shortest (round a
-                         # sinus's breadth; a few millimetres back into a tributary that joins downstream)
 EARLIER_S, EARLIER_SHARE = 0.3, 0.05   # a vein is copied into a lesion's view if this share of it fills this much earlier
 def early_veins(net: dict, t_flat: np.ndarray, seeds: list[tuple[np.ndarray, float]], speed: float,
-                names: set | None = None, retro_mm: float = 0.0, both: bool = False) -> np.ndarray:
+                names: set | None = None, reversed_: dict | None = None) -> np.ndarray:
     """Venous arrival with a shunt: from each seed (a point and the time contrast reaches it) on through the veins at
-    `speed`: downstream (towards the jugular veins) always, against the flow up to retro_mm (a sinus or veins filled back
-    from a fistula); `names`: only these veins (and their seeds' nearest vertex among them)."""
-    from scipy.sparse.csgraph import dijkstra
-    V, dout = net["ven"], net["dout"]
-    part = np.repeat(np.arange(len(V.keys)), np.diff(V.cut))
-    allowed = np.ones(len(V.P), bool) if names is None else np.isin(np.array([V.keys[k][0] for k in part]), list(names))
+    `speed`, with the stated flow (vascular_flow), and against it only in the lesion's reversed vessels
+    ({(vein, side or "both"): reach in mm}, measured inside the vein from where the early flow enters it). `names`: the
+    lesion's own veins, which the early flow does not leave (its seeds start at their nearest vertex among them)."""
+    import vascular_flow as VF
+    V, flow = net["ven"], net["flow"]
+    allowed = None if names is None else np.isin(flow.vname, list(names))
+    start = np.ones(len(V.P), bool) if allowed is None else allowed
+    rev = {k: reach for (vein, side), reach in (reversed_ or {}).items() for k in VF.vessel_keys(vein, side)}
     best = t_flat.copy()
-    vname = np.array([V.keys[k][0] for k in part])
     for p, t, *into in seeds:            # (a seed may name the vein it drains into: it starts there)
-        cand = np.nonzero(allowed & (vname == into[0]))[0] if into else np.nonzero(allowed)[0]
+        cand = np.nonzero(start & (flow.vname == into[0]))[0] if into else np.nonzero(start)[0]
         i = int(cand[np.argmin(np.linalg.norm(V.P[cand] - p, axis=1))])
-        d = dijkstra(V.Gmm, indices=i)       # (in millimetres along the vessels: how far the shunt's contrast runs)
-        down = d + dout <= dout[i] + DOWN_SLACK_MM
-        if both:                     # on the way to either jugular vein (a sinus confluence drains to both sides)
-            for do in net["douts"]:
-                down |= d + do <= do[i] + DOWN_SLACK_MM
-        ok = allowed & np.isfinite(d) & (down | (d <= retro_mm))
+        d = flow.early(i, rev, allowed)  # (in millimetres along the vessels: how far the shunt's contrast runs)
         te = t + d / speed
-        best = np.where(ok & (te < best), te, best)
+        best = np.where(np.isfinite(d) & (te < best), te, best)
     return best
 
 
@@ -790,7 +784,7 @@ def build_avms(o: Out, brain: Brain) -> None:
                o.part(lid, "drainers", f"{name}: draining veins", "drainer", "sbVein", dparts, VB.DWELL_VEN_S,
                       "Drawn by rule: from the nidus to this CT's " + ", ".join(sorted({x[0].lower() for x in drains})) +
                       ", dilated and tortuous (illustrative); they fill straight from the nidus, in the arterial phase.")]
-        early = early_veins(o.net, tflat, vseeds, EARLY_SPEED, both=True)
+        early = early_veins(o.net, tflat, vseeds, EARLY_SPEED)       # (with the flow only: none of its veins runs backwards)
         ids += o.vein_copies(lid, early)
         o.info.append({"id": lid, "kind": "avm", "name": name, "parts": ids, "location": loc, "nidusMm": dia,
                        "nidus": {**f, "type": kind},
@@ -798,6 +792,9 @@ def build_avms(o: Out, brain: Brain) -> None:
                        "drainage": [{"vessel": x[0], "kind": x[2]} for x in drains], "centreMm": np.round(centre, 1).tolist()})
 
 
+CCFA_CORTICAL_MM = 160.0   # a direct fistula's flow runs this far back into the sphenoparietal sinus and the superficial
+                           # middle cerebral vein (illustrative; the reach of the earlier rule)
+CCFD_OPHTHALMIC_MM = 120.0  # an indirect fistula's flow runs this far back into the ophthalmic veins (illustrative)
 CS_NET = {"Cavernous sinus", "Anterior intercavernous sinus", "Posterior intercavernous sinus", "Superior ophthalmic vein",
           "Inferior ophthalmic vein", "Superior petrosal sinus", "Inferior petrosal sinus", "Sphenoparietal sinus", "Basilar venous plexus",
           "Superficial middle cerebral vein", "Internal jugular vein", "Sigmoid sinus", "Transverse sinus"}
@@ -814,7 +811,11 @@ def wiggle(C: np.ndarray, amp: float, waves: float) -> np.ndarray:
 
 DAVF_MM = 5.0             # the drawn fistula's diameter (illustrative)
 LABBE = "Inferior anastomotic vein (of Labbé)"
-DAVF_RETRO_MM = 130.0     # how far contrast runs back along the transverse sinus from the fistula (to the torcular: drawn)
+DAVF_REVERSED = {          # where the fistula's flow runs backwards (reach in mm inside each vein, from where it enters):
+    ("Sigmoid sinus", "R"): 20.0,             # up the sigmoid sinus from the fistula to the transverse sinus's end (10 mm)
+    ("Transverse sinus", "R"): 130.0,         # back along the transverse sinus (to the torcular: drawn)
+    (LABBE, "R"): 93.0,                       # into the vein of Labbé: the transverse sinus's 130 mm less the 37 mm from the
+}                                             # fistula to the vein's mouth (the reach before the stated flow directions)
 
 
 def build_davf(o: Out, brain: Brain) -> None:
@@ -848,7 +849,7 @@ def build_davf(o: Out, brain: Brain) -> None:
     # cortical venous reflux: the vein of Labbé (Skull base v3's, drawn on the fitted brain) filled backwards from the
     # transverse sinus, as the sinus is back from the fistula
     early = early_veins(o.net, flat(o.net, o.t_ven), [(F, tF)], EARLY_SPEED,
-                        {"Transverse sinus", "Sigmoid sinus", "Internal jugular vein", LABBE}, retro_mm=DAVF_RETRO_MM)
+                        {"Transverse sinus", "Sigmoid sinus", "Internal jugular vein", LABBE}, DAVF_REVERSED)
     ids += o.vein_copies(lid, early)
     for it in o.items:
         if it.get("lesion") == lid and it["name"] == LABBE:
@@ -870,10 +871,11 @@ def build_ccfs(o: Out) -> None:
     sph_v, sph_f = implicit_mesh(lambda Q: np.linalg.norm(Q - F, axis=1) - 1.8, F - 3, F + 3, 0.15)
     ids = [o.part("ccfa", "fistula", "Direct carotid-cavernous fistula: the tear", "fistula", "vaNidus", [(sph_v, sph_f, np.full(len(sph_v), tF))],
                   VB.DWELL_ART_S + 0.6, "Drawn by rule: where the right cavernous carotid (this CT's) opens straight into the sinus.")]
-    # (both=True: the cavernous sinuses drain to both sides, across the intercavernous sinuses and the basilar plexus, so
-    # the way down to either jugular vein counts as downstream; measured only to the nearer, the right, one, the far side's
-    # petrosal sinus and jugular vein filled only within retro_mm of the fistula, with about 2 mm to spare)
-    early = early_veins(o.net, tflat, [(F, tF)], EARLY_SPEED, CS_NET, retro_mm=160.0, both=True)
+    # (the sinus's raised pressure runs its flow backwards into the ophthalmic veins, whole, and into the sphenoparietal
+    # sinus and the superficial middle cerebral vein, as far as CCFA_CORTICAL_MM inside them)
+    early = early_veins(o.net, tflat, [(F, tF)], EARLY_SPEED, CS_NET,
+                        {("Superior ophthalmic vein", "both"): np.inf, ("Inferior ophthalmic vein", "both"): np.inf,
+                         ("Sphenoparietal sinus", "both"): CCFA_CORTICAL_MM, ("Superficial middle cerebral vein", "both"): CCFA_CORTICAL_MM})
     ids += o.vein_copies("ccfa", early, {"Superior ophthalmic vein": 1.2, "Inferior ophthalmic vein": 0.8})
     o.info.append({"id": "ccfa", "kind": "ccf", "barrow": "A", "name": "Direct carotid-cavernous fistula (Barrow type A)", "parts": ids,
                    "fistulaMm": np.round(F, 1).tolist()})
@@ -894,9 +896,9 @@ def build_ccfs(o: Out) -> None:
                   "Drawn by rule: a small dural branch of this CT's right cavernous carotid (as the meningohypophyseal trunk runs), and "
                   "external carotid branches through the foramen ovale and spinosum (this angiogram does not show them), to the "
                   "sinus's wall.")]
-    # (both=True, as for the direct fistula: without it the left jugular vein was beyond retro_mm and filled late)
-    early = early_veins(o.net, tflat, [(e, t + 0.3) for e, t in ends], 60.0, CS_NET - {"Superficial middle cerebral vein"}, retro_mm=120.0,
-                        both=True)
+    # (backwards only into the ophthalmic veins, as far as CCFD_OPHTHALMIC_MM: a low-flow shunt)
+    early = early_veins(o.net, tflat, [(e, t + 0.3) for e, t in ends], 60.0, CS_NET - {"Superficial middle cerebral vein"},
+                        {("Superior ophthalmic vein", "both"): CCFD_OPHTHALMIC_MM, ("Inferior ophthalmic vein", "both"): CCFD_OPHTHALMIC_MM})
     ids += o.vein_copies("ccfd", early)
     o.info.append({"id": "ccfd", "kind": "ccf", "barrow": "D", "name": "Indirect carotid-cavernous fistula (Barrow type D)", "parts": ids})
 

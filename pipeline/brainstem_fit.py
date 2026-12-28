@@ -5,7 +5,8 @@ and at the sides, the fourth ventricle and the aqueduct behind), which is bright
 boundary (an isosurface of the smoothed T2 template) is the surface the model's brainstem is fitted to; only pairs
 whose normals agree are used (the model's outer surface towards fluid), so the cut faces of the model (towards the
 diencephalon, the cerebellar peduncles and the midline faces of its halves) and the cerebellum's own surfaces are
-ignored. The template is
+ignored. The crus (its own mesh in the model) is fitted as part of the outer surface, and the midbrain's face
+under it is not. The template is
 symmetrised (averaged with its mirror image) and the model kept on the midline. The fit: a similarity transform
 (a rotation about the left-right axis, a shift in the midline plane, one scale) by trimmed ICP, started from the
 model's aqueduct placed at the Harvard AAN atlas's periaqueductal grey, then a smooth non-rigid deformation
@@ -34,6 +35,12 @@ AAN = ROOT / "data" / "raw" / "aan" / "AAN_Brainstem_MNI152_1mm_v2p0.nii"
 CACHE = BUILD / "fit.npz"
 
 PARTS = ["Midbrain.l", "Midbrain.r", "Pons.l", "Pons.r", "Medulla oblongata.l", "Medulla oblongata.r"]
+# the crus (the model's "Base of peduncle", a mesh of its own laid over the midbrain's sides) is the brainstem's outer
+# surface there: it is fitted with the halves, and the midbrain's face buried under it is not. Until December 2026 the
+# crus was left out: the warp pulled the buried face out to the template's lateral surface and carried the unfitted
+# crus 5-9 mm beyond it, into the ambient cistern (midbrain with crus 53.5 mm wide at z -14, the template's 38 mm)
+CRUS = ["Base of peduncle.l", "Base of peduncle.r"]
+BURIED_MM = 1.0        # a midbrain vertex within this of the crus (or inside it) is buried; likewise the crus's own face
 # the fluid spaces inside: they hold the fit along the brainstem's long axis, which the outer surface (nearly a tube)
 # leaves loose; their walls face the fluid from outside, so their normals are turned inwards
 VENTRICLES = ["Aqueduct of midbrain", "Fourth ventricle"]
@@ -54,15 +61,28 @@ def vertex_normals(v: np.ndarray, t: np.ndarray) -> np.ndarray:
 
 
 def source_points(ex: dict) -> tuple[np.ndarray, np.ndarray]:
-    """The model's brainstem surface (its six halves, without the midline faces where the halves meet) and the walls
-    of its aqueduct and fourth ventricle, with normals pointing towards the fluid."""
+    """The model's brainstem surface (its six halves, without the midline faces where the halves meet, and the crus,
+    without the midbrain's face buried under it and the crus's own face against the midbrain) and the walls of its
+    aqueduct and fourth ventricle, with normals pointing towards the fluid."""
+    from brainstem_build import Surface   # (the solid mask's inside test; imported here, as that module imports this)
+    mesh = {p: (np.array(ex["meshes"][p]["verts"], float), np.array(ex["meshes"][p]["tris"])) for p in PARTS + CRUS}
+    crus_v = np.vstack([mesh[p][0] for p in CRUS])
+    mid_v = np.vstack([mesh[p][0] for p in PARTS if p.startswith("Midbrain")])
+    crus_solid = Surface({p: mesh[p] for p in CRUS})
     vs, ns = [], []
     for p in PARTS:
-        v, t = np.array(ex["meshes"][p]["verts"], float), np.array(ex["meshes"][p]["tris"])
+        v, t = mesh[p]
         n = vertex_normals(v, t)
         keep = ~((np.abs(v[:, 0]) < 0.6) & (np.abs(n[:, 0]) > 0.8))
+        if p.startswith("Midbrain"):
+            keep &= ~((cKDTree(crus_v).query(v)[0] < BURIED_MM) | crus_solid.inside(v))
         vs.append(v[keep])
         ns.append(n[keep])
+    for p in CRUS:
+        v, t = mesh[p]
+        keep = cKDTree(mid_v).query(v)[0] >= BURIED_MM
+        vs.append(v[keep])
+        ns.append(vertex_normals(v, t)[keep])
     for p in VENTRICLES:
         v, t = np.array(ex["meshes"][p]["verts"], float), np.array(ex["meshes"][p]["tris"])
         vs.append(v)

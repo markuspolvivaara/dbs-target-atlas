@@ -42,9 +42,27 @@ export interface ScenePlan {
   /** structures outlined as a selected one is, while nothing is selected (a section's focus, when the viewer's
    * setting leaves the rest unfaded) */
   outline?: string[];
+  /** structures at risk, in one warning style: outlined in the palette's warning colour and shown through what covers
+   * them in it, whether or not something is selected (the skull base dissection's steps) */
+  warn?: string[];
+  /** the next stage of bone, "to be removed": outlined in the palette's "to be removed" colour, drawn also where
+   * something covers it, whatever the structure's own look (hidden, as a piece whose bone is drawn whole) (the skull
+   * base dissection's steps before the craniotomy) */
+  toRemove?: string[];
+  /** how far nearer the camera the "to be removed" outline is depth-tested (mm), where a plan's piece lies deeper under
+   * the bone in front of it in its view than the viewer's default reach (left out: the default; the skull base
+   * dissection's steps, per approach and side) */
+  toRemoveReachMm?: number;
+  /** on a wide, short stage (width at least 1.5 times its height), the smallest framing radius instead of minRadius: the
+   * step's region rather than the whole head (left out: minRadius; the skull base dissection's Kawase steps, in its
+   * table display only) */
+  wideRadius?: number;
   /** structures drawn on one side only: a skull base tumour view's untouched half of a part whose moved copy holds the
    * other half (the site audit's MC-18) */
   onlySide?: Map<string, 'L' | 'R'>;
+  /** structures drawn as one with another, by id: selecting one outlines and lights the others with it (a skull base
+   * tumour view's moved copy and the untouched half of its part beside it, see onlySide) */
+  together?: Map<string, string[]>;
   /** camera 'aim': the camera's place and target, exactly (RAS mm) */
   aim?: { position: V3; target: V3 };
   /** what a section draws by rule as its own objects (Viewer.setOverlay), by id and name: listed in the text version

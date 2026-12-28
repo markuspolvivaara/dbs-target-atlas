@@ -41,8 +41,9 @@ describe('the notice folded on a phone', () => {
   // would not be seen
   it('every notice a page ships folds to a last sentence that says what the site is not for', () => {
     const notices = shippedNotices();
-    // five sections with one text, the skull base with one for each of its three models, and the frame's own
-    expect(notices.map((n) => n.where).sort()).toEqual(['brainstem-main.ts', 'cortex-main.ts', 'skullbase-main.ts', 'skullbase-main.ts', 'skullbase-main.ts',
+    // five sections with one text, the skull base with one for each of its three models, the skull base dissection's
+    // page, and the frame's own
+    expect(notices.map((n) => n.where).sort()).toEqual(['brainstem-main.ts', 'cortex-main.ts', 'dissection-main.ts', 'skullbase-main.ts', 'skullbase-main.ts', 'skullbase-main.ts',
       'spine-main.ts', 'ui/shell.ts', 'vascular-main.ts', 'ventricles-main.ts']);
     expect(new Set(notices.map((n) => n.text)).size).toBe(notices.length);
     for (const { where, text } of notices) {

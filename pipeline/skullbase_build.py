@@ -546,6 +546,20 @@ def main() -> int:
     return 0
 
 
+# v1's cerebellar arteries, re-drawn by vessel_route.py's router (skullbase_v1_pfossa.py), in every pose: Skull base v3's
+# bounds for its routed courses (skullbase_v3_clearance.ROUTE_FLAT_MAX, ROUTE_EDGE_MAX_MM, ROUTE_ROUND_MIN, ROUTE_BONE_MAX)
+V1_ROUTE_FLAT_MAX = 0.01      # at most this share of a tube's surface flat (vessel_route.shape_measures)
+V1_ROUTE_EDGE_MAX_MM = 3.0    # its longest edge
+V1_ROUTE_ROUND_MIN = 0.6      # the 10th percentile of its cross-sections' roundness (an eight-sided tube: 0.68)
+V1_ROUTE_BONE_MAX = 0.05      # at most this share of its surface more than 0.25 mm inside v1's bone
+# the accepted exceptions, as built (December 2026). PENDING THE OWNER'S CONFIRMATION (as Skull base v3's ROUTE_BONE_EXCEPT
+# was): in the far lateral view the right PICA's branch starts 0.12 mm outside its parent's tube (its first ring's centre
+# 0.42 mm from the parent's centre line), where the shape re-draws the parent's stretch and holds the branch's start
+V1_ROUTE_EXCEPT = {("Posterior inferior cerebellar artery", "R", "farLateral"): {"branchOutsideParentMm": 0.15}}
+V1_TRUNK_START_MM = 0.3       # the trunk's first ring this near where it starts at rest, in every shape (the thinnest
+                              # tube's radius; each branch's first ring must lie inside its parent's tube)
+
+
 def validate() -> int:
     """Sides, symmetry and landmark sanity for the exported model. Exit 1 on failure."""
     m = json.loads((GEN / f"{PREFIX}-manifest.json").read_text())
@@ -706,6 +720,24 @@ def validate() -> int:
         check(len(inh) == 3 and all(share < 0.03 and deep < 1.0 for sides in inh.values() for poses in sides.values()
                                     for share, deep in poses.values()),
               f"cerebellar arteries inside the hindbrain (share of the tube > 0.3 mm in, deepest mm, per pose): {inh}")
+        # their shape in every pose (re-drawn by vessel_route.py's router, December 2026: the per-point push before it tore
+        # them into bars up to 11 mm long and flattened them): Skull base v3's route_check bounds
+        # (skullbase_v3_clearance.ROUTE_*), and each branch still starting on its parent, the trunk on its own start
+        routed = fit["pfossa"].get("routedCourses", {})
+        check(set(routed) == set(inh), f"cerebellar arteries' routed report: {sorted(routed)}")
+        for a_, sides in routed.items():
+            for s_, rr_ in sides.items():
+                for pose, m_ in rr_["poses"].items():
+                    ex_ = V1_ROUTE_EXCEPT.get((a_, s_, pose), {})
+                    check(m_["flatShare"] < V1_ROUTE_FLAT_MAX and m_["longestEdgeMm"] <= ex_.get("longestEdgeMm", V1_ROUTE_EDGE_MAX_MM)
+                          and m_["p10Roundness"] >= ex_.get("p10Roundness", V1_ROUTE_ROUND_MIN) and m_["degenerateFaces"] == 0
+                          and m_["boneShare"] <= ex_.get("boneShare", V1_ROUTE_BONE_MAX),
+                          f"{a_} {s_} {pose}: flat {100 * m_['flatShare']:.2f} %, longest edge {m_['longestEdgeMm']} mm, roundness "
+                          f"{m_['p10Roundness']}, {m_['degenerateFaces']} degenerate faces, {100 * m_['boneShare']:.1f} % in bone"
+                          + (" (an accepted exception)" if ex_ else ""))
+                    check(m_["branchOutsideParentMm"] <= ex_.get("branchOutsideParentMm", 0) and m_["trunkStartMovedMm"] <= V1_TRUNK_START_MM,
+                          f"{a_} {s_} {pose}: a branch starts {m_['branchGapMaxMm']} mm off its parent's centre line "
+                          f"({m_['branchOutsideParentMm']} mm outside its tube), the trunk {m_['trunkStartMovedMm']} mm off its start")
         # the tumours (skullbase_v3_tumours.py with SB_PROFILE=v1): each drawn and graded as meant, the pushed copies' parts present
         import skullbase_v3_tumours as TM
         for ok, msg in TM.check(m["structures"], prefix=PREFIX):

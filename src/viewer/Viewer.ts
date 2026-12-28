@@ -96,6 +96,11 @@ const RAS_TO_WORLD = new THREE.Matrix4().makeRotationX(-Math.PI / 2); // (x, y, 
 /** in the endoscope's view, what lies this close behind a wall is what the pointer is on (it shows through) */
 /** a tap this near a marker's centre selects the marker (CSS pixels; half a 44 px finger target) */
 const TAP_MARKER_PX = 22;
+/** a label anchored where its structure is seen (anchorFor's `seen`) has its structure under the whole dot and round
+ * it: this far from the anchor every way (px; twice the dot's radius, ui/stage.ts layoutLabels), not on its edge */
+const LABEL_SEEN_PX = 4;
+/** the most points of a structure tried, nearest first, for one seen there (anchorFor's `seen`) */
+const SEEN_TRIES = 4000;
 /** a mesh drawn at or under this opacity is looked through when picking (the context and shell looks, a layer turned down) */
 const SEE_THROUGH_OPACITY = 0.5;
 /** the keyboard in the 3D view: a turn per key press, a move as a share of the camera's distance, a zoom step */
@@ -107,6 +112,17 @@ const ENDO_PICK_FLOOR_MM = 14;
 
 /** How long a lost WebGL context may take to come back before the stage offers a reload (ms). */
 const CONTEXT_WAIT_MS = 5000;
+/** a plan's structures at risk (ScenePlan.warn): the palette token of their warning style, and its halo's width (the
+ * selection's is 2.4 times the outline's unit) */
+const WARN_TOKEN = 'sbAtRisk';
+const WARN_WIDTH = 3.6;
+/** a plan's next stage of bone (ScenePlan.toRemove): the palette token of its outline, and the outline's width */
+const REMOVE_TOKEN = 'sbToRemove';
+const REMOVE_WIDTH = 3;
+/** ... and how far nearer the camera its outline is depth-tested (mm): more than the bone it is cut flush from is thick
+ * round it, so that the bone's own surface does not hide it, less than the distance to other bone in front of it, so
+ * that the outline does not show through the skull (seen "from inside" the open vault, milestone 2's open item) */
+const REMOVE_NEARER_MM = 15;
 
 /** Shared 3D viewer. What to draw comes from the section's SceneSource (catalogue + planner). */
 /** True when this browser can give the 3D viewer a WebGL context. */
@@ -227,6 +243,22 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   private selOverlays: THREE.Mesh[] = [];
   /** the x-rays of outlined structures after the first, each in its structure's own colour */
   private selXrays: THREE.MeshBasicMaterial[] = [];
+  /** the warning style of a plan's structures at risk (ScenePlan.warn): a wider halo in the palette's warning colour
+   * round the dark ring, and the x-ray of their covered parts in that colour (so that they show through bone) */
+  private warnMats = { halo: outlineMaterial(new THREE.Color('#c2410c'), this.outlineU, WARN_WIDTH) };
+  private warnMasked: { all: THREE.MeshBasicMaterial; back: THREE.MeshBasicMaterial; halo: THREE.MeshBasicMaterial; ring: THREE.MeshBasicMaterial }[] = [];
+  /** the outline of a plan's next stage of bone (ScenePlan.toRemove), one per stencil bit: its silhouette marked, then a
+   * band in the palette's "to be removed" colour round it, depth-tested REMOVE_NEARER_MM nearer the camera (the piece
+   * lies flush in the bone it is cut from, whose surface would hide a plainly depth-tested outline) */
+  private removeMasked: { all: THREE.MeshBasicMaterial; halo: THREE.MeshBasicMaterial }[] = [];
+  /** a label's anchor on a structure nearest a place (anchorFor's `near`), by structure, side and place */
+  private nearCache = new Map<string, THREE.Vector3>();
+  /** a label's anchor on a structure nearest a place among the points the view framed last shows it at (anchorFor's
+   * `seen`), by structure, side, place, view and stage size (null: none seen); emptied when what is drawn changes */
+  private seenCache = new Map<string, THREE.Vector3 | null>();
+  /** the preset framed last: whether it was framed wide (ScenePlan.wideRadius), and the camera's place and target it
+   * gave (world); see reframeOnResize */
+  private framed: { preset: CameraPreset; wide: boolean; pos: THREE.Vector3; tgt: THREE.Vector3 } | null = null;
   private unsubPrefs: () => void;
   private endo: Endoscope | null = null;
   private endoCfg: EndoscopeConfig | null = null;
@@ -310,6 +342,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     head.position.set(0.3, 0.6, 1);
     this.camera.add(head);
     this.scene.add(this.camera);
+    // (a shift asked for since the last frame is taken as the scene is drawn: see setViewShift)
+    this.scene.onBeforeRender = () => { if (this.drawnShift !== this.viewShift) this.applyViewShift(); };
 
     // (a section's plan may follow the setting too)
     this.unsubPrefs = onViewPrefs(() => { if (this.state) this.plan = this.source.plan(this.state); this.restyle(); });
@@ -386,21 +420,29 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   };
 
   private viewShift = 0;
+  /** the shift the camera's projection has: the one the picture on screen was drawn with (see setViewShift) */
+  private drawnShift = 0;
   /**
    * Move the picture's centre `px` pixels to the right (0: centred), so that the model's middle sits in the middle
    * of what an overlay on the left (the legend) leaves free. The camera, its target and the link are unchanged; only
    * the projection is offset, so picking and the labels follow it.
+   *
+   * The camera takes the new shift when the scene is next drawn (the scene's onBeforeRender), not at once: the legend's
+   * box asks for it between frames, as its rows change its width, and until the next frame the picture on screen and
+   * its labels keep the shift they were drawn with, so a pick there (a hover, a click) goes by them too. Taken at once,
+   * a pick in between went by a picture not yet drawn: on a slow machine a frame can take 0.4 s, and a pick at a label's
+   * dot then gave what lay 8 px beside it (the craniocervical labels' check on pull request 97's CI).
    */
   setViewShift(px: number): void {
     const v = Math.round(px);
     if (v === this.viewShift) return;
     this.viewShift = v;
-    this.applyViewShift();
     this.invalidate();
   }
 
   private applyViewShift(): void {
     const w = Math.max(1, this.host.clientWidth), h = Math.max(1, this.host.clientHeight);
+    this.drawnShift = this.viewShift;
     // (not with an endoscope: the 3D view is then drawn in a rectangle of its own, with its own aspect)
     if (this.viewShift && !this.endoCfg) this.camera.setViewOffset(w, h, -this.viewShift, 0, w, h);
     else this.camera.clearViewOffset();
@@ -412,6 +454,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.applyViewShift();
+    this.reframeOnResize();
     for (const it of this.items.values()) if (it.kind === 'lines') it.mat.resolution.set(w, h);
     this.renderer.getDrawingBufferSize(this.outlineU.uResolution.value);
     this.outlineU.uOutlinePx.value = 1.5 * this.renderer.getPixelRatio();
@@ -544,8 +587,13 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     const cutShown = meta.category === 'tumour' || (!!meta.herniationView && meta.type !== 'tube');
     const nodes: MeshItem['nodes'] = {};
     for (const side of ['L', 'R'] as Side[]) {
-      const m = a.sides[side];
-      if (!m) continue;
+      const m0 = a.sides[side];
+      if (!m0) continue;
+      // a file another structure already took (the skull base dissection's piece of bone and its "bone removed" twin load
+      // one file): this one gets an object of its own, the geometry shared, so that each keeps its own look, visibility
+      // and name when picked (one object for both: the one styled last decided how both were drawn, the review's MOD-1)
+      const taken = typeof m0.userData.id === 'string' && m0.userData.id !== meta.id;
+      const m = taken ? m0.clone(false) : m0;
       m.userData = { id: meta.id, side };
       m.visible = false;
       // cortical labels carry sulcal-depth shading as vertex colours and the inflated surface as morph target 0
@@ -709,6 +757,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
       // what the view draws, and nothing else of the catalogue
       ...this.drawn(p),
       ...[...p.tracts.keys()],
+      // (a next stage of bone is outlined even while its piece is not drawn: ScenePlan.toRemove)
+      ...(p.toRemove ?? []),
       // a structure selected from the index or legend is shown even if the view does not include it
       ...(focusMeta ? [focusMeta.id] : []),
       ...(s.layers.cortex.on && p.parcels.size ? ['cortex', ...p.parcels.keys()] : []),
@@ -739,7 +789,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
       this.setCamera(new THREE.Vector3(...s.cam.pos), new THREE.Vector3(...s.cam.tgt), !initial);
     } else if (opts.animateCamera || (planChanged && !s.cam.pos) || (prev && prev.hemi !== s.hemi && !s.cam.pos)) {
       this.goPreset(s.cam.preset ?? p.camera, !initial && opts.animateCamera);
-    }
+    } else if (planChanged) this.reframeOnResize();
     this.renderer.domElement.setAttribute('aria-label', this.describe());
     this.invalidate();
     await loads;
@@ -751,19 +801,24 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   /** Outline these mesh structures (the selected one, or a plan's) and show their covered parts through what covers
    * them (children of their meshes sharing their geometry and morph targets, so they follow the shapes and visibility;
    * not pickable). */
-  private showSelection(ids: string[]): void {
+  private showSelection(ids: string[], warn: string[] = [], remove: string[] = []): void {
     for (const o of this.selOverlays) o.removeFromParent();
     this.selOverlays = [];
     for (const m of this.selXrays) m.dispose();
     this.selXrays = [];
     for (const m of Object.values(this.selMats)) m.clippingPlanes = this.clipPlanes;
+    // the warning style's colour, from the theme's palette (a plan's structures at risk, ScenePlan.warn)
+    const warnColour = new THREE.Color(this.palette[WARN_TOKEN] ?? '#c2410c');
+    this.warnMats.halo.color.copy(warnColour);
+    this.warnMats.halo.clippingPlanes = this.clipPlanes;
     let masked = 0;
-    for (const id of ids) {
+    const outline = (id: string, first: boolean, atRisk: boolean) => {
       const it = this.items.get(id);
-      if (!it || it.kind !== 'mesh') continue;
+      if (!it || it.kind !== 'mesh') return;
       let xray = this.selMats.xray;
-      if (id !== ids[0]) { xray = xray.clone(); xray.clippingPlanes = this.clipPlanes; this.selXrays.push(xray); }
-      xray.color.copy(this.colour(it.meta));
+      if (!first || atRisk) { xray = xray.clone(); xray.clippingPlanes = this.clipPlanes; this.selXrays.push(xray); }
+      // (a structure at risk shows through what covers it in the warning colour; a selected one in its own)
+      xray.color.copy(atRisk ? warnColour : this.colour(it.meta));
       // the outline's far side shows wherever nothing of the structure stands in front of it: over the whole silhouette
       // of a see-through structure (it writes no depth), and in the opening of a solid one that a cut (a clipping plane)
       // opens. There the outline is drawn only outside a mask in the stencil buffer, marked first (order 6): the
@@ -771,15 +826,17 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
       // keeps the plain outline: its back faces are hidden but for stray edge samples at its silhouette and the seams
       // of its halves, which a mask would also take out of the outline, changing its rim by a few pixels.
       const see = Object.values(it.nodes).some((n) => n && [n.material].flat().some((m) => m.transparent));
-      let set: { mask: THREE.MeshBasicMaterial | null; halo: THREE.MeshBasicMaterial; ring: THREE.MeshBasicMaterial } = { mask: null, halo: this.selMats.halo, ring: this.selMats.ring };
+      let set: { mask: THREE.MeshBasicMaterial | null; halo: THREE.MeshBasicMaterial; ring: THREE.MeshBasicMaterial } = { mask: null, halo: atRisk ? this.warnMats.halo : this.selMats.halo, ring: this.selMats.ring };
       if (see || this.clipPlanes.length) {
         const i = masked++ % 8, bit = outlineMaskBit(i);
-        const sets = (this.selMasked[i] ??= {
+        const cache = atRisk ? this.warnMasked : this.selMasked;
+        const sets = (cache[i] ??= {
           all: outlineMaskMaterial(bit, 'all'),
           back: outlineMaskMaterial(bit, 'back'),
-          halo: outlineMaterial(this.selMats.halo.color, this.outlineU, 2.4, bit),
+          halo: outlineMaterial(atRisk ? warnColour : this.selMats.halo.color, this.outlineU, atRisk ? WARN_WIDTH : 2.4, bit),
           ring: outlineMaterial(this.selMats.ring.color, this.outlineU, 1, bit),
         });
+        if (atRisk) sets.halo.color.copy(warnColour);
         for (const m of Object.values(sets)) m.clippingPlanes = this.clipPlanes;
         set = { mask: see ? sets.all : sets.back, halo: sets.halo, ring: sets.ring };
       }
@@ -793,6 +850,38 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
           o.renderOrder = order;
           o.raycast = () => {};
           node.add(o);
+          this.selOverlays.push(o);
+        }
+      }
+    };
+    // (a structure at risk keeps its warning style when it is also one of the plan's outlined ones)
+    ids.filter((id) => !warn.includes(id)).forEach((id, i) => outline(id, i === 0, false));
+    for (const id of warn) outline(id, false, true);
+    // the next stage of bone: a band round its silhouette in its own colour (no x-ray: it is part of the bone's surface).
+    // Its overlays stand beside its mesh, not in it, so that they are drawn when the piece itself is not (its bone drawn
+    // whole); on the sides the view shows.
+    const removeColour = new THREE.Color(this.palette[REMOVE_TOKEN] ?? '#b81476');
+    for (const id of remove) {
+      const it = this.items.get(id);
+      if (!it || it.kind !== 'mesh') continue;
+      const i = masked++ % 8, bit = outlineMaskBit(i);
+      const set = (this.removeMasked[i] ??= { all: outlineMaskMaterial(bit, 'all'), halo: outlineMaterial(removeColour, this.outlineU, REMOVE_WIDTH, bit, REMOVE_NEARER_MM) });
+      set.halo.color.copy(removeColour);
+      // (a plan whose piece lies deeper under the bone in front of it, in its own view, gives a longer reach)
+      (set.halo.userData.uNearer as { value: number }).value = this.plan?.toRemoveReachMm ?? REMOVE_NEARER_MM;
+      for (const m of Object.values(set)) m.clippingPlanes = this.clipPlanes;
+      for (const [side, node] of Object.entries(it.nodes) as [Side, THREE.Mesh | undefined][]) {
+        if (!node?.parent || !this.sideVisible(side)) continue;
+        node.updateMatrix();
+        for (const [mat, order] of [[set.all, 6], [set.halo, 7]] as [THREE.Material, number][]) {
+          const o = new THREE.Mesh(node.geometry, mat);
+          o.morphTargetInfluences = node.morphTargetInfluences;
+          o.morphTargetDictionary = node.morphTargetDictionary;
+          o.matrixAutoUpdate = false;
+          o.matrix.copy(node.matrix);
+          o.renderOrder = order;
+          o.raycast = () => {};
+          node.parent.add(o);
           this.selOverlays.push(o);
         }
       }
@@ -810,12 +899,16 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   }
 
   private restyle(): void {
+    // (what is drawn, and so what a label's anchor is seen at, may change here: anchorFor's `seen`)
+    this.seenCache.clear();
     if (!this.state || !this.plan) return;
     const s = this.state, p = this.plan;
     const hidden = new Set(s.hidden);
     // focus: a selected structure (not a marker) is emphasised: outlined and shown through what covers it, and, if the
     // viewer's setting asks for it, everything else fades back
     const focus = s.sel && this.cat.byId.has(s.sel) && s.sel !== 'cortex' ? s.sel : null;
+    // (with what is drawn as one structure with it: a skull base tumour view's moved copy and its part's other half)
+    const focusSet = new Set(focus ? [focus, ...(p.together?.get(focus) ?? [])] : []);
     const fade = viewPrefs().fadeOthers;
     // a selected tract fades the other tracts back whatever the setting: a tract cannot be outlined or shown through
     // the tracts that cover it, as a mesh is, and tracts are drawn running through one another
@@ -824,7 +917,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
       if (it.kind === 'mesh' && it.surface) {
         // cortical labels stay opaque: a selection mutes the others instead of fading them
         let look: Look = p.looks.get(it.meta.id) ?? 'muted';
-        const focused = focus === it.meta.id;
+        const focused = focusSet.has(it.meta.id);
         if (focused) look = 'primary';
         else if (fade && focus && look === 'primary') look = 'muted';
         if (hidden.has(it.meta.id)) look = 'hidden';
@@ -859,7 +952,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
         else if (it.meta.type === 'cortex') look = p.parcels.has(it.meta.id) ? 'context' : 'hidden';
         const layer = s.layers[it.layer] ?? SHOWN;
         let op = layer.on ? layer.opacity : 0;
-        const focused = focus === it.meta.id;
+        const focused = focusSet.has(it.meta.id);
         if (focused) { look = 'primary'; op = 1; }
         if (hidden.has(it.meta.id)) look = 'hidden';
         if (it.meta.id === 'cortex') op *= 1.1;
@@ -894,7 +987,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
           for (const m of Object.values(it.nodes)) if (m) m.renderOrder = 5;
         }
       } else {
-        const focused = focus === it.meta.id;
+        const focused = focusSet.has(it.meta.id);
         const role = p.tracts.get(it.meta.id) ?? (focused ? 'key' : null);
         it.role = role;
         const layer = s.layers.tracts;
@@ -918,7 +1011,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
         }
       }
     }
-    this.showSelection(focus ? [focus] : (p.outline ?? []).filter((id) => !hidden.has(id)));
+    this.showSelection(focus ? [...focusSet] : (p.outline ?? []).filter((id) => !hidden.has(id)), (p.warn ?? []).filter((id) => !hidden.has(id) && !focusSet.has(id)),
+      (p.toRemove ?? []).filter((id) => !hidden.has(id) && !focusSet.has(id)));
     this.markerGroup.visible = s.layers.targets.on;
     for (const m of this.markerGroup.children) {
       const side = m.userData.side as Side;
@@ -1011,8 +1105,87 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     return out;
   }
 
-  /** Screen anchor for a label: a marker's position, or a structure's centroid on a shown side. */
-  anchorFor(id: string): { x: number; y: number } | null {
+  /** The point of a mesh structure, on one side, nearest a place (RAS mm), from its loaded geometry (null before it has
+   * arrived); kept, as the shapes do not change. */
+  private nearestOn(id: string, side: Side, near: readonly number[]): THREE.Vector3 | null {
+    const key = `${id}|${side}|${near.join(',')}`;
+    const have = this.nearCache.get(key);
+    if (have) return have;
+    const it = this.items.get(id);
+    const node = it?.kind === 'mesh' ? it.nodes[side] : undefined;
+    const pos = node?.geometry.getAttribute('position');
+    if (!node || !pos) return null;
+    node.updateMatrix();
+    const v = new THREE.Vector3(), q = new THREE.Vector3(...near), best = new THREE.Vector3();
+    let d = Infinity;
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(node.matrix);
+      const e = v.distanceToSquared(q);
+      if (e < d) { d = e; best.copy(v); }
+    }
+    if (d === Infinity) return null;
+    this.nearCache.set(key, best);
+    return best;
+  }
+
+  /** The point of a mesh structure, on one side, nearest a place (RAS mm) among the points where the view framed last
+   * (goPreset: a step's own view, whatever the camera does since) shows that structure: where the viewer's pick, a click
+   * or hover there, gives it, under the whole of a label's dot and round it (LABEL_SEEN_PX). So a label is not put on a
+   * part of it hidden behind another structure (the dissection's craniocervical steps: the drawn artery's end inside the
+   * dural sac, the verifiers' V3 follow-up). Null while anything is loading, without a framed view, or when no point is
+   * seen there (the caller then takes the nearest point); kept until what is drawn, the view framed or the stage's size
+   * changes. */
+  private nearestSeen(id: string, side: Side, near: readonly number[]): THREE.Vector3 | null {
+    const f = this.framed;
+    if (!f || this.loadingCount) return null;
+    const w = this.host.clientWidth, h = this.host.clientHeight;
+    const r1 = (v: THREE.Vector3) => v.toArray().map((x) => x.toFixed(1)).join(',');
+    const key = `${id}|${side}|${near.join(',')}|${r1(f.pos)}|${r1(f.tgt)}|${w}x${h}`;
+    const have = this.seenCache.get(key);
+    if (have !== undefined) return have;
+    const it = this.items.get(id);
+    const node = it?.kind === 'mesh' ? it.nodes[side] : undefined;
+    const pos = node?.geometry.getAttribute('position');
+    if (!node || !pos || !node.visible || !w || !h) return null;
+    node.updateMatrix();
+    // the structure's points nearest the place first
+    const q = new THREE.Vector3(...near), v = new THREE.Vector3();
+    const d2 = new Float64Array(pos.count);
+    for (let i = 0; i < pos.count; i++) d2[i] = v.fromBufferAttribute(pos, i).applyMatrix4(node.matrix).distanceToSquared(q);
+    const order = Array.from({ length: pos.count }, (_, i) => i).sort((a, b) => d2[a] - d2[b]);
+    // the view framed last, as its camera saw it (the camera alone, not its head light)
+    const cam = this.camera.clone(false);
+    cam.position.copy(f.pos);
+    cam.up.copy(this.camera.up);
+    cam.lookAt(f.tgt);
+    cam.updateMatrixWorld();
+    const ndc = new THREE.Vector2();
+    const shows = (x: number, y: number) => {
+      this.raycaster.setFromCamera(ndc.set(x, y), cam);
+      const hit = this.pickWith(false);
+      return hit?.kind === 'structure' && hit.id === id && hit.side === side;
+    };
+    const ox = 2 * LABEL_SEEN_PX / w, oy = 2 * LABEL_SEEN_PX / h;
+    let found: THREE.Vector3 | null = null;
+    let last = -1;
+    for (const i of order.slice(0, SEEN_TRIES)) {
+      // (a point shared by several vertices, the same distance, is tried once)
+      if (d2[i] === last) continue;
+      last = d2[i];
+      const ras = v.fromBufferAttribute(pos, i).applyMatrix4(node.matrix).clone();
+      const p = this.toWorld(ras).project(cam);
+      if (p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) continue;
+      if (shows(p.x, p.y) && shows(p.x + ox, p.y) && shows(p.x - ox, p.y) && shows(p.x, p.y + oy) && shows(p.x, p.y - oy)) { found = ras; break; }
+    }
+    this.seenCache.set(key, found);
+    return found;
+  }
+
+  /** Screen anchor for a label: a marker's position, or a structure's centroid on a shown side; with `near` (RAS mm), a
+   * mesh structure's point nearest that place instead (a long nerve whose centroid lies off its course in the view: the
+   * dissection's labels, the review's UI-10), and with `seen` too, its nearest point that the view framed last shows
+   * (nearestSeen; the nearest point if none is seen). */
+  anchorFor(id: string, near?: readonly number[], seen = false): { x: number; y: number } | null {
     const w = this.host.clientWidth, h = this.host.clientHeight;
     const proj = (world: THREE.Vector3) => {
       const v = world.project(this.camera);
@@ -1028,6 +1201,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     if (!this.sideShown(side)) return null;
     const sa = this.surfaceAnchor(id, side);
     if (sa) return proj(this.toWorld(sa.pos));
+    const at = near ? (seen ? this.nearestSeen(id, side, near) : null) ?? this.nearestOn(id, side, near) : null;
+    if (at) return proj(this.toWorld(at));
     const meta = this.cat.byId.get(id);
     if (!meta?.centroid) return null;
     return proj(this.toWorld(new THREE.Vector3(...meta.centroid[side])));
@@ -1131,7 +1306,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   }
 
   // ---------------------------------------------------------------- camera
-  private frame(): { centre: THREE.Vector3; radius: number } {
+  private frame(): { centre: THREE.Vector3; radius: number; wide: boolean } {
     const p = this.plan!;
     const pts: THREE.Vector3[] = [];
     for (const side of ['L', 'R'] as Side[]) {
@@ -1145,16 +1320,20 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     }
     if (!pts.length) pts.push(new THREE.Vector3(0, -12, -2));
     const centre = pts.reduce((a, b) => a.add(b), new THREE.Vector3()).divideScalar(pts.length);
-    let radius = p.minRadius ?? 14;
+    // (a wide, short stage frames the plan's region, where it gives one: a whole head fitted to its height leaves the
+    // region small and the sides of the stage empty, the review's UI-12)
+    const wide = this.framesWide();
+    let radius = (wide ? p.wideRadius : p.minRadius) ?? 14;
     for (const q of pts) radius = Math.max(radius, q.distanceTo(centre) + 10);
     // cortical areas in view need a wider frame
     if (this.state?.layers.cortex.on && p.parcels.size) radius = Math.max(radius, 55);
-    return { centre, radius };
+    return { centre, radius, wide };
   }
 
   goPreset(preset: CameraPreset, animate: boolean): void {
     if (!this.plan) return;
-    const { centre, radius } = this.frame();
+    this.framed = null;
+    const { centre, radius, wide } = this.frame();
     const hemi = this.state?.hemi ?? 'both';
     const sideSign = hemi === 'L' ? -1 : 1;
     let dir: THREE.Vector3;
@@ -1235,7 +1414,27 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
       }
     }
     dir.normalize();
-    this.setCamera(centre.clone().addScaledVector(dir, this.distFor(radius)), centre, animate);
+    const pos = centre.clone().addScaledVector(dir, this.distFor(radius));
+    this.setCamera(pos, centre, animate);
+    // (what was framed, and whether wide: see reframeOnResize)
+    this.framed = { preset, wide, pos: this.toWorld(pos), tgt: this.toWorld(centre) };
+  }
+
+  /** Whether the view is framed on the plan's wide-stage radius: the plan gives one (ScenePlan.wideRadius) and the stage
+   * is at least 1.5 times as wide as high. */
+  private framesWide(): boolean {
+    return this.plan?.wideRadius !== undefined && this.camera.aspect >= 1.5;
+  }
+
+  /** When the wide framing comes or goes (the stage turns wide or back: the dissection's table display, which lays the
+   * page out anew after the step's view was framed; or a new plan gives a wide-stage radius or drops it: the table
+   * display turned on or off), the view is framed again, if the camera is still where the preset put it. Where no plan
+   * gives one (every other section), nothing is framed again. */
+  private reframeOnResize(): void {
+    const f = this.framed;
+    if (!f || this.framesWide() === f.wide) return;
+    const pos = this.anim ? this.anim.p1 : this.camera.position, tgt = this.anim ? this.anim.t1v : this.controls.target;
+    if (pos.distanceTo(f.pos) < 0.5 && tgt.distanceTo(f.tgt) < 0.5) this.goPreset(f.preset, false);
   }
 
   private distFor(radius: number): number {
@@ -1611,6 +1810,10 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     this.overlayGroup.traverse((o) => { if (o.userData.drawn && o.visible) drawn.push(o.userData.drawn as string); });
     return [...new Set([...items, ...marks, ...drawn])];
   }
+
+  /** A structure with what is drawn as one with it (ScenePlan.together: a skull base tumour view's moved copy and its
+   * part's other half): what the structure bar hides the rest around and sets the opacity of. */
+  together(id: string): string[] { return [id, ...(this.plan?.together?.get(id) ?? [])]; }
 
   /** A structure's name, for the structure bar (null when the catalogue does not have it). */
   nameOf(id: string): string | null { return this.cat.byId.get(id)?.name ?? this.cat.markers.get(id)?.label ?? this.plan?.drawn?.find((d) => d.id === id)?.name ?? null; }

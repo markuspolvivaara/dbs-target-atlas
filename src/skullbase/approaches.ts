@@ -1,7 +1,8 @@
 import type { CameraPreset } from '../data/schema';
 import type { SbModel } from './model';
 import { MVD_NOT_SHOWN, MVD_SECTIONS, MVD_SUMMARY, TN_REFS } from './trigeminal-text';
-import { HN_REFS } from './herniation-text';
+import { HERNIATION_SHELVED, HN_REFS } from './herniation-text';
+import { CS_REFS } from './cisterns-text';
 
 /**
  * Skull base v3's surgical views: the right pterional, lateral supraorbital (LSO) and parasagittal (interhemispheric)
@@ -242,7 +243,10 @@ export const APPROACH_REFS: ApproachRef[] = [
   // the trigeminal neuralgia cards' (trigeminal-text.ts)
   ...TN_REFS,
   // the tonsillar herniation card's (herniation-text.ts)
-  ...HN_REFS,
+  // (none while the view is shelved: nothing cites them)
+  ...(HERNIATION_SHELVED ? [] : HN_REFS),
+  // the cisterns' cards (cisterns-text.ts)
+  ...CS_REFS,
 ];
 export const APPROACH_REF = new Map(APPROACH_REFS.map((r) => [r.id, r]));
 
@@ -250,7 +254,7 @@ const c = (text: string, ...refIds: string[]): ApproachClaim => ({ text, refIds 
 
 /** what the retrosigmoid craniotomy's views draw with the posterior fossa's contents (the retrosigmoid view and the
  * microvascular decompression's) */
-const RETROSIGMOID_CONTEXT = ['Trigeminal nerve (V)', 'Trigeminal ganglion', 'Abducens nerve (VI)', 'Facial nerve (VII)', 'Vestibulocochlear nerve (VIII)', 'Nerves in the internal acoustic meatus (VII, VIII)',
+const RETROSIGMOID_CONTEXT = ['Trigeminal nerve (V)', 'Trigeminal ganglion', 'Abducens nerve (VI)', 'Facial nerve (VII)', 'Vestibulocochlear nerve (VIII)',
   'Glossopharyngeal nerve (IX)', 'Vagus nerve (X)', 'Accessory nerve (XI)', 'Anterior inferior cerebellar artery', 'Superior cerebellar artery',
   'Superior cerebellar artery (fitted course)',
   'Posterior inferior cerebellar artery', 'Posterior inferior cerebellar artery (fitted course)', 'Basilar artery', 'Vertebral artery', 'Sigmoid sinus', 'Transverse sinus',
@@ -502,7 +506,7 @@ export const APPROACHES: ApproachContent[] = [
     summary: 'A right far lateral (lateral suboccipital) craniectomy cut out of this CT’s bone down through the foramen magnum’s rim, the posterior third of the occipital condyle drilled, with the cerebellum, brainstem and fourth ventricle of the fitted model: the view along the side of the medulla to the front of the foramen magnum, past the vertebral artery and the lower cranial nerves. The slider lifts the right tonsil and biventral lobule up and towards the midline, as the approach’s retraction holds them, off the vertebral artery and the lower cranial nerves; a second draws them and the hemisphere’s lower outer corner straight back, a view aid that together with the first can hold the cerebellum where no retractor would.',
     sections: [sec('The craniectomy', [
       c('A lateral suboccipital craniectomy and a hemilaminectomy of C1 (of C2 and C3 too when the lesion reaches lower); the transverse–sigmoid junction may be exposed. The posterior 30–40 % of the occipital condyle is drilled extradurally, widening the angle onto the ventral and ventrolateral craniovertebral junction.', 'pai2018'),
-      c('The hypoglossal canal is the anterior limit of the condylar drilling. Drilling the posterior third leaves the craniovertebral junction’s mechanics unchanged; drilling the posterior half or more generally makes it unstable and calls for fixation.', 'luzzi2022', 'payman2022', 'pai2018'),
+      c('The hypoglossal canal is the anterior limit of the condylar drilling. Drilling up to the posterior third has no sequelae on the craniovertebral junction’s mechanics; drilling the posterior half or more generally makes it unstable and calls for fixation.', 'luzzi2022', 'payman2022', 'pai2018'),
       c('The craniectomy should take in the whole lesion, reach the sigmoid sinus laterally and take the rim of the foramen magnum below. Heros’s basic far lateral approach is a low suboccipital approach up to the condyle, not into it.', 'pai2018'),
       c('In a modified park-bench position the two outer muscle layers are reflected together onto the suboccipital triangle; the vertebral artery is exposed and controlled from C2 to where it enters the dura over the groove of C1.', 'pai2018'),
       c('Rhoton’s far lateral approach is a lateral suboccipital approach behind the sternocleidomastoid and the vertebral artery, just medial to the occipital and atlantal condyles; the extreme lateral approach goes deep to the front of the sternocleidomastoid.', 'bruneau2008'),
@@ -544,7 +548,7 @@ export const APPROACHES: ApproachContent[] = [
       c('The exposure of the basilar artery lengthened from 6.9 mm through a plain subtemporal approach to 22.1 mm with the anterior petrosectomy.', 'signoretti2025'),
     ])],
     context: ['Greater petrosal nerve', 'Mandibular nerve (V3)', 'Trigeminal ganglion', 'Trigeminal nerve (V)', 'Ophthalmic nerve (V1)', 'Maxillary nerve (V2)',
-      'Internal carotid artery (petrous and lacerum parts)', 'Internal carotid artery', 'Nerves in the internal acoustic meatus (VII, VIII)', 'Facial nerve (VII)',
+      'Internal carotid artery (petrous and lacerum parts)', 'Internal carotid artery', 'Vestibulocochlear nerve (VIII)', 'Facial nerve (VII)',
       'Scala tympani', 'Scala vestibuli, vestibule and semicircular canals', 'Abducens nerve (VI)', 'Superior petrosal sinus', 'Inferior petrosal sinus',
       'Middle meningeal artery', 'Basilar artery', 'Superior cerebellar artery', 'Anterior inferior cerebellar artery', 'Pons',
       'Oculomotor nerve (III)', 'Trochlear nerve (IV)'],

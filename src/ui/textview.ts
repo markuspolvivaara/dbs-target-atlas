@@ -12,8 +12,9 @@ import type { Catalog, ScenePlan } from '../viewer/scene';
 export interface TextItem { id: string; name: string; note: string | null }
 export interface TextGroup { title: string; items: TextItem[] }
 /** A row of the legend that stands for several structures, as the page drew it last: its name without the count
- * ("Nerves") and the structures its eye shows and hides. */
-export interface LegendGroup { title: string; ids: string[] }
+ * ("Nerves"), the structures it lists, and (`also`) what else its eye shows and hides that is one of them, not listed
+ * again (the skull base's tumour views: a part's left half beside its moved copy). */
+export interface LegendGroup { title: string; ids: string[]; also?: string[] }
 
 /** A text's first sentence (at most 240 characters), for one line per structure. */
 export function firstSentence(text: string): string {
@@ -49,6 +50,7 @@ export function textGroups(plan: ScenePlan, cat: Pick<Catalog, 'byId' | 'markers
   const nameOf = (id: string) => cat.byId.get(id)?.name ?? id;
   // the legend's groups first: a structure in one is listed under it, whatever part it plays in the view
   for (const g of legend) for (const id of g.ids) add(g.title, id, cat.markers.get(id)?.label ?? nameOf(id));
+  for (const g of legend) for (const id of g.also ?? []) seen.add(id);
   for (const look of ['primary', 'alt', 'context', 'shell', 'ghost', 'muted']) {
     for (const [id, l] of plan.looks) if (l === look) add(LOOK_GROUP[look], id, nameOf(id));
   }

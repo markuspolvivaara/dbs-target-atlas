@@ -57,6 +57,7 @@ body:not([data-page="atlas"]) .skip-panel, body:not([data-page="atlas"]) .skip-t
 .section-switch { position: relative; flex: none; }
 .section-chip { font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 .section-chip:hover, .section-chip[aria-expanded="true"] { background: var(--soft); }
+.section-chip .beta-mark { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; line-height: 16px; }
 .section-chip .caret { font-size: 11px; color: var(--muted); }
 .section-menu { position: absolute; top: calc(100% + 6px); left: 0; min-width: 210px; z-index: 30; display: grid; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
 .section-menu[hidden] { display: none; }
@@ -67,6 +68,9 @@ body:not([data-page="atlas"]) .skip-panel, body:not([data-page="atlas"]) .skip-t
 .alt-versions { margin-top: 28px; }
 .alt-versions > h2 { margin: 0 0 4px; }
 .alt-versions > .aside { margin: 0 0 12px; }
+.beta-modules { margin-top: 28px; }
+.beta-modules > h2 { margin: 0 0 4px; }
+.beta-modules > .aside { margin: 0 0 12px; }
 .section-item[aria-current="page"]::after { content: " ✓"; color: var(--muted); }
 .section-item.home { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px; border-radius: 0 0 8px 8px; color: var(--muted); }
 .brand-mark { width: 14px; height: 14px; border-radius: 50%; background: var(--c-stn); box-shadow: 6px 0 0 -2px var(--c-gpi), 12px 0 0 -4px var(--c-vim); margin-right: 8px; }
@@ -101,6 +105,9 @@ body:not([data-page="atlas"]) .skip-panel, body:not([data-page="atlas"]) .skip-t
 .fig-save:disabled { opacity: 0.5; cursor: default; }
 @media (max-width: 899px) { .brand-name { display: none; } }
 @media (max-width: 599px) { .brand { font-size: 0; gap: 0; } .section-chip { font-size: 12px; padding: 3px 8px; } .brand-mark { margin-right: 14px; } .theme-btn { font-size: 0; width: 36px; } .theme-btn::before { content: "◐"; font-size: 16px; } .view-settings-label { display: none; } }
+/* a section's shorter name in the chip on a phone, where it has one (brand.ts `short`): room for the page tabs */
+.section-chip .chip-short { display: none; }
+@media (max-width: 599px) { .section-chip .chip-long { display: none; } .section-chip .chip-short { display: inline; } }
 .disclaimer p { margin: 0; }
 .disclaimer {
   margin: 0; padding: 6px 12px; font-size: 0.84rem; line-height: 1.35; background: var(--warn-bg); color: var(--warn-ink);
@@ -134,6 +141,8 @@ body:not([data-page="atlas"]) .skip-panel, body:not([data-page="atlas"]) .skip-t
 .open-row input[type="range"] { flex: 1; min-width: 0; min-height: 32px; accent-color: var(--ink); }
 .open-out { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
 .btn { font: inherit; font-size: 15px; padding: 8px 14px; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+/* a button that does nothing now looks so (Previous on a first step, Next on a last: the review's UI-5) */
+.btn:disabled { opacity: 0.45; cursor: default; }
 .linklike { font: inherit; background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left; }
 
 /* ---------------------------------------------------------------- atlas layout (mobile first) */
@@ -170,7 +179,12 @@ body:not([data-page="atlas"]) .skip-panel, body:not([data-page="atlas"]) .skip-t
   position: absolute; left: 0; top: 0; font-size: 12.5px; line-height: 19px; padding: 0 6px; border-radius: 5px;
   color: var(--ink); background: var(--overlay); border: 1px solid var(--line); white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; opacity: 0.88; transition: opacity 0.15s;
+  /* the figures as the layout measures them (a canvas has no tabular figures): with the page's tabular ones a name with
+     a 1 in it was drawn wider than its box and ended in an ellipsis, the review's UI-2 */
+  font-variant-numeric: normal;
 }
+/* a long name on two lines (ui/stage.ts layoutLabels, `wrap`) */
+.mlabel.two, .slabel.two { white-space: pre; }
 .mlabel { font-weight: 700; }
 .slabel { font-weight: 600; }
 .slabel.alt { font-weight: 400; font-style: italic; }
@@ -502,6 +516,108 @@ legend { font-weight: 700; padding: 0 4px; }
 .tour-card { border-left-color: var(--link); }
 .tour-nav { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0 6px; }
 .tour-nav .linklike { margin-left: auto; }
+/* the skull base dissection's steps (src/ui/dissection-atlas.ts) */
+.dx-steps ol { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 14px; }
+.dx-steps a { display: inline-block; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.dx-steps a[aria-current] { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
+.dx-steps .dx-all { margin: 0 0 6px; font-size: 14px; }
+.dx-steps .dx-all a { border: 0; padding: 0; color: var(--link); text-decoration: underline; }
+.dx-station h3 { margin: 12px 0 2px; font-size: 1rem; }
+.dx-step { border-left-color: var(--link); }
+.dx-step h2 { margin-top: 2px; }
+.dx-list { margin: 2px 0 0; }
+.dx-find { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.dx-find .chip { min-height: 36px; padding: 5px 11px; font-size: 14px; }
+.dx-remove-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 3px solid var(--c-sbToRemove); box-sizing: border-box; }
+.dx-risk-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c-sbAtRisk); }
+.dx-overview-list { margin: 8px 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.dx-overview-list .dx-landmarks { margin: 2px 0 0; font-size: 0.86rem; color: var(--muted); }
+.dx-nav .btn { min-width: 96px; }
+/* the panel's top line: All approaches, and on a phone the module's other pages (the header's tabs have room there for
+   one or two of the three) */
+.dx-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+.dx-pages { margin: 0 0 6px; margin-left: auto; font-size: 14px; display: flex; gap: 14px; }
+.dx-steps .dx-pages a { border: 0; padding: 0; color: var(--link); text-decoration: underline; }
+@media (min-width: 600px) { .dx-pages { display: none; } }
+
+/* the skull base dissection "at the table" (src/ui/dissection-atlas.ts): the 3D view, the step in large type, and a bar
+   of Previous, the side and Next at the screen's lower edge (64 px targets for a gloved finger); the site's header,
+   the panel and the legend out of the way (the "Read through" button brings them back); the notice in its short form */
+.dx-tbl-text, .dx-tbl-bar, .dx-print { display: none; }
+body[data-page="atlas"][data-dxtable] .top { display: none; }
+body[data-page="atlas"][data-dxtable] .disclaimer:not(.single):not(.open) .disc-full { display: none; }
+body[data-page="atlas"][data-dxtable] .disclaimer:not(.single):not(.open) .disc-short { display: block; }
+body[data-page="atlas"][data-dxtable] .disclaimer:not(.single) .disc-toggle { display: inline; }
+body[data-dxtable] .atlas.dissection {
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 42%) minmax(0, 1fr) auto;
+  grid-template-areas: "stage" "text" "bar"; height: calc(100svh - var(--disc-h, 31px)); padding-bottom: 0;
+}
+body[data-dxtable] .dissection .panel, body[data-dxtable] .dissection .stage-bottom,
+body[data-dxtable] .dissection .toolbar .tgroup:not(.dx-keep) { display: none; }
+body[data-dxtable] .dissection .stage { grid-area: stage; height: auto; min-height: 0; }
+body[data-dxtable] .dissection .dx-tbl-text {
+  grid-area: text; display: block; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  padding: 12px 16px 16px; background: var(--surface); font-size: 1.25rem; line-height: 1.42; border-top: 1px solid var(--line);
+}
+.dx-tbl-text .eyebrow { margin: 0 0 2px; font-size: 0.95rem; }
+.dx-tbl-title { margin: 0 0 6px; font-size: clamp(1.5rem, 4.2vw, 2.1rem); line-height: 1.2; }
+.dx-tbl-text h3 { margin: 12px 0 2px; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.dx-tbl-list { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.dx-tbl-src { font-size: 0.8em; color: var(--muted); white-space: nowrap; }
+.dx-tbl-overview .linklike { font-size: inherit; min-height: 44px; }
+.dx-tbl-more { margin-top: 16px; font-size: 1rem; }
+.dx-tbl-text .dx-remove { margin: 12px 0 0; font-size: 1rem; color: var(--muted); }
+.dx-tbl-more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--link); }
+.dx-tbl-full dl { margin: 6px 0 0; }
+.dx-awake { margin: 8px 0; padding: 6px 10px; border-radius: 8px; background: var(--warn-bg); color: var(--warn-ink); font-size: 1rem; }
+body[data-dxtable] .dissection .dx-tbl-bar {
+  grid-area: bar; display: flex; gap: 8px; align-items: stretch; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface); border-top: 1px solid var(--line);
+}
+.dx-tbl-btn {
+  flex: 1 1 0; min-width: 0; min-height: 64px; font: inherit; font-size: 1.2rem; font-weight: 700; border-radius: 12px;
+  border: 2px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; padding: 0 10px; touch-action: manipulation;
+}
+.dx-tbl-btn:disabled { opacity: 0.4; cursor: default; }
+.dx-tbl-sides { flex: none; display: flex; gap: 4px; }
+.dx-tbl-side { flex: none; min-width: 72px; }
+.dx-tbl-side[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+@media (max-width: 420px) { .dx-tbl-btn { font-size: 1.05rem; padding: 0 6px; } .dx-tbl-side { min-width: 58px; } body[data-dxtable] .dissection .dx-tbl-text { font-size: 1.15rem; } }
+/* a tablet or laptop held sideways: the view beside the text, the bar under both */
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) {
+  body[data-dxtable] .atlas.dissection { grid-template-columns: minmax(0, 1fr) minmax(320px, 40%); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "stage text" "bar bar"; }
+  body[data-dxtable] .dissection .dx-tbl-text { border-top: 0; border-left: 1px solid var(--line); }
+}
+/* on paper: the approach on one page from the same data (steps, landmarks, limits, endpoint, sources as short labels);
+   no 3D view, nothing of the screen's page; a step is not cut across two pages */
+@media print {
+  body[data-page="atlas"]:has(.atlas.dissection) .top, body[data-page="atlas"]:has(.atlas.dissection) .disclaimer,
+  body[data-page="atlas"]:has(.atlas.dissection) .skip,
+  .atlas.dissection .stage, .atlas.dissection .panel, .atlas.dissection .dx-tbl-text, .atlas.dissection .dx-tbl-bar { display: none !important; }
+  .atlas.dissection:not([hidden]) { display: block !important; height: auto !important; padding: 0 !important; }
+  /* (8.5 pt and 10 mm margins: the longest approach, the Kawase one, fits one US Letter page with its sources, the
+     review's UI-7; at 9 pt and 12 mm its sources went to a second page. The 10 mm are the page's own, `@page dx`
+     below: every other section keeps its 12 mm, the verifiers' R2 on batch 1) */
+  .atlas.dissection .dx-print { display: block; page: dx; color: #000; background: #fff; font-size: 8.5pt; line-height: 1.27; }
+  .dx-print h1 { font-size: 14pt; margin: 0 0 2pt; }
+  .dx-print h2 { font-size: 10.5pt; margin: 0 0 1pt; }
+  .dx-print h3 { font-size: 10pt; margin: 0 0 1pt; }
+  .dx-print .dx-pr-station { font-size: 12pt; margin: 8pt 0 3pt; }
+  /* a white sheet, also where the browser prints backgrounds (the screen's grey showed below the summary: UI-6), with
+     the page's margins too: in the dark theme they printed near-black (the verifiers' V1 on batch 1). The steps' page
+     only (the module's Sources and Credits pages print as every other section's) */
+  html:has(.atlas.dissection:not([hidden])), body:has(.atlas.dissection:not([hidden])) { background: #fff !important; }
+  html:has(.atlas.dissection:not([hidden])) { color-scheme: light !important; }
+  .dx-pr-note { margin: 0 0 6pt; font-style: italic; }
+  .dx-pr-steps { list-style: none; margin: 0; padding: 0; }
+  .dx-pr-steps > li { break-inside: avoid; page-break-inside: avoid; margin: 0 0 5pt; padding-top: 3pt; border-top: 0.5pt solid #999; }
+  .dx-pr-line { margin: 0 0 1pt; }
+  .dx-pr-src { color: #444; font-size: 8pt; }
+  .dx-pr-refs { margin: 6pt 0 0; font-size: 7.5pt; color: #333; break-inside: avoid; }
+  @page { margin: 12mm; }
+  @page dx { margin: 10mm; }
+}
+@media print and (orientation: landscape) { .dx-pr-steps { columns: 2; column-gap: 8mm; } }
 .textview-note { color: var(--muted); font-size: 14px; }
 .textview-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14.5px; line-height: 1.4; }
 kbd { font: inherit; font-size: 0.9em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; background: var(--bg); }

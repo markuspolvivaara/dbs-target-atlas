@@ -33,7 +33,14 @@ How:
      and thick bone moves by about a tenth of a millimetre. On the skull's outer surface (within OUTER_MM of the head's
      bone envelope, its holes closed over ENVELOPE_MM) the rule-drawn walls are not this patient's surface but ridges and
      a shelf over the frontal sinus: there, and within PATCH_REACH_MM of them, the fitted model stands in for the CT,
-     blended in over PATCH_MM.
+     blended in over PATCH_MM. Inside the scan the CT's own solid bone (above K.BONE_HU on the CT) never gives way to it:
+     where the patch acts, the field is at least the CT's own softened field wherever that bone is solid (the smaller of
+     the CT's field and its solid bone softened as the CT's bone is, solid_ct, faded by the scan-edge blend alone), so
+     the CT's solid bone shows there with the CT's own surface, and where the patch does not act nothing changes: most
+     of those walls lie along the scan's defacing (the face blanked out before release, which removed the brow ridges,
+     the glabella and the nasion from the CT; measured in December 2026), and where the model has no bone the patch had
+     dropped the CT's cortical bone with them (the left lateral orbital wall and pterion, a strip across the frontal
+     bone, the right lateral orbital rim, both mastoids: about 5.7 ml).
      Two corrections near the nerves of the cavernous sinus (the audit of November 2026, finding MB-06: the maxillary
      and abducens nerves lay 50 to 70 % and 25 to 30 % under the bone drawn here):
        inside the cavernous sinuses (as skullbase_v3_cavernous.py draws them, grown THIN_SINUS_GROW_MM) the CT's
@@ -42,7 +49,8 @@ How:
        the courses that must lie clear of the bone drawn here (CLEAR_COURSES: V2, VI and, since it is kept off the
        carotid, III; and the petrosal sinuses, which skullbase_v3_petrosal.py seats off v2's thinner bone) are carved
        out of the field, each tube with a
-       margin, but never within CLEAR_AIR_MM of air the bone encloses (a sinus they pass keeps its wall). Where the bone
+       margin, but never within CLEAR_AIR_MM of air the bone encloses or the CT shows (a sinus they pass keeps its wall,
+       the sphenoid sinus too, which opens into the nose). Where the bone
        is thick the nerve then runs in a canal (V2 in the foramen rotundum), where it is thin in a groove.
      Both read those structures from the cavernous and petrosal steps' last run (skullbase_v3.py,
      skullbase_v3_cavernous.py, which come after this step). They are drawn on the CT, not on this skull, so after a
@@ -113,7 +121,10 @@ CLEAR_COURSES = {"tb_maxillary_nerve_v2": 0.5, "tb_abducens_nerve_vi": 0.5,
                  # of its tube lay up to 1 mm under the clinoid's surface)
                  "tb_oculomotor_nerve_iii": 0.3,
                  "sb_superior_petrosal_sinus": 0.3, "sb_inferior_petrosal_sinus": 0.3}   # (skullbase_v3_petrosal.GAP_MM)
-CLEAR_AIR_MM = 1.0          # ... never carved within this of air the bone encloses (else the maxillary sinus opens)
+CLEAR_AIR_MM = 1.0          # ... never carved within this of air the bone encloses (else the maxillary sinus opens) ...
+CLEAR_CT_AIR_HU = K.SINUS_AIR_HU   # ... nor of air this CT itself shows (below this, in the scan): the sphenoid sinus opens
+                            # into the nose, so the bone does not enclose it, and the nerves' tubes opened its thin lateral
+                            # wall (the rotundum check of 14 December 2026: the abducens and maxillary nerves, right)
 CLEAR_NOTE_START = "The skull is carved round it"
 
 
@@ -300,6 +311,22 @@ def soften(p: np.ndarray, walls: np.ndarray) -> np.ndarray:
                       np.clip(ndimage.gaussian_filter(walls.astype(np.float32), WALL_SOFT_MM / STEP) * WALL_GAIN, 0, 1))
 
 
+def solid_ct(p: np.ndarray) -> np.ndarray:
+    """The CT's own solid bone, on the CT's grid: v2's mask without its rule-drawn walls (p) where the raw CT is above
+    K.BONE_HU, softened as the CT's bone is (CT_SOFT_MM, CT_GAIN, clipped to 0..1), without the scan-edge blend (main()
+    applies it). The CT's values on the grid as thin_rule_out_of_sinuses reads them (ndimage.map_coordinates, linear)."""
+    ct, _ = K.load_ct()
+    scale = (np.array(ct.shape) - 1) / (np.array(p.shape) - 1)
+    hu = np.empty(p.shape, np.float32)
+    for i in range(p.shape[0]):     # (a plane at a time: the whole grid's coordinates at once would be 0.7 GB)
+        idx = np.indices((1,) + p.shape[1:], dtype=np.float32).reshape(3, -1) + np.array([[i], [0], [0]])
+        hu[i] = ndimage.map_coordinates(ct, idx * scale[:, None], order=1, mode="nearest").reshape(p.shape[1:])
+    del ct
+    solid = (p > 0.5) & (hu > K.BONE_HU)
+    del hu
+    return np.clip(ndimage.gaussian_filter(solid.astype(np.float32), CT_SOFT_MM / STEP) * CT_GAIN, 0, 1)
+
+
 def thin_rule_out_of_sinuses(b: np.ndarray, p: np.ndarray, walls: np.ndarray, a_f: np.ndarray) -> dict:
     """In the cavernous sinuses (THIN_SINUS, grown THIN_SINUS_GROW_MM), the voxels that only the CT's thin-bone rule made
     bone (in the mask, under BONE_HU on the CT) taken out of the softened field b (in place, on the CT's grid; the rest
@@ -360,11 +387,12 @@ def inside_share(field: np.ndarray, inv: np.ndarray, sid: str, side: str) -> flo
     return round(float(np.mean(ndimage.map_coordinates(sm, (ijk - lo).T, order=1) >= K.SURFACE_LEVEL)), 3)
 
 
-def clear_courses(field: np.ndarray, a_x: np.ndarray) -> dict:
+def clear_courses(field: np.ndarray, a_x: np.ndarray, ct: np.ndarray | None = None, a_ct: np.ndarray | None = None) -> dict:
     """CLEAR_COURSES carved out of the field (in place): every voxel within a course's radius and margin taken out,
     with a soft edge a voxel wide, except within CLEAR_AIR_MM of air the bone encloses (its components other than the
-    one outside, and the cranial cavity joined to it). Returns the report: per course and side, the share of its tube
-    surface inside the drawn bone before and after, and the bone carved (ml)."""
+    one outside, and the cranial cavity joined to it) or of air the CT shows (ct: its HU, a_ct: its voxels' affine in
+    the frame; below CLEAR_CT_AIR_HU). Returns the report: per course and side, the share of its tube surface inside the
+    drawn bone before and after, the bone carved (ml), and the voxels kept off each kind of air."""
     inv = np.linalg.inv(a_x)
     courses = courses_to_clear()
     if not courses:
@@ -391,10 +419,18 @@ def clear_courses(field: np.ndarray, a_x: np.ndarray) -> dict:
         void = (lab[box] > 0) & (lab[box] != outside)
         off = (ndimage.distance_transform_edt(~void) * STEP <= CLEAR_AIR_MM)[tuple((idx - lo).T)] if void.any() else np.zeros(len(idx), bool)
         kept = off & (cut > 0)
-        cut[kept] = 0
+        # (and the air the CT shows, on the box: outside the scan none)
+        if ct is not None:
+            X = nib.affines.apply_affine(np.linalg.inv(a_ct) @ a_x, np.indices(hi - lo).reshape(3, -1).T + lo)
+            air = (ndimage.map_coordinates(ct, X.T, order=1, mode="constant", cval=0.0) < CLEAR_CT_AIR_HU).reshape(tuple(hi - lo))
+            off_ct = (ndimage.distance_transform_edt(~air) * STEP <= CLEAR_AIR_MM)[tuple((idx - lo).T)] if air.any() else np.zeros(len(idx), bool)
+        else:
+            off_ct = np.zeros(len(idx), bool)
+        kept_ct = off_ct & ~off & (cut > 0)
+        cut[kept | kept_ct] = 0
         rep.setdefault(sid, {})[s] = {"marginMm": CLEAR_COURSES[sid], "insideBefore": before[(sid, s)],
                                       "carvedMl": round(float((field[tuple(idx.T)] * cut).sum()) * STEP ** 3 / 1000, 3),
-                                      "keptOffAirVoxels": int(kept.sum())}
+                                      "keptOffAirVoxels": int(kept.sum()), "keptOffCtAirVoxels": int(kept_ct.sum())}
         for v, c in zip(map(tuple, idx[cut > 0]), cut[cut > 0]):
             cuts[v] = max(cuts.get(v, 0.0), float(c))
     del lab
@@ -403,6 +439,75 @@ def clear_courses(field: np.ndarray, a_x: np.ndarray) -> dict:
         field[tuple(idx.T)] *= 1 - np.array(list(cuts.values()), np.float32)
     for sid, s, _, _ in courses:
         rep[sid][s]["insideAfter"] = inside_share(field, inv, sid, s)
+    return rep
+
+
+MEATUS_REACH_MM = 3.0       # the internal acoustic meatus' lumen taken within this of VII's and VIII's courses in it ...
+MEATUS_PAST_MM = 1.0        # ... from the porus to this far past their drawn end (their end caps)
+
+
+def widen_meatus(field: np.ndarray, a_x: np.ndarray, sl: tuple, soft: np.ndarray) -> dict:
+    """The internal acoustic meatus drawn as wide as the CT's bone mask leaves it (in place). The field softens the
+    CT's bone mask (soften: a Gaussian of CT_SOFT_MM, rescaled by CT_GAIN so that a one-voxel plate keeps its surface),
+    which moves every wall into the lumen by about a quarter of a millimetre: in the meatus, 3 to 4.5 mm across, that
+    took a third of its area (the second pass of 14-15 December 2026, why_tight.log: right, 9.0 mm² of mask lumen 10 mm
+    in, 5.8 drawn). Here the softening is kept out of the mask's lumen there: on the lumen's voxels (the mask's, not bone:
+    the same mask the nerves' courses keep off, skullbase_v3_meatal.py) within MEATUS_REACH_MM of VII's and VIII's courses
+    in the canal (skullbase_v3.py's meatal.json), the component that holds them, the field is held under the surface
+    level, its edge softened over MEATUS_SOFT_VOX; the walls themselves (the mask's bone, its one-voxel plates too) keep
+    the field as it was. soft: the CT's bone mask on the CT's part of the field's grid (sl), its voxel steps rounded as
+    the nerves' courses read it (skullbase_v3_meatal.BoneField: a Gaussian, bone from 0.5), and lumen wherever the mask
+    itself is (rounding fills the mask's concave corners a little: a nerve touching the wall there lay up to 0.28 mm in
+    the bone as drawn); the cap follows it between
+    voxels (2 x the surface level x soft: at the surface level where soft is a half), so the drawn wall lies where the
+    rounded mask's does, not on the voxels' steps. Returns the report."""
+    p = BUILD / "meatal.json"
+    if not p.exists():
+        return {"note": "meatal.json not built: run again after skullbase_v3.py"}
+    inv = np.linalg.inv(a_x)
+    rep = {}
+    for side, r in json.loads(p.read_text()).items():
+        o, ax, end = np.array(r["porus"]), np.array(r["axis"]), float(r["endMm"])
+        pts = []
+        for P in r["lines"].values():
+            P = np.asarray(P, float)
+            d = np.linalg.norm(np.diff(P, axis=0), axis=1)
+            t = np.r_[0, np.cumsum(d)]
+            q = np.array([np.interp(np.arange(0, t[-1], 0.1), t, P[:, k]) for k in range(3)]).T
+            sq = (q - o) @ ax
+            pts.append(q[(sq >= 0) & (sq <= end)])
+        pts = np.vstack(pts)
+        ijk = nib.affines.apply_affine(inv, pts)
+        pad = int(np.ceil(MEATUS_REACH_MM / STEP)) + 4
+        lo = np.maximum(np.floor(ijk.min(0)).astype(int) - pad, 0)
+        hi = np.minimum(np.ceil(ijk.max(0)).astype(int) + pad + 1, field.shape)
+        box = tuple(slice(x, y) for x, y in zip(lo, hi))
+        idx = np.indices(hi - lo).reshape(3, -1).T + lo
+        X = nib.affines.apply_affine(a_x, idx)
+        sq = (X - o) @ ax
+        near = (cKDTree(pts).query(X, distance_upper_bound=MEATUS_REACH_MM)[0] <= MEATUS_REACH_MM) & (sq >= 0) & (sq <= end + MEATUS_PAST_MM)
+        # the rounded mask on this box (the CT's part of the grid; outside the scan: bone)
+        sm = np.ones(tuple(hi - lo), np.float32)
+        ct_lo = np.array([x.start for x in sl])
+        a0 = np.maximum(lo, ct_lo)
+        a1 = np.minimum(hi, ct_lo + np.array(soft.shape))
+        if np.all(a1 > a0):
+            sm[tuple(slice(x - l, y - l) for x, y, l in zip(a0, a1, lo))] = soft[tuple(slice(x - c, y - c) for x, y, c in zip(a0, a1, ct_lo))]
+        m = sm >= 0.5
+        lumen = (~m) & near.reshape(m.shape)
+        lab, _ = ndimage.label(lumen)
+        at = nib.affines.apply_affine(inv, pts)
+        at = np.rint(at).astype(int) - lo
+        ok = np.all((at >= 0) & (at < np.array(m.shape)), axis=1)
+        keep = np.unique(lab[tuple(at[ok].T)])
+        lumen = np.isin(lab, keep[keep > 0])
+        before = field[box].copy()
+        region = ndimage.binary_dilation(lumen, iterations=2) & near.reshape(m.shape)
+        cap = 2 * K.SURFACE_LEVEL * sm                # at the surface level where the rounded mask is a half
+        field[box] = np.minimum(field[box], np.where(region, cap, np.inf).astype(np.float32))
+        rep[side] = {"lumenMl": round(float(lumen.sum()) * STEP ** 3 / 1000, 3),
+                     "openedMl": round(float(((before >= K.SURFACE_LEVEL) & (field[box] < K.SURFACE_LEVEL)).sum()) * STEP ** 3 / 1000, 3),
+                     "box": [lo.tolist(), hi.tolist()]}
     return rep
 
 
@@ -508,6 +613,17 @@ def main() -> int:
     field = (1 - w) * zocc
     field[sl] += w[sl] * b
     del w
+    # the CT's own solid bone always shows inside the scan: the patch never takes it. The term is the CT's own softened
+    # field b (as blended on the line above) wherever its bone is solid (min with solid_ct), faded by the scan-edge blend
+    # alone: where the patch does not act the field is already at least that (w = the scan-edge blend there), so
+    # nothing changes; where it acts, the CT's solid bone shows with the CT's own surface. Here, on the cranium's field
+    # before the face is split off (its `near` mask is read off this field), so the face stays the model throughout and
+    # the carved courses and the meatus act on the result as before (put after the face split instead, about 0.02 ml of
+    # the field differs: the prototype's check of December 2026)
+    keep = np.clip(inside_mm / BLEND_MM, 0, 1) * np.minimum(solid_ct(p), b)
+    ct_drawn = keep > field[sl]          # (there the surface is the CT's, not the model's: `beyond` below)
+    field[sl] = np.maximum(field[sl], keep)
+    del keep
     # the face: the model throughout, blended into the cranium's field across the sutures
     near = ndimage.binary_dilation((field > 0.05) | (zocc > 0.05), iterations=int(np.ceil(3 * SEAM_MM / STEP)))
     idx = np.argwhere(near)
@@ -521,14 +637,24 @@ def main() -> int:
     face = ndimage.gaussian_filter(face, SEAM_MM / STEP)
     field = face * zocc + (1 - face) * field
     beyond = np.ones(shape, bool)        # where the model contributes: beyond the scan, near its edge, and the face
-    beyond[sl] = (inside_mm < BLEND_MM) | (patch > 0.25)
-    del patch
+    beyond[sl] = (inside_mm < BLEND_MM) | ((patch > 0.25) & ~ct_drawn)     # (in the patch, where the CT's bone shows: the CT's)
+    del patch, ct_drawn
     beyond |= face > 0.5
     del face
 
     # the courses kept clear of it
-    clear_rep = clear_courses(field, a_x)
+    img = nib.load(K.CT)
+    clear_rep = clear_courses(field, a_x, np.asanyarray(img.dataobj).astype(np.float32), frame_affine(img.affine, R, fossa))
+    del img
     print("courses cleared", clear_rep)
+    # the internal acoustic meatus as wide as the CT's bone mask leaves it
+    # (the mask as the nerves' courses read it, skullbase_v3_meatal.BoneField: its voxel steps rounded)
+    import skullbase_v3_meatal as MEATAL
+    raw = (np.load(CT_BUILD / "bone.npz")["b"].astype(np.float32) > K.SURFACE_LEVEL).astype(np.float32)
+    # (rounding the mask's corners also fills its concave corners a little: where the mask itself is lumen, lumen)
+    meatus_rep = widen_meatus(field, a_x, sl, np.minimum(ndimage.gaussian_filter(raw, MEATAL.BONE_SMOOTH_MM / STEP), raw))
+    del raw
+    print("meatus widened", meatus_rep)
 
     # ---- 5. its surface, split into bones by the nearest bone of the fitted model
     mesh = isosurface(field, a_x, K.SURFACE_LEVEL, 0.6, FACES)
@@ -552,7 +678,7 @@ def main() -> int:
         share[n] = round(float(v_beyond[used].mean()), 3)
     print("bones", {n: (len(bones[n]["tris"]), share[n]) for n in bones})
     report = {"fit": fit_rep, "face": face_rep, "edge": edge_rep, "faceBones": list(FACE_BONES), "seamMm": SEAM_MM, "blendMm": BLEND_MM, "edgeFitMm": EDGE_FIT_MM, "edgeSigmasMm": list(EDGE_SIGMAS),
-              "beyondScanShare": share, "faces": int(len(F)), "thinRuleOutOfSinuses": thin_rep, "cleared": clear_rep}
+              "beyondScanShare": share, "faces": int(len(F)), "thinRuleOutOfSinuses": thin_rep, "cleared": clear_rep, "meatus": meatus_rep}
     (BUILD / "skull.json").write_text(json.dumps({"bones": bones, "lines": carry_lines(ex, model0), "report": report}))
     np.savez_compressed(BUILD / "skull_bone.npz", b=field.astype(np.float16), a=a_x)
     return 0

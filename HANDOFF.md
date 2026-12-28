@@ -3,6 +3,525 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## The patch seam's pinhole closed by rule (desktop, 2026-12-27)
+- **Branch:** `fix/v3-left-keyhole`, two more local commits on f99690d; not pushed, no pull request.
+- **Rule (`Skull.cut_bones()`, `pipeline/skullbase_v3_approach.py`, v3 only):** a fresh face lying on a face taken away (its centre or a corner within `SUTURE_MM`) is in its bone's patch however far its centre is from the cut; the `new_d <= far` limit is gone. No new number; v1's path unchanged, not rebuilt. This closes the pinhole the section below names as not fixed (left clinoidectomy, left forehead, 0.19 mm²), and a second, smaller one nobody had seen: 0.03 mm² in the lateral supraorbital view's right parietal copy at (61.9, 6.3, 44.5), on the live site too.
+- **What changed:** 57 faces added over the 16 cuts, none removed; 3 of them close something, the rest lie within 0.02 mm over faces already drawn. 18 kept-bone copies rebuilt (10 skull base, 8 dissection); removed pieces, burr holes, cards and every shown number unchanged.
+- **Checks of it:** the code before the change rebuilt all 55 bone copies identically after the desktop's system update (no rebuild noise). Rays through all 16 views from 14 directions: nowhere deeper than f99690d, and nowhere deeper than d47030f apart from the left clinoidectomy's own cut edge, which moved with the keyhole. Pictures before and after: the two holes gone, nothing else to see.
+- **Memory:** the approach step for all nine approaches in one process no longer fits the 6 GB cap on this desktop (killed in the orbitozygomatic, whose peak alone is 6073 MB, reached before the changed lines). It was run one approach per process and joined (`appr_one.py` in the job folder); same text as one run writes.
+- **Runs (this desktop, final tree):** v3 finalize 1478/1478; tsc clean; lint 0 errors (928 warnings); vitest 777 passed, 5 skipped; build (dist equals a fresh build); Playwright (CI=1, 2 workers, full) 309 passed, 1 skipped, 0 failed (11.1 min).
+- **MacBook:** the views that draw a changed copy: skullv3-transsylvian, -transsylvian-lifted, -transsylvian-open, -lso, -interhemispheric, -interhemispheric-retracted, -telovelar, -orbitozygomatic, -far-lateral, -kawase, -koos-iv, -meningioma-petroclival, -trigeminal-mvd (all already on the list from pull request 101).
+- **Details:** `.claude/fable-jobs-2026-12-07/reset/left-keyhole/pinhole/REPORT.txt`, `PR-BODY.txt` beside it.
+
+## The left keyhole: after verification (desktop, 2026-12-25)
+- **Pull request 101 merged** (2026-12-25T11:00:40Z), so the line below that says it "was still open" is out of date: origin/main is merged into `fix/v3-left-keyhole` (plain merge commit, no file changed) and its approved "What changed" entry is added (`[101, '2026-12-25']` in MERGED). Still local only: not pushed, no pull request.
+- **Not fixed, named in the PR text:** a see-through pinhole (about 0.2 mm²) in the left clinoidectomy's frontal copy, left forehead above the brow, (-31.8, 50.5, 43.2), 6 mm from the cut. Cause: in `Skull.cut_bones()` the fresh triangle over a frontal triangle that was taken away has its centre 7.79 mm from the cut, 0.10 mm past the farthest reach (7.69 mm), so it is left out of the patch. Dropping the `new_d <= far` limit closes it in memory, but it also adds triangles to other cuts' copies, right side included, so it was not built (the owner's call).
+- **PR text:** the pictures section reworded (the opening looks the same: under 1 mm near the keyhole, at most about 1.1 mm on the craniotomy and 1.8 mm on the ridge, about 2 cm below and behind it). Known limits now include the pinhole, the two sides' different keyhole heights (11.0 / 7.4 mm), and the seal cost still above the figure first given.
+- **Runs (final tree):** tsc clean; lint 0 errors (928 warnings); vitest 777 passed, 5 skipped; build (dist equals a fresh build); Playwright (CI=1, 2 workers, full) 309 passed, 1 skipped, 0 failed (11.4 min). Finalize not rerun (no data changed since its 1478/1478).
+- **Details:** `.claude/fable-jobs-2026-12-07/reset/left-keyhole/REPORT-FIX.txt` (section 13), `PR-BODY.txt`, `RESULT-fix.json`.
+
+## The left keyhole from the frontozygomatic suture's upper end, as on the right (desktop, 2026-12-25)
+- **Branch:** `fix/v3-left-keyhole` on d47030f (the bone-field branch as pushed, pull request 101); local commits only; not pushed, no pull request.
+- **Rule (the owner's choice, 25 Dec):** in the dissection module the left pterional keyhole is placed from the frontozygomatic suture's upper end located on this skull by the right's rule (`frontozygomatic_top`, the same two numbers), not from the fitted model's left label. `skullbase_v3_dissection.py`: `located_frontozygomatic()` (read in the model's frame, before `on_side` reflects the grid: the rule reads the bone meshes, which stay in the model's frame), `own_left_landmarks()` takes it as it takes the located pterion and condyle; recorded in `approaches.clinoidectomy.L.info.landmarks` (ras, how, modelLabelWas) and `located.frontozygomatic.L`. `skullbase_v3_approach.py`: the right's how text is the constant `FZ_HOW` (same words). The left supraorbital notch stays the model's label.
+- **Numbers:** located left top (-42.71, 29.92, 20.14), 5.61 mm from the label. Left keyhole placed (-45.0, 28.8, 26.1), 6.5 mm from it, moved 1.6 mm (was 3.6) to (-45.8, 29.2, 27.5): 7.4 mm above the located top (was 12.4), orbit 1.73 mm (was 1.50). Other left holes unchanged (temporal still moved 3.1 mm). Left craniotomy 11.4 ml (was 11.6), ridge 1.2; seal cost 0.061 ml (was 0.064); flap one part; step-1 slits the same.
+- **Rebuilt:** dissection masks, meshes, compress (8 left clinoidectomy GLBs), landmarks, bytes; every right-side file and all of skull base v3 byte-identical; no v1, vascular or skull step.
+- **Wording:** two numbers in the left craniotomy piece's card ("11.6 ml" -> "11.4 ml", "the keyhole moved 4 mm" -> "2 mm"). Pull request 101 was still open: its approved "What changed" entry is not added yet.
+- **Runs (this desktop, final tree):** v3 finalize 1478/1478; tsc clean; lint 0 errors (928 warnings); vitest 777 passed, 5 skipped; build; Playwright (CI=1, 2 workers, full) 309 passed, 1 skipped, 0 failed (11.4 min).
+- **MacBook:** no baselines to retake (no dissection baselines exist).
+- **Details:** `.claude/fable-jobs-2026-12-07/reset/left-keyhole/REPORT-FIX.txt`, `PR-BODY.txt`.
+
+## Bone-field branch: the methods sentence as the owner chose it (desktop, 2026-12-25)
+- **Wording:** on the methods page ("How this model is made") the brow ridges, the glabella and the nasion "are partly cut away in the CT" (was "are missing from the CT"). The owner chose it on 25 Dec; text only, commit e98ab37, then this rebuild of the site (the skull base bundle and its three pages).
+- **Owner's word (25 Dec):** push `fix/v3-bone-field` and open the pull request with auto-merge; the branch's "What changed" wording approved (it goes into the next pull request); next the left keyhole from the suture's upper end as on the right (a separate job), then the brow job.
+
+## Bone-field branch, second pass: the bone rule made local, the keyhole's start, the notch point (desktop, 2026-12-22, late)
+- **Branch:** `fix/v3-bone-field`, two more local commits on a26c00b; not pushed, no pull request.
+- **P1 (`skullbase_v3_skull.py`):** the CT's solid-bone term is `clip(inside_mm / BLEND_MM) * min(solid_ct(p), b)` (b = the CT's own softened field): identical to the field before the branch wherever the outer-zone patch does not act (0 voxels differ); gained 9.555 ml, lost 0; the gap window 5548/5548. The first version's partial-volume rise is gone: every item's depth in bone returns to before except the falx (right) and the olfactory groove meningioma (left), whose changed points lie in bone the fix restores; no greatest depth rises by either measure.
+- **P2 (`pterional_frame`):** the keyhole's target goes onto the bone along the flap's line of sight, not the radial line (which met the restored right rim's front crest); keyhole only, v3 and the dissection, both sides; v1 gated off. Right keyhole placed 6.4 mm from the suture's upper end, moved 6.4 mm to (50.5, 33.1, 30.0), orbit 1.5, 11.0 mm above the located suture top; left moved 3.6 mm to (-46.1, 32.0, 32.5), 12.4 mm above. Other holes not moved by rule; the right temporal hole 1.86 mm from its flap by the build's own measure (1.89 and 1.56 mm on the pterional's and the orbitozygomatic's removed meshes; bound 2.0: fragile).
+- **P3 (`supraorbital_notch`):** the nearest point on the frontal bone's triangles, not its nearest vertex: steady within 0.014 mm across the three skulls; the right frontal hole (35.1, 53.4, 54.6), 0.53 mm from pull request 98's.
+- **Numbers:** pterional 14.1 ml, orbitozygomatic 23.9 (ridge 0.7), interhemispheric 16.9, retrosigmoid 4.5; S's kept-bone cost 0.0000-0.064 ml per cut (the dissection's left clinoidectomy 0.064, its left retrosigmoid 0.0000); C 0.0024 (L) / 0.0214 (R) ml. No word changed; the methods sentence as the first pass put it (the owner's answer on "missing" / "partly cut away" still open).
+- **Rebuilt:** skull to dissection (52 skull base, 37 dissection GLBs); vascular and v1 not; va-manifest byte counts synced. Brain step not rerun: the interhemispheric span it reads moved 0.1 mm ([-13.8, 46.2] -> [-13.9, 46.1]).
+- **Runs (this desktop, final tree):** v3 finalize 1478/1478; tsc clean; lint 0 errors (928 warnings); vitest 777 passed, 5 skipped; build (dist equals a fresh build); Playwright (CI=1, 2 workers, full) 309 passed, 1 skipped, 0 failed (11.4 min). Ray check (16 views x 14 directions) against 5bbb0fc: cut edges and plain-skull re-mesh noise only (one occipital seam crack by the clivus up to 1.25 mm2).
+- **MacBook:** retake every skullv3-* picture baseline (25 views).
+- **After verification (2026-12-23):** two figures above corrected (the temporal hole's margin, S's lowest cost). Known and not fixed, also in the pull request text: thin shards and double contours at the lateral orbital rims and the midline in the cut views from above, the default Cranial floor view (22 mm) included; a chain of small slits in the dissection's left clinoidectomy, step 1; the two sides' keyholes start from different landmarks (the owner's to decide).
+- **Details:** `.claude/fable-jobs-2026-12-07/reset/left-gap/fix2/REPORT-FIX.txt`, `PR-BODY.txt`.
+
+## The CT's solid bone always shows; the apex spike; the far lateral condyle (desktop, 2026-12-22)
+- **Branch:** `fix/v3-bone-field` on 5bbb0fc; origin/main merged in after pull request 99 (merge commit); local commits only; not pushed, no pull request.
+- **A (`pipeline/skullbase_v3_skull.py`):** inside the scan the bone field is at least the CT's own bone above 400 HU (`solid_ct`: v2's mask without its rule-drawn walls, softened as the CT's bone, faded by the scan-edge blend alone), taken before the face split. The outer-zone patch had dropped it where the model has no bone: the left lateral orbital wall and pterion, a strip across the frontal bone, the right lateral orbital rim, both mastoids. Gained 9.602 ml, lost 0. The bone cards' share leaves out surface the CT now draws (Frontal 47 -> 35 %, Temporal 31 -> 26, Parietal 25 -> 24, Sphenoid 4 -> 3).
+- **S (`Skull.soft()`):** the seal loop no longer puts back holes inside the cut on v3 (v1's rule): the thin needle at the orbital apex goes; up to 0.064 ml of kept bone per cut (0.03-0.06 on the pterional, orbitozygomatic and clinoidectomies) round the apex and the optic canal goes with it (the owner's choice).
+- **C (`skullbase_v3_dissection.py`):** the far lateral's condyle piece reads its region of space whole (`soft_edge()`), both sides: the left condyle's lace gone; 0.0024 ml (L) and 0.0205 ml (R) of kept bone.
+- **Holes:** right keyhole placed (52.5, 43.4, 24.5), moved 11.3 mm (was 6.9) to (50.6, 35.1, 31.9); left keyhole moved 4.7 (was 8.8), 11.6 mm above the left frontozygomatic top (was 15.7), the left flap one part; left temporal hole 3.1 mm as before; the others' moved-by 0. Both keyholes on the 1.5 mm orbit bound.
+- **Wording:** one sentence on the methods page, new wording drafted for the owner (confirm before any push). Every other change is a number. Pull request 99's approved "What changed" entry added (`[99, '2026-12-22']`). This branch's own entry is a draft in the report.
+- **After verification (commit ceb8681):** the orbitozygomatic's kept bone had a pinhole above the flap by the coronal suture (the brain showed through): in `Skull.cut_bones()` a long thin frontal face was taken away and the new surface over it went to the parietal bone, whose reach ended short of it. A new face lying on a face taken away (its centre or a corner within `SUTURE_MM`) is now in its bone's patch up to the farthest reach of all the cut bones (v3 only). 85 faces added in the skull base copies, 49 in the dissection's; removed pieces, burr holes and every shown number unchanged. A ray check on all 16 craniotomy views (14 directions): it closes the pinhole and opens nothing. Open for the orchestrator: the superior sagittal sinus's greatest depth 0.164 -> 0.205 mm by the clearance measure (the brief's stop rule; not waived), the left clinoidectomy's 0.064 ml (above the 0.035-0.05 ml given), the right frontal hole's 0.51 mm shift, the methods sentence's "missing" (the defacing cuts through those bones).
+- **Known:** the forehead lattice in cut views; the brow's double plate; the defacing's stair-steps on the lateral rims; the keyholes on the orbit bound; flap-edge strips left at the pterional flap's upper edge (206 voxels) and LSO (56); the box-floor sliver; va-manifest's bone centroids stale (as before).
+- **Runs (this desktop, final tree, after the pinhole fix):** v3 finalize 1478/1478; tsc clean; lint 0 errors (928 warnings); vitest 777 passed, 5 skipped (782, 50 files); build (dist equals a fresh build); Playwright (CI=1, 2 workers, full) 309 passed, 1 skipped, 0 failed (11.3 min).
+- **MacBook:** retake every skullv3-* picture baseline (the skull changed everywhere).
+- **Details:** `.claude/fable-jobs-2026-12-07/reset/left-gap/fix/REPORT-FIX.txt`, `PR-BODY.txt`.
+
+## Soft edge of the orbitozygomatic's region-drawn pieces: the comb of strips (desktop, 2026-12-19)
+- **Branch:** `fix/v3-soft-edge` on 542d699 (origin/main after pull request 98); two local commits; not pushed, no pull request.
+- **What:** the orbitozygomatic's orbital box, arch box and zygoma piece are drawn as regions of space; their smoothed edge now reads each region whole, air included (`soft_edge()`, `Skull.space()`, `orbitozygomatic()`'s `solid`, `pipeline/skullbase_v3_approach.py`). Before, the edge was read off their bone alone, so the orbital roof (a plate about 1 mm thick) stayed half taken and was drawn as a comb of strips. `Skull.soft()`, the cut mask, the thin rule and v1 are unchanged; every other cut's field is identical.
+- **Numbers:** comb teeth 0 (were 8-15 per plane); kept bone lost 0.0044 ml (largest group 4 voxels); removed 22.0 -> 22.5 ml, face on 4175 -> 4196 mm2; clinoid 0.2, ridge 0.6, thin rule 0.82 / 0.0, burr holes all unchanged. The removed piece was open at the default reduction, so it is reduced gently (`soft_surface()`, `config.LEVEL_DECIMATION_AGGRESSION`): 78552 faces, closed.
+- **Check:** `measured.halfTakenInSolidVox` (484 before, 5 after) must be 20 or less (`validate()`); `tests/unit/soft-edge.test.ts`.
+- **Wording:** no word changed; only the number 22.0 -> 22.5 ml (the removed piece's card and source text, the methods page). PR 98's approved "What changed" entry added (`[98, '2026-12-18']` in MERGED). This branch's own entry is a draft in the report, awaiting the owner.
+- **Known, not fixed:** half-taken thin bone at flap edges (retrosigmoid R, LSO R, dissection clinoidectomy L); the dissection's left far lateral condyle (region-drawn, rule not applied: costs 0.021 ml on the right); the apex needle (the seal loop); a sliver at the box's floor (the thin rule's bone).
+- **Runs (this desktop, final tree):** v3 finalize 1478/1478; tsc clean; lint 0 errors (928 warnings); vitest 777 passed, 5 skipped (782, 50 files); build (dist equals a fresh build); Playwright (CI=1, 2 workers, full) 309 passed, 1 skipped, 0 failed (11.7 min).
+- **MacBook:** retake skullv3-orbitozygomatic.
+- **Details:** `.claude/fable-jobs-2026-12-07/reset/oz-comb/fix2/REPORT-FIX.txt`, `PR-BODY.txt`.
+
+## Right pterional from the right side's own points, fourth pass (desktop, 2026-12-18)
+- **Branch:** `fix/v3-pterional-right`; origin/main merged in after pull request 97 (b75687a; merge commit e0ec49b); local commits only (two from the second pass, two from the third, six from this one); not pushed, no pull request.
+- **What (all passes):** the right pterional craniotomy (and the orbitozygomatic drawn on it, and the dissection module's clinoidectomy, which uses the same maker) is placed from the right's own points (`Skull.own_lm`, `right_points` in `pipeline/skullbase_v3_approach.py`), not the fitted model's left points reflected. A burr hole the flap does not reach is moved by rule onto it (`hole_onto_flap`); the flap is not cut again through the moved holes. The orbitozygomatic takes the thin bone left beside its cut (`thin_by_cut`). Checks: `skullbase_v3.py validate()` (every v3 burr hole within 2 mm of its removed piece; the LSO left out by name) and `tests/unit/burr-holes.test.ts` (the dissection's craniotomy steps).
+- **Fourth pass (owner's answers of 17 and 18 Dec):** the hole rule keeps clear of the real orbit, its soft tissue on the raw CT (`real_orbit`, `side_orbit`: the raw-CT check's S1 with its intracranial leak cut off, chosen through v3's optic nerve, the defaced front joined), under a 5 mm disc round each hole (`HOLE_DISC_MM`, illustrative: no source gives a burr-hole size). In the rule only the flap's loose fragments are left out (`flap_part`; `drawn_flap(..., part)` zeroes only fragment voxels above the surface level, so the largest part's surface is read as the mesh is drawn: the owner's choice of 18 Dec). Holes moved: right keyhole 6.9 mm (skull base pterional and orbitozygomatic, dissection right); dissection left keyhole 8.8 mm and left temporal hole 3.1 mm. The right temporal hole stays where the sources place it. Every hole within 2 mm of its drawn piece, every disc 1.5 mm or more off the real orbit (finalize checks). Card text and data only; every GLB byte-identical.
+- **Wording:** nothing awaits the owner. Approved and applied: the keyhole clause with " (a hole of 5 mm radius, illustrative)", the dissection craniotomy's per-side clause (right names the keyhole only; left the keyhole and the temporal hole), the orbitozygomatic ridge piece's thin-bone clause. The temporal-hole drafts of part B are gone. A guard in `pterional()` (`mv`) stops the build if any hole but the keyhole moves on the skull base card, where only the keyhole's words are approved.
+- **Known, to fix later:** the comb of thin strips at the orbital roof's cut edge (on main too); the thin spike of bone at the orbital apex. The v3 left bone-field gap near the left pterion is a separate job. finalize's disc check reads the stored distances and does not recompute them. The face-on sentence "(seen face on, they lie on its margin)" stays as it is (no draft pending). Still on the left's points reflected (D6): the transsylvian lift, the LSO outline, v1.
+- **What changed:** pull request 97's entry (the owner's, 18 Dec) added as December's first, `[97, '2026-12-17']` in MERGED. None yet for this branch's own pull request.
+- **Runs (this desktop, final tree):** v3 finalize 1477/1477; tsc clean; lint 0 errors (928 warnings); vitest 775 passed, 5 skipped (780, 49 files); build (dist equals a fresh build); Playwright (CI=1, 2 workers, full) 309 passed, 1 skipped, 0 failed (310, 11.6 min). Rebuilt the pterional and orbitozygomatic and the dissection's clinoidectomy: every GLB byte-identical, only data changed; the vascular build not run.
+- **MacBook:** nothing new from this pass (no mesh changed; the smoke pictures are of `.stage`, not the cards). From the earlier passes, against main: skullv3-transsylvian, -transsylvian-lifted, -transsylvian-open, -orbitozygomatic.
+- **Details:** `.claude/fable-jobs-2026-12-07/reset/pterional-right/REPORT-FIX4.txt` (sections 13 and 14; REPORT-FIX3.txt, REPORT-FIX2.txt, REPORT.txt for the earlier passes).
+
+## Skull base dissection, milestone 6: pull request 97's browser job (desktop, 2026-12-17)
+- **Branch:** `fix/dissection-m6`, two more local commits on a583f2e (viewer and tests; built site and this note); not pushed. Pull request 97 (auto-merge on) still has a583f2e until the owner pushes.
+- **CI failure 1:** the UI-1 / MOD-5 test (the "to be removed" outline) loaded five views, each twice, plus three more pages in one test (about 65 s here) and ran out of CI's 120 s, at a different place each time. Split into one test per view (title: the old title, a colon and the view's hash) and one for the left Kawase steps' note; every assertion and message as before, the guard checks at the end of each. Here: 16-19 s per view, 5 s the note (two cores only: 15-17 s, 9 s).
+- **CI failure 2 (run 1, first attempt):** the craniocervical label check found the V3 label's dot 3 px off the artery, the pick there the dural sac. Not the label: the legend's box grows after the view loads and asks the viewer for a new picture shift (69 to 77 px); `Viewer.setViewShift` changed the camera's projection at once, while the picture and its labels follow at the next frame, on a slow machine 0.4 s later. The test (and a hover or click in that interval) picked through a picture not yet drawn. Reproduced on a583f2e with Chrome's CPU throttled 4x: the check failed in most runs exactly as on CI (the verifier's run: 5 of 6; it passes when the check lands after the next frame), and passes every run with the fix (6 of 6, then 10 of 10). The deterministic proof is the new regression test: it fails every run on a583f2e's viewer (8 of 8, the verifier's 6 of 6) and passes on the fix.
+- **Fix (`src/viewer/Viewer.ts`, shared by every section):** the camera takes a new shift when the scene is next drawn (`scene.onBeforeRender`), so a pick always goes by the picture on screen. Every frame is drawn as before: the labels of 13 views in all sections (129 labels) read after a frame are identical to the old build's, to 0.01 px. Resize and the endoscope switch apply it at once, as before.
+- **Regression test:** far lateral step 1 left; the legend is minimised from script and the labels are checked in that event's own task, before any frame, then after a frame. Fails 8 of 8 on a583f2e's viewer, passes on the fix. The craniocervical test's in-page check is now a helper shared by both (`craniocervicalLabels`), unchanged.
+- **Runs (this desktop):** tsc clean; lint 0 errors (928 warnings; the two changed files as at a583f2e); vitest 767 passed, 5 skipped (772, 48 files); build; Playwright (CI=1, 2 workers, full) 309 passed, 1 skipped, 0 failed (310), no retries; the six split tests, the craniocervical label test and the regression test 10 times each on two cores (`taskset -c 0-1`): 80 of 80 passed (the five views 28-33 s each with both workers on the two cores, the note 11-17 s, the label test 6-10 s, the regression test 2-3 s). No other test over 40 s here (slowest 22.9 s, save image).
+- **MacBook:** no picture baselines added or changed (the frames drawn are the same).
+- **Details:** `.claude/dissection-module/M6-CI-FIX-REPORT.txt`; probes in `.claude/dissection-module/m6-ci-fix/`.
+
+## Skull base dissection, milestone 6: the CT rechecks' lines, the C1 line, the lacrimal nerve's source; the far lateral's condylar sentence (desktop, 2026-12-17)
+- **Branch:** `fix/dissection-m6`, three more local commits on 88e97ee (dissection wording and test; the skull base module's far lateral sentence and test; built site and this note); not pushed, no pull request.
+- **The owner, 17 Dec 2026:** approved the CT rechecks' lines (retrosigmoid step 3: the mastoid emissary foramen; far lateral step 4: the posterior condylar canal; far lateral step 7: the atlanto-occipital joint surface), the C1 line in far lateral step 3 (C1 not in this model as bones of their own; on the left the top of its lateral mass drawn fused to the condyle), and Mishra 2017 cited for the lacrimal nerve only at clinoidectomy step 2 (review item M1). Kawase step 3's meatus line and clinoidectomy step 2's camera approved as they are.
+- **Skull base module (review item M2, own commit):** `src/skullbase/approaches.ts`, the far lateral's craniectomy: "Drilling up to the posterior third has no sequelae on the craniovertebral junction’s mechanics; …" (was "leaves … unchanged"); `tests/unit/cavernous.test.ts` follows it.
+- **Batch 2 (pipeline) will fix the left C1 fusion (the owner's yes, 17 Dec):** the far lateral step 3 and step 7 lines name that fusion and must be redrafted for the owner then.
+- **Runs (this desktop):** tsc clean; lint 0 errors (924 warnings); vitest 767 passed, 5 skipped (772, 48 files); check:palette ok; build; Playwright (CI=1, 2 workers, full) 303 passed, 1 skipped, 0 failed (304).
+- **MacBook:** no picture baselines added or changed.
+
+## Skull base dissection, milestone 6 fix batch 3 follow-up: the owner's decisions of 17 Dec and the craniocervical labels seen (desktop, 2026-12-17)
+- **Branch:** `fix/dissection-m6`, two more local commits on b8bab78 (source and tests; built site and this note); not pushed, no pull request. PR text: `.claude/dissection-module/M6-PR-BODY.txt` (updated).
+- **The owner, 17 Dec 2026 (`M6-DECISIONS.txt`):** V2's left Kawase note approved as drafted; the clinoidectomy outline's 40 mm reach kept; the skull base module's structure name "Mandibular nerve (V3)" kept (full name first). This corrects batch 3's section below (V2 was "awaiting the owner", the name was listed for batch 2; both corrected there too) and the open items of batch 1's section further down. Status also updated in the `FROM_ABOVE_NOTE` comment (`src/ui/dissection-atlas.ts`), `M6-PR-BODY.txt` and `M6-FIX3-REPORT.txt`.
+- **Abbreviation test over generated texts:** still skipped with TODO(A8) (the pipeline's bare 'V3' in the Kawase rhomboid's and guide's derivations, 5 strings); its pattern now allows the kept name: `/(?<!Mandibular nerve \()\bV3\b(?! segment of the vertebral artery)/`.
+- **Labels (V3 follow-up):** on far lateral step 1, left, the artery's label dot sat on its end behind the dural sac (the viewer's pick there gave the dural sac). `Viewer.anchorFor(id, near, seen)`: for the plan's `labelNear` ids (the artery and C1) the nearest vertex that the step's own view (the camera the preset framed) shows, by the viewer's pick at the dot and 4 px round it; kept until restyle, the framed view or the stage size changes (about 1 ms per structure). Opt-in: no other section passes `seen`. Measured at 1280x800: 16 of 16 labels have their own structure under the dot and its 2 px rim (before: 15 under the centre, 13 with the rim); the dots moved 6.5 px (artery, step 1 L), 9.0 (artery, 2 R), 10.5 (artery, 2 L), 3.9 (C1, 1 L), none else. The e2e test now also checks the pick at each dot (centre and rim) and the count (16); it fails on b8bab78's build.
+- **Runs (this desktop):** tsc clean; lint 0 errors (924 warnings, as on b8bab78); vitest 767 passed, 5 skipped (772, 48 files); check:palette ok; build; Playwright (CI=1, 2 workers, full) 303 passed, 1 skipped, 0 failed (304), no retries.
+- **MacBook:** no picture baselines added or changed.
+- **Details:** `.claude/dissection-module/M6-FIX3-REPORT.txt`, section FOLLOW-UP; pictures `m6-fix3-pics/followup-ccj-seen-*`.
+
+## Skull base dissection, milestone 6 fix batch 3: the owner's accepted wording and batch 1's minor findings (desktop, 2026-12-17)
+- **Branch:** `fix/dissection-m6`, three more local commits on batch 1's seven (wording; minor fixes and tests; built site and this note); not pushed, no pull request. PR text for batches 1 and 3: `.claude/dissection-module/M6-PR-BODY.txt`.
+- **Wording (the review's drafts word for word, `M6-DECISIONS.txt`):** A2, A4 (option added, the limit stays sourced), A5 (trochlear nerve and V1 at risk at clinoidectomy step 2, in its Find), A6, A7 (lab), A9, A11, A12, A13 (draft B, lab), B2 (card marks by kind: `dxKindOf` in `src/dissection/bone.ts`, `COPY_NOTE` / `PIECE_NOTE`), B3 (and "not in this model" everywhere the module said "the model has no dura"), B4, B5, B6 (steps 4-6; step 3 qualified in words of the draft), B8, D12 (fold retitled; step 1 Not shown line). A14 and A16 kept.
+- **Minor fixes:** V1 (dark print: `color-scheme: light` on the steps' page; the white-sheet rules no longer match the module's Sources and Credits pages), R2 (`page: dx` / `@page dx { margin: 10mm }`; other sections 12 mm as on origin/main, measured identical), R1 (`wideRadius` only with the table display; planKey; the viewer re-frames when the wide framing comes or goes with a plan), R3, V2 (applied; approved by the owner on 17 Dec 2026), V3 (far lateral steps 1-2: the artery and C1 labelled at their point nearest the framing centre, `labelNear`, `CCJ_LABEL_NEAR`).
+- **Left for batch 2 (pipeline / CT rechecks):** B1, B9, A1, A8, A15, B7, C7, D13. (Corrected 17 Dec: the name "Mandibular nerve (V3)" in sbv3-manifest is not a batch 2 item; the owner keeps it, full name first.)
+- **For the owner:** Kawase step 3's qualified meatus line (V2's note wording: approved on 17 Dec 2026); clinoidectomy step 2's camera now frames the nerves at risk with the ridge (side effect of A5).
+- **Runs (this desktop):** tsc clean; lint 0 errors (924 warnings; the files this batch changed have the same counts as before); vitest 767 passed, 5 skipped (772, 48 files); check:palette ok; build; Playwright (CI=1, 2 workers, full) 303 passed, 1 skipped, 0 failed (304), no retries. The five new or changed browser tests fail on batch 1's built site, as they should.
+- **MacBook:** no picture baselines added or changed (the dissection page has none; the viewer change re-frames nothing outside the dissection's table display).
+- **Details:** `.claude/dissection-module/M6-FIX3-REPORT.txt`; pictures in `m6-fix3-pics/`.
+
+## Skull base dissection, milestone 6 fix batch 1: the review's code, UI and test fixes (desktop, 2026-12-16)
+- **Branch:** `fix/dissection-m6` from `origin/main` (bc3e736, PR 96 merged); seven local commits (viewer; shared header and labels; dissection fixes; print; tests; What changed; built site and this note); not pushed, no pull request.
+- **Fixed (ids from `.claude/dissection-module/M6-REVIEW.txt`):** MOD-1 (a piece and its "bone removed" twin load one file: the viewer now gives each its own object, so Previous across a stage draws the bone again), MOD-3 (the clinoidectomy frames the side's own clinoid), MOD-5 (the legend's eye on "To be removed" turns only the outline off: hidden id `dx_to_remove_outline`), MOD-8 (S does nothing on the craniocervical steps, c=aim dropped there), MOD-6 (the entry page is the default approach's overview), MOD-7 (unknown approach: overview; st digits only), FAR-9 (comment), UI-13 (printed Sources include the options' papers); UI-1 (the clinoidectomy's next stage outlined with a 40 mm reach, `Approach.toRemoveReachMm`; on the left Kawase steps 1-4 the rhomboid lies under the bone below the window, so the note and legend say it shows with Calvarium removed, `toRemoveFromAbove`), UI-3 (short "Dissection" chip on phones, Sources and Credits at the top of the panel), UI-4 and MOD-4 (arrows at the table after a toolbar click; focus back on the rebuilt control), UI-2 (labels drawn with proportional figures, as measured), UI-5 (`.btn:disabled` dimmed), UI-6 and UI-7 (white print sheet, entry page prints its list, 8.5 pt and 10 mm margins: Kawase on one Letter page), UI-10 (nerves and vessels labelled at their point nearest the step's region), UI-11 (two-line labels, names not shortened), UI-12 (Kawase steps 1-4 frame the middle fossa on a wide, short stage; `ScenePlan.wideRadius`, re-framed when the table display widens the stage); KAW-2 (step 3's 'Arcuate eminence' is the bone over the superior semicircular canal), FAR-1 ('Fig. 9A, 9B'); MOD-11 tests.
+- **Not changed:** any clinical or anatomical wording (A1, A2, A4-A9, A11-A16, B1-B9, D12, D13 wait for the owner); the pipeline; generated files. The abbreviation test over generated texts is skipped with TODO(A8).
+- **For the owner:** the left Kawase note's wording (UI text); the skull base module's name "Mandibular nerve (V3)" is the card title when the nerve is selected on this page; MOD-2's card mark.
+- **What changed:** the owner's entry for PR 96 and `[96, '2026-12-16']` in MERGED. None yet for this branch's own PR.
+- **Runs (this desktop):** tsc clean; lint 0 errors (900 warnings); vitest 763 passed, 5 skipped (768, 48 files); check:palette ok; build; Playwright (CI=1, 2 workers, full) 301 passed, 1 skipped, 0 failed (302).
+- **Shared code:** every section's 3D labels with a digit are 1-2 px narrower (proportional figures); every disabled `.btn` is dimmed (the skull base tours' first Previous). The other viewer changes are opt-in and used by the dissection only.
+- **MacBook:** no picture baselines added or changed; baselines with a digit in a 3D label or a disabled `.btn` may differ by a few pixels.
+- **Details:** `.claude/dissection-module/M6-FIX1-REPORT.txt`; pictures in `m6-fix1-pics/`.
+
+## Skull base dissection, milestone 4: left side, bone in stages, landmark points (desktop, 2026-12-16)
+- **Branch:** `feat/dissection-m4` rebased onto `fix/v3-rotundum` (d7040f7, pull request 95); local commits only; not pushed, no pull request.
+- **Pipeline:** `pipeline/skullbase_v3_dissection.py` (masks, meshes, landmarks, then `node pipeline/compress.mjs dissection` and `bytes`) writes `public/assets/dissection/*.glb` (45 files, 8.85 MB, gzip 6.55 MB) and `src/data/generated/dissection-manifest.json`. The skull base module's files are not rebuilt or changed (v3 finalize 1432/1432, its files untouched). `skullbase_v3_approach.py` only gained a side (`Skull.side`, `Skull.mirror`, `own()`) and two extra returned masks; its right-side cuts are identical to before (checked mask for mask against HEAD).
+- **Left side:** cut on the grid seen in a frame reflected left to right, with the left's own landmarks, sinuses and nerves (not mirrored). The fitted model's points that exist only on the right (pterion, occipital condyle) are located on this CT by rule for the left. Finding: the shipped right pterional craniotomy takes four of its points (zygomatic process, supraorbital notch, foramen spinosum, clinoid direction) from the fitted model's left points reflected (`S.lm` takes abs(x)).
+- **Stages (both sides):** clinoidectomy craniotomy / ridge / optic canal roof / clinoid with optic strut; Kawase craniotomy / rhomboid; retrosigmoid craniotomy (right shares the skull base module's pieces); far lateral retrosigmoid craniotomy / extension to the foramen magnum, the condyle's posterior third as an outline only. Steps wired to them (`Step.bone` is a stage id); `src/dissection/bone.ts` reads the manifest; `scene.ts` draws the side's copies and stages.
+- **Points:** optic strut and the clinoid's anterior and lateral roots, hiatus of the greater petrosal nerve, trigeminal impression, porus trigeminus, petrous ridge, Dorello's canal, mastoid tip, occipital condyle, jugular tubercle (both sides). Checked: no interclinoid bridge, no caroticoclinoid foramen. Not placed: superior nuchal line, asterion; mastoid emissary foramen and posterior condylar canal not seen.
+- **Wording:** all new card wording is a draft for the owner: `.claude/dissection-module/M4-REPORT.txt`.
+- **What changed:** the entry for pull request 95 (the foramen rotundum fix) was added to src/data/changelog.ts and tests/unit/changelog.test.ts, and dist was rebuilt; the branch was rebased onto origin/main (0b79b5b) after pull request 95 merged. Playwright after that: 293 passed, 1 skipped, 0 failed.
+- **Runs (this desktop, after the rebase):** v3 finalize 1432/1432 (before it; no model file changed in the base); tsc clean; lint 0 errors (873 warnings); vitest 754 passed, 4 skipped (758, 48 files); build; Playwright (CI=1, 2 workers, full) 293 passed, 1 skipped, 0 failed (294). A second full pipeline run gave byte-identical meshes.
+- **MacBook:** no picture baselines added or changed (the dissection page has none; no skull base view changed).
+
+## Foramen rotundum: V2 and VI kept off the sphenoid sinus (desktop, 2026-12-16)
+- **Branch:** `fix/v3-rotundum` from `origin/fix/v3-meatal-nerves` (PR 94, merged 16 Dec); two local commits; not pushed, no pull request.
+- **What:** the two hole-like patches beside the right foramen rotundum (the owner's photo) were the nerve carve opening the sphenoid sinus's thin lateral wall: V2's points on the cavernous sinus's wall plane lay in the sinus air (R y 8-13, L y 7-11.5), VI's forward run cut the right wall (y 6-13). `skullbase_v3_cavernous.py`: V2 is now the least-cost path through the CT from the ganglion to the rotundum landmark (never within 1 mm of air, `V2_CLEAR_MM` 1.5, drawing choice); VI's run from beside the carotid to the fissure is kept 0.6 mm off bone and 1 mm off air (`keep_clear`). V2 moved up to 4.5 (R) / 4.9 (L) mm, VI up to 1.9 / 0.6 mm; landmarks, ganglion and the routes beyond the channel unchanged.
+- **Guard:** `skullbase_v3_skull.clear_courses` also keeps the carve 1 mm off air the CT shows (below -400 HU). It bites only on V2 (R 106 voxels at the channel's mouth / pterygopalatine fossa, L 8); V2 R keeps 4.8 % of its surface shallowly in bone there (none deeper than 0.25 mm).
+- **Result:** the right slot (B) and bore (C) and a left twin of C are gone; the rotundum channel stays open on both sides.
+- **V2 and the cavernous sinus wall (owner's follow-up):** putting V2 in the drawn lateral wall would need the sinus to reach 6-10 mm from the carotid (its rule: 5.5 mm) as a sub-millimetre sheet, so the model is unchanged; V2's card now says it is drawn along the bone, clear of the sphenoid sinus, lateral to the cavernous sinus as drawn and not in its wall, and the walls card adds "On this model V2 is drawn outside the wall." Measurements: REPORT-2.txt, section WALL.
+- **What changed:** PR 94's entry (owner's wording) and `[94, '2026-12-16']` added. None yet for this branch's own PR.
+- **Runs (this desktop):** v3 finalize 1432/1432; vitest 748 passed, 4 skipped (752, 48 files); tsc clean; lint 0 errors (873 warnings); build; Playwright (CI=1, 2 workers) 292 passed, 1 skipped, 0 failed (293). Vascular finalize run only to refresh the skull bones' byte counts; it fails with the known "Deep middle cerebral vein L" timing check.
+- **MacBook:** every skullv3-* baseline showing bone changes (all bones re-meshed), most visibly the cavernous/endonasal views (V2, VI, two triangles), Knosp 3B/4 and the petroclival meningioma.
+- **Details:** `.claude/fable-jobs-2026-12-07/reset/rotundum/REPORT-2.txt`.
+
+## VII/VIII through the internal acoustic meatus: ready to push (desktop, 2026-12-16)
+- **Branch:** `fix/v3-meatal-nerves`, rebased on `origin/main` after PR 93; not pushed, no pull request yet (the owner said yes to pushing).
+- **What it is:** the item "Nerves in the internal acoustic meatus (VII, VIII)" is gone; VII and VIII are drawn through the meatus at Reimann 2024's calibres, VIII dividing into cochlear and vestibular nerves; the drawn canal widened to the CT's bone mask (every v3 bone re-meshed, the craniotomies re-cut). The Koos band was ended by the owner: the Koos II-IV copies of VII keep their undisplaced meatal course and their card says so (written by `skullbase_v3_tumours.py`; a re-run reproduces the build byte for byte). The inner-ear and temporal views' descriptions name the vestibulocochlear nerve.
+- **Dissection:** Kawase steps 4 and 5 put the facial and vestibulocochlear nerves at risk (one find entry, as step 6); the meatus' entry is its points only. The far lateral steps and `src/dissection/ccj.ts` use no id this branch changes.
+- **What changed:** the entry owed for PR 93 added (owner's wording), `[93, '2026-12-16']` in MERGED. None yet for this branch's own PR.
+- **Vascular finalize:** fails on this worktree's older vascular build (8 Dec), on main too; passes with the current one (ccf-join's). Not this branch.
+- **Runs (this desktop):** finalize 1432/1432; tsc clean; lint 0 errors (873 warnings); vitest 748 passed, 4 skipped (752, 48 files); build; Playwright (CI=1, 2 workers) 292 passed, 1 skipped, 0 failed (293).
+- **MacBook:** the skullv3-* baselines change except veins and knosp-3b (21 compared differ; transsylvian-open and interhemispheric-retracted not reached, likely too). The dissection page has no picture tests. Details: `.claude/fable-jobs-2026-12-07/reset/cn78-build/REPORT.txt`.
+
+## Skull base dissection, milestone 5: far lateral steps 1 and 2 on the craniocervical model (desktop, 2026-12-16)
+- **Branch:** `feat/dissection-m5` from `origin/main` (PR 92 merged); two local commits (source+data+tests; built site and this note); not pushed, no pull request.
+- **What:** far lateral steps 1 and 2 draw the Spine module's craniocervical model (VerSe sub-gl090, its own frame, not registered) as a scene of their own (`Step.scene = 'ccj'`, `src/dissection/ccj.ts`, `ccjPlan()` in `src/dissection/scene.ts`); steps 3-7 unchanged. No change to `src/viewer/`.
+- **Artery:** the V3 segment drawn by rule, both sides: `pipeline/spine_ccj.py --artery` (then `node pipeline/compress.mjs spine sp_ccj_vertebral_artery.glb` and `--artery-bytes`) writes only `public/assets/spine/sp_ccj_vertebral_artery.glb` and `src/data/generated/dissection-ccj.json`; the Spine module's own files are untouched. Re-run gives identical files. Width 4 mm, not to scale, `TODO(verify)` (no paper gives the calibre).
+- **Card:** a "Drawn by rule" block with the course (Payman 2022, Sevgi 2026; quotes script-checked), the CT line, new Not shown lists; Sources and Credits paragraphs. All wording is a draft for the owner: `.claude/dissection-module/M5-REPORT.txt`.
+- **What changed:** the owner's entry for PR 92 added (section `dissection`), `[92, '2026-12-15']` in MERGED.
+- **Runs (this desktop):** tsc clean; lint 0 errors (873 warnings); vitest 744 passed, 4 skipped (748, 47 files); check:palette ok; build; Playwright (CI=1, 2 workers, full run) 292 passed, 1 skipped, 0 failed (293).
+- **Owner's decision (16 Dec):** the V3 segment is at risk on far lateral step 1 too (warning style); tests updated; vitest 744 passed, 4 skipped; Playwright full run 292 passed, 1 skipped, 0 failed.
+- **MacBook:** no picture baselines added or changed.
+
+## Skull base dissection, milestone 3 additions (desktop, 2026-12-15, after the owner's decisions)
+- **Branch:** `feat/dissection-m3`, six local commits (the two of milestone 3, source+tests, built site, drop-the-angle source+tests, built site and handoff); not pushed, no pull request.
+- **Calvarium removed:** one button for the two supine approaches (clinoidectomy, Kawase), `cv=1` in the link, a history entry, also at the table (the toolbar group has `dx-keep`). It opens the vault at `CALVARIUM_CUT_MM` = 32 mm (`src/dissection/scene.ts`, the comment there gives the measured heights: orbital roof crest 29.6 mm, greater wing 25.1 mm, clinoid 8.6 mm, lesser wing 17.0 mm, petrous ridge below 0 mm), hides brain, brainstem and cerebellum, and puts the camera above (`aboveAim`: 140 mm up, a little behind, no sideways offset, front of the head up on the screen). It replaces "Specimen" and "From above" for the supine approaches; the prone ones keep "Specimen" (sp=1) and "From inside". Key S toggles whichever the approach has. An older supine link with sp=1 opens the calvarium view (`sanitize` in `src/dissection-main.ts`); cv=1 on a prone approach is dropped. Step highlights, warning style and the "to be removed" outline are kept. Pictures: `.claude/dissection-module/m3-pics/calvarium-*.png`.
+- **Wording:** "V3 segment of the vertebral artery" in the far lateral steps 1 and 2 (owner's phrase); the wording test in `tests/unit/dissection.test.ts` still rejects any other "V3".
+- **Kawase angle (computed, then dropped):** recomputed with both lines projected onto the horizontal plane (the paper, Nguyen HD 2026 Table 4, measured in that plane too): 34 deg right, 37 deg left, below the paper's whole range for GSPN-IAC (42.44 to 95.18 deg, mean 61.37 +/- 10.75), from a nerve line drawn by rule. The owner said drop it if it does not work, so the card, `onModel`, `gspnMeatusAngle`/`gspnMeatusPoints`, the series constant and the tests are removed; nothing replaces it. Step 3 and 4 text still cites the paper's 60 deg estimate as before.
+- **What changed:** entry for PR 91 added; `[91, '2026-12-15']` in the test's MERGED map. No entry for the next pull request (the owner's PR for these additions): it is owed once its number is known.
+- **For the next job (the VII/VIII branch):** the VII/VIII branch removes the item "Nerves in the internal acoustic meatus (VII, VIII)"; the Kawase steps' at-risk list names it and must be changed to the facial and vestibulocochlear nerves there.
+- **Runs (this desktop):** tsc clean; lint 0 errors (873 warnings); vitest 744 passed, 4 skipped (748, 47 files); check:palette ok; build; Playwright (CI=1, 2 workers, full run after the angle was dropped) 291 passed, 1 skipped, 0 failed (292)
+- **MacBook:** no picture baselines should change (no existing view changed; the dissection page has no picture tests).
+
+## Skull base dissection, milestone 3: all four approaches, right side (desktop, 2026-12-15)
+- **Branch:** `feat/dissection-m3`, rebased on `origin/main` after PR 91 merged (same tree as feat/dissection-m2). Two local commits; not pushed, no pull request.
+- **What:** the extradural anterior clinoidectomy (`src/dissection/steps/clinoidectomy.ts`, 6 steps), the Kawase anterior petrosectomy (`kawase.ts`, 6) and the far lateral approach (`farlateral.ts`, 7) beside the retrosigmoid: 25 steps in the prompt's order, links `dissection/#/atlas?a=clinoidectomy|kawase|retrosigmoid|farlateral&st=n&h=R|L`. `dissection/` with no approach is an entry page listing them by station.
+- **Owner's decisions applied:** no `question` field anywhere; no retrosigmoid endpoint; partly supported, contradicted, "needs a source" and lab sentences are the lab's own text (no reference); what papers do differently is under "Optional" with its paper.
+- **3D:** bone stages on the shipped pieces only (`BoneStage` before / removed / clinoid; clinoid piece removed at clinoidectomy step 5, Kawase's single piece at step 5, far lateral piece at step 3); "From above" (supine) / "From inside" (prone); the "to be removed" outline is now depth-tested 15 mm nearer the camera (`outlineMaterial(..., nearerMm)`) so it no longer shows through the skull.
+- **On this model:** the angle card of Kawase steps 3-4 was removed again (see the additions section above).
+- **Open for the owner:** "V3 segment of the vertebral artery" is written "horizontal segment" because the wording test forbids "V3"; the far lateral piece includes the posterior third of the condyle. All in `.claude/dissection-module/M3-REPORT.txt`.
+- **Runs (this desktop):** tsc clean; lint 0 errors (872 warnings); vitest 743 passed, 4 skipped (747, 47 files); check:palette ok; build; Playwright (CI=1, 2 workers) 286 passed, 1 skipped, 0 failed (287).
+- **MacBook:** no new picture baselines; none should change (the outline change acts only on the dissection page).
+
+## Skull base dissection, milestone 2: at the table, history, outline, print (desktop, 2026-12-15)
+- **Branch:** `feat/dissection-m2`, rebased on `origin/main` after PR 90 merged (15 Dec); only milestone 2's commits remain.
+- **Owner's changes, 15 Dec:** the "Lab rule" mark is gone from every display (read-through, table, print, Sources page); the lab's own sentences are the step's default text with no mark (`kind` stays in the data and tests). What a paper does beyond the lab's default (`options`) shows under "Optional" with its reference: read-through, table display (large type after Limits, short reference label), print. Offline is deferred by the owner (measured only: retrosigmoid 58 files 9.24 MB; all four approaches about 95 files 15.1 MB).
+- **What changed:** the entry owed for PR 90 is added (`section: 'site'`, kind addition, the owner's wording) with `[90, '2026-12-15']` in MERGED; none owed for this branch's own PR yet.
+- **At the table:** `t=1` in the link (`dissection/#/atlas?a=retrosigmoid&st=3&h=R&t=1`), toolbar button "At the table" / "Read through" (key T). Large step text, a bottom bar with Previous / Right-Left / Next (64 px), arrows and a swipe on the text move steps, Screen Wake Lock (`src/dissection/wakelock.ts`) with one line where the browser refuses. CSS under `body[data-dxtable]` in `src/styles.css`.
+- **History:** `SectionConfig.historyFields` + `historyView()` in `src/ui/section.ts`; only the dissection uses it (approach, step, hemi, specimen, table). Other sections unchanged (unit + e2e tests).
+- **"To be removed":** `ScenePlan.toRemove` (viewer: stencil-masked band, depth test off, drawn while the piece is hidden); palette token `sbToRemove` (light #540A5C, dark #B81476). Retrosigmoid steps 1-3 outline the opening of step 4.
+- **Print:** `.dx-print`, built from the step data; one A4 page portrait or landscape for the retrosigmoid.
+- **Offline:** measured only (no service worker): retrosigmoid 58 files 9.24 MB; all four approaches about 95 files 15.1 MB. Details: `.claude/dissection-module/M2-REPORT.txt`.
+- **Runs (this desktop):** tsc clean; lint 0 errors (872 warnings); vitest 728 passed, 4 skipped (732, 47 files); check:palette ok; build; Playwright (CI=1, 2 workers) 281 passed, 1 skipped, 0 failed (282).
+- **MacBook:** no new picture baselines; none should change (the viewer change acts only with a plan's toRemove).
+- **Not pushed, no pull request.**
+
+## The Beta set of modules, with the skull base dissection in it (desktop, 2026-12-15)
+- **What the Beta set is:** modules still being built, listed apart. `Section.beta?: boolean` in `src/brand.ts`; `sectionGroups()` there splits SECTIONS into main, alt and beta (a beta section is never in main). The home page shows a second group after the module cards and the Alternative versions, headed **Beta**, with the line "Modules still being built. Their content is incomplete and has not been fully reviewed."; the section menu lists the beta modules last under a "Beta" label; a beta module's own page shows a small "Beta" mark beside its name in the header chip (`.beta-mark`). The first member: "Skull base dissection" (`dissection/`, `public/assets/home/dissection.webp`).
+- **How to move a module out of the Beta set:** delete `beta: true` from its entry in `SECTIONS` (and move the entry to where it belongs in the order, if it should not stay last). The home page, the menu and the header mark follow; the home smoke test (`tests/e2e/smoke.spec.ts`, "home page: sections ...") pins the main group's order, the Beta group and the card count, and `tests/unit/dissection.test.ts` ("the Beta set of modules") pins the groups: update both.
+- **Credits and Sources:** the dissection page now has both (`src/ui/dissection-pages.ts`; page tabs Steps, Sources, Credits). Credits says the module reuses the skull base module's model and links to the skull base Credits; Sources lists the references the steps cite (`citedRefIds()`) and links to the skull base Sources. The home page's Credits links line derives from SECTIONS and now includes it. The link `#/sources` / `#/credits` is a bare page link.
+- **Home picture:** `public/assets/home/dissection.webp` (960x600) is a Playwright screenshot of the retrosigmoid step 4, right side (`dissection/#/atlas?a=retrosigmoid&st=4&h=R`), 1280x800 at device scale 2, toolbar, legend, labels and compass hidden, cropped to the opening and converted with ImageMagick (`magick ... -quality 80`); the repo has no other tool for the home pictures. Script and steps: `.claude/dissection-module/beta-work/shot.mjs`.
+- **What changed:** the entry owed for pull request 89 (the cisterns view) is added (`section: 'skullbase'`, kind addition) and `[89, '2026-12-14']` is in the test's MERGED map. The entry for PR 90 (the Beta set and the dissection module's first milestone) was added in the milestone 2 branch.
+- **MacBook:** retake the home page pictures (the home page now has an eleventh card and a Beta heading). No other baseline should change.
+- **Runs (this desktop):** tsc clean; lint 0 errors (847 warnings); vitest 719 passed, 4 skipped (723, 46 files); check:palette ok; build; Playwright (CI=1, 2 workers) 272 passed, 1 skipped, 0 failed (273). The pinned list of the section menu in smoke.spec.ts (skull base v1 Sources test) was extended by the new module, not loosened.
+- **Not pushed, no pull request** from this session (the orchestrator pushes).
+
+## Skull base dissection, milestone 1: the retrosigmoid approach (desktop, 2026-12-15)
+- **What:** a new page `dissection/` (not linked from the home page, menu, Credits, Sources or "What changed" yet: milestone 6). The retrosigmoid approach as six steps of data (`src/dissection/steps/retrosigmoid.ts`), an overview and a step view on the skull base model v3 with the shared viewer: the step's landmarks highlighted and labelled, the rest dimmed; structures at risk in one warning style (`ScenePlan.warn`, token `sbAtRisk`) that shows through bone; specimen display (`sp=1`: vault cut at FLOOR_CUT_MM, brain hidden); "From inside" camera. Right side on the shipped craniotomy; left uncut, with one line saying so.
+- **Link:** `dissection/#/atlas?a=retrosigmoid&st=1..6&h=R|L&sp=1`.
+- **Report for the owner:** `.claude/dissection-module/M1-REPORT.txt` (every shipped sentence, open questions: no endpoint and no questions for this approach in the lab programme; no "to be removed" outline yet).
+- **Runs (this desktop):** tsc clean; lint 0 errors (847 warnings); vitest 715 passed, 4 skipped (719, 46 files); check:palette ok; build; Playwright (CI=1, 2 workers) 271 passed, 1 skipped, 0 failed (272).
+- **MacBook:** no new picture baselines (the new e2e test has no pictures). No skull base picture should change (the viewer change acts only with a plan's warn list).
+- **Not pushed, no pull request** (owner's word needed).
+
+## Skull base: three cisterns from the CT (desktop, 2026-12-14)
+- **What:** a new, hidden-by-default "Cisterns" view on the default model (v3): the suprasellar, interpeduncular and prepontine cisterns, drawn where this patient's CT shows fluid (1 mm blur, under 20 HU, inside the cranial cavity and outside bone, vessels, nerves and the fitted brain and brainstem). Their borders with one another are rules chosen by the owner, each stated on its card; the traced third-ventricle floor was dropped, and the suprasellar top is where the fluid ends, capped by a plane at the chiasm's CT height (15.48 mm). Each card lists what was measured running through it (a structure counts where at least half of a ring of 12 points, 1 mm outside its centre line, lies in the cistern). The Sources page has a "The cisterns view" paragraph (owner-approved wording).
+- **Volumes (mesh ml):** suprasellar 0.279, interpeduncular 0.472, prepontine 1.210. Finalize 1398/1398.
+- **Where:** `pipeline/skullbase_v3_cisterns.py` (output `src/data/generated/sbv3-cisterns.json`, three cs_*.glb); cards in `src/skullbase/cisterns-text.ts`; reader and checks in `src/skullbase/cisterns.ts`; test `tests/unit/skullbase-cisterns.test.ts`.
+- **Left out (on purpose):** fluid above the cap 0.114 ml (of it the pool in front of y 3, 0.068 ml); fluid between the ICA inner walls and the anterior clinoids 0.115 ml (the carotid cistern); the lamina terminalis cistern.
+- **Runs (this desktop, after rebase onto main with PR 88):** tsc clean; lint 0 errors (834 warnings); vitest 695 passed, 4 skipped, 0 failed (699, 45 files); build; Playwright (CI=1, 2 workers) 267 passed, 1 skipped, 0 failed (268).
+- **MacBook:** no new picture baselines: smoke.spec.ts has no cisterns picture. The view was not added to the picture tests.
+- **Open follow-up:** the trochlear nerve's course in front of the upper pons is a separate job.
+- **Not checked:** card layout, dark theme and phone width were read as text only.
+- **"What changed":** PR 88's entry and MERGED row are in this branch; this branch's own entry and MERGED row are owed in the next pull request. Draft: "Skull base: three cisterns (suprasellar, interpeduncular and prepontine) are drawn where this patient’s CT shows fluid, in a new Cisterns view; their borders with one another are stated rules, and each card lists what was measured running through it."
+
+## Skull base: the brain herniation view shelved (desktop, 2026-12-14)
+- **Decision:** the owner's ("I'd rather have none than a few"): the uncal and subfalcine views could not be drawn convincingly, so the whole brain herniation view (the tonsillar one included) is shelved.
+- **The switch:** the constant `HERNIATION_SHELVED` in `src/skullbase/herniation-text.ts`. Setting it to `false` brings the tonsillar view back.
+- **Stays in the repo:** the code, the pipeline step, the six herniation meshes (917,576 bytes, still shipped in dist but not fetched), and the tests, which skip through the constant.
+- **Untouched:** the spine's disc herniation.
+- **Visible changes:** the help dialog loses its two herniation rows; the Sources page no longer shows the herniation section and its 15 references.
+- **Runs (this desktop):** tsc clean; lint 0 errors (833 warnings, as before); vitest 687 passed, 4 skipped (691, 44 files); build; Playwright (CI=1, 2 workers) 267 passed, 1 skipped, 0 failed (268).
+- **MacBook:** the `skullv3-herniation_tonsillar.png` baseline (smoke.spec.ts, the skull base v3 pictures) is now skipped: no retake needed.
+- **"What changed":** PR 87's entry and MERGED row are in this branch; this branch's own entry and MERGED row are owed in the next pull request after it merges.
+
+## Skull base v1: the cerebellar arteries as round tubes; tumours keep exactly clear (desktop, 2026-12-14)
+- **What:** `skullbase_v1_pfossa.py` routes the superior, anterior inferior and posterior inferior cerebellar arteries with `vessel_route.py` on Z-Anatomy's own lines after the cerebellum's clearance and sweeps round tubes (the 8 base pf_*.glb are unchanged). `skullbase_v1_vessels.py` carries their rings whole; `skullbase_v3_tumours.ring_push` moves their Koos copies ring by ring.
+- **Exact channel:** v1's tumour masks cut the 0.4 mm keep-clear channel exactly (`Grid.artery_clearance`): from centre lines (carotids, the three re-drawn arteries) or mesh surfaces (other arteries), at voxel centres. The old voxel channel left the resting tubes up to 0.75 mm inside Koos III/IV and the posterior meningiomas; now 0 vertices. The tumours step takes about 10 min (was 2.5).
+- **Checks:** routed-course bounds (V1_ROUTE_*); copy count <= shipped (V1_LEFT_MAX 8/12/6) with a 3 mm buried-tube self-check (TM.check, vitest). Pending the owner: right PICA far-lateral branch starts 0.12 mm outside its parent (exception 0.15 mm in V1_ROUTE_EXCEPT).
+- **Junction measure** unchanged (the old one passes). Baselines: retake skull-arteries on the MacBook (maybe floor / near-*).
+- **Volumes (ml, shipped -> new):** Koos I 0.15 -> 0.15; II 0.36 -> 0.35; III 5.65 -> 5.62; IV 13.74 -> 13.68. Meningiomas: olfactory 9.57 -> 9.45; tuberculum 1.42 -> 1.41; petroclival 8.28 -> 8.17; foramen magnum 11.43 -> 11.37. Knosp 0 1.11 -> 1.11; 1 1.21 -> 1.20; 2 1.24 -> 1.24; 3A 1.45 -> 1.45 (all still grade as drawn).
+- **Runs:** finalize 743/743; tsc clean; lint 0 errors; vitest 690/690 (44 files); Playwright 268 passed, 0 failed, 0 skipped (CI=1, 2 workers).
+- **Not checked:** no pictures were taken of the changed views (look at the posterior fossa arteries and the Koos III/IV views before relying on them); the vagus nerve's Koos IV copy has 51 vertices left inside (40 before; no check bounds nerve copies); v3 was not rebuilt (its code path is unchanged by reading).
+- **"What changed":** PR 86's entry and MERGED row are in this branch; this branch's own entry (draft in NOTES-3.txt) is owed after it merges.
+
+## Brainstem: the posterior cerebral artery round the crus (desktop, 2026-12-12)
+After the peduncle refit (PR 85) the brainstem view's PCA lay up to 1.7 mm inside the crus (build field 1.75/1.70 mm,
+exact 1.65; 101-102 of 1892 tube vertices per side) and 0.5 mm in the midbrain at a branch end.
+- **The fix (`pipeline/brainstem_build.py`):** `SolidField` (six halves + crus, 0.25 mm signed distance), `route_runs` /
+  `lift_clear` for `ROUTED_ARTERIES` (the PCA only): the skull base's clearance (vessel_route.PATH_MM, tube 0.3 mm off)
+  with its net's Gaussian moves (NET_SIGMA_MM, NET_STEP_MM), cap `LIFT_CAP_MM` 3.0, each run's start held. Largest
+  centre-line move 2.1 mm (P2 just behind the PComA junction), trunk 1.6 mm round the crus. Router.clear was tried and
+  rejected: kinked (21 deg/mm median vs the model's 4).
+- **The check:** `fit.arteriesInSolids` in the manifest; `validate()` PCA <= 0.1 mm (`ARTERY_IN_MM`), others <= 1.25
+  (`ARTERY_IN_OTHER_MM`); fails without the fix (1.75/1.70). vitest: mesh-checks "the arteries run outside the brainstem"
+  (exact depth, new `insideMask` in tests/unit/glb.ts) and brainstem.test.ts.
+- **Left:** basilar 0.69, vertebrals 0.71, SCA 0.77, AICA 1.06 mm into the pons (older; moving them would move origins on
+  the basilar: a decision). The acoustic radiation's 10.5 mm MGB edge is hand-set in config.py (build now 10.3).
+  The PCA card's wording is unchanged (draft in the job's REPORT.txt).
+- **Baselines:** brainstem-arteries (and possibly sez_midbrain/pons/medulla, which show arteries as context).
+- **Runs:** build checks 371/371; tsc, lint 0 errors, vitest 688 passed in 44 files, build, Playwright (CI=1) 268 passed, 0 failed, 0 skipped.
+- **"What changed":** PR 85's entry and `MERGED` row are in this branch; this branch's own entry (draft in the job's REPORT.txt) is owed after it merges.
+- **MacBook:** retake `brainstem-arteries`; check `brainstem-sez-midbrain`, `-pons`, `-medulla` (already on PR 85's retake list).
+
+## Brainstem: the cerebral peduncles fitted with the brainstem (desktop, 2026-12-12)
+
+`brainstem_fit.py` fitted the six halves only. The midbrain's face buried under the crus (base of the peduncle) was
+pulled out to the template's lateral surface, and the unfitted crus then carried 5-9 mm into the ambient cistern: the
+midbrain with the crus measured 53.5 mm wide at z -14 where the template is about 37-38 mm; the crus edge lay +4.8 to
++8.7 mm outside the template's lateral surface (9 rows), and 34.8 % of the crus solid lay in fluid.
+
+- **The fix (`pipeline/brainstem_fit.py`):** the crus joins the fit's source points, and the buried midbrain face
+  (within `BURIED_MM` = 1.0 mm of the crus, or inside it) leaves them. After: 40.0 mm at z -14 (the trial also gave 40.0), crus
+  edge -3.0 to +1.4 mm from the template's surface (8 good rows; one row is a template artefact), crus solid in fluid
+  7.3 %. Fit scale 1.05 to 1.039, rotation 7.8 to 8.0 deg, matched 0.48 to 0.50, median 0.64 to 0.61 mm, p90 1.94 to
+  1.86 mm.
+- **The width rule (`wall_check`):** widths are read on one row from the section's segments (`section_segments`,
+  `row_width`), on the nearest row within 2 mm (`WIDTH_ROW_SEARCH_MM`) where the template has fluid on both sides;
+  otherwise the level fails. The six halves keep the pons and medulla levels; the midbrain level is replaced by the
+  drawn outline (six halves plus surface features, the crus among them) at z -12, -14 and -16 (`drawnWidths` in the
+  manifest, the same 0.8-1.25 bounds). After: 39.8/42.0, 38.4/37.0, 36.6/36.8 mm (model/template).
+- **Provisional:** the tract check counts the crus as part of the brainstem (`tract_surface`); without it
+  `bs_t_stt` R lay 5.5 mm outside the fitted brainstem (limit 5.0; before 4.2), with the crus 4.77 mm (the
+  orchestrator's choice, for the owner to confirm).
+- **Decided by the orchestrator, not the owner:** the line rule for widths (above), and replacing the six-halves
+  midbrain level by the drawn outline (the repaired six-halves midbrain is 24.8 mm against the template's 51.8, where
+  the buried face is now a few large flat triangles; the old check would fail on a sampling artefact).
+- **What changed in the files:** 58 changed GLBs recompressed under `public/assets/brainstem/` (14 AAN and tract GLBs
+  came out byte-identical and were left), both `bs-manifest.json` files, `bs-zones.json`, the Sources page figure for
+  the midbrain (`src/ui/brainstem-pages.ts`), and the schema (`drawnWidths`). Build checks 357/357.
+- **What moved:** crus median 2.5 / max 7.2 mm; the midbrain's buried face up to 6.7; the posterior cerebral artery up
+  to 4.9 where it rounds the peduncle; the perioculomotor and lateral mesencephalic sulcus zones 2.1-2.5 median; the
+  medial geniculate body median 0.84 / max 2.5; every other mesh 1.8 mm or less. Seven nerves (III, IV, V, VII, IX,
+  XI, XII) and five arteries (PCA, SCA, AICA, PICA, PComA) were redrawn.
+- **Figures shown that change:** the Sources page's widths sentence (now "midbrain with the base of the peduncle at
+  z -14 mm, 38.4 against 37.0 mm; pons 37.1 against 36.0 and 41.5 against 41.0; medulla 20.3 against 17.0"; the pons
+  and medulla figures also move with the rule: on the OLD meshes the line rule gives midbrain 33.2 for 32.5, pons 37.1
+  for 37.3 and 41.4 for 42.4, medulla 20.3 for 20.4) and its fit figures; the tract cards' inside shares (spinothalamic
+  R 0.852 to 0.818, farthest 4.2 to 4.8 mm); on the zone cards the lateral mesencephalic sulcus length 10.1 to 8.9 mm
+  and the oculomotor exit (6.9, -14.9, -19.5) to (5.9, -16.0, -19.1). The full list is in the job folder's REPORT.txt.
+  The label "midbrain with the base of the peduncle" is a draft for the owner.
+- **Left as it is** (logs in the job folder `.claude/fable-jobs-2026-12-07/reset/peduncle/`): the tracts section is
+  not touched. The medial geniculate body's medial edge is now 10.30 mm from the midline (10.49 before); `config.py`
+  holds 10.5 mm as that edge for the acoustic radiation's cut and the visible text says so; the radiation's medial end
+  stays 2.0 mm or more from the body, before and after. The posterior cerebral artery lies up to 1.9 mm inside the
+  crus where it rounds the peduncle (89 of 1887 vertices on a side; 107 of 1901 before the refit) and 0.7 mm inside the
+  midbrain at one place: older than this job, not fixed. The pons still overlaps the infracollicular zone (5 of 22
+  vertices per side, 8 before) and the olivary zone (5 of 1302, 7 of 1317 before). The anterolateral-sulcus zone still
+  reads exactly 1.00 mm in the surface check. At z -10 the crus is a lateral piece only (its old front tips are gone):
+  for the owner's eye. The macOS rendering was not checked.
+- **Tests:** `tests/unit/mesh-checks.test.ts`, "is as wide as the template’s midbrain as drawn, the crus with it, as
+  its manifest says" (new; the pons and medulla test now says three levels); `tests/unit/brainstem.test.ts` checks
+  `widths` (3) and `drawnWidths` (3).
+- **Baselines:** the MacBook must retake all ten brainstem pictures: `brainstem-arousal`, `brainstem-arteries`,
+  `brainstem-cn-nuclei`, `brainstem-overview`, `brainstem-sez-all`, `brainstem-sez-floor`, `brainstem-sez-medulla`,
+  `brainstem-sez-midbrain`, `brainstem-sez-pons`, `brainstem-tracts`.
+- **Runs:** tsc, lint (0 errors), vitest 687 in 44 files, build; browser tests 268 passed, 0 failed, 0 skipped (CI=1).
+- **"What changed":** this pull request adds pull request 84's entry (the owner's approved wording) and its `MERGED`
+  row. Its own entry goes in after the merge; a draft for the owner (brainstem, correction): "The bases of the
+  cerebral peduncles stood 5–9 mm out into the cisterns, making the midbrain about 54 mm wide; they are now fitted to
+  the template with the rest of the brainstem (40 mm at the same level)."
+
+## Brainstem: the floor's safe entry zones lie on the floor (desktop, 2026-12-12)
+
+The suprafacial, infrafacial and median-sulcus zones of the brainstem's "safe entry zones" (the floor of the fourth
+ventricle) were not all on the floor. Measured on the decoded shipped meshes: pieces lay on the front of the pons and
+at the pontomedullary junction, and the infrafacial triangles were ragged islands. Share of vertices more than 3 mm
+from the model's fourth ventricle: infrafacial 25 % (furthest 19.5 mm), median sulcus 9.4 % (22.8 mm), suprafacial
+3.7 % (22.8 mm). Share facing forward: suprafacial 3.7 %, infrafacial 13.3 %, median sulcus 10.6 %.
+
+- **The fix (`pipeline/brainstem_build.py`):** the three floor zones are cast against every face of the pons and
+  medulla (the `every` option on `Surface._mesh`, `closest`, `cast`, `cast_many` and `area`; new `Surface.inside_mm`),
+  not only the outer faces, where the halves' meeting faces took the casts onto the front of the pons. Chosen over
+  telling the meeting faces apart by their distance to the other half, which gave the same two triangles but would
+  also change `Surface.outer`, used by the nerve exits, the artery reach and every line zone. A guard keeps a
+  floor-zone point within `FLOOR_REACH_MM` (2.5 mm) of the model's fourth ventricle; in the trial it removed nothing.
+- **The build check:** `zone_surface_check` (constants `ZONE_OFF_SURFACE_MM`, `ZONE_FLOOR_FAR_MM`, `ZONE_PARTS`),
+  returned by `safe_entry_zones`, written by `main` as `surfaceCheck` in `src/data/generated/bs-zones.json` and
+  enforced by `validate()`: every zone vertex within 1 mm of the outer surface of the parts it is drawn on; every
+  floor-zone vertex within 3 mm of the fourth ventricle and none facing forward. It fails on the shipped build and
+  passes after the rebuild (355/355 checks). After: furthest floor vertex from the ventricle 1.54 mm (suprafacial),
+  0.39 mm (infrafacial), 1.83 mm (median sulcus); none facing forward. 3D area (both sides, mm2): suprafacial
+  176.4 to 69.7, infrafacial 237.8 to 23.3, median sulcus 160.2 to 45.5.
+- **What changed in the files:** only `sez_suprafacial.glb`, `sez_infrafacial.glb` and `sez_median_sulcus.glb`
+  (their bytes and centroids in both `bs-manifest.json` files) and `surfaceCheck` in `bs-zones.json`. The anchors and
+  the "measured" figures on the cards are unchanged; the 12 other zone meshes rebuilt the same within 0.02 mm and were
+  not recompressed. No visible wording changed.
+- **Left as it is:** in the shipped model the pons overlaps parts of other zones: 8 of 22 vertices per side of the
+  infracollicular zone lie 1.1-2.1 mm inside the pons (the zone is on the midbrain's surface, which is buried in the
+  pons there), and 7 of 1317 per side of the olivary zone lie 1.1-1.4 mm inside it. The check measures each zone
+  against its own parts, so these pass; the cause is probably the fit (the separate peduncle job), not examined
+  further. `sez_anterolateral_sulcus` reads exactly 1.0 mm depth in the check (passes, as the test is > 1.0), so a
+  later fit change could tip it. The new infrafacial outline (12.6 mm2 projected) is below the ideal triangle of about
+  15 mm2 from the landmarks; grid cells are kept only when all four corners are inside, so the edge is a staircase (as
+  before). The macOS rendering was not checked.
+- **Tests:** the build check above is the guard (no new vitest or browser test). `tests/unit/changelog.test.ts`
+  gets the `MERGED` row for pull request 83.
+- **Baselines:** the MacBook must retake `brainstem-sez-floor` and `brainstem-sez-all` (the second only a small
+  framing shift). The others are unchanged on Linux.
+- **Runs:** tsc, lint (0 errors), vitest 686 in 44 files, build; browser tests 268 passed (CI=1).
+- **"What changed":** this pull request adds pull request 83's two entries (the owner's approved wording) and its
+  `MERGED` row. Its own entry goes in after the merge; a draft for the owner is in the PR body.
+
+## Skull base: the side panel acts on a displaced structure whole (desktop, 2026-12-12)
+
+The follow-up named in the legend section below. In a tumour view a displaced structure is a moved copy (the right
+half) drawn beside its original (the left half). With Side = Both, the side panel's controls acted on the copy only:
+its eye, "Hide all" / "Show all", a branch group's eye, the selection's glow and outline, and the selected
+structure's "Show only this" and opacity slider. Tried in the browser on the default model's Koos IV and petroclival
+views and on v1's Koos IV: real in all three. It concerns the arteries and nerves listed in the panel (default Koos
+IV: VII, V, AICA, SCA; petroclival: PICA; v1 Koos IV: AICA, PICA, VII, IX, X, XI). The tumour views open with Side =
+Right, so it showed only after switching to Both.
+
+- **The fix:** the panel's hide and show controls use `withParts` (`src/ui/skullbase-atlas.ts`); a plan may name
+  structures drawn as one (`together` in `ScenePlan`, `src/viewer/scene.ts`, set by `skullPlan` for each copy and its
+  part; no other section sets it); `Viewer.restyle` lights and outlines the selection with its partners, and
+  `Viewer.together(id)` gives them to the structure bar (`src/ui/structurebar.ts`) for "Show only this" and the
+  opacity. A link's `sop` now carries both ids. Nothing drawn by default changes (default pictures byte-identical).
+- **Left as it is:** clicking the left half in 3D selects the part's own id and shows its own card; a link made
+  before the fix with only the copy hidden still draws the left half.
+- **Tests:** `tests/unit/skullbase.test.ts`, "a part and its moved copy are selected as one"; `tests/e2e/audit-fixes.spec.ts`,
+  "skull base tumour views: the panel hides, shows and selects a displaced structure whole, both halves" (fails on
+  the build before the fix: "koos_iv: its eye hides — left: true").
+- **Baselines:** none change.
+- **Runs:** tsc, lint (0 errors), vitest 686, build; browser tests 268 (CI=1).
+- **"What changed":** this pull request adds pull request 81's two entries (the owner's approved wording; v1's
+  example with its own numbers) and its `MERGED` row. Its own entry goes in after the merge; a draft for the owner
+  (skull base, correction; the same for v1): "In the tumour views, hiding, selecting or fading a displaced structure
+  from the side panel acted on its moved half only when both sides were shown; it now acts on the whole structure."
+
+## Skull base: the tumour views' legends count each structure once; sources for the flow table (desktop, 2026-12-08)
+
+A "maybe fault" of the retake check of 7 December: in the tumour views the legend counted a displaced structure
+twice ("Cerebellum and brainstem (fitted model) (14)" in Koos IV, where seven structures are drawn).
+
+- **The cause:** a tumour view draws a displaced structure as a moved copy, which holds the right half only, and
+  draws the original beside it, left half only (`keepLeft` in `skullPlan`, `src/skullbase/scene.ts`). `drawLegend`
+  (`src/ui/skullbase-atlas.ts`) counted every id drawn in full colour, so a part and its copy counted, and were
+  listed in the fold-out rows, twice. The same in "Show all (N hidden)" and in the text version of the view.
+- **The fix:** `legendRows`, `oneEach` and `withParts` (new, pure, in `src/skullbase/scene.ts`): a row counts and
+  lists a part and its copy as one structure; its eye still shows and hides both halves. `LegendGroup` in
+  `src/ui/textview.ts` has an optional `also` (ids drawn as one of the listed structures). Nothing that is drawn
+  changes (every pixel that differs lies in the legend box).
+- **Rows that were wrong:** default model: Koos II (nerves 12 → 11), Koos III (arteries 9 → 7, nerves 15 → 11,
+  cerebellum and brainstem 11 → 7), Koos IV (arteries 9 → 7, nerves 13 → 11, cerebellum and brainstem 14 → 7,
+  ventricle 2 → 1), the olfactory groove and tuberculum meningiomas (brain 10 → 7, 11 → 7), the petroclival
+  meningioma (arteries 8 → 7, cerebellum and brainstem 12 → 7, ventricle 2 → 1). v1: Koos II, III and IV and its four
+  meningioma views in the same way. Koos I, the Knosp views, the default model's foramen magnum meningioma and the
+  tonsillar herniation view were right.
+- **Tests:** `tests/unit/skullbase.test.ts`, "the legend of the tumour and herniation views, on both models > each
+  row counts the structures drawn in it, a part and its moved copy once": every such view on v1 and v3. It fails
+  without the fix ("v1 koos_ii nerve: expected 10 to be 9"). `tests/unit/textview.test.ts`: a row's `also`.
+- **MacBook baselines to retake** (their legend text changes, nothing else): `skullv3-koos-iv` (Arteries (7), Nerves
+  (11), Cerebellum and brainstem (7), Ventricle (1)) and `skullv3-meningioma-petroclival` (Arteries (7), Cerebellum
+  and brainstem (7), Ventricle (1)). If the retake of 8 December has taken them already, they are taken once more.
+- **Possible follow-up, read from the code and not tried:** in the side panel's structure list a displaced
+  structure's own eye hides only the moved copy; the original's left half stays (Side = Both).
+- **Sources for the venous flow table** (`pipeline/vascular_flow.py`, comments only): the six points that were
+  marked `TODO(verify)` on 8 December now carry quotes from open full texts, each checked word for word by script:
+  the superior sagittal sinus at the confluence (Kamaşak Arpaçay 2026, PMC13219247), Trolard's vein to the superior
+  sagittal sinus (Tomasi 2021, PMC8784509), Labbé's vein to the transverse sinus (Delgado 2026, PMC13588991; a
+  population study, Chin 2026, PMC13139258, found that ending in 61.3 % of hemispheres), the insular veins to the
+  deep middle cerebral vein (Isolan 2022, PMC9388914, "predominantly"), the basilar plexus with the cavernous sinus
+  (Tanoue 2020, PMC10370663, "interconnects": no direction, which is why it is a connector).
+- **Found while reading sources, not changed:** Lian 2024 (PMC10984822) gives the greater occipital nerve's turning
+  point by two distances, 11.53 mm "to the spinal canal" and 21.29 mm to the upper edge of the C1 posterior arch,
+  with no direction, plane or canal landmark. `upper_roots()` in `pipeline/spine_build.py` reads the first as a
+  sideways distance and the second as a vertical one: that is the build's reading, not the paper's statement. For the
+  owner: whether the code's comment and the Methods text should say so.
+- **Also investigated on 8 December, nothing changed** (reports on the desktop under
+  `.claude/fable-jobs-2026-12-07/small/`):
+  - **Brainstem, cerebral peduncles too wide** (53–54 mm at mid-height; 43–45 before the refit of 12 November; the
+    template's midbrain there is about 36–40 mm): `brainstem_fit.py` fits six halves and leaves the crus out; the
+    midbrain's side face, hidden under the crus, is pulled out to the template's surface and the crus is carried
+    5.7 mm outward. The fit's width check measures only the six halves. A trial with the crus fitted gives 40 mm.
+  - **Brainstem, floor entry zones in pieces:** `Surface.outer` in `brainstem_build.py` drops near-midline faces
+    that face sideways (meant for the halves' meeting faces) and with them the median sulcus's walls; rays near the
+    midline pass through the floor and land 13–15 mm forward. Older than the refit, worse since.
+  - **Skull base v1's PICA, SCA and AICA:** long straight bars and kinks since `c269048` (15 November):
+    `onto_surface` in `skullbase_v1_pfossa.py` pushes each centre-line point on its own. Mild; visible zoomed in.
+    `pipeline/vessel_route.py` could replace it.
+- **Runs:** tsc, lint (0 errors), vitest 685, build; browser tests 267 (CI=1).
+- **"What changed":** this pull request adds pull request 80's entry and its `MERGED` row. Its own entries go in
+  after the merge; drafts for the owner: (skull base, correction) "In the tumour views the legend counted a
+  displaced structure twice, once for its moved copy and once for its original (Koos IV showed 14 for the seven
+  structures of the cerebellum and brainstem); each row now counts what is drawn." and the same for skull base v1.
+
+## Vascular: the veins' stated directions of flow (desktop, 2026-12-08)
+
+The larger fault found on 7 December behind the fistula views' drainage (the section "a carotid-cavernous fistula
+drains to both jugular veins" below): the venous graph did not join a vein's own pieces (11 pieces instead of one;
+the superior petrosal sinus early along only about 40 % of its length in both fistula views), and the early-filling
+rule had no direction of flow: it took "on a near-shortest way to a jugular vein" for downstream.
+
+- **Why not the simple join** (two rounds of simulation, `.claude/fable-jobs-2026-12-07/fistula/fixB/`): with the
+  pieces joined and the old rule, the grade V malformation filled the cavernous system (contrast running up the
+  superior petrosal sinus against its flow counted as a way down), the direct fistula filled the transverse sinus, and
+  the left insular veins filled after the vein they drain into. Rules judged in the distance-to-jugular field failed
+  as well: that distance is not a direction (it has a watershed half way along the superior petrosal sinus).
+- **The model now** (the owner chose it on 8 December: "as long as it can facilitate abnormal flow directions as well
+  if needed"), `pipeline/vascular_flow.py` (new), `vascular_build.py`, `vascular_lesions.py`:
+  - **A flow table:** each of the 23 veins and sinuses has a kind and the vessels it drains into. *Directed*: flow
+    runs towards its outlets. *Hub* (cavernous sinus, confluence): free inside, out only into the vessels it drains
+    into. *Connector* (intercavernous sinuses, basilar plexus): either way. A vessel is a side's own, except the
+    midline ones. **The owner confirmed the table on 8 December**, the superior petrosal sinus running from the
+    cavernous sinus to the transverse–sigmoid junction. Published statements are
+    quoted beside 15 points of the table from one open full text (Chandra 2017, PMC6126264), each checked word for
+    word by script; six points carry `TODO(verify)` (the superior sagittal sinus, Trolard's and Labbé's veins, the
+    insular veins, and the basilar plexus's two touches with the cavernous sinus). A second paper (Tan & Roberts 2021,
+    PMC8446242) could not be fetched for checking and is not quoted.
+  - **The graph:** a vein's own pieces are joined where an end meets another piece (`PIECE_END_MM` 4); two pieces
+    lying side by side are not (the insular veins' long contact is two veins, not a confluence). Fifteen pairs of
+    vessels that touch but neither drains into the other stay apart, named in `APART` with the vessel through which
+    each pair meets.
+  - **The normal venous phase** follows the distance to the way out along the directed graph, and no vertex fills
+    before one that flows into it.
+  - **A lesion's early filling** runs with the flow from its seeds, inside its own list of veins, and against the
+    flow only in the vessels the lesion names, each up to a reach: the direct fistula's ophthalmic veins (whole),
+    sphenoparietal sinus and superficial middle cerebral vein (160 mm); the indirect fistula's ophthalmic veins
+    (120 mm); the dural fistula's right transverse sinus (130 mm), Labbé's vein (93 mm) and 20 mm of the right
+    sigmoid sinus (its drawn point lies 10 mm below the transverse sinus); the malformations: none. This replaces
+    `retro_mm`, the 20 mm slack and `both`.
+  - **Not built, but the design takes it:** an occluded vessel (its edges removed before the distances are
+    computed, so the filling beyond re-routes).
+- **The owner's two choices (8 December):** the indirect fistula does not reverse the sphenoparietal sinus (its card
+  names the petrosal sinuses and the ophthalmic veins); the grade V malformation's vein of Galen fills by the flow
+  only, downstream of where the draining vein joins it (15–16 % of it; 41–48 % before).
+- **What changed in the views** (the real build equals the simulation to 0.000 s):
+  - both fistulas: superior petrosal sinus early along 98–100 % (37–43 % before); sigmoid sinuses 83–90 %;
+  - direct fistula: superficial middle cerebral vein whole (73 / 52 % before); no transverse sinus;
+  - indirect fistula: left jugular vein 2.80 / 3.09 / 3.44 s, after its inferior petrosal sinus (1.45 s); its
+    sphenoparietal sinus copy is gone;
+  - dural fistula: right transverse sinus 100 % (87 %), Labbé's vein 67 % (66 %);
+  - the three malformations lose their small copies of the inferior and superior petrosal sinuses and Labbé's vein
+    (7–16 % early before; no card names them). Ten lesion parts removed in all, none added; 156 → 146 structures.
+  - normal filling: most veins within 0.15 s; left insular veins 1.1 s earlier (they now drain through the deep
+    middle cerebral vein, the basal vein and Galen), left deep middle cerebral vein 0.6 s earlier, Trolard's veins up
+    to 1.4 s different in places. Arteries: byte-identical.
+- **Checks added to `vascular_build.py finalize`:** no touch between veins outside the table and `APART`; every
+  vertex has a way out along the stated flow (eight named vertices of the right basilar plexus, a scrap touching no
+  other vessel, borrow their neighbour's distance); on every pair in the table the tributary fills no later than the
+  vein it drains into; and the fistula check of 7 December.
+- **Texts:** the cards still match. Two sentences on how the angiogram is drawn were extended (the Methods page,
+  `src/ui/vascular-pages.ts`; the "How the angiogram is drawn" note, `src/ui/vascular-atlas.ts`): **drafts for the
+  owner**, shown before the push.
+- **Baselines:** none (no vascular picture is tested).
+- **Runs:** tsc, lint (0 errors), vitest 683, build; vascular finalize OK; browser tests 267 (CI=1).
+- **"What changed":** this pull request adds pull request 79's two entries (the owner's approved wording) and its
+  `MERGED` row. Its own entry goes in after the merge; a draft for the owner (vascular, correction): "Each vein and
+  sinus now has a stated direction of flow, and a lesion fills veins against it only where it reverses the flow. The
+  superior petrosal sinus, which filled along less than half its length in the fistula views, now fills along all of
+  it; the left insular veins fill before the deep middle cerebral vein they drain into."
+- Work files on the desktop: `.claude/fable-jobs-2026-12-07/fistula/` (`fixB/`, `fixC/`, `fixC-build/` with the
+  pictures before and after).
+
 ## Skull base v3: the cerebellar arteries re-drawn as round tubes (desktop, 2026-12-08)
 
 Fault 3 of the retake check of 7 December (the v1 section below lists the five): flat, blade-like pieces on the

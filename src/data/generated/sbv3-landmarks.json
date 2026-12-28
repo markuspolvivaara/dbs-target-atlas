@@ -500,10 +500,8 @@
   "side": "R",
   "boneFrom": "located on this CT",
   "distanceToBoneMm": 0.0,
-  "how": "The medial end of the canal's contents in the registered OpenEar ear: the meatus' opening.",
-  "from": [
-   "Nerves in the internal acoustic meatus (VII, VIII)"
-  ]
+  "how": "The medial end of the canal's contents as the registered OpenEar ear labels them (that label is not drawn): the meatus' opening.",
+  "from": []
  },
  {
   "id": "lm_jugular_foramen_l",
@@ -556,10 +554,8 @@
   "side": "L",
   "boneFrom": "located on this CT",
   "distanceToBoneMm": 0.0,
-  "how": "The medial end of the canal's contents in the registered OpenEar ear: the meatus' opening.",
-  "from": [
-   "Nerves in the internal acoustic meatus (VII, VIII)"
-  ]
+  "how": "The medial end of the canal's contents as the registered OpenEar ear labels them (that label is not drawn): the meatus' opening.",
+  "from": []
  },
  {
   "id": "lm_foramen_magnum",

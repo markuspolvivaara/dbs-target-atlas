@@ -6,9 +6,11 @@ import { CAVERNOUS } from './cavernous';
 import { TUMOUR_FIT, TUMOURS, tumourGroupId, type TumourFamily } from './tumours';
 import { APPROACH_GEOM, isApproachPart, kindOf, LANDMARKS, REGIONS, SB, SB_MANIFEST, SB_MODEL } from './index';
 import { PERC_SUMMARY } from './trigeminal-text';
-import { TONSILLAR_SUMMARY } from './herniation-text';
+import { HERNIATION_SHELVED, TONSILLAR_SUMMARY } from './herniation-text';
 import { TRIGEMINAL, type NeedlePath } from './trigeminal';
 import { HERNIATION, HN_SAGITTAL_CUT_X, HN_TONSILLAR, hnPose } from './herniation';
+import { CISTERNS } from './cisterns';
+import { CISTERNS_SUMMARY } from './cisterns-text';
 
 /**
  * Groups of the skull-base page, all derived from the model itself: measured neighbourhoods of key
@@ -180,7 +182,7 @@ function percutaneousGroup(): SbGroup | null {
  * behind and below. An illustration, not a simulation. */
 function herniationGroups(): SbGroup[] {
   const H = HERNIATION?.tonsillar;
-  if (!H) return [];
+  if (!H || HERNIATION_SHELVED) return [];
   const { view, name, morph, guide } = HN_TONSILLAR;
   const copies = new Map(PUSHED.filter((s) => s.herniationView === view && s.replaces).map((s) => [s.replaces!, s.id]));
   const byName = (...ns: string[]) => [...new Set(ns.flatMap((n) => OWN.filter((s) => s.name === n).map((s) => s.id)))];
@@ -224,7 +226,7 @@ function temporalGroups(): SbGroup[] {
   const earLms = OWN_LMS.filter((l) => EAR_POINTS.includes(l.name));
   const lm = (...names: string[]) => OWN_LMS.filter((l) => names.includes(l.name)).map((l) => l.id);
   const gen = (side: 'L' | 'R') => OWN_LMS.find((l) => l.name === 'Geniculate ganglion' && l.side === side)?.ras as V3 | undefined;
-  const FACIAL = ['Facial nerve (VII)', 'Chorda tympani', 'Greater petrosal nerve', 'Nerves in the internal acoustic meatus (VII, VIII)'];
+  const FACIAL = ['Facial nerve (VII)', 'Chorda tympani', 'Greater petrosal nerve'];
   const arteries = OWN.filter((s) => kindOf(s) === 'artery').map((s) => s.id);
   const veins = OWN.filter((s) => kindOf(s) === 'vein').map((s) => s.id);
   const base = { boneLook: 'shell' as Look, cutAbove: null, hemi: 'both' as const };
@@ -250,7 +252,7 @@ function temporalGroups(): SbGroup[] {
     },
     {
       ...base, id: 'temporal', kind: 'overview', name: 'Temporal bones', camera: 'axial', cutAbove: 4, focus: null, radius: 70,
-      description: 'Both temporal bones of one CT, seen from above with the vault cut away and the bone see-through: inside each, the facial nerve, the nerves of the internal acoustic meatus, the inner ear, the ossicles and the petrous carotid of a real ear (OpenEar specimen ALPHA) registered onto it.',
+      description: 'Both temporal bones of one CT, seen from above with the vault cut away and the bone see-through: inside each, the facial and vestibulocochlear nerves, the inner ear, the ossicles and the petrous carotid of a real ear (OpenEar specimen ALPHA) registered onto it.',
       structures: earWithCarotid, landmarks: earLms.map((l) => l.id),
     },
     ...(['R', 'L'] as const).map((side): SbGroup => ({
@@ -266,8 +268,8 @@ function temporalGroups(): SbGroup[] {
     },
     {
       ...base, id: 'inner_ear', kind: 'system', name: 'Inner ear', camera: 'lateral', hemi: 'R', focus: gen('R') ?? null, radius: 26,
-      description: 'The perilymphatic spaces of the cochlea, vestibule and semicircular canals, with the nerves of the internal acoustic meatus and the oval and round windows.',
-      structures: byName('Scala tympani', 'Scala vestibuli, vestibule and semicircular canals', 'Nerves in the internal acoustic meatus (VII, VIII)', 'Stapes'),
+      description: 'The perilymphatic spaces of the cochlea, vestibule and semicircular canals, with the vestibulocochlear nerve and its cochlear and vestibular nerves, and the oval and round windows.',
+      structures: byName('Scala tympani', 'Scala vestibuli, vestibule and semicircular canals', 'Vestibulocochlear nerve (VIII)', 'Stapes'),
       landmarks: lm('Oval window', 'Round window', 'Bone over the superior semicircular canal', 'Fundus of internal acoustic meatus'),
     },
     {
@@ -310,9 +312,28 @@ function temporalGroups(): SbGroup[] {
       ghost: byName('Cavernous sinus'), shell: byName('Walls of the cavernous sinus'),
       landmarks: lm('Superior orbital fissure', 'Foramen rotundum', 'Foramen ovale', 'Foramen lacerum', 'Optic canal'),
     },
+    ...cisternGroups(),
     ...tumours,
     ...herniationGroups(),
   ];
+}
+
+/** The cisterns taken from this CT (v3 only; pipeline/skullbase_v3_cisterns.py, the owner's decisions of 14 December
+ * 2026): a system of its own, so that the cisterns are drawn in no other view (hidden unless this view is chosen, or
+ * added to another system with it); see-through, with the bone see-through and the vessels and nerves that run through or
+ * past them. Each cistern's card (skullbase-atlas.ts) gives its rules, what was measured in it and what the sources say. */
+function cisternGroups(): SbGroup[] {
+  if (!CISTERNS) return [];
+  const byName = (...ns: string[]) => [...new Set(ns.flatMap((n) => OWN.filter((s) => s.name === n).map((s) => s.id)))];
+  const cs = OWN.filter((s) => kindOf(s) === 'cistern').map((s) => s.id);
+  return [{
+    id: 'cisterns', kind: 'system', name: 'Cisterns', camera: 'lateral', hemi: 'both', cutAbove: null, boneLook: 'shell', focus: null, radius: 35,
+    focusIds: cs, description: CISTERNS_SUMMARY,
+    structures: [...cs, ...byName('Basilar artery', 'Internal carotid artery', 'Posterior communicating artery', 'Posterior cerebral artery (P1–P2)',
+      'Superior cerebellar artery', 'Anterior cerebral artery (A1–A2)', 'Anterior communicating artery', 'Optic nerve (II)', 'Optic chiasm', 'Optic tract',
+      'Oculomotor nerve (III)', 'Trochlear nerve (IV)', 'Abducens nerve (VI)', 'Pituitary stalk')],
+    ghost: cs, landmarks: [],
+  }];
 }
 
 /** The tumours (v3, and v1 on Z-Anatomy's model): each grade (or site) a view of its own, drawn in the view that suits it;

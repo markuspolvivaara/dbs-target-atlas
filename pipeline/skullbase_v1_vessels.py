@@ -68,6 +68,8 @@ REPO = ROOT.parent
 BUILD = ROOT / "data" / "build" / "skullbase"
 GEN = REPO / "src" / "data" / "generated"
 PRE = BUILD / "pre_vessels"
+ROUTED_V1 = ("Superior cerebellar artery", "Anterior inferior cerebellar artery", "Posterior inferior cerebellar artery")
+# (skullbase_v1_pfossa.CARRIED: drawn as swept tubes, vessel_route.py)
 PRE_CENTROIDS = PRE / "centroids.json"
 GRID_MM = 0.25           # the bone and the brainstem are filled on this grid (skullbase_v1_xii.bone_inside)
 CLEAR_MM = 0.2           # a moved vessel's wall kept this far out of the bone
@@ -384,6 +386,14 @@ def basilar(ex: dict, solids: Solids) -> tuple[dict, dict, dict, Carry]:
     return moved, rep, {"bone": bone, "stem": stem}, carry
 
 
+def ring_moves(nd: dict, carry: Carry) -> np.ndarray:
+    """A swept tube's (vessel_route.sweep) vertices moved as its rings' centres are: each vertex by the move at its
+    station (vessel_route.stations)."""
+    import vessel_route as VR
+    tb = VR.stations(nd["positions"], nd["indices"])
+    return carry(tb["cl"])[tb["st"]]
+
+
 def carried(man: dict, carry: Carry, fields: dict) -> tuple[dict, dict]:
     """Every other artery's tube moved by the field where it reaches it (the approaches' shapes kept as they are)."""
     bone, stem = fields["bone"], fields["stem"]
@@ -398,7 +408,13 @@ def carried(man: dict, carry: Carry, fields: dict) -> tuple[dict, dict]:
         src = unmoved(it["id"])
         g = read_glb_full(src)
         P = np.vstack([nd["positions"] for nd in g.values()])
-        D = carry(P)
+        if it["name"] in ROUTED_V1:
+            # (the cerebellar arteries re-drawn by vessel_route.py, skullbase_v1_pfossa.py: each cross-section moved as
+            # one, by the move at its centre, so the rings stay round; vertex by vertex, the field's fall-off across a
+            # ring bent it)
+            D = np.vstack([ring_moves(nd, carry) for nd in g.values()])
+        else:
+            D = carry(P)
         mv = np.linalg.norm(D, axis=1)
         if mv.max() < 1e-3:
             if src != f:                 # (carried before, out of reach now: its file and centroid as they were)

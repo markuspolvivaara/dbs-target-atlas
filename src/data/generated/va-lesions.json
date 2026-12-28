@@ -188,11 +188,8 @@
     "va_avm1__nidus",
     "va_avm1__drainers",
     "va_avm1__confluence_of_sinuses",
-    "va_avm1__inferior_anastomotic_vein_of_labbe",
-    "va_avm1__inferior_petrosal_sinus",
     "va_avm1__internal_jugular_vein",
     "va_avm1__sigmoid_sinus",
-    "va_avm1__superior_petrosal_sinus",
     "va_avm1__superior_sagittal_sinus",
     "va_avm1__transverse_sinus"
    ],
@@ -237,11 +234,8 @@
     "va_avm3__nidus",
     "va_avm3__drainers",
     "va_avm3__confluence_of_sinuses",
-    "va_avm3__inferior_anastomotic_vein_of_labbe",
-    "va_avm3__inferior_petrosal_sinus",
     "va_avm3__internal_jugular_vein",
     "va_avm3__sigmoid_sinus",
-    "va_avm3__superior_petrosal_sinus",
     "va_avm3__superior_sagittal_sinus",
     "va_avm3__transverse_sinus"
    ],
@@ -292,12 +286,9 @@
     "va_avm5__drainers",
     "va_avm5__confluence_of_sinuses",
     "va_avm5__great_cerebral_vein_of_galen",
-    "va_avm5__inferior_anastomotic_vein_of_labbe",
-    "va_avm5__inferior_petrosal_sinus",
     "va_avm5__internal_jugular_vein",
     "va_avm5__sigmoid_sinus",
     "va_avm5__straight_sinus",
-    "va_avm5__superior_petrosal_sinus",
     "va_avm5__superior_sagittal_sinus",
     "va_avm5__transverse_sinus"
    ],
@@ -412,7 +403,6 @@
     "va_ccfd__internal_jugular_vein",
     "va_ccfd__posterior_intercavernous_sinus",
     "va_ccfd__sigmoid_sinus",
-    "va_ccfd__sphenoparietal_sinus",
     "va_ccfd__superior_ophthalmic_vein",
     "va_ccfd__superior_petrosal_sinus"
    ]

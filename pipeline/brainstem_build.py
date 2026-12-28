@@ -56,6 +56,7 @@ from brainstem_fit import EXPORT, PARTS, Fitted, vertex_normals  # noqa: E402
 from build import isosurface, resample  # noqa: E402
 from glb import LINES, TRIANGLES, write_glb  # noqa: E402
 from skullbase_build import TUBE_MIN_RADIUS_MM, definition, mesh_split, tube  # noqa: E402
+import vessel_route as VR  # noqa: E402
 
 REPO = ROOT.parent
 KIND = "brainstem"
@@ -174,6 +175,18 @@ ARTERIES = ["Basilar artery", "Vertebral artery", "Posterior cerebral artery", "
             "Anterior inferior cerebellar artery", "Posterior inferior cerebellar artery", "Posterior communicating artery"]
 NERVE_REACH_MM = 20.0     # nerves are kept to this far outside the brainstem (their cisternal course)
 ARTERY_REACH_MM = 12.0    # arteries: their course next to the brainstem
+ROUTED_ARTERIES = ("Posterior cerebral artery",)   # moved out of the brainstem's solids where they run into them
+                          # (route_runs: the skull base's clearance, vessel_route.PATH_MM, and its net's Gaussian moves)
+SOLIDS = ("Midbrain", "Base of peduncle", "Pons", "Medulla oblongata")   # what the arteries are kept out of and checked against
+SOLID_GRID_MM = 0.25      # the solids' signed distance on this grid (SolidField) ...
+SOLID_MARGIN_MM = 8.0     # ... over their box grown by this
+LIFT_CAP_MM = 3.0         # (lift_clear) a centre point moved at most this far in all (vessel_route's net: NET_CAP_MM 1.0), ...
+LIFT_ROUNDS = 200         # ... in at most this many rounds
+ARTERY_IN_MM = {"Posterior cerebral artery": 0.1}   # the build check: no tube vertex of a routed artery inside a solid
+                          # (0.1 mm for the 0.25 mm grid's reading: the centre line is cleared by the radius plus
+                          # PATH_MM, and a ring's corner on a bend can still read a few hundredths in), ...
+ARTERY_IN_OTHER_MM = 1.25  # ... of any other artery deeper than this (December 2026, unrouted: the anterior inferior
+                          # cerebellar artery 1.04 mm into the pons, the superior cerebellar 0.72; the PCA was 1.67 in the crus)
 # AAN 2.0 labels (README): midline nuclei, then the paired ones (left 73xx, right 74xx)
 AAN_MIDLINE = {7201: ("Dorsal raphe", "DR"), 7202: ("Median raphe", "MnR"), 7203: ("Periaqueductal grey", "PAG"),
                7204: ("Ventral tegmental area", "VTA")}
@@ -199,6 +212,9 @@ FC_ROSTRAL, FC_CAUDAL = 0.4357, 0.4334
 FLOOR_MLF_MM = 0.5        # the zones' medial edge: just off the median sulcus (the medial longitudinal fasciculus)
 SEZ_OFFSET_MM = 0.3       # zone patches float this far off the surface
 SEZ_WIDTH_MM = 1.2        # half-width of a zone drawn along a line (an incision)
+FLOOR_REACH_MM = 2.5      # a floor zone's points lie at most this far from the model's fourth ventricle (on the floor)
+ZONE_OFF_SURFACE_MM = 1.0  # the build check: every zone vertex within this of the brainstem's outer surface
+ZONE_FLOOR_FAR_MM = 3.0   # the build check: no floor-zone vertex further than this from the fourth ventricle
 
 
 def colour(token: str) -> dict:
@@ -271,6 +287,7 @@ class Surface:
         self._meshes: dict = {}
         self._solid: tuple[np.ndarray, np.ndarray, float] | None = None
         self._outside: np.ndarray | None = None
+        self._depth: np.ndarray | None = None
 
     def nearest(self, p: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         d, j = self.tree.query(np.atleast_2d(p))
@@ -297,6 +314,19 @@ class Surface:
         ijk = np.rint((np.atleast_2d(p) - lo) / step).astype(int)
         ijk = np.clip(ijk, 0, np.array(mask.shape) - 1)      # (a point beyond the grid: as far as the grid's edge is)
         return self._outside[ijk[:, 0], ijk[:, 1], ijk[:, 2]]
+
+    def inside_mm(self, p: np.ndarray) -> np.ndarray:
+        """How deep inside the brainstem points lie (mm; 0 outside it), from the same 0.5 mm solid mask."""
+        if self._solid is None:
+            self._solid = self._solid_mask()
+        mask, lo, step = self._solid
+        if self._depth is None:
+            self._depth = ndimage.distance_transform_edt(mask) * step
+        ijk = np.rint((np.atleast_2d(p) - lo) / step).astype(int)
+        ok = np.all((ijk >= 0) & (ijk < mask.shape), axis=1)
+        out = np.zeros(len(ijk))
+        out[ok] = self._depth[ijk[ok, 0], ijk[ok, 1], ijk[ok, 2]]
+        return out
 
     def _solid_mask(self, step: float = 0.5) -> tuple[np.ndarray, np.ndarray, float]:
         """Scanline fill: for each closed part, every grid line along x is filled between successive crossings of the
@@ -337,11 +367,13 @@ class Surface:
                     mask[(xs >= x0) & (xs <= x1), jj, kk] = True
         return mask, lo, step
 
-    def _mesh(self, sel: np.ndarray | None) -> dict:
-        """Outer faces of the selected vertices: triangle corners, normals and a centroid tree (cached per selection)."""
-        key = None if sel is None else sel.tobytes()
+    def _mesh(self, sel: np.ndarray | None, every: bool = False) -> dict:
+        """Outer faces of the selected vertices: triangle corners, normals and a centroid tree (cached per selection).
+        every: all their faces, the midline ones included (the outer filter also takes out the median sulcus's walls)."""
+        key = (None if sel is None else sel.tobytes(), every)
         if key not in self._meshes:
-            ok = self.outer if sel is None else (sel & self.outer)
+            base = np.ones(len(self.V), bool) if every else self.outer
+            ok = base if sel is None else (sel & base)
             f = self.T[ok[self.T].all(1)]
             tri = self.V[f]
             n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
@@ -398,9 +430,9 @@ class Surface:
             out = np.where(m[:, None], q, out)
         return out
 
-    def closest(self, P: np.ndarray, sel=None) -> tuple[np.ndarray, np.ndarray]:
-        """Closest points on the selected outer surface, and the face normals there."""
-        m = self._mesh(sel)
+    def closest(self, P: np.ndarray, sel=None, every: bool = False) -> tuple[np.ndarray, np.ndarray]:
+        """Closest points on the selected outer surface (every: on all its faces), and the face normals there."""
+        m = self._mesh(sel, every)
         P = np.atleast_2d(P)
         _, cand = m["tree"].query(P, k=min(12, len(m["tri"])))
         best = np.full(len(P), np.inf)
@@ -414,14 +446,17 @@ class Surface:
             best[better], bq[better], bn[better] = d[better], q[better], m["n"][f][better]
         return bq, bn
 
-    def cast(self, p: np.ndarray, d: np.ndarray, sel: np.ndarray | None = None, reach: float = 25.0) -> tuple[np.ndarray, np.ndarray]:
+    def cast(self, p: np.ndarray, d: np.ndarray, sel: np.ndarray | None = None, reach: float = 25.0,
+             every: bool = False) -> tuple[np.ndarray, np.ndarray]:
         """The surface point (and its face normal) first met coming from p + reach*d towards p (d: the outward
-        direction), on the selected part of the outer surface; past its edge, the nearest point of it."""
-        P, Nn = self.cast_many(np.atleast_2d(p), d, sel, reach)
+        direction), on the selected part of the outer surface; past its edge, the nearest point of it. every: cast
+        against all the selected faces (the midline ones are parallel to a ray with no sideways part, so it meets the
+        first surface it comes to, the median sulcus's walls included)."""
+        P, Nn = self.cast_many(np.atleast_2d(p), d, sel, reach, every=every)
         return P[0], Nn[0]
 
-    def cast_many(self, ps: np.ndarray, d: np.ndarray, sel=None, reach: float = 25.0, fallback: bool = True):
-        m = self._mesh(sel)
+    def cast_many(self, ps: np.ndarray, d: np.ndarray, sel=None, reach: float = 25.0, fallback: bool = True, every: bool = False):
+        m = self._mesh(sel, every)
         d = d / np.linalg.norm(d)
         o = ps + reach * d
         t, f = self._rays(m["tri"], o, np.repeat(-d[None], len(ps), 0))
@@ -430,7 +465,7 @@ class Surface:
         miss = ~np.isfinite(t)
         if miss.any():
             if fallback:
-                P[miss], Nn[miss] = self.closest(ps[miss], sel)
+                P[miss], Nn[miss] = self.closest(ps[miss], sel, every)
             else:
                 P[miss] = np.nan
         return P, Nn
@@ -478,12 +513,13 @@ class Surface:
         return facing(v, np.array(t), nv)
 
     def area(self, origin: np.ndarray, du: np.ndarray, dv: np.ndarray, us: np.ndarray, vs: np.ndarray, inside, d: np.ndarray,
-             sel=None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """A patch: a grid origin + u*du + v*dv cast onto the surface along the outward direction d; grid cells whose
-        four corners satisfy inside(u, v, point) are kept. Lifted off the surface and facing outwards."""
+             sel=None, every: bool = False) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """A patch: a grid origin + u*du + v*dv cast onto the surface along the outward direction d (every: against
+        all the selected faces); grid cells whose four corners satisfy inside(u, v, point) are kept. Lifted off the
+        surface and facing outwards."""
         G = origin + us[:, None, None] * du + vs[None, :, None] * dv
         flat = G.reshape(-1, 3)
-        P, Nn = self.cast_many(flat, d, sel, fallback=False)
+        P, Nn = self.cast_many(flat, d, sel, fallback=False, every=every)
         U, Vv = np.meshgrid(us, vs, indexing="ij")
         ok = ~np.isnan(P[:, 0]) & np.array([inside(u, v, q) if not np.isnan(q[0]) else False
                                               for u, v, q in zip(U.ravel(), Vv.ravel(), P)])
@@ -501,6 +537,88 @@ class Surface:
         used, inv = np.unique(t, return_inverse=True)
         v = P[used] + SEZ_OFFSET_MM * Nn[used]
         return facing(v, inv.reshape(-1, 3), Nn[used])
+
+
+class SolidField:
+    """The brainstem's solids (SOLIDS, both halves: each closed piece filled on its own, the fills OR-ed,
+    skullbase_v3_clearance.fill_pieces) as a signed distance on one grid (mm, positive inside): what the arteries are
+    routed round (router) and checked against (depth: trilinear, so a vertex reads between the grid's points)."""
+
+    def __init__(self, meshes: list[tuple[np.ndarray, np.ndarray]], step: float = SOLID_GRID_MM, margin: float = SOLID_MARGIN_MM):
+        import skullbase_v3_clearance as CL
+        allv = np.vstack([v for v, _ in meshes])
+        self.lo, self.step = allv.min(0) - margin, step
+        shape = tuple(np.ceil((allv.max(0) + margin - self.lo) / step).astype(int) + 1)
+        inside = np.zeros(shape, bool)
+        for v, t in meshes:
+            inside |= CL.fill_pieces(v, t, self.lo, shape, step)
+        self.sd = VR.signed_distance(inside, step).astype(np.float32)
+
+    def depth(self, P: np.ndarray) -> np.ndarray:
+        """mm inside the solids (negative: outside; beyond the grid: as at its edge, which is outside)."""
+        return ndimage.map_coordinates(self.sd, ((np.atleast_2d(P) - self.lo) / self.step).T, order=1, mode="nearest")
+
+    def router(self) -> "VR.Router":
+        """vessel_route's router against the solids alone (no bone in this view)."""
+        return VR.Router(self.sd, np.full(self.sd.shape, -1e3, np.float32), self.lo, self.step)
+
+
+def route_runs(runs: list[np.ndarray], router: "VR.Router") -> list[np.ndarray]:
+    """An artery's fitted runs (x, y, z, r) kept out of the solids by the skull base's clearance (vessel_route: the tube's
+    surface PATH_MM off them, so its centre line r + PATH_MM off), by moving the centre line, not the tube's surface
+    (lift_clear). Each run's first point stays where it is (the basilar tip, the junction with the posterior
+    communicating artery, or a branch's start on its parent). A run that starts on an earlier one (a branch: its start's
+    nearest point on the earlier, unmoved runs) is first carried with that point's move, the move fading along it
+    (vessel_route._fade)."""
+    out: list[np.ndarray] = []
+    for i, run in enumerate(runs):
+        P, rad = run[:, :3], run[:, 3]
+        if i:
+            best = min((cKDTree(runs[k][:, :3]).query(P[0]) + (k,) for k in range(i)), key=lambda b: b[0])
+            _, j, k = best
+            shift = out[k][j, :3] - runs[k][j, :3]
+            if np.linalg.norm(shift) > 1e-9:
+                P = VR._fade(P, shift)
+        out.append(np.c_[lift_clear(P, np.maximum(rad, TUBE_MIN_RADIUS_MM), router), rad])
+    return out
+
+
+def lift_clear(P: np.ndarray, R: np.ndarray, router: "VR.Router") -> np.ndarray:
+    """One centre line (radii R) out of router's solids to R + PATH_MM, its first point held: each round every point
+    still nearer than that is pushed out along the field's gradient by what it lacks (plus 0.05 mm), the push spread
+    along the line with a Gaussian (vessel_route.NET_SIGMA_MM; where several points push, their weighted mean), at most
+    vessel_route.NET_STEP_MM a round, as vessel_route.push_stations moves a tube's cross-sections; so the line moves
+    as a whole near where it lacked room and stays as smooth as it was. Up to LIFT_ROUNDS rounds, a point moved at most
+    LIFT_CAP_MM. Elsewhere the line stays exactly where it was (a displacement under 1e-3 mm is dropped). (Router.clear, which re-draws such
+    a stretch along a path on its grid, left the posterior cerebral artery's stretches round the crus kinked: 21
+    degrees per mm at the median where the model's line bends 4, its smoothing stopping at the clearance.)"""
+    D = np.zeros_like(P)
+    h = router.step
+    sig = VR.NET_SIGMA_MM / max(float(np.median(np.linalg.norm(np.diff(P, axis=0), axis=1))), 1e-6)
+    for _ in range(LIFT_ROUNDS):
+        X = P + D
+        need = router.at(router.sd_h, X) + R + VR.PATH_MM
+        bad = np.nonzero(need > 0)[0]
+        bad = bad[bad > 0]
+        if not len(bad):
+            break
+        g = np.stack([router.at(router.sd_h, X[bad] + h * e) - router.at(router.sd_h, X[bad] - h * e) for e in np.eye(3)], 1)
+        g /= np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
+        spike, mask = np.zeros_like(P), np.zeros(len(P))
+        spike[bad] = -g * (need[bad, None] + 0.05)
+        mask[bad] = 1.0
+        # the pushes spread along the line (a Gaussian; where several points push, their weighted mean), at most
+        # NET_STEP_MM a round
+        peak = 1.0 / (np.sqrt(2 * np.pi) * sig)
+        inc = ndimage.gaussian_filter1d(spike, sig, axis=0, mode="constant") / np.maximum(
+            ndimage.gaussian_filter1d(mask, sig, mode="constant"), peak)[:, None]
+        ln = np.linalg.norm(inc, axis=1, keepdims=True)
+        D += inc * np.minimum(1.0, VR.NET_STEP_MM / np.maximum(ln, 1e-12))
+        D[0] = 0.0
+        ln = np.linalg.norm(D, axis=1, keepdims=True)
+        D *= np.minimum(1.0, LIFT_CAP_MM / np.maximum(ln, 1e-12))
+    D[np.linalg.norm(D, axis=1) < 1e-3] = 0.0
+    return P + D
 
 
 def exits(runs: list[np.ndarray], surf: Surface, min_out: float = 8.0) -> list[np.ndarray]:
@@ -678,6 +796,14 @@ def line_node(side: str, lines: list[np.ndarray], held: int) -> dict:
         off += k
     return {"name": side, "positions": np.vstack(lines), "normals": None, "indices": np.vstack(idx), "mode": LINES,
             "extras": {"streamlines": len(lines), "sourceStreamlines": held}}
+
+
+def tract_surface(parts: dict[str, tuple[np.ndarray, np.ndarray]], crus: dict[str, tuple[np.ndarray, np.ndarray]]) -> Surface:
+    """The brainstem the HCP-YA tracts are measured against (tract_fit): the six halves and, PROVISIONALLY (December
+    2026, for the owner to confirm), the crus, which is drawn as part of the brainstem. Once the crus was fitted, the
+    midbrain's face under it moved in and the spinothalamic tract's top (right) lay 5.5 mm outside the six halves
+    alone (limit 5.0), 4.8 mm outside them with the crus. To go back: return Surface(parts)."""
+    return Surface({**parts, **crus})
 
 
 def hcp_tracts(surf: Surface, csf_meshes: dict[str, tuple[np.ndarray, np.ndarray]]) -> tuple[list[dict], dict]:
@@ -862,7 +988,11 @@ def tracts_only() -> int:
         for suf in (".l", ".r"):
             v, t = fitted(base + suf)
             parts[base + suf] = (v, orient(v, t))
-    tract_items, tract_report = hcp_tracts(Surface(parts), {b: fitted(b) for b in CSF})
+    crus = {}
+    for suf in (".l", ".r"):
+        v, t = fitted("Base of peduncle" + suf)
+        crus["Base of peduncle" + suf] = (v, orient(v, t))
+    tract_items, tract_report = hcp_tracts(tract_surface(parts, crus), {b: fitted(b) for b in CSF})
     p = GEN / "bs-manifest.json"
     m = json.loads(p.read_text())
     rest = [it for it in m["structures"] if it["dataset"] != "hcp842"]
@@ -956,7 +1086,8 @@ def main() -> int:
     for args, kw in aan_structures():
         add(*args, **kw)
     # four tracts of the HCP-YA tractography atlas
-    tract_items, tract_report = hcp_tracts(surf, {b: (fitted_meshes[b], np.array(ex["meshes"][b]["tris"])) for b in CSF})
+    crus = {"Base of peduncle" + suf: mesh_of("Base of peduncle" + suf) for suf in (".l", ".r")}
+    tract_items, tract_report = hcp_tracts(tract_surface(parts, crus), {b: (fitted_meshes[b], np.array(ex["meshes"][b]["tris"])) for b in CSF})
     items += tract_items
 
     # nerves and arteries: tubes around the fitted centre lines, kept near the brainstem
@@ -1029,21 +1160,34 @@ def main() -> int:
             "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least "
             f"{TUBE_MIN_RADIUS_MM} mm), fitted into MNI space with the brainstem; kept to {NERVE_REACH_MM:.0f} mm outside the "
             "brainstem. Its course inside the brainstem is the model's: approximate.", category="nerve", cranialNerve=cn, fitted=True)
+    # the brainstem's solids (the six halves and the crus): the routed arteries are kept out of them, every artery checked
+    field = SolidField([m for n, m in {**parts, **crus}.items() if n.rsplit(".", 1)[0] in SOLIDS])
+    artery_check: list[dict] = []
     for base in ARTERIES:
         names = [base] if base == "Basilar artery" else [base + ".l", base + ".r"]
         per = fitted_runs(names, ARTERY_REACH_MM)
         if base == "Basilar artery":   # one midline vessel: drawn with the right side
             per = {"R": per["L"] + per["R"], "L": []}
-        add("bs_a_" + re.sub(r"[^a-z]+", "_", base.lower()).strip("_"), base, "tube", "sbArtery", tube_nodes(per),
+        if base in ROUTED_ARTERIES:
+            router = field.router()
+            per = {sd: route_runs(runs, router) for sd, runs in per.items()}
+        art_nodes = tube_nodes(per)
+        for nd in art_nodes:
+            d = field.depth(nd["positions"])
+            artery_check.append({"artery": base, "side": nd["name"], "routed": base in ROUTED_ARTERIES, "vertices": int(len(d)),
+                                 "inside": int((d > 0).sum()), "deepestMm": round(float(d.max()), 2)})
+        add("bs_a_" + re.sub(r"[^a-z]+", "_", base.lower()).strip("_"), base, "tube", "sbArtery", art_nodes,
             "Tube around the Z-Anatomy artery's centre line (radius as the model draws it), fitted into MNI space with the brainstem "
             f"and kept to its course within {ARTERY_REACH_MM:.0f} mm of the brainstem: approximate, and arteries vary between people.",
             category="artery", fitted=True)
 
-    zones, measured = safe_entry_zones(ex, F, surf, fitted_meshes, nerve_exits, add)
+    zones, measured, zone_check = safe_entry_zones(ex, F, surf, fitted_meshes, nerve_exits, add)
     report = dict(F.report)
     report.update(tract_check(surf))
-    report.update(wall_check(surf, (fitted_meshes["Fourth ventricle"], orient(fitted_meshes["Fourth ventricle"], np.array(ex["meshes"]["Fourth ventricle"]["tris"])))))
+    drawn = list(parts.values()) + [(fitted_meshes[b + suf], np.array(ex["meshes"][b + suf]["tris"])) for b in FEATURES for suf in (".l", ".r")]
+    report.update(wall_check(surf, (fitted_meshes["Fourth ventricle"], orient(fitted_meshes["Fourth ventricle"], np.array(ex["meshes"]["Fourth ventricle"]["tris"]))), drawn))
     report["tracts"] = tract_report
+    report["arteriesInSolids"] = artery_check
 
     # definitions (Z-Anatomy's Wikipedia texts) for the structures shown
     names = {it["name"] for it in items}
@@ -1064,7 +1208,7 @@ def main() -> int:
     }
     GEN.mkdir(parents=True, exist_ok=True)
     (GEN / "bs-manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
-    (GEN / "bs-zones.json").write_text(json.dumps({"zones": zones, "measured": measured}, indent=1, ensure_ascii=False))
+    (GEN / "bs-zones.json").write_text(json.dumps({"zones": zones, "measured": measured, "surfaceCheck": zone_check}, indent=1, ensure_ascii=False))
     (GEN / "bs-definitions.json").write_text(json.dumps(defs, indent=1, ensure_ascii=False))
     (BUILD / "report.json").write_text(json.dumps({"fit": report, "measured": measured,
                                                     "nerveExits": {k: {s: [p.round(1).tolist() for p in v] for s, v in d.items()} for k, d in nerve_exits.items()}}, indent=1))
@@ -1099,8 +1243,14 @@ def tract_check(surf: Surface) -> dict:
 
 # ---------------------------------------------------------------- which wall the fitted surface lies on
 WALL_REACH_MM, WALL_STEP_MM = 5.0, 0.25
-# MNI z of four cross-sections: the midbrain through the cerebral peduncles, the pons twice, the open medulla
-WIDTH_LEVELS = (("midbrain", -14.0), ("pons", -30.0), ("pons", -38.0), ("medulla", -55.0))
+# MNI z of the six halves' cross-sections: the pons twice, the open medulla. (The midbrain at z -14 was one of them
+# until December 2026; once the crus was fitted, the six halves no longer hold the midbrain's outline there, and the
+# drawn outline below replaces it.)
+WIDTH_LEVELS = (("pons", -30.0), ("pons", -38.0), ("medulla", -55.0))
+# the midbrain through the cerebral peduncles as drawn (the six halves with the surface features: the crus, which the
+# six halves cannot see; it was 51-54 mm wide here, against the template's 38-43, before the crus was fitted)
+DRAWN_WIDTH_LEVELS = (("midbrain with the base of the peduncle", -12.0), ("midbrain with the base of the peduncle", -14.0),
+                      ("midbrain with the base of the peduncle", -16.0))
 
 
 def template_t2():
@@ -1120,15 +1270,80 @@ def template_t2():
     return t2
 
 
-def wall_check(surf: Surface, ventricle: tuple[np.ndarray, np.ndarray]) -> dict:
+WIDTH_ROW_SEARCH_MM = (0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.0, -2.0)   # rows tried, nearest the section's middle first
+
+
+def section_segments(V: np.ndarray, T: np.ndarray, z: float) -> np.ndarray:
+    """A surface's section at MNI z as segments (n, 2, 3): where each triangle that crosses the plane meets it, from
+    one crossing edge to the other."""
+    tv = V[T]
+    ends, cross = [], []
+    for a, b in ((0, 1), (1, 2), (2, 0)):
+        pa, pb = tv[:, a], tv[:, b]
+        cr = (pa[:, 2] - z) * (pb[:, 2] - z) < 0
+        w = np.where(cr, (z - pa[:, 2]) / np.where(cr, pb[:, 2] - pa[:, 2], 1.0), 0.0)
+        ends.append(pa + w[:, None] * (pb - pa))
+        cross.append(cr)
+    E, C = np.stack(ends, 1), np.stack(cross, 1)
+    two = C.sum(1) == 2
+    E, C = E[two], C[two]
+    first = np.argmax(C, 1)
+    second = 2 - np.argmax(C[:, ::-1], 1)
+    r = np.arange(len(E))
+    return np.stack([E[r, first], E[r, second]], 1)
+
+
+def row_width(seg: np.ndarray, y: float) -> float:
+    """The width (mm, along x) of a section across the line y: from the segments that cross it (true intersections,
+    interpolated between each segment's two ends). Until December 2026 the width was read from the section's points
+    within 0.6 mm of the line, which a coarse face (few, long segments) can leave empty: 0.1 mm for the refitted
+    midbrain at z -14."""
+    ya, yb = seg[:, 0, 1], seg[:, 1, 1]
+    cr = ((ya - y) * (yb - y) <= 0) & (ya != yb)
+    x = seg[cr, 0, 0] + (y - ya[cr]) / (yb[cr] - ya[cr]) * (seg[cr, 1, 0] - seg[cr, 0, 0])
+    return float(x.max() - x.min()) if len(x) else 0.0
+
+
+def template_width(t2, cy: float, z: float) -> float | None:
+    """The template's tissue across the line (y = cy, z): from the midline out to the first fluid on each side. None
+    unless the midline is tissue and fluid is found on both sides within x -40..40 (a line through the tissue that
+    joins the brainstem to the temporal lobe has no width to compare)."""
+    from brainstem_fit import FLUID_LEVEL
+    xs = np.arange(-40.0, 40.01, 0.25)
+    tis = t2(np.stack([xs, np.full_like(xs, cy), np.full_like(xs, z)], 1)) < FLUID_LEVEL
+    c = len(xs) // 2
+    a = b = c
+    while a > 0 and tis[a - 1]:
+        a -= 1
+    while b < len(xs) - 1 and tis[b + 1]:
+        b += 1
+    return round(float(xs[b] - xs[a]), 1) if tis[c] and a > 0 and b < len(xs) - 1 else None
+
+
+def width_at(V: np.ndarray, T: np.ndarray, t2, part: str, z: float) -> dict:
+    """The model's width against the template tissue's at MNI z, on one row: the line through the section's middle in
+    y, or, where the template has no fluid on both sides there, the nearest row within 2 mm that has (both measured on
+    that row). templateMm None: no such row (validate() fails it)."""
+    seg = section_segments(V, T, z)
+    ys = seg[:, :, 1]
+    cy = (ys.min() + ys.max()) / 2
+    for off in WIDTH_ROW_SEARCH_MM:
+        tm = template_width(t2, cy + off, z)
+        if tm is not None:
+            return {"part": part, "z": z, "yMm": round(float(cy + off), 2), "modelMm": round(row_width(seg, cy + off), 1), "templateMm": tm}
+    return {"part": part, "z": z, "yMm": round(float(cy), 2), "modelMm": round(row_width(seg, cy), 1), "templateMm": None}
+
+
+def wall_check(surf: Surface, ventricle: tuple[np.ndarray, np.ndarray], drawn: list[tuple[np.ndarray, np.ndarray]]) -> dict:
     """A two-sided check of the fit against the T2 template itself, not against the fit's own target. Along the
     outward normal of every vertex of the fitted outer surface: the nearest place where the template goes from tissue
     to fluid (the brainstem's own surface) and the nearest where it goes from fluid to tissue (the far wall of the
     cistern: the clivus, the cerebellum, the temporal lobe). A surface fitted to the wrong wall lies on the second
     and millimetres outside the first, which a one-sided check (the tract inside the model) cannot see. Also: the
-    share of the fitted solid that is fluid on the template, the model's width against the template tissue's at
-    four levels, how much of the model's fourth ventricle is fluid on the template, and how much of any arousal
-    network nucleus (AAN 2.0: MNI-native labels, placed independently of the fit) falls inside that ventricle."""
+    share of the fitted solid that is fluid on the template, the six halves' width against the template tissue's at
+    WIDTH_LEVELS, and of the outline as drawn (`drawn`: the six halves and the surface features, the crus among them)
+    at DRAWN_WIDTH_LEVELS, how much of the model's fourth ventricle is fluid on the template, and how much of any
+    arousal network nucleus (AAN 2.0: MNI-native labels, placed independently of the fit) falls inside that ventricle."""
     from brainstem_fit import FLUID_LEVEL
     t2 = template_t2()
 
@@ -1150,30 +1365,13 @@ def wall_check(surf: Surface, ventricle: tuple[np.ndarray, np.ndarray]) -> dict:
     cells = np.argwhere(mask)
     solid = mlo + mstep * cells
     solid = solid[solid[:, 2] > -70]
-    widths = []
-    for part, z in WIDTH_LEVELS:
-        # the fitted surface's section at this level: where its triangles' edges cross the plane
-        tv = surf.V[surf.T]
-        pts = []
-        for a, b in ((0, 1), (1, 2), (2, 0)):
-            pa, pb = tv[:, a], tv[:, b]
-            cr = (pa[:, 2] - z) * (pb[:, 2] - z) < 0
-            w = (z - pa[cr, 2]) / (pb[cr, 2] - pa[cr, 2])
-            pts.append(pa[cr] + w[:, None] * (pb[cr] - pa[cr]))
-        P = np.vstack(pts)
-        cy = (P[:, 1].min() + P[:, 1].max()) / 2
-        near = P[np.abs(P[:, 1] - cy) < 0.6]
-        model = float(near[:, 0].max() - near[:, 0].min())
-        # the template's tissue across the same line: from the midline out to the first fluid on each side
-        xs = np.arange(-40.0, 40.01, 0.25)
-        tis = t2(np.stack([xs, np.full_like(xs, cy), np.full_like(xs, z)], 1)) < FLUID_LEVEL
-        c = len(xs) // 2
-        a = b = c
-        while a > 0 and tis[a - 1]:
-            a -= 1
-        while b < len(xs) - 1 and tis[b + 1]:
-            b += 1
-        widths.append({"part": part, "z": z, "modelMm": round(model, 1), "templateMm": round(float(xs[b] - xs[a]), 1) if tis[c] else None})
+    def widths_of(V: np.ndarray, T: np.ndarray, levels) -> list[dict]:
+        return [width_at(V, T, t2, part, z) for part, z in levels]
+    widths = widths_of(surf.V, surf.T, WIDTH_LEVELS)
+    dv, dt, off = [], [], 0
+    for v, t in drawn:
+        dv.append(v); dt.append(t + off); off += len(v)
+    drawn_widths = widths_of(np.vstack(dv), np.vstack(dt), DRAWN_WIDTH_LEVELS)
     vent = Surface({"Fourth ventricle": ventricle})
     vmask, vlo, vstep = vent._solid_mask()
     vent._solid = (vmask, vlo, vstep)
@@ -1187,6 +1385,7 @@ def wall_check(surf: Surface, ventricle: tuple[np.ndarray, np.ndarray]) -> dict:
         "surfaceInFluidShare": round(float((t2(V) >= FLUID_LEVEL).mean()), 3),
         "solidFluidShare": round(float((t2(solid) >= FLUID_LEVEL).mean()), 3),
         "widths": widths,
+        "drawnWidths": drawn_widths,
     }
 
 
@@ -1196,6 +1395,7 @@ def safe_entry_zones(ex, F, surf: Surface, fm: dict[str, np.ndarray], nerve_exit
     bs-zones.json and the model's measurements used."""
     zones: list[dict] = []
     measured: dict = {}
+    drawn: dict[str, tuple[str, list[tuple[np.ndarray, np.ndarray]]]] = {}
     up, ant = np.array([0, 0, 1.0]), np.array([0, 1.0, 0])
     owner = surf.owner
     pons = np.isin(owner, ["Pons.l", "Pons.r"])
@@ -1222,6 +1422,7 @@ def safe_entry_zones(ex, F, surf: Surface, fm: dict[str, np.ndarray], nerve_exit
             v, t, n = geom["patch"]
             nodes.append(node(sd, v, t, n))
             anchors[sd] = np.asarray(geom["anchor"]).round(2).tolist()
+            drawn.setdefault(zid, (region, []))[1].append((v, n))
         add(zid, name, "target", "bsSez", nodes, how, category="sez", schematic=True, layer="targets", bsRegion=region)
         zones.append({"id": zid, "name": name, "region": region, "kind": kind, "construction": how, "anchor": anchors})
 
@@ -1325,6 +1526,14 @@ def safe_entry_zones(ex, F, surf: Surface, fm: dict[str, np.ndarray], nerve_exit
     floor_sel = pons | medulla
     back = np.array([0, -1.0, 0.15])
     floor_y = float(mid[:, 1].mean())
+    # The floor zones are cast against every face of the pons and medulla (every=True): the outer filter, meant for the
+    # faces where the halves meet, also takes out the median sulcus's walls, and rays cast just off the midline then
+    # went through the floor onto the pons-medulla interface or the front of the pons. A point kept must also lie on the
+    # floor: within FLOOR_REACH_MM of the model's fourth ventricle.
+    v4_surf = Surface({"Fourth ventricle": (v4, np.array(ex["meshes"]["Fourth ventricle"]["tris"]))})
+
+    def on_floor(q: np.ndarray) -> bool:
+        return bool(q[1] > floor_y - 12 and np.linalg.norm(v4_surf.closest(q, every=True)[0][0] - q) <= FLOOR_REACH_MM)
     zones_floor = {"sup": {}, "inf": {}, "med": {}}
     for sd, sg in sides.items():
         ab = fm[f"Nucleus of abducens nerve.{sd.lower()}"].mean(0)
@@ -1339,17 +1548,18 @@ def safe_entry_zones(ex, F, surf: Surface, fm: dict[str, np.ndarray], nerve_exit
         def tri(z_base, z_apex):
             def inside(u, v, q):
                 h = (v - z_base) / (z_apex - z_base)
-                return 0 <= h <= 1 and FLOOR_MLF_MM <= u <= FLOOR_MLF_MM + (sl - FLOOR_MLF_MM) * (1 - h) + 1e-9 and q[1] > floor_y - 12
+                return 0 <= h <= 1 and FLOOR_MLF_MM <= u <= FLOOR_MLF_MM + (sl - FLOOR_MLF_MM) * (1 - h) + 1e-9 and on_floor(q)
             return inside
 
         for key, z0, z1 in (("sup", fc_top, z_aq - 1.0), ("inf", fc_bot, xii_top)):
             vs = np.arange(min(z0, z1), max(z0, z1) + 0.26, 0.25)
-            patch = surf.area(origin, du, dv, us, vs, tri(z0, z1), back, floor_sel)
+            patch = surf.area(origin, du, dv, us, vs, tri(z0, z1), back, floor_sel, every=True)
             anchor = np.array([sg * (FLOOR_MLF_MM + sl) / 3, floor_y, z0 + (z1 - z0) / 3])
-            zones_floor[key][sd] = {"patch": patch, "anchor": surf.cast(anchor, back, floor_sel)[0]}
+            zones_floor[key][sd] = {"patch": patch, "anchor": surf.cast(anchor, back, floor_sel, every=True)[0]}
         vs = np.arange(fc_top, z_aq - 1.0 + 0.26, 0.25)
-        patch = surf.area(origin, du, dv, np.arange(0.0, 0.81, 0.2), vs, lambda u, v, q: q[1] > floor_y - 12, back, floor_sel)
-        zones_floor["med"][sd] = {"patch": patch, "anchor": surf.cast(np.array([sg * 0.4, floor_y, (fc_top + z_aq) / 2]), back, floor_sel)[0]}
+        patch = surf.area(origin, du, dv, np.arange(0.0, 0.81, 0.2), vs, lambda u, v, q: on_floor(q), back, floor_sel, every=True)
+        zones_floor["med"][sd] = {"patch": patch, "anchor": surf.cast(np.array([sg * 0.4, floor_y, (fc_top + z_aq) / 2]), back, floor_sel,
+                                                                      every=True)[0]}
     zone("sez_suprafacial", "Suprafacial triangle", "floor", zones_floor["sup"],
          "On the floor of the fourth ventricle: a triangle with its base on the rostral margin of the facial colliculus, from "
          f"{FLOOR_MLF_MM} mm off the median sulcus (the medial longitudinal fasciculus; the {FLOOR_MLF_MM} mm is illustrative) to the sulcus limitans, and its apex at the "
@@ -1434,7 +1644,47 @@ def safe_entry_zones(ex, F, surf: Surface, fm: dict[str, np.ndarray], nerve_exit
         zone(zid, name, "medulla", per, how, "line")
     measured["obexZ"] = round(float(z_obex), 1)
     measured["aqueductOpeningZ"] = round(float(z_aq), 1)
-    return zones, measured
+    return zones, measured, zone_surface_check(surf, v4_surf, drawn)
+
+
+ZONE_PARTS = {"midbrain": ("Midbrain",), "pons": ("Pons",), "floor": ("Pons", "Medulla oblongata"), "medulla": ("Medulla oblongata",)}
+
+
+def zone_surface_check(surf: Surface, v4_surf: Surface, drawn: dict) -> dict:
+    """Whether each zone lies on the surface it is drawn on (validate() checks the figures). For each zone, the share
+    of its vertices more than ZONE_OFF_SURFACE_MM from the outer surface of the parts it is drawn on (ZONE_PARTS, both
+    halves): further than that from any of their faces, or that deep inside them (from their 0.5 mm solid mask: a face
+    inside them, such as where the pons meets the medulla, is not outer surface). For the floor zones also the share
+    more than ZONE_FLOOR_FAR_MM from the model's fourth ventricle, and the share facing forwards (on the front of the
+    brainstem). (Where another part overlaps a zone's own, as the pons does the midbrain below the inferior colliculus,
+    the zone is still on its own part's surface: that is not counted here.)"""
+    own: dict[str, Surface] = {}
+    for region, bases in ZONE_PARTS.items():
+        names = [b + suf for b in bases for suf in (".l", ".r")]
+        sub = {}
+        for n in names:
+            vi = np.nonzero(surf.owner == n)[0]
+            remap = np.full(len(surf.V), -1)
+            remap[vi] = np.arange(len(vi))
+            sub[n] = (surf.V[vi], remap[surf.T[np.isin(surf.T, vi).all(1)]])
+        own[region] = Surface(sub)
+    out = {}
+    for zid, (region, sides) in drawn.items():
+        s = own[region]
+        v = np.vstack([a for a, _ in sides])
+        n = np.vstack([b for _, b in sides])
+        q, _ = s.closest(v, every=True)
+        off = np.maximum(np.linalg.norm(q - v, axis=1), s.inside_mm(v))
+        rec = {"vertices": len(v), "offSurfaceShare": round(float((off > ZONE_OFF_SURFACE_MM).mean()), 4),
+               "offSurfaceMaxMm": round(float(off.max()), 2)}
+        if region == "floor":
+            q4, _ = v4_surf.closest(v, every=True)
+            far = np.linalg.norm(q4 - v, axis=1)
+            rec.update({"farFromFloorShare": round(float((far > ZONE_FLOOR_FAR_MM).mean()), 4),
+                        "farFromFloorMaxMm": round(float(far.max()), 2),
+                        "facingForwardShare": round(float((n[:, 1] > 0.3).mean()), 4)})
+        out[zid] = rec
+    return out
 
 
 # ---------------------------------------------------------------- validation and finalize
@@ -1469,13 +1719,31 @@ def validate() -> int:
     check(fit.get("aanInVentricleMaxShare", 1) <= 0.15,
           f"arousal nucleus inside the model's fourth ventricle: {fit.get('aanInVentricleWorst')} {fit.get('aanInVentricleMaxShare')}")
     for w in fit.get("widths", []):
-        if w["templateMm"]:
-            check(0.8 <= w["modelMm"] / w["templateMm"] <= 1.25, f"{w['part']} at z {w['z']}: model {w['modelMm']} mm wide, template tissue {w['templateMm']} mm")
-    check(len(fit.get("widths", [])) == len(WIDTH_LEVELS), "the widths at four levels")
+        check(w["templateMm"] is not None and 0.8 <= w["modelMm"] / w["templateMm"] <= 1.25,
+              f"{w['part']} at z {w['z']}: model {w['modelMm']} mm wide, template tissue {w['templateMm']} mm"
+              + ("" if w["templateMm"] is not None else " (template has no fluid here, within 2 mm of the section's middle)"))
+    check(len(fit.get("widths", [])) == len(WIDTH_LEVELS), f"the widths at {len(WIDTH_LEVELS)} levels")
+    # the outline as drawn, the crus with it (the six halves' widths above cannot see it), by the same bounds
+    for w in fit.get("drawnWidths", []):
+        check(w["templateMm"] is not None and 0.8 <= w["modelMm"] / w["templateMm"] <= 1.25,
+              f"{w['part']} (as drawn) at z {w['z']}: model {w['modelMm']} mm wide, template tissue {w['templateMm']} mm"
+              + ("" if w["templateMm"] is not None else " (template has no fluid here, within 2 mm of the section's middle)"))
+    check(len(fit.get("drawnWidths", [])) == len(DRAWN_WIDTH_LEVELS), "the drawn outline's widths at three levels")
     check(0.85 < fit["scale"] < 1.2, f"fit scale {fit['scale']}")
     check(len(z["zones"]) >= 14, f"{len(z['zones'])} zones")
     for zz in z["zones"]:
         check(set(zz["anchor"]) == {"L", "R"}, f"{zz['id']}: both sides")
+        # drawn on the surface: no vertex off it, and the floor's zones on the floor (not through it onto the front)
+        sc = z.get("surfaceCheck", {}).get(zz["id"])
+        check(sc is not None, f"{zz['id']}: not checked against the surface")
+        if sc is None:
+            continue
+        check(sc["offSurfaceShare"] == 0, f"{zz['id']}: {sc['offSurfaceShare']} of its vertices more than {ZONE_OFF_SURFACE_MM} mm off the "
+              f"outer surface it is drawn on (at most {sc['offSurfaceMaxMm']} mm)")
+        if zz["region"] == "floor":
+            check(sc.get("farFromFloorShare", 1) == 0 and sc.get("facingForwardShare", 1) == 0,
+                  f"{zz['id']}: {sc.get('farFromFloorShare')} of its vertices more than {ZONE_FLOOR_FAR_MM} mm from the fourth ventricle "
+                  f"(at most {sc.get('farFromFloorMaxMm')} mm), {sc.get('facingForwardShare')} facing forwards")
     ids = {it["id"] for it in m["structures"]}
     check(all(x["id"] in ids for x in z["zones"]), "every zone has a structure")
     # the HCP-YA tracts: each drawn on both sides, measured, and where the atlas has it (these bounds are what the
@@ -1497,6 +1765,15 @@ def validate() -> int:
             # the streamline file read in the atlas's own coordinates: its points lie in the atlas's volume of the tract
             check(f["inOwnVolumeShare"] >= 0.99, f"{sid} {sd}: {f['inOwnVolumeShare']} of its points in the atlas's own volume of the tract")
             check(f["belowGridShare"] <= 0.03, f"{sid} {sd}: {f['belowGridShare']} of its points below the atlas's grid")
+    # the arteries against the brainstem's solids (SolidField: midbrain, crus, pons, medulla): a routed artery's tube
+    # wholly outside them, any other no deeper than ARTERY_IN_OTHER_MM (before December 2026 the posterior cerebral
+    # artery ran 1.67 mm into the crus where it rounds the peduncle)
+    arts = fit.get("arteriesInSolids", [])
+    check({a["artery"] for a in arts} == set(ARTERIES), f"the arteries measured against the brainstem's solids: {sorted({a['artery'] for a in arts})}")
+    for a in arts:
+        bound = ARTERY_IN_MM.get(a["artery"], ARTERY_IN_OTHER_MM)
+        check(a["deepestMm"] <= bound, f"{a['artery']} {a['side']}: its tube {a['deepestMm']} mm inside the brainstem's solids "
+              f"({a['inside']} of {a['vertices']} vertices; at most {bound} mm)")
     # a nucleus that serves several nerves lists them, the one it is sorted by among them
     for sid, cns in SHARED_NUCLEI.items():
         it = by_id.get(sid, {})

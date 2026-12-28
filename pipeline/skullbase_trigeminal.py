@@ -137,7 +137,7 @@ SAMPLES = 20000              # surface samples of the nerve (seeded)
 SEED = 3
 
 RETRO_CONTEXT = ['Trigeminal nerve (V)', 'Trigeminal ganglion', 'Abducens nerve (VI)', 'Facial nerve (VII)', 'Vestibulocochlear nerve (VIII)',
-                 'Nerves in the internal acoustic meatus (VII, VIII)', 'Glossopharyngeal nerve (IX)', 'Vagus nerve (X)', 'Accessory nerve (XI)',
+                 'Glossopharyngeal nerve (IX)', 'Vagus nerve (X)', 'Accessory nerve (XI)',
                  'Anterior inferior cerebellar artery', 'Superior cerebellar artery', 'Superior cerebellar artery (fitted course)',
                  'Posterior inferior cerebellar artery', 'Posterior inferior cerebellar artery (fitted course)', 'Basilar artery', 'Vertebral artery',
                  'Sigmoid sinus', 'Transverse sinus', 'Hypoglossal nerve (XII)', 'Superior petrosal sinus', 'Trochlear nerve (IV)']  # approaches.ts, retrosigmoid

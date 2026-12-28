@@ -427,6 +427,16 @@ def carry_sellar() -> None:
             if f.exists():
                 it["bytes"] = f.stat().st_size
         man["structures"] = [s for s in man["structures"] if s["id"] not in ids and not s.get("herniationView")] + hn
+    # the cisterns taken from the CT (skullbase_v3_cisterns.py), kept when this is run again
+    import skullbase_v3_cisterns as CS
+    if CS.CS_ITEMS.exists():
+        cs = json.loads(CS.CS_ITEMS.read_text())
+        ids = {t["id"] for t in cs}
+        for it in cs:
+            f = REPO / "public" / it["file"]
+            if f.exists():
+                it["bytes"] = f.stat().st_size
+        man["structures"] = [s for s in man["structures"] if s["id"] not in ids and s.get("category") != "cistern"] + cs
     # the nerves skullbase_v3_cavernous.py re-routed through the cavernous sinus say so
     import skullbase_v3_cavernous as CAV
     if CAV.CAV_JSON.exists():
