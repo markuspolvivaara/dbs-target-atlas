@@ -36,16 +36,22 @@ describe('syndrome cards', () => {
       for (const r of s.rows) expect(r.side === 'both', `${s.id} ${r.id}`).toBe(s.midline);
     }
   });
+  // the most important fact of the table: turned round, a card would teach the opposite. From the draft the owner approved.
+  it('each sign is on the side the approved draft gives it', () => {
+    expect(Object.fromEntries(SYNDROMES.map((s) => [s.id, Object.fromEntries(s.rows.map((r) => [r.id, r.side]))]))).toEqual({
+      weber: { eye: 'same', pupil: 'same', limbs: 'opposite', face: 'opposite', rigidity: 'opposite' },
+      benedikt: { eye: 'same', pupil: 'same', tremor: 'opposite', ataxia: 'opposite', limbs: 'opposite', face: 'opposite' },
+      millard_gubler: { face: 'same', eye: 'same', limbs: 'opposite', speech: 'none', ataxia: 'opposite' },
+      locked_in: { limbs: 'both', speech: 'both', gaze: 'both', vertical: 'both', awake: 'both', feeling: 'both' },
+    });
+  });
   it('says nothing any more of the third nerve drawn too far to the side', () => {
     expect(JSON.stringify(SYNDROMES)).not.toMatch(/too far to the side|corrected separately/);
   });
   it('the size a card gives is the size of the shape', () => {
-    const said: Record<string, RegExp> = {
-      weber: /about (\d+) mm across, (\d+) mm from front to back and (\d+) mm high/, benedikt: /about (\d+) mm across, (\d+) mm from front to back and (\d+) mm high/,
-      millard_gubler: /about (\d+) mm across, (\d+) mm from front to back and (\d+) mm high/, locked_in: /about (\d+) mm across, (\d+) mm from front to back and (\d+) mm high/,
-    };
+    const said = /about (\d+) mm across, (\d+) mm from front to back and (\d+) mm high/;
     for (const s of SYNDROMES) {
-      const m = said[s.id].exec(s.drawing.text)!;
+      const m = said.exec(s.drawing.text)!;
       LESIONS.get(s.id)!.sizeMm.forEach((v, k) => expect(Math.abs(v - Number(m[k + 1])), `${s.id} ${k}: ${v}`).toBeLessThanOrEqual(0.6));
     }
   });
@@ -294,6 +300,7 @@ describe('the lesions as the site serves them', () => {
         if (says.strands && Math.max(a, b) > 0) expect({ L: c.L.cut, R: c.R.cut }, `${s.id} ${id}`).toEqual(says.strands);
       }
     }
+    // (LESION_COUNT=1 npx vitest run <this file> --silent=false --disable-console-intercept)
     if (process.env.LESION_COUNT) console.log(rows.join('\n'));
   }, 120_000);
 });

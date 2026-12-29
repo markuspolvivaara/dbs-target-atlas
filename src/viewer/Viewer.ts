@@ -1625,7 +1625,15 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
       const m = it.kind === 'mesh' ? it.mats.solid : null;
       return m && (o as THREE.Mesh).material === m && m.transparent && m.opacity <= SEE_THROUGH_OPACITY ? 2.6 : 2;
     };
-    const best = hits.reduce((a, b) => (rank(b) < rank(a) || (rank(b) === rank(a) && b.distance < a.distance) ? b : a));
+    const first = (hs: THREE.Intersection[]) => hs.reduce((a, b) => (rank(b) < rank(a) || (rank(b) === rank(a) && b.distance < a.distance) ? b : a));
+    let best = first(hits);
+    // a see-through structure drawn over the tracts (ScenePlan.veil): a click on it means it, as pointing does, not a
+    // tract under it, which may be one drawn faintly
+    if (this.plan?.veil && this.items.get(best.object.userData.id)?.kind === 'lines') {
+      const solid = hits.filter((h) => this.items.get(h.object.userData.id)?.kind !== 'lines');
+      const over = solid.length ? first(solid) : null;
+      if (over && this.plan.veil.has(over.object.userData.id as string)) best = over;
+    }
     const ras = this.toRas(best.point);
     const o = best.object;
     if (o.userData.marker) {

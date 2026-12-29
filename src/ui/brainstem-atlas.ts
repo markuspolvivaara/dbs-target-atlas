@@ -474,7 +474,7 @@ export class BrainstemAtlasPage {
       this.legend.append(row('patch lesion', 'bsLesion', KIND_LABEL.lesion, [syn.lesion]));
       for (const id of taken) this.legend.append(row(kindOf(id) === 'tract' ? 'line' : 'solid', tokenOf(id), nameOf(id), [id]));
       if (g.context.length) this.legend.append(h('li', { class: 'lg-note' }, 'Faint: spared, named on the card'));
-      this.lgGroups = [{ title: 'Lesion', ids: [syn.lesion] }, { title: 'Taken by the lesion, whole or in part', ids: taken }, { title: 'Spared, named on the card', ids: g.context }];
+      this.lgGroups = [{ title: 'Lesion', ids: [syn.lesion] }, { title: 'Taken by the lesion, named in the table', ids: taken }, { title: 'Spared, named on the card', ids: g.context }];
       this.showAll();
       return;
     }
@@ -592,7 +592,8 @@ export class BrainstemAtlasPage {
     if (k === 's' || k === 'S') { this.update((s) => { s.clip.axial.on = !s.clip.axial.on; }); return true; }
     if (k === 'Escape') {
       if (this.measure.on) { this.measure.toggle(); return true; }
-      if (this.s.row) { this.update((s) => { s.row = null; }); return true; }
+      // (its button may keep the keyboard's focus, which must not keep the released sign lit)
+      if (this.s.row) { this.pointedRow = null; this.update((s) => { s.row = null; }); return true; }
       if (this.s.sel) { this.update((s) => { s.sel = null; }); return true; }
     }
     return false;

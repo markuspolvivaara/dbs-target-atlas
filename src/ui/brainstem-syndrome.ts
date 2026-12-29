@@ -58,7 +58,7 @@ export function syndromeCard(sy: BsSyndrome, host: SyndromeCardHost): HTMLElemen
       h('span', { class: 'print-only' }, `Lesion on the ${SIDE[host.side]}`));
   let finger = false;
   const row = (r: SignRow) => h('tr', {
-    class: `syn-tr${r.state === 'lost' ? '' : ' is-spared'}`, 'data-row': r.id,
+    class: 'syn-tr', 'data-row': r.id,
     // (a finger does not point: its tap keeps the row lit instead)
     onpointerenter: (e: Event) => { if ((e as PointerEvent).pointerType === 'mouse') host.point(r.id); },
     onpointerleave: (e: Event) => { if ((e as PointerEvent).pointerType === 'mouse') host.point(null); },
@@ -105,7 +105,7 @@ export function syndromeCard(sy: BsSyndrome, host: SyndromeCardHost): HTMLElemen
         sy.also ? h('p', {}, ...(sy.also.refIds.length ? claimText(BS_REF, [sy.also]) : [sy.also.text])) : null,
         h('p', { class: 'syn-cut-head' }, 'Cut by this shape (measured)'),
         h('ul', { class: 'plain syn-cut' }, ...cut.map(([id, t]) => h('li', { 'data-id': id }, pick(id), `: ${t.status === 'part' ? 'in part, ' : ''}${takeWords(t)}`))),
-        h('p', { class: 'aside' }, `${sy.midline ? 'Left and right are the structure’s two sides.' : 'Left and right: the lesion on that side.'} The drawn lines are samples of a tract, so a share of them is not a share of its nerve fibres.`)))));
+        h('p', { class: 'aside' }, `${sy.midline ? 'Left and right are the structure’s two sides.' : 'Left and right: the lesion on that side.'} The drawn lines are samples of a tract, so a share of them is not a share of its nerve fibres. In part: less than half on at least one side. What is cut by 5 % or less on both sides counts as spared and is not listed.`)))));
 }
 
 /** Mark the pinned row, in the card as it stands (the keyboard keeps its place). */

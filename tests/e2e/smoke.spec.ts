@@ -997,6 +997,13 @@ test('brainstem syndromes: a lesion on its side, a table whose rows light their 
   await expect(eye.locator('.syn-row')).toHaveAttribute('aria-pressed', 'true');
   await expect(eye.locator('.syn-row')).toBeFocused();
   await expect.poll(() => new URL(page.url()).hash).toContain('row=eye');
+  // Escape releases it although the button keeps the focus; Enter pins it again
+  await page.keyboard.press('Escape');
+  await expect.poll(() => new URL(page.url()).hash).not.toContain('row=');
+  await expect(eye.locator('.syn-row')).toBeFocused();
+  await expect.poll(async () => (await drawnLines(page, 'wm_cst')).opacity).toBe(open.opacity);
+  await page.keyboard.press('Enter');
+  await expect.poll(() => new URL(page.url()).hash).toContain('row=eye');
   await page.reload();
   await settle(page);
   await expect(card.locator('tr[data-row="eye"] .syn-row')).toHaveAttribute('aria-pressed', 'true');
@@ -1004,6 +1011,24 @@ test('brainstem syndromes: a lesion on its side, a table whose rows light their 
   await page.keyboard.press('Escape');
   await expect(card.locator('tr[data-row="eye"] .syn-row')).toHaveAttribute('aria-pressed', 'false');
   expect(new URL(page.url()).hash).not.toContain('row=');
+  // where the pointer says "Lesion", a click selects nothing: no tract under it, spared or cut
+  const points = await page.evaluate(() => {
+    type V = { renderer: { domElement: HTMLElement }; pick(x: number, y: number, lines: boolean): { id: string } | null };
+    const v = (window as unknown as { __atlas: { viewer: V } }).__atlas.viewer, r = v.renderer.domElement.getBoundingClientRect(), out: number[][] = [];
+    for (let y = r.top + 10; y < r.bottom; y += 20) for (let x = r.left + 10; x < r.right; x += 20) {
+      if (document.elementFromPoint(x, y) === v.renderer.domElement && v.pick(x, y, false)?.id === 'bs_lesion_weber') out.push([x, y, v.pick(x, y, true)?.id === 'bs_lesion_weber' ? 1 : 0]);
+    }
+    return out;
+  });
+  expect(points.length).toBeGreaterThan(20);
+  expect(points.filter((p) => !p[2])).toEqual([]);
+  const mid = points[Math.floor(points.length / 2)];
+  await page.mouse.move(mid[0], mid[1]);
+  await expect(page.locator('.stage .tip')).toContainText('Lesion (illustration)');
+  await page.mouse.click(mid[0], mid[1]);
+  await page.waitForTimeout(200);
+  expect(new URL(page.url()).hash).not.toContain('sel=');
+  await page.locator('.stage .readout-box').hover();
   // on paper: the side in words, and the whole card, not the part of it the panel shows
   await page.emulateMedia({ media: 'print' });
   await expect(card.getByText('Lesion on the left')).toBeVisible();
@@ -1021,6 +1046,7 @@ test('brainstem syndromes: a lesion on its side, a table whose rows light their 
   await page.keyboard.press('Enter');
   const text = page.locator('dialog.textview');
   await expect(text.locator('h3').first()).toHaveText('Lesion (1)');
+  await expect(text.locator('h3').nth(1)).toHaveText(/^Taken by the lesion, named in the table \(\d+\)$/);
   await expect(text).toContainText('Lesion of Weber’s syndrome: A rounded lesion in the front of the midbrain');
   await text.getByRole('button', { name: 'Close' }).click();
   // how it is drawn: folded, with what the shape cuts
