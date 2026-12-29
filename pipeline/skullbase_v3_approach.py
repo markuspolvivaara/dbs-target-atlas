@@ -936,7 +936,9 @@ def pterional(S: Skull) -> dict:
     m = round_footprint(S, whole, m, n_p, PT_ROUND_MM)
     free = inside_outline(S, whole, n_p, PT_EDGE_MM)
     m = no_slots(S, whole, m, n_p, SLOT_MM) | (m & free)
-    if PROFILE == "v3":     # (the finished flap keeps HOLE_ORBIT_MM of bone over the orbit, as its burr holes do)
+    # (v3: the flap keeps HOLE_ORBIT_MM of bone over the orbit, as its burr holes do. Applied here, before the scrap
+    # main_ridge() drops joins the flap further down: that scrap is not tested against the orbit again)
+    if PROFILE == "v3":
         m &= ndimage.distance_transform_edt(~orbit) * STEP >= HOLE_ORBIT_MM
     # (v3: each burr hole on the flap as drawn (its largest connected part only: flap_part()), within HOLE_REACH_MM of
     # it, with the bone its disc drills HOLE_ORBIT_MM or more from the real orbit; a hole that is not is moved by rule
