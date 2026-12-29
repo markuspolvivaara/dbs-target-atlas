@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { outlineMaskBit, outlineMaskMaterial, outlineMaterial, type OutlineUniforms } from '../../src/viewer/materials';
+import { applyLook, outlineMaskBit, outlineMaskMaterial, outlineMaterial, rimMaterial, solidMaterial, type OutlineUniforms } from '../../src/viewer/materials';
 
 // Fault 4 (7 December 2026): the outline of a see-through structure is masked by the structure's own silhouette in the
 // stencil buffer, and that of a cut solid one by where its own back faces are seen. The browser test
@@ -43,5 +43,18 @@ describe('selection outline stencil mask', () => {
     expect(plain.stencilWrite).toBe(false);
     // the same shader either way (the mask is render state, not a program)
     expect(plain.customProgramCacheKey()).toBe(outlineMaterial(new THREE.Color('#0b1620'), u, 1, 4).customProgramCacheKey());
+  });
+});
+
+// The pterional view's drilled piece, drawn back as bone by its switch, shares its surface with the see-through bone removed:
+// at the same depth the two showed as a mottled pattern (30 December 2026)
+describe('a see-through piece on the surface of a solid one', () => {
+  it('is set a hair behind it, and only while it is see-through', () => {
+    const grey = new THREE.Color(0x888888);
+    const mesh = new THREE.Mesh(), mats = { solid: solidMaterial(grey), rim: rimMaterial(grey) };
+    applyLook(mesh, mats, 'ghost', 1, grey, grey);
+    expect([mats.solid.polygonOffset, mats.solid.polygonOffsetFactor, mats.solid.polygonOffsetUnits]).toEqual([true, 1, 1]);
+    applyLook(mesh, mats, 'primary', 1, grey, grey);
+    expect([mats.solid.polygonOffset, mats.solid.polygonOffsetFactor, mats.solid.polygonOffsetUnits]).toEqual([false, 0, 0]);
   });
 });

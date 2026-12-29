@@ -148,6 +148,75 @@ describe('the dissection module\'s burr holes lie on the bone their craniotomy r
     }, 120_000);
   });
 
+  describe.each([['L', -1], ['R', 1]] as const)('the drilling step takes the side wall down to the middle fossa floor: %s', (side, sx) => {
+    // (pipeline/skullbase_v3_approach.py, squama_to_floor(); the owner's choice of 29 December 2026. Points (mm) read off the
+    // build's voxels on that day; `sx` turns them so that insideMask's rays, along +x, leave the skull at once)
+    const D = DX.approaches.clinoidectomy[side];
+    // deep in the wall taken, within 4 mm of the cut's lowest voxel, from over the arch's root (y -4) to the front (y 20)
+    const WALL = side === 'L' ? [[-53, -3.9, -3.5], [-51.3, 1.7, -2], [-47.9, 7.9, 1.2], [-45.9, 13.8, 4.8], [-39.4, 19.8, 8.3]]
+      : [[54.2, -4, -7], [51.5, 1.9, -8.3], [51.3, 7.8, -3.8], [49.6, 14, 1.1], [42.3, 20, 5.2]];
+    // bone 1.5 to 3 mm under the cut: the arch's root in the outer part, the roof over the joint in the inner
+    const ROOT = side === 'L' ? [[-52, -5, -6.2], [-57.5, -5, -6.5], [-52, -3, -6.8], [-57.5, -3, -7.2], [-50.5, -1, -7], [-55, -1, -7.2], [-47, 1, -6.9], [-53.5, 1, -7.3], [-45, 3, -6.4], [-52, 3, -7.9]]
+      : [[53, -5, -11.7], [58.5, -5, -11.4], [51.5, -3, -11.6], [57, -3, -11.7], [51, -1, -11.3], [49.5, 1, -12.6], [47, 3, -11.9]];
+    // the two spaces near the cut that hold air on the raw CT (218 mm3 in the left root, 20 mm3 in the right): a point of the
+    // space, and the taken bone's nearest voxel
+    const LIDS = side === 'L' ? [[[-55, -7.8, -3.3], [-55.1, -7.4, -2.6]], [[-54.7, -4.8, -5.8], [-54.7, -4.4, -5.2]], [[-55, -7.1, -4.2], [-55.2, -6.3, -3.5]], [[-54.5, -6.4, -5], [-54.2, -5.5, -4.4]]]
+      : [[[56.9, -6.6, -10.8], [56.8, -6.3, -10.2]], [[55.5, -6.7, -11.9], [55.7, -5.9, -10.2]]];
+    const turn = (Q: number[][]) => Float64Array.from(Q.flatMap(([x, y, z]) => [sx * x, y, z]));
+    const kept = async () => {
+      const replaced = new Set(DX.structures.filter((s) => D.copies.includes(s.id)).map((s) => s.replaces));
+      const files = [...D.copies.map((id) => FILE.get(id)!), ...SB.structures.filter((s) => s.type === 'bone' && !s.approach && !replaced.has(s.id)).map((s) => s.file)];
+      const V: number[] = [], F: number[] = [];
+      for (const f of files) {
+        const { P, T } = await meshSoup(f);
+        const base = V.length / 3;
+        for (let i = 0; i < P.length; i += 3) V.push(sx * P[i], P[i + 1], P[i + 2]);
+        for (const t of T) F.push(base + t);
+      }
+      return [Float64Array.from(V), Uint32Array.from(F)] as const;
+    };
+
+    it('the wall goes with the drilled ridge, not with the flap; the arch\'s root and the bone over the joint stay; no air cell is opened', async () => {
+      const [P, T] = await kept();
+      const inBone = (Q: number[][]) => [...insideMask(turn(Q), P, T, 2, true)];
+      expect(inBone(WALL), 'the wall below the opening is gone').toEqual(WALL.map(() => 0));
+      for (const [id, want] of [['ridge', 1], ['craniotomy', 0]] as const) {
+        const m = await meshSoup(FILE.get(D.stages.find((x) => x.id === id)!.bone!)!);
+        const V = m.P.map((x, i) => (i % 3 ? x : sx * x));
+        expect([...insideMask(turn(WALL), V, m.T, 2, true)], `the wall in the ${id}'s piece`).toEqual(WALL.map(() => want));
+      }
+      expect(inBone(ROOT), 'the bone under the cut stands').toEqual(ROOT.map(() => 1));
+      // (from the air cell to 1 mm past the taken bone's edge, every 0.05 mm: at least half a millimetre of bone between)
+      LIDS.forEach(([c, t], i) => {
+        const n = Math.hypot(...t.map((x, k) => x - c[k])), N = Math.round((n + 1) / 0.05);
+        const line = Array.from({ length: N }, (_, k) => c.map((x, a) => x + ((t[a] - x) / n) * k * 0.05));
+        expect(inBone(line).reduce((a, b) => a + b, 0) * 0.05, `the lid of the air cell at ${JSON.stringify(LIDS[i][0])}`).toBeGreaterThan(0.5);
+      });
+    }, 60_000);
+
+    it('the drilled piece keeps off the orbit', async () => {
+      // (points of the real orbit's soft tissue on the raw CT, those nearest the wall taken, 7.9 mm from it or more; the bar
+      // leaves half a millimetre of the rule's 1.5 for the cut's smoothed edge, as the hollow's test above)
+      const ORBIT = side === 'L' ? [[-29.2, 25.8, 8.9], [-31.6, 27.1, 12], [-25.8, 23.1, 9.7], [-33.1, 29.4, 8.7], [-28.3, 24.4, 12.8], [-22.5, 20.8, 4.5], [-32.4, 26.9, 15.9], [-34.7, 29.9, 13.7]]
+        : [[33, 27.4, 7.7], [35.7, 28.4, 10.6], [36.9, 28, 14.7], [36.4, 25.2, -4.6], [31.1, 24.7, 10.2], [33.7, 25.6, 13.6], [29.4, 25, 6.6], [29.6, 21, 10]];
+      const { P, T } = await meshSoup(FILE.get(D.stages.find((x) => x.id === 'ridge')!.bone!)!);
+      fromSurface(ORBIT, P, T).forEach((x, i) => expect(x, `the orbit at ${JSON.stringify(ORBIT[i])} lies ${x.toFixed(2)} mm from the drilled piece`).toBeGreaterThan(1.0));
+    }, 60_000);
+
+    it('from the side, the opening\'s edge lies at the floor in front of the temporal burr hole', async () => {
+      // (the middle fossa floor's lowest point 35 to 72 mm from the midline, at y 2, 8, 14 and 20, read off the build's voxels
+      // of the cranial cavity: a line straight in from the side 3 mm above it meets no bone of the wall, from the arch's
+      // inner side to the cavity. Before 29 December 2026 the edge stood 4 to 10 mm above the floor there)
+      const FLOOR = side === 'L' ? [[2, -6.2, 60], [8, -2.2, 56], [14, 1.5, 53], [20, 8, 48]] : [[2, -12.1, 60], [8, -7.6, 56], [14, -1.9, 55], [20, 3.1, 52]];
+      const [P, T] = await kept();
+      for (const [y, z, out] of FLOOR) {
+        const line = Array.from({ length: 2 * (out - 38) + 1 }, (_, k) => [out - k * 0.5, y, z + 3]);
+        const hit = [...insideMask(Float64Array.from(line.flat()), P, T, 2, true)];
+        expect(line.filter((_, k) => hit[k]).map((q) => q[0]), `y ${y}: bone on the line 3 mm over the floor`).toEqual([]);
+      }
+    }, 60_000);
+  });
+
   it.each(CASES)('%s: every burr hole within 2 mm of the piece', async (k, st) => {
     const file = FILE.get(st.bone ?? st.removed)!;
     const { P, T } = await meshSoup(file);

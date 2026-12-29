@@ -223,8 +223,10 @@ volumes from the 4–14 GB Zenodo zips (HTTP ranges) and pins their hashes.
   opening's edge where the ridge starts is taken back towards the cavity (the sphenoid, frontal and temporal bone within
   6 mm of both the opening and the cavity and 14 mm of the line, keeping 1.5 mm of bone over the orbit; illustrative):
   the thick base of the sphenoid wing by the pterion and the residual temporal squama that basal drilling takes
-  (Yilmaz 2025). The drilled bone is a piece of its own, and a switch "Sphenoid ridge drilled"
-  (key D, on as the view opens, `sr=0` in the link when off) draws it back, the ridge intact. The pterional and
+  (Yilmaz 2025). With it goes the side wall below the opening, down to the middle fossa floor (Brazdzionis 2023, Li 2020:
+  flush with the floor, after the flap; `squama_to_floor()`), from the temporal burr hole forwards; where the zygomatic
+  arch's root stands, down to the root's upper surface only (illustrative). The drilled bone is a piece of its own, and a switch "Sphenoid ridge drilled"
+  (key D, on as the view opens, `sr=0` in the link when off) draws it back, the ridge and the side wall intact. The pterional and
   orbitozygomatic views also have an anterior clinoidectomy switch (key A, `ac=` in the link, off by default): the clinoid process is a piece
   of its own (the rest of the ridge from where the drilling stops to the tip, and the bone within 5 mm of the tip as
   found on this CT; 0.2 ml), drawn as bone until the switch takes it (Auricchio 2024, Sevgi 2026, Sulaimanov 2025,
@@ -233,7 +235,7 @@ volumes from the 4–14 GB Zenodo zips (HTTP ranges) and pins their hashes.
   cut out of the CT's own bone (`pipeline/skullbase_v3_approach.py`: burr holes placed from the fitted landmarks as
   Yilmaz 2025 and Sevgi 2026 describe, the skull's thickness removed inside an oval drawn through them with its sides
   bowed out, behind the zygomatic bone, which stays; the corners where the cranial floor is kept are rounded over 2.5 mm
-  and the edge is smoothed over 1 mm, a drawing choice; the lateral sphenoid ridge drilled). A cut never bridges the cranial cavity into the floor beyond it. Each cut bone keeps v2's own mesh except
+  and the edge is smoothed over 1 mm, a drawing choice; the lateral sphenoid ridge and the side wall down to the middle fossa floor drilled). A cut never bridges the cranial cavity into the floor beyond it. Each cut bone keeps v2's own mesh except
   within 3 mm of the cut, where the cut mask's surface (meshed as v2 meshes the skull) takes over, each new face going
   to the bone of the nearest v2 face, so the cut bones meet their untouched neighbours without gaps. Where a smoothed cut edge would wear a pinhole through thin bone beside the opening (the orbit's walls), the bone within 2 mm of it is left whole; loose pieces at the cut are judged on the cut surface as a whole, not bone by bone. A whole bone with a face within 3 mm of a cut (across a suture) is remeshed with the cut bones and left unworn by the smoothed edge, so the two meet on one surface instead of at a seam between two meshings. Near the pterional's outline (within 5 mm) its smoothed edge never wears weak bone (as by the frontal sinus) below the surface outside the cut, and it leaves no pocket under 3 mm wide under the bone it keeps. A template brain, the Lead-DBS MNI 2009b pial surface
   of the cortex section, is fitted into this CT (`pipeline/skullbase_brain.py`, `pipeline/brain_deform.py`): a smooth

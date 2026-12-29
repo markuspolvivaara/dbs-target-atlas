@@ -1020,6 +1020,14 @@ def pterional(S: Skull) -> dict:
         held |= bool(((line | ridge_only) & leaf).any())
     else:
         drill = searched = drilling(found)
+    # (v3: with it, the side wall down to the middle fossa floor: squama_to_floor(); the clinoid's search is not touched.
+    # The leaf over the hollow behind the drawn rim holds for it as for the ridge)
+    squama = None
+    if PROFILE == "v3":
+        low, squama = squama_to_floor(S, m | drill, float(root[1]), orbit, leaf)
+        held |= squama.pop("leafHeld")
+        drill = drill | low | (ndimage.binary_dilation(low, iterations=int(np.ceil(2 * PT_SOFT_MM / STEP))) & (S.b <= K.SURFACE_LEVEL) & ~hollow)
+        print(f"pterional ({S.side}): the squama taken to the middle fossa floor {squama}", flush=True)
     # the anterior clinoid process, for the view's clinoidectomy (a switch: a piece of its own, drawn as bone until it is
     # taken): the rest of the ridge between the fossae, from where the drilling stops to the process's tip, and the bone
     # round the tip (on v3 the tip as found on this CT); the air beside it as the drilling's
@@ -1068,10 +1076,15 @@ def pterional(S: Skull) -> dict:
            "the ridge starts taken back towards the cavity, as the basal drilling takes the residual sphenoid wing and temporal "
            f"squama (Yilmaz 2025; here the sphenoid, frontal and temporal bone within {EDGE_FROM_OPENING_MM:.0f} mm of both the "
            f"opening and the cavity and {EDGE_FROM_LINE_MM:.0f} mm of the line, illustrative, keeping {EDGE_KEEP_MM:g} mm of bone over "
-           "the orbit). As cut, the bone removed ends <<clinoid>> mm from the process "
+           "the orbit). "
+           # (v3: squama_to_floor(); the owner's wording, 29 December 2026)
+           + ("The side wall below the opening is taken with it, down to the middle fossa floor (Brazdzionis 2023, Li 2020: flush "
+              "with the floor, after the flap); where the zygomatic arch’s root stands, down to the root’s upper surface only "
+              "(illustrative). " if PROFILE == "v3" else "") +
+           "As cut, the bone removed ends <<clinoid>> mm from the process "
            "(Yilmaz 2025 limits this resection at the meningo-orbital artery, at the superior orbital fissure's superolateral "
            "corner, which the model does not show). The drilled bone is a piece of its own: with the switch for the ridge off it "
-           "is drawn back, the ridge intact (<<ridgeMl>> ml). With the anterior clinoidectomy switched on, the anterior clinoid process "
+           "is drawn back, the ridge " + ("and the side wall " if PROFILE == "v3" else "") + "intact (<<ridgeMl>> ml). With the anterior clinoidectomy switched on, the anterior clinoid process "
            "is taken too (<<clinoidMl>> ml, drawn by rule): the rest of the ridge between the fossae, from where the drilling "
            f"stops to the process's tip, and the bone within {CLINOID_TIP_MM:.0f} mm of the tip"
            + (" as found on this CT" if PROFILE == "v3" else "") + "; the optic canal's roof and the optic strut, which are "
@@ -1103,6 +1116,106 @@ def pterional(S: Skull) -> dict:
                          **({"keyholeMovedMm": round(float(moved[1]), 1)} if PROFILE == "v3" else {})},
             "measure": lambda M: {"<<clinoid>>": f"{M.nearest(acp):.0f}", "removedToClinoidMm": round(M.nearest(acp), 1)},
             **({"landmarks": landmarks} if landmarks else {})}
+
+
+def squama_to_floor(S: "Skull", cut: np.ndarray, back_y: float, orbit: np.ndarray, leaf: np.ndarray) -> tuple[np.ndarray, dict]:
+    """v3's pterional: the side wall left standing between the opening's lower edge and the middle fossa floor, taken with
+    the basal drilling (the ridge's piece, not the flap). From the temporal burr hole's middle (back_y) forwards, along each
+    line straight in from the side, below the opening's lower edge and down without a break: the line's bone, from the
+    outside to the cranial cavity, goes when it is a wall (ST_WALL_MM thick or less, the subtemporal flap's bound) and not
+    mostly floor (keep_floor()'s own test). Where the zygomatic arch's root stands out from the wall (ARCH_GAP_MM or more
+    beyond the wall's narrowest place above it) the wall goes down to the root's upper surface only (its middle level over
+    the root's length, the same for all of it), so the root, the joint under it and the air cells in it are left alone.
+    The temporal and sphenoid bones only, the largest connected part, its outline from the side rounded over PT_ROUND_MM,
+    EDGE_KEEP_MM off the real orbit, and not the leaf of bone over the hollow behind the drawn rim (leaf, pterional()).
+
+    Sources (the passages, in open full text): the squama goes after the flap, flush with the middle fossa floor (Li 2020,
+    Brazdzionis 2023, Giammattei 2022); the residual squama is part of basal drilling (Yilmaz 2025). Others cut the
+    craniotomy itself that low (Luzzi 2026, Erickson 2025, Parikh 2025). None gives a distance; none says how to treat the
+    arch's root in a pterional, and stopping above it is this rule's reading (Flores-Justa 2021, for the Kawase approach:
+    the base just above the root)."""
+    def read(mask, P):
+        ijk = np.rint(nib.affines.apply_affine(S.inv, P)).astype(int)
+        ok = ((ijk >= 0) & (ijk < np.array(S.b.shape))).all(1)
+        out = np.zeros(len(P), bool)
+        out[ok] = mask[tuple(ijk[ok].T)]
+        return out
+    bone, outside = S.b > K.SURFACE_LEVEL, S.outside()
+    xs = np.arange(95.0, 25.0, -STEP / 2)
+    ys = np.arange(back_y, back_y + 60.0, STEP)
+    zs = np.arange(-30.0, 40.0, STEP)
+    inner = np.full((len(ys), len(zs)), np.nan)     # each line's wall (x): the bone between the outside and the cavity
+    outer, stands = inner.copy(), np.zeros(inner.shape, bool)
+    for i, y in enumerate(ys):
+        P = np.stack(np.broadcast_arrays(xs[None, :], y, zs[:, None]), -1).reshape(-1, 3)
+        cav, out_, bn, gone = (read(m_, P).reshape(len(zs), len(xs)) for m_ in (S.cavity, outside, bone, cut))
+        for j in np.nonzero(cav.any(1))[0]:
+            k1 = int(np.argmax(cav[j]))
+            before = np.nonzero(out_[j, :k1])[0]
+            k0 = int(before[-1]) + 1 if len(before) else 0
+            wall = np.nonzero(bn[j, k0:k1])[0]
+            if len(wall):
+                outer[i, j], inner[i, j] = xs[k0 + wall[0]], xs[k0 + wall[-1]]
+                stands[i, j] = (bn[j, k0:k1] & ~gone[j, k0:k1]).any()
+    seen = ~np.isnan(inner)
+    clear = seen & ~stands
+    # the walls' own voxels, by line, and which of them are floor
+    idx = np.argwhere(bone)
+    P = nib.affines.apply_affine(S.a, idx)
+    iy, iz = np.rint((P[:, 1] - ys[0]) / STEP).astype(int), np.rint((P[:, 2] - zs[0]) / STEP).astype(int)
+    k = np.nonzero((iy >= 0) & (iy < len(ys)) & (iz >= 0) & (iz < len(zs)))[0]
+    k = k[(P[k, 0] >= inner[iy[k], iz[k]] - STEP) & (P[k, 0] <= outer[iy[k], iz[k]] + STEP)]
+    idx, P, iy, iz = idx[k], P[k], iy[k], iz[k]
+    pad = int(np.ceil(2 * FLOOR_NEAR_MM / STEP))
+    lo, hi = np.maximum(idx.min(0) - pad, 0), np.minimum(idx.max(0) + pad + 1, S.b.shape)
+    near = ndimage.distance_transform_edt(~S.cavity[tuple(slice(u, v) for u, v in zip(lo, hi))], return_distances=False, return_indices=True)
+    vec = (near[(slice(None), *(idx - lo).T)].T - (idx - lo)) @ S.a[:3, :3].T
+    d = np.linalg.norm(vec, axis=1)
+    n_all, n_floor = np.zeros(seen.shape), np.zeros(seen.shape)
+    np.add.at(n_all, (iy, iz), 1)
+    np.add.at(n_floor, (iy, iz), (d <= FLOOR_NEAR_MM) & (vec[:, 2] >= 0.7 * np.maximum(d, 1e-6)))
+    take = seen & stands & (outer - inner <= ST_WALL_MM) & (n_floor <= 0.5 * np.maximum(n_all, 1))
+    # (single lines the tests miss inside the wall go with their neighbours, or they would stand as slivers)
+    take |= ndimage.binary_closing(np.pad(take | clear, 3), iterations=2)[3:-3, 3:-3] & seen & stands
+    # the opening's lower edge at each y, and the level where, going down from it, the arch's root first stands out
+    solid = ndimage.binary_opening(clear, iterations=2)
+    edge = {i: int(np.argmax(solid[i])) for i in np.nonzero(solid.any(1))[0]}
+    tops = {}
+    for i, j in edge.items():
+        least = np.inf
+        while j >= 0 and seen[i, j]:
+            least = min(least, outer[i, j])
+            if outer[i, j] >= least + ARCH_GAP_MM:
+                tops[i] = zs[j]
+                break
+            j -= 1
+    root = None
+    if tops:
+        root = {"y": round(float(ys[max(tops)]), 1), "topZ": round(float(np.median(list(tops.values()))) + STEP / 2, 2)}
+        take &= ~((ys[:, None] <= root["y"]) & (zs[None, :] < root["topZ"]))
+    foot = np.zeros(seen.shape, bool)
+    below = np.zeros(seen.shape, bool)
+    for i, j in edge.items():
+        below[i, :j] = True
+        j -= 1
+        while j >= 0 and (take[i, j] or clear[i, j]):
+            foot[i, j] = take[i, j]
+            j -= 1
+    r = int(np.ceil(4 * PT_ROUND_MM / STEP))
+    even = ndimage.gaussian_filter(np.pad(clear | foot, r, mode="edge").astype(np.float32), PT_ROUND_MM / STEP)[r:-r, r:-r] > 0.5
+    foot = even & take & below
+    _, near_v = cKDTree(S.zp).query(P)
+    names = np.array([n_[:-2] if n_.endswith((".r", ".l")) else n_ for n_ in S.znames])[S.zl[near_v]]
+    sel = foot[iy, iz] & np.isin(names, ("Temporal bone", "Sphenoid bone"))
+    out = np.zeros(S.b.shape, bool)
+    out[tuple(idx[sel].T)] = True
+    out &= ~cut & (ndimage.distance_transform_edt(~orbit) * STEP >= EDGE_KEEP_MM)
+    held = bool((out & leaf).any())
+    out &= ~leaf
+    lab, n = ndimage.label(out, np.ones((3, 3, 3)))
+    if n:
+        out = lab == np.bincount(lab.ravel())[1:].argmax() + 1
+    return out, {"ml": round(float(out.sum()) * STEP ** 3 / 1000, 2), "archRoot": root, "leafHeld": held}
 
 
 def basal_edge(S: "Skull", opening: np.ndarray, start: np.ndarray, acp: np.ndarray, reach: float) -> np.ndarray:
