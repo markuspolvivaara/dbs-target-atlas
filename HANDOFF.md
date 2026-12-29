@@ -3,6 +3,20 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Brainstem: four syndromes (desktop, 2026-12-30)
+- **Branch:** `feat/brainstem-syndromes` on ce20895 of `fix/third-nerve` (the section below); local commits only; not pushed, no pull request. The owner approved the four cards (29 Dec). The other new words and one question wait for him: `owner/wording-to-approve.md` in the job folder. The What changed entry is a draft (`WHAT-CHANGED.md` there).
+- **What:** Weber, Benedikt, Millard-Gubler, locked-in, as views `syn_*` (`BsGroup` kind 'syndrome'). Texts and `syndromeProblems()` in `src/brainstem/syndromes.ts`, the card in `src/ui/brainstem-syndrome.ts`, state `lesionSide` (`ls=R`) and `row` (`row=tremor`).
+- **Shapes:** `pipeline/brainstem_lesions.py` (`RULES`), step `brainstem_build.py lesions`, then `compress.mjs brainstem` on the four `bs_lesion_*.glb` and `finalize`. **Run it after any change of a tract, nucleus or nerve this section shows:** if a structure changes between taken, in part and spared, the page and the tests stop. Benedikt takes 51.9 % (left) and 51.0 % (right) of the red nucleus, the thinnest margin (taken from 50 %).
+- **Shares are measured on the finished mesh** (`bs-lesions.json`), not on the rule's field as in the design, so they are what the reader sees. Third nerve: all three strands cut by Weber (at least 0.79 mm to spare round the whole tube) and by Benedikt (1.49 mm); its twig to the Edinger-Westphal nucleus is not counted (`MAIN_STRAND_MM`).
+- **Against the design's reference mesh:** the two pontine shapes within 0.24 mm; Weber up to 2.3 mm and Benedikt up to 0.7 mm off, because the reference was drawn on the older fit, whose peduncle was larger in front. Weber's card: 14 mm front to back and 7 mm high (approved text: 15 and 8).
+- **Viewer:** `setPointed()` (lights ids without selecting), `onlySide` for tracts, `ScenePlan.veil` (the lesion over the tracts, 50 %) and `borderOpacity` (spared tracts 6 %). Nothing else uses them; 17 older views look the same.
+- **Palette:** token `bsLesion`; 39 pairs of older colours met in the new views added to `palette-accepted.json`, none with the lesion.
+- **Before merging:** after `fix/brainstem-positions` and `fix/third-nerve`; then main (conflicts expected in this file and `dist/`), rebuild, `lesions` again if any geometry changed, rerun the checks.
+- **Runs (this desktop, final tree):** brainstem finalize 814/814; validate.py 594/594; tsc clean; lint 0 errors (944 warnings); vitest 801 passed, 5 skipped; build (dist equals a fresh build); Playwright (CI=1, 2 workers, full) 315 passed, 1 skipped, 0 failed (12.4 min). A full build in a scratch copy: all 77 files, manifest, zones and lesions identical.
+- **MacBook:** take brainstem-syn-weber, -syn-benedikt, -syn-millard-gubler, -syn-locked-in (new).
+- **Open:** on paper every other card of the site is cut off at the panel's height (only the syndromes' card is fixed); Wallenberg is the next step.
+- **Details:** `.claude/brainstem-syndromes/step1/build/REPORT.md`, `PR-BODY.txt`.
+
 ## Brainstem: the third nerve's course (desktop, 2026-12-29)
 - **Branch:** `fix/third-nerve` on 0255dde of `fix/brainstem-positions` (the section below); local commits only; not pushed, no pull request. The owner approved the design and the three card texts (29 Dec); the other changed sentences and three questions wait for his word: `owner/wording-to-approve.md` in the job folder.
 - **Rule:** `third_nerve()` in `pipeline/brainstem_positions.py`, table `nerves.oculomotor` in `pipeline/sources/brainstem-positions.json`. Three strands, exit (2.4, -15.7, -18.4) between the peduncles, down behind P1, then between the posterior cerebral and superior cerebellar arteries; rings 39 to 44 of the model's first tube kept byte for byte. Same mesh as the design (908 vertices, 1704 triangles a side).
