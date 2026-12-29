@@ -203,6 +203,26 @@ describe('the dissection module\'s burr holes lie on the bone their craniotomy r
       fromSurface(ORBIT, P, T).forEach((x, i) => expect(x, `the orbit at ${JSON.stringify(ORBIT[i])} lies ${x.toFixed(2)} mm from the drilled piece`).toBeGreaterThan(1.0));
     }, 60_000);
 
+    it('above the wall, the drilled piece keeps the surface it had before the wall was added', async () => {
+      // (points (mm) on the piece as it was before, read off that build's mesh on 30 December 2026: the first eight where the
+      // first build with the wall had pits and knobs, 0.8 to 1.9 mm off, because the ridge's edge by the pterion was sealed as
+      // if it were a pinhole beside the larger opening (Skull.soft(), in_parts); the others spread over the rest. The bar, 0.3 mm,
+      // is the test's own)
+      const BEFORE = side === 'L' ? [[-48.1, 24.2, 27.6], [-48.4, 26.5, 28.5], [-49.1, 24.7, 29.3], [-46.6, 23.6, 26.6], [-48, 25.3, 29], [-48.5, 25.4, 27.7], [-48.7, 24.6, 28.3], [-47.4, 24.2, 26.7],
+        [-41.2, 22.1, 24.5], [-22.1, 14.2, 16.4], [-45.8, 19.2, 14], [-31.8, 20.7, 17.6], [-46.7, 22.8, 34.6], [-39.4, 25.5, 16.2], [-32.7, 23.3, 25.9], [-45.5, 28.2, 28.3]]
+        : [[52.3, 27.5, 27.2], [53.7, 20.5, 22.4], [50.8, 23.3, 20.6], [53.2, 23.7, 25.3], [50.6, 28.5, 25.9], [53.4, 21.5, 24.5], [52.1, 21.6, 21.3], [53, 25.4, 26.7],
+          [49, 26.4, 21.4], [22.5, 13.4, 14.1], [34.8, 20.5, 20.1], [50.3, 17.3, 27.6], [41, 26.7, 14.1], [43.7, 19.1, 21.5], [28.4, 20.1, 14], [47.5, 22.5, 14]];
+      // (the skull base module's pterional, on the right, draws the same piece)
+      for (const id of [D.stages.find((x) => x.id === 'ridge')!.bone!, ...(side === 'R' ? ['sb_appr_pterional__ridge'] : [])]) {
+        const { P, T } = await meshSoup(FILE.get(id)!);
+        for (const q of BEFORE) {
+          let d = Infinity;
+          for (let t = 0; t < T.length; t += 3) d = Math.min(d, toTriangle(q, P, 3 * T[t], 3 * T[t + 1], 3 * T[t + 2]));
+          expect(d, `${id}: its surface at ${JSON.stringify(q)}`).toBeLessThan(0.3);
+        }
+      }
+    }, 60_000);
+
     it('from the side, the opening\'s edge lies at the floor in front of the temporal burr hole', async () => {
       // (the middle fossa floor's lowest point 35 to 72 mm from the midline, at y 2, 8, 14 and 20, read off the build's voxels
       // of the cranial cavity: a line straight in from the side 3 mm above it meets no bone of the wall, from the arch's

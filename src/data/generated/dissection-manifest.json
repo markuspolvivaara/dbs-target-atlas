@@ -328,7 +328,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 104008,
+   "bytes": 104024,
    "refIds": [],
    "id": "dx_clinoidectomy_r__ridge",
    "name": "Sphenoid ridge and temporal squama (drilled)",
@@ -337,14 +337,14 @@
    "category": "bone",
    "centroid": {
     "L": [
-     45.74,
-     14.49,
-     6.97
+     45.79,
+     14.52,
+     7.04
     ],
     "R": [
-     45.74,
-     14.49,
-     6.97
+     45.79,
+     14.52,
+     7.04
     ]
    },
    "schematic": true,
@@ -363,7 +363,7 @@
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
-   "bytes": 104008,
+   "bytes": 104024,
    "refIds": [],
    "id": "dx_clinoidectomy_r__ridge__removed",
    "name": "Bone removed",
@@ -372,14 +372,14 @@
    "category": "removed",
    "centroid": {
     "L": [
-     45.74,
-     14.49,
-     6.97
+     45.79,
+     14.52,
+     7.04
     ],
     "R": [
-     45.74,
-     14.49,
-     6.97
+     45.79,
+     14.52,
+     7.04
     ]
    },
    "derivation": "Sphenoid ridge and temporal squama (drilled) (right), the bone this stage of the extradural anterior clinoidectomy removes: 2.5 ml. The skull base module's drilling of the lateral sphenoid ridge, to two-thirds of the way from the pterion to the anterior clinoid process's tip (Yasargil's modification, Yilmaz 2025). With it, the temporal squama and greater wing left below the opening, down to the middle fossa floor and, behind, to the upper surface of the zygomatic arch’s root (drawn by rule).",
@@ -914,7 +914,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 105904,
+   "bytes": 106432,
    "refIds": [],
    "id": "dx_clinoidectomy_l__ridge",
    "name": "Sphenoid ridge and temporal squama (drilled)",
@@ -923,14 +923,14 @@
    "category": "bone",
    "centroid": {
     "L": [
-     -43.11,
-     13.66,
-     10.57
+     -43.15,
+     13.74,
+     10.69
     ],
     "R": [
-     -43.11,
-     13.66,
-     10.57
+     -43.15,
+     13.74,
+     10.69
     ]
    },
    "schematic": true,
@@ -949,7 +949,7 @@
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
-   "bytes": 105904,
+   "bytes": 106432,
    "refIds": [],
    "id": "dx_clinoidectomy_l__ridge__removed",
    "name": "Bone removed",
@@ -958,14 +958,14 @@
    "category": "removed",
    "centroid": {
     "L": [
-     -43.11,
-     13.66,
-     10.57
+     -43.15,
+     13.74,
+     10.69
     ],
     "R": [
-     -43.11,
-     13.66,
-     10.57
+     -43.15,
+     13.74,
+     10.69
     ]
    },
    "derivation": "Sphenoid ridge and temporal squama (drilled) (left), the bone this stage of the extradural anterior clinoidectomy removes: 2.4 ml. The skull base module's drilling of the lateral sphenoid ridge, to two-thirds of the way from the pterion to the anterior clinoid process's tip (Yasargil's modification, Yilmaz 2025). With it, the temporal squama and greater wing left below the opening, down to the middle fossa floor and, behind, to the upper surface of the zygomatic arch’s root (drawn by rule).",
@@ -2676,7 +2676,7 @@
       "bone": "dx_clinoidectomy_r__ridge",
       "measured": {
        "ml": 2.5,
-       "faceOnMm2": 678,
+       "faceOnMm2": 692,
        "toOpticNerveMm": 4.4,
        "toCarotidMm": 11.3,
        "toOculomotorNerveMm": 6.1,
@@ -2831,7 +2831,7 @@
       "bone": "dx_clinoidectomy_l__ridge",
       "measured": {
        "ml": 2.4,
-       "faceOnMm2": 647,
+       "faceOnMm2": 649,
        "toOpticNerveMm": 4.7,
        "toCarotidMm": 13.0,
        "toOculomotorNerveMm": 8.2,

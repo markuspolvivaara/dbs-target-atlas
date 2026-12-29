@@ -677,7 +677,8 @@ def meshes(only: list[str] | None = None) -> int:
             for kind_, group in (("stages", st), ("outline", outl)):
                 for sid_, m in group:
                     lvl = K.SURFACE_LEVEL if soft else 0.5
-                    field = np.minimum(S.b, S.soft(A.soft_edge(m, airs.get(sid_)), soft, guard, keep)) if soft else m.astype(np.float32)
+                    # (in_parts: the pterional's ridge with the side wall, pterional()'s ridgeInParts)
+                    field = np.minimum(S.b, S.soft(A.soft_edge(m, airs.get(sid_)), soft, guard, keep, in_parts=sid_ == "ridge")) if soft else m.astype(np.float32)
                     piece = isosurface(field, S.a, lvl, 0.6, FACES.get(sid_, 20_000))
                     del field
                     V, T = np.asarray(piece.vertices).round(3), np.asarray(piece.faces)

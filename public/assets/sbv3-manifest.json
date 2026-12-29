@@ -4742,7 +4742,7 @@
    "aliases": [],
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__ridge.glb",
-   "bytes": 104008,
+   "bytes": 104024,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4750,14 +4750,14 @@
    "derivation": "The bone the pterional (frontotemporal) craniotomy's drilling of the lateral sphenoid ridge takes, as a piece of its own (2.5 ml): drawn as the bone removed, or as bone with the view's switch for the ridge off. The ridge between the anterior and middle fossae and the bone round the line from the pterion towards the anterior clinoid process, to two-thirds of the way, and the opening's edge where the ridge starts, and the side wall below the opening down to the middle fossa floor, drawn by rule (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     45.74,
-     14.49,
-     6.97
+     45.79,
+     14.52,
+     7.04
     ],
     "R": [
-     45.74,
-     14.49,
-     6.97
+     45.79,
+     14.52,
+     7.04
     ]
    }
   },

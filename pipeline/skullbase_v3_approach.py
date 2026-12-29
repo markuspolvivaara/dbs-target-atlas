@@ -12,7 +12,8 @@ the pterion: the bone it removes is, along each line of sight through the outlin
 (the skull's thickness there; gaps under FLAP_GAP_MM, the diploe and air cells, bridged, but never across the cranial
 cavity, so the floor beyond it stays; the run lying on the cavity when there are more, so a thin shell outside the skull is
 passed over), where that run starts near the outer surface (not more than FLAP_DEEPER_MM deeper
-than the flap's median). The pterional then has the lateral two-thirds of the sphenoid ridge drilled. Its
+than the flap's median). The pterional then has the lateral two-thirds of the sphenoid ridge drilled and,
+on v3, the side wall down to the middle fossa floor (squama_to_floor()). Its
 burr holes follow Yilmaz 2025 and Sevgi 2026; the LSO's single burr hole and basal drilling follow Cha 2012 and
 Choque-Velasquez 2018, its outline placed by hand on this skull (cited on the page, src/skullbase/approaches.ts); where the
 sources give no number the drawing says so ("illustrative"). The landmarks are the Z-Anatomy model's fitted onto this CT
@@ -593,11 +594,14 @@ class Skull:
         mask[tuple(idx[P[:, 2] < zf - 0.5].T)] = False
         return mask
 
-    def soft(self, cut: np.ndarray, soft_mm: float, guard: np.ndarray | None = None, keep: np.ndarray | None = None) -> np.ndarray:
+    def soft(self, cut: np.ndarray, soft_mm: float, guard: np.ndarray | None = None, keep: np.ndarray | None = None,
+             in_parts: bool = False) -> np.ndarray:
         """soft_cut, sealed: in `keep` (the bones the cut leaves whole), nothing is taken; in `guard` (by a flap's
         outline), bone outside the cut is eased but never taken; and where
         the smoothed edge would wear through thin bone (the orbit's walls), making a pinhole apart from the opening
-        (SEAL_APART_MM), the bone there is left whole (SEAL_MM round it)."""
+        (SEAL_APART_MM), the bone there is left whole (SEAL_MM round it). The opening is the largest part worn through; with
+        `in_parts`, for a piece that opens in more than one place (v3's pterional ridge, with the side wall under it:
+        squama_to_floor()), every part that holds some of the cut and bone worn beyond it is an opening too."""
         if PROFILE == "v1" and soft_mm > 0:
             # (the smoothing averages the cut with what lies round it: where the cut meets air or the cavity, rather
             # than bone it keeps, those count as cut, or a crust of the bone's surface stays half taken there)
@@ -619,7 +623,14 @@ class Skull:
             lab, n = ndimage.label(open_, np.ones((3, 3, 3)))
             if n < 2:
                 break
-            main = lab == np.argmax(np.bincount(lab.ravel())[1:]) + 1
+            size = np.bincount(lab.ravel(), minlength=n + 1)
+            main = lab == np.argmax(size[1:]) + 1
+            if in_parts:
+                # (against the largest alone, the ridge's edge by the pterion was put back as a pinhole once the side wall
+                # below it had become the larger opening: pits up to 2 mm deep in the drilled piece, December 2026)
+                in_cut = np.bincount(lab[cut], minlength=n + 1)
+                in_cut[0] = 0
+                main |= np.isin(lab, np.nonzero((in_cut > 0) & (in_cut < size))[0])
             holes = (lab > 0) & ~main & ~ndimage.binary_dilation(main, iterations=int(round(SEAL_APART_MM / STEP)))
             if not holes.any():
                 break
@@ -915,7 +926,8 @@ def holes_orbit_mm(S: Skull, holes, n: np.ndarray) -> list | None:
 
 
 def pterional(S: Skull) -> dict:
-    """Four burr holes joined (Yilmaz 2025; three in Sevgi 2026), and the lateral two-thirds of the sphenoid ridge drilled."""
+    """Four burr holes joined (Yilmaz 2025; three in Sevgi 2026), and the lateral two-thirds of the sphenoid ridge drilled;
+    on v3 the side wall below the opening too, down to the middle fossa floor (squama_to_floor())."""
     fr = pterional_frame(S)
     pter, n_p, zyg, so, placed, outline, zyg_m = (fr[k] for k in ("pter", "n", "zyg", "so", "placed", "outline", "zygMask"))
     # (the flap lies behind the zygomatic bone, which stays: its lines of sight pass through it to the squama and the
@@ -1101,7 +1113,9 @@ def pterional(S: Skull) -> dict:
     landmarks = {n_: {"ras": S.own_lm(n_).round(2).tolist(), "how": S.right_points()[n_]["how"],
                       "reflectedWas": S.lm(n_).round(2).tolist()} for n_ in RIGHT_OWN} if own else None
     return {"id": "pterional", "name": "Pterional (frontotemporal) craniotomy", "cut": m | drill, "drill": drill, "clinoid": clinoid,
-            "ridge": drill & ~m, **({"ridgeParts": ridge_parts} if ridge_parts else {}),
+            # (the ridge's piece opens in two places, by the pterion and at the side wall under it: Skull.soft(), in_parts. Not
+            # handed on to the orbitozygomatic, whose own ridge piece the wall leaves as it was)
+            "ridge": drill & ~m, "ridgeInParts": PROFILE == "v3", **({"ridgeParts": ridge_parts} if ridge_parts else {}),
             "how": how, "softMm": PT_SOFT_MM, "guard": ~free,
             # (v3, where the hollow's margin held the flap or the ridge back: the leaf of bone over it, which the smoothing keeps)
             **({"protect": leaf} if PROFILE == "v3" and held else {}),
@@ -1128,6 +1142,9 @@ def squama_to_floor(S: "Skull", cut: np.ndarray, back_y: float, orbit: np.ndarra
     the root's length, the same for all of it), so the root, the joint under it and the air cells in it are left alone.
     The temporal and sphenoid bones only, the largest connected part, its outline from the side rounded over PT_ROUND_MM,
     EDGE_KEEP_MM off the real orbit, and not the leaf of bone over the hollow behind the drawn rim (leaf, pterional()).
+    No new anatomical limit; the drawing's own values are here only: single lines missed or found alone are closed and
+    opened over two grid steps (1 mm), and the wall is looked for in a window that holds it with room to spare (y to 60 mm
+    in front of the hole, z -30 to 40, x 25 to 95).
 
     Sources (the passages, in open full text): the squama goes after the flap, flush with the middle fossa floor (Li 2020,
     Brazdzionis 2023, Giammattei 2022); the residual squama is part of basal drilling (Yilmaz 2025). Others cut the
@@ -2646,7 +2663,7 @@ def main(only: list[str] | None = None) -> int:
             ap["how"] = ap["how"].replace("<<clinoidMl>>", f"{Mc.ml:.1f}")
         rg = ap.get("ridge")
         if rg is not None:      # the drilled ridge: the bone the ridge switch puts back
-            piece = (soft_surface(S, np.minimum(S.b, S.soft(rg, soft, guard, keep)), 40_000) if soft
+            piece = (soft_surface(S, np.minimum(S.b, S.soft(rg, soft, guard, keep, in_parts=ap.get("ridgeInParts", False))), 40_000) if soft
                      else isosurface(rg.astype(np.float32), S.a, 0.5, 0.6, 40_000))
             Mr = Removed(np.asarray(piece.vertices).round(3), np.asarray(piece.faces))
             res[ap["id"]]["ridge"] = {"verts": np.asarray(piece.vertices).round(3).tolist(), "tris": np.asarray(piece.faces).tolist(),
