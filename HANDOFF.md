@@ -3,6 +3,19 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Brainstem: the third nerve's course (desktop, 2026-12-29)
+- **Branch:** `fix/third-nerve` on 0255dde of `fix/brainstem-positions` (the section below); local commits only; not pushed, no pull request. The owner approved the design and the three card texts (29 Dec); the other changed sentences and one question wait for his word: `owner/wording-to-approve.md` in the job folder.
+- **Rule:** `third_nerve()` in `pipeline/brainstem_positions.py`, table `nerves.oculomotor` in `pipeline/sources/brainstem-positions.json`. Three strands, exit (2.4, -15.7, -18.4) between the peduncles, down behind P1, then between the posterior cerebral and superior cerebellar arteries; rings 39 to 44 of the model's first tube kept byte for byte. Same mesh as the design (908 vertices, 1704 triangles a side).
+- **Measured on the meshes, not on the module's grid** (z -74 to -24 does not reach this nerve): `third_nerve_fit()` in `brainstem_build.py`, `fit.thirdNerve` in the manifest, checked by `validate()`.
+- **Two safe entry zones held on purpose:** perioculomotor and supratrigeminal are placed from the source model's nerve (`ZONES_AT_MODEL_EXIT`, `zonesHeld` in the table) until they are designed anew. In `bs-zones.json` `oculomotorExit` is now the drawn nerve's exit, `oculomotorExitSourceModel` the one the zones hang on.
+- **Rerun:** `brainstem_build.py positions`, `compress.mjs brainstem bs_cn_oculomotor_nerve.glb`, `brainstem_build.py finalize`. A full build in a scratch copy gave all 73 build files, the zones and the manifest identical to this.
+- **Changed binaries:** `bs_cn_oculomotor_nerve.glb` only (11444 to 18460 bytes).
+- **Before merging:** the later commits of `fix/brainstem-positions` and origin/main (conflicts expected in this file and `dist/`), rebuild, rerun the checks. The What changed entry is a draft (`WHAT-CHANGED.md` in the job folder).
+- **Runs (this desktop, final tree):** brainstem finalize 532/532; validate.py 594/594; tsc clean; lint 0 errors (931 warnings); vitest 789 passed, 5 skipped; build (dist equals a fresh build); Playwright (CI=1, 2 workers, full) 309 passed, 1 skipped, 0 failed (11.7 min).
+- **MacBook:** retake brainstem-overview, -cn-nuclei, -arteries, -sez-all, -sez-midbrain, -sez-pons (the section's other four opening views are unchanged here, pixel for pixel).
+- **Open:** the two zones' own design; the trochlear nerve (same fault, about 40 of its 60 mm inside the brainstem); skull base v3's third nerve starts about 2 mm too far out; `public/assets/home/brainstem.webp` still shows the old nerve (picture of 19 Oct, older than the refit). For the syndromes: Weber's outline corner (2.0, -17) to (1.7, -17), measure again on these files.
+- **Details:** `.claude/brainstem-syndromes/third-nerve/build/REPORT.md`, `PR-BODY.txt`.
+
 ## Brainstem: positions in the pons and medulla (desktop, 2026-12-29)
 - **Branch:** `fix/brainstem-positions` on 7202568 (after pull request 102); local commits only; not pushed, no pull request. The owner approved the design and the 20 card texts (29 Dec); the other changed sentences wait for his word: `owner/wording-to-approve.md` in the job folder.
 - **Rules:** `pipeline/brainstem_positions.py`, tables in `pipeline/sources/brainstem-positions.json`; places from NextBrain (Casamitjana 2025, CC0) and Rushmore 2020 (CC BY 4.0). Five tracts led there between z -13 and -34 (wm_ml, bs_t_stt, bs_t_mlf, bs_t_ctt, bs_t_ll), the last centimetre of wm_cst and wm_cbt into the pyramid, nine nuclei moved or drawn anew, `bs_n_spinal_trigeminal` new, nerves V to XI a new course inside the brainstem (outside byte for byte as before), the model's two trigeminal root bodies left out. wm_rst not moved.
