@@ -12,7 +12,7 @@ commit and push it.
 - **Changed binaries:** `bs_cn_oculomotor_nerve.glb` only (11444 to 18460 bytes).
 - **Before merging:** the later commits of `fix/brainstem-positions` and origin/main (conflicts expected in this file and `dist/`), rebuild, rerun the checks. The What changed entry is a draft (`WHAT-CHANGED.md` in the job folder).
 - **Runs (this desktop, final tree):** brainstem finalize 532/532; validate.py 594/594; tsc clean; lint 0 errors (931 warnings); vitest 789 passed, 5 skipped; build (dist equals a fresh build); Playwright (CI=1, 2 workers, full) 309 passed, 1 skipped, 0 failed (11.7 min).
-- **MacBook:** retake brainstem-overview, -cn-nuclei, -arteries, -sez-all, -sez-midbrain, -sez-pons (the section's other four opening views are unchanged here, pixel for pixel).
+- **MacBook:** retake brainstem-overview, -cn-nuclei, -arteries, -sez-all, -sez-midbrain, -sez-pons (the section's other four opening views look the same here: three pixel for pixel, the floor of the fourth ventricle with 100 pixels off by at most 12 of 255).
 - **Open:** the two zones' own design; the trochlear nerve (same fault, about 40 of its 60 mm inside the brainstem); skull base v3's third nerve starts about 2 mm too far out; `public/assets/home/brainstem.webp` still shows the old nerve (picture of 19 Oct, older than the refit). For the syndromes: Weber's outline corner (2.0, -17) to (1.7, -17), measure again on these files.
 - **Details:** `.claude/brainstem-syndromes/third-nerve/build/REPORT.md`, `PR-BODY.txt`.
 
