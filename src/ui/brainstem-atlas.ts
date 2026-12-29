@@ -385,9 +385,9 @@ export class BrainstemAtlasPage {
     const side = (key: string, label: string) => { if (m[`${key}R`] !== undefined) rows.push([label, `right ${pos(m[`${key}R`])}; left ${pos(m[`${key}L`])}`]); };
     const fc = m.facialColliculus as { rostralMarginZ: number; caudalMarginZ: number } | undefined;
     switch (id) {
-      // (the nerve as drawn, and the source model's, which the zone was placed from)
+      // (where the nerve as drawn leaves the midbrain, and where the source model's, which the zone was placed from, enters the peduncle)
       case REDRAWN_NERVE: side('oculomotorExit', 'Oculomotor nerve exit (MNI x, y, z)'); break;
-      case 'sez_perioculomotor': side('oculomotorExitSourceModel', 'Exit of the source model’s oculomotor nerve, which this line was placed from (MNI x, y, z)'); break;
+      case 'sez_perioculomotor': side('oculomotorSourceModelEntersPeduncle', 'Where the source model’s oculomotor nerve enters the cerebral peduncle, which this line was placed from (MNI x, y, z)'); break;
       case 'sez_infracollicular': case 'bs_cn_trochlear_nerve': side('trochlearExit', 'Trochlear nerve where it runs furthest back (MNI x, y, z)'); break;
       case 'sez_peritrigeminal': case 'bs_cn_trigeminal_nerve': side('trigeminalEntry', 'Trigeminal nerve entry (MNI x, y, z)'); side('facialExit', 'Facial nerve exit (MNI x, y, z)'); break;
       case 'bs_cn_facial_nerve': side('facialExit', 'Facial nerve exit (MNI x, y, z)'); break;

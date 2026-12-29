@@ -12,17 +12,19 @@ import { insideMask, lineCrossings, meshSoup, nodeMeans, outlinesAt } from './gl
 
 /**
  * Where the nerves leave the brainstem (bs-zones.json, MNI mm), as before the courses inside it were laid anew (December 2026).
- * The oculomotor nerve's is that of the source model's nerve, which two safe entry zones were placed from; the nerve itself
- * is drawn anew and leaves elsewhere (THIRD_EXIT).
+ * The oculomotor nerve's is where the source model's nerve, which two safe entry zones were placed from, enters the cerebral
+ * peduncle; the nerve itself is drawn anew and leaves elsewhere (THIRD_EXIT).
  */
 const EXITS = {
-  oculomotorExitSourceModelL: [-5.9, -16.0, -19.1], oculomotorExitSourceModelR: [5.9, -16.0, -19.1], trochlearExitL: [-5.1, -37.3, -25.3], trochlearExitR: [5.1, -37.3, -25.3],
+  oculomotorSourceModelEntersPeduncleL: [-5.9, -16.0, -19.1], oculomotorSourceModelEntersPeduncleR: [5.9, -16.0, -19.1], trochlearExitL: [-5.1, -37.3, -25.3], trochlearExitR: [5.1, -37.3, -25.3],
   trigeminalEntryL: [-12.3, -15.8, -29.7], trigeminalEntryR: [12.3, -15.8, -29.7], facialExitL: [-13.3, -35.1, -45.5], facialExitR: [13.3, -35.1, -45.5],
   hypoglossalRootletsL: 6, hypoglossalRootletsR: 6,
 };
 /** where the oculomotor nerve leaves the midbrain as drawn (right; the left is its mirror image): on the inner wall of the
  *  interpeduncular fossa, 1.1 to 2.6 mm from the midline on Rushmore 2020's plates */
 const THIRD_EXIT = [2.4, -15.7, -18.4];
+/** where the source model's oculomotor nerve came out of the front of the cerebral peduncle (right; measured on its fitted centre line) */
+const SOURCE_OUT = [7.4, -12.0, -21.2];
 /** the two zones held where they were when the oculomotor nerve's course was corrected: anchor and extent (right, MNI mm) */
 const ZONES_HELD: Record<string, { anchor: number[]; lo: number[]; hi: number[] }> = {
   sez_perioculomotor: { anchor: [7.33, -17.05, -19.13], lo: [5.69, -18.72, -22.26], hi: [9.45, -14.44, -16.21] },
@@ -312,13 +314,23 @@ describe('brainstem data', () => {
         }
       }
       // how it was placed names the source model's nerve, as its card does, and its geometry note is the same text
-      expect(g.construction, id).toContain('the source model\'s oculomotor nerve leaves');
+      expect(g.construction, id).toContain('the source model\'s oculomotor nerve enters the cerebral peduncle');
       expect(BS.get(id)!.derivation, id).toBe(g.construction);
       expect(notesOf(id).map((x) => x.text).join(' '), id).toMatch(/^Not redrawn yet: this line was placed from the source model’s oculomotor nerve/);
     }
-    // no other zone has such a note; and the distance the card gives is the one between the two exits
+    // the place they were placed from is where that nerve goes from the midbrain's own mesh into the peduncle: 1 mm back along it
+    // lies in the one, 1 mm on in the other (it came out of the peduncle's front at SOURCE_OUT, 7.4 mm from the midline)
+    const [body, crus] = await Promise.all(['bs_midbrain', 'bs_crus'].map((id) => meshSoup(BS.get(id)!.file)));
+    for (const [side, sign] of [['L', -1], ['R', 1]] as const) {
+      const p = MEASURED[`oculomotorSourceModelEntersPeduncle${side}`] as number[], to = [sign * SOURCE_OUT[0] - p[0], SOURCE_OUT[1] - p[1], SOURCE_OUT[2] - p[2]];
+      const q = Float64Array.from([-1, 1].flatMap((mm) => p.map((x, d) => x + (mm * to[d]) / Math.hypot(...to))));
+      expect([...insideMask(q, body.P, body.T)], side).toEqual([1, 0]);
+      expect([...insideMask(q, crus.P, crus.T)], side).toEqual([0, 1]);
+    }
+    // no other zone has such a note; and the distance the card gives (the owner's approved words) is from that place to the exit
+    // as drawn. From exit to exit it is SOURCE_OUT[0] - THIRD_EXIT[0] = 5.0 mm: he is asked whether the card should say that
     expect(ofKind('sez').filter((id) => notesOf(id).length).sort()).toEqual(Object.keys(ZONES_HELD));
-    const off = (EXITS.oculomotorExitSourceModelR[0] - THIRD_EXIT[0]).toFixed(1);
+    const off = (EXITS.oculomotorSourceModelEntersPeduncleR[0] - THIRD_EXIT[0]).toFixed(1);
     expect(DRAWN.sez_supratrigeminal.text).toContain(`${off} mm nearer the midline`);
   });
   it('is listed as a section, after the skull base', () => {
@@ -424,7 +436,7 @@ describe('shipped brainstem GLBs', () => {
     }
   });
   it('the oculomotor nerve runs in three strands from its nucleus past, through and under the red nucleus, clear of the peduncle and the nigra', async () => {
-    // (until December 2026 its two main strands ran 5.1 and 3.3 mm inside the peduncle)
+    // (until December 2026 its two main strands ran through the peduncle for 5.1 and 3.3 mm)
     const nerve = await meshSoup(BS.get('bs_cn_oculomotor_nerve')!.file);
     const at = async (id: string) => { const s = await meshSoup(BS.get(id)!.file); return insideMask(nerve.P, s.P, s.T); };
     const count = (m: Uint8Array, sign: number) => m.reduce((n, x, i) => n + (x && nerve.P[3 * i] * sign > 0 ? 1 : 0), 0);

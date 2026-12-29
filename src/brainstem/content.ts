@@ -303,7 +303,7 @@ const n = (text: string, ...refIds: string[]): Note => ({ text, refIds });
  * (December 2026; pipeline/brainstem_positions.py). A nucleus moved or drawn anew, and every structure whose place was
  * read from an atlas (the manifest's `movedMm` and `placedFrom`), has one with its source (index.ts). The white-matter
  * section's tracts have theirs in src/tracts/drawn.ts. Two safe entry zones say here what they were placed from: they are
- * held where they were until they are designed anew (pipeline/brainstem_build.py ZONES_AT_MODEL_EXIT).
+ * held where they were until they are designed anew (pipeline/brainstem_build.py ZONES_FROM_SOURCE_NERVE).
  */
 export const DRAWN: Record<string, Note> = {
   // (the red nucleus: Tomala 2026, about 60 % of the middle fibres pass beside its lower part, 30 % through its lowest part, 10 %

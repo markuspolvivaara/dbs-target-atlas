@@ -832,9 +832,10 @@ entry zones for brainstem surgery.
   and refuses it if it leaves elsewhere than between the peduncles, passes the surface more than once, touches the peduncle or comes
   within 0.2 mm of one of the three arteries.
   The perioculomotor and supratrigeminal entry zones were placed from the source model's nerve and are held where they
-  were, on purpose, until they are designed anew (`zonesHeld` in the tables, `ZONES_AT_MODEL_EXIT` in
+  were, on purpose, until they are designed anew (`zonesHeld` in the tables, `ZONES_FROM_SOURCE_NERVE` in
   `brainstem_build.py`): their cards say so. In `bs-zones.json`, `oculomotorExit` is the exit of the nerve as drawn,
-  `oculomotorExitSourceModel` the one the two zones were placed from.
+  `oculomotorSourceModelEntersPeduncle` the place the two zones were placed from: where the source model's nerve enters the
+  cerebral peduncle, 5.9 mm from the midline (it came out of the peduncle's front at 7.4 mm).
 - **Ascending arousal network**: the ten brainstem nuclei of the Harvard AAN atlas 2.0 (CC0; MNI-native).
 - **Tracts**: the brainstem tracts of the white-matter section (HCP-1065), drawn as streamlines. Four tracts that
   atlas lacks are the section's own (`bs_t_*.glb`), drawn the same way: the medial longitudinal fasciculus, the central

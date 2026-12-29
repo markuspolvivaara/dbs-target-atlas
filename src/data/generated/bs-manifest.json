@@ -2622,7 +2622,7 @@
     "https://doi.org/10.1016/j.neuroimage.2010.07.033"
    ],
    "refIds": [],
-   "derivation": "A vertical line 6 mm long on the front of the midbrain, 2 mm lateral to where the source model's oculomotor nerve leaves it (both values illustrative) (an incision parallel and lateral to the nerve, medial to the corticospinal fibres of the crus).",
+   "derivation": "A vertical line 6 mm long on the front of the midbrain, 2 mm lateral to where the source model's oculomotor nerve enters the cerebral peduncle (both values illustrative) (an incision parallel and lateral to the nerve, medial to the corticospinal fibres of the crus).",
    "centroid": {
     "L": [
      -7.51,
@@ -2790,7 +2790,7 @@
     "https://doi.org/10.1016/j.neuroimage.2010.07.033"
    ],
    "refIds": [],
-   "derivation": "A vertical line 4 mm long on the front of the pons, starting just below the pontomesencephalic sulcus (the top of the model's pons there), in the sagittal plane where the source model's oculomotor nerve leaves the midbrain.",
+   "derivation": "A vertical line 4 mm long on the front of the pons, starting just below the pontomesencephalic sulcus (the top of the model's pons there), in the sagittal plane where the source model's oculomotor nerve enters the cerebral peduncle.",
    "centroid": {
     "L": [
      -5.92,
