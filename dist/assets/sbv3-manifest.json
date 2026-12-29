@@ -4442,7 +4442,7 @@
    "category": "bone",
    "approach": "pterional",
    "replaces": "sb_frontal_bone",
-   "derivation": "The CT's frontal bone with the bone of the pterional (frontotemporal) craniotomy removed (pipeline/skullbase_v3_approach.py). The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.",
+   "derivation": "This model's frontal bone with the bone of the pterional (frontotemporal) craniotomy removed (pipeline/skullbase_v3_approach.py). The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.",
    "centroid": {
     "L": [
      -22.27,
@@ -4487,7 +4487,7 @@
    "category": "bone",
    "approach": "pterional",
    "replaces": "sb_parietal_bone",
-   "derivation": "The CT's parietal bone with the bone of the pterional (frontotemporal) craniotomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's parietal bone with the bone of the pterional (frontotemporal) craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -38.51,
@@ -4532,7 +4532,7 @@
    "category": "bone",
    "approach": "pterional",
    "replaces": "sb_sphenoid_bone",
-   "derivation": "The CT's sphenoid bone with the bone of the pterional (frontotemporal) craniotomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's sphenoid bone with the bone of the pterional (frontotemporal) craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -18.38,
@@ -4577,7 +4577,7 @@
    "category": "bone",
    "approach": "pterional",
    "replaces": "sb_temporal_bone",
-   "derivation": "The CT's temporal bone with the bone of the pterional (frontotemporal) craniotomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's temporal bone with the bone of the pterional (frontotemporal) craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -46.92,
@@ -4622,7 +4622,7 @@
    "category": "bone",
    "approach": "pterional",
    "replaces": "sb_zygomatic_bone",
-   "derivation": "The CT's zygomatic bone, which the pterional (frontotemporal) craniotomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's zygomatic bone, which the pterional (frontotemporal) craniotomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -41.81,
@@ -4702,7 +4702,7 @@
    "category": "bone",
    "approach": "pterional",
    "clinoid": true,
-   "derivation": "The CT's sphenoid bone's anterior clinoid process, as a piece of its own in the pterional (frontotemporal) craniotomy's view: bone until the view's anterior clinoidectomy (a switch) takes it, 0.2 ml. The rest of the ridge between the anterior and middle fossae from where the view's drilling stops to the process's tip, and the bone round the tip, drawn by rule (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's sphenoid bone's anterior clinoid process, as a piece of its own in the pterional (frontotemporal) craniotomy's view: bone until the view's anterior clinoidectomy (a switch) takes it, 0.2 ml. The rest of the ridge between the anterior and middle fossae from where the view's drilling stops to the process's tip, and the bone round the tip, drawn by rule (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      16.08,
@@ -4792,7 +4792,7 @@
    "category": "bone",
    "approach": "lso",
    "replaces": "sb_frontal_bone",
-   "derivation": "The CT's frontal bone with the bone of the lateral supraorbital craniotomy removed (pipeline/skullbase_v3_approach.py). The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.",
+   "derivation": "This model's frontal bone with the bone of the lateral supraorbital craniotomy removed (pipeline/skullbase_v3_approach.py). The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.",
    "centroid": {
     "L": [
      -22.73,
@@ -4837,7 +4837,7 @@
    "category": "bone",
    "approach": "lso",
    "replaces": "sb_parietal_bone",
-   "derivation": "The CT's parietal bone, which the lateral supraorbital craniotomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's parietal bone, which the lateral supraorbital craniotomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -38.51,
@@ -4882,7 +4882,7 @@
    "category": "bone",
    "approach": "lso",
    "replaces": "sb_sphenoid_bone",
-   "derivation": "The CT's sphenoid bone, which the lateral supraorbital craniotomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's sphenoid bone, which the lateral supraorbital craniotomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -18.38,
@@ -4962,7 +4962,7 @@
    "category": "bone",
    "approach": "interhemispheric",
    "replaces": "sb_frontal_bone",
-   "derivation": "The CT's frontal bone with the bone of the right parasagittal craniotomy removed (pipeline/skullbase_v3_approach.py). The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.",
+   "derivation": "This model's frontal bone with the bone of the right parasagittal craniotomy removed (pipeline/skullbase_v3_approach.py). The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.",
    "centroid": {
     "L": [
      -21.3,
@@ -5007,7 +5007,7 @@
    "category": "bone",
    "approach": "interhemispheric",
    "replaces": "sb_parietal_bone",
-   "derivation": "The CT's parietal bone with the bone of the right parasagittal craniotomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's parietal bone with the bone of the right parasagittal craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -37.73,
@@ -5087,7 +5087,7 @@
    "category": "bone",
    "approach": "suboccipital",
    "replaces": "sb_occipital_bone",
-   "derivation": "The CT's occipital bone with the bone of the midline suboccipital craniotomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's occipital bone with the bone of the midline suboccipital craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -23.14,
@@ -5167,7 +5167,7 @@
    "category": "bone",
    "approach": "retrosigmoid",
    "replaces": "sb_occipital_bone",
-   "derivation": "The CT's occipital bone with the bone of the retrosigmoid craniotomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's occipital bone with the bone of the retrosigmoid craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -22.21,
@@ -5212,7 +5212,7 @@
    "category": "bone",
    "approach": "retrosigmoid",
    "replaces": "sb_temporal_bone",
-   "derivation": "The CT's temporal bone with the bone of the retrosigmoid craniotomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's temporal bone with the bone of the retrosigmoid craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -46.92,
@@ -5292,7 +5292,7 @@
    "category": "bone",
    "approach": "orbitozygomatic",
    "replaces": "sb_frontal_bone",
-   "derivation": "The CT's frontal bone with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py). The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.",
+   "derivation": "This model's frontal bone with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py). The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.",
    "centroid": {
     "L": [
      -22.28,
@@ -5337,7 +5337,7 @@
    "category": "bone",
    "approach": "orbitozygomatic",
    "replaces": "sb_maxilla",
-   "derivation": "The CT's maxilla with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's maxilla with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -15.44,
@@ -5382,7 +5382,7 @@
    "category": "bone",
    "approach": "orbitozygomatic",
    "replaces": "sb_parietal_bone",
-   "derivation": "The CT's parietal bone with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's parietal bone with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -38.51,
@@ -5427,7 +5427,7 @@
    "category": "bone",
    "approach": "orbitozygomatic",
    "replaces": "sb_sphenoid_bone",
-   "derivation": "The CT's sphenoid bone with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's sphenoid bone with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -18.38,
@@ -5472,7 +5472,7 @@
    "category": "bone",
    "approach": "orbitozygomatic",
    "replaces": "sb_temporal_bone",
-   "derivation": "The CT's temporal bone with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's temporal bone with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -46.92,
@@ -5517,7 +5517,7 @@
    "category": "bone",
    "approach": "orbitozygomatic",
    "replaces": "sb_zygomatic_bone",
-   "derivation": "The CT's zygomatic bone with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's zygomatic bone with the bone of the orbitozygomatic craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -41.81,
@@ -5597,7 +5597,7 @@
    "category": "bone",
    "approach": "orbitozygomatic",
    "clinoid": true,
-   "derivation": "The CT's sphenoid bone's anterior clinoid process, as a piece of its own in the orbitozygomatic craniotomy's view: bone until the view's anterior clinoidectomy (a switch) takes it, 0.2 ml. The rest of the ridge between the anterior and middle fossae from where the view's drilling stops to the process's tip, and the bone round the tip, drawn by rule (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's sphenoid bone's anterior clinoid process, as a piece of its own in the orbitozygomatic craniotomy's view: bone until the view's anterior clinoidectomy (a switch) takes it, 0.2 ml. The rest of the ridge between the anterior and middle fossae from where the view's drilling stops to the process's tip, and the bone round the tip, drawn by rule (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      16.08,
@@ -5687,7 +5687,7 @@
    "category": "bone",
    "approach": "far_lateral",
    "replaces": "sb_occipital_bone",
-   "derivation": "The CT's occipital bone with the bone of the far lateral craniectomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's occipital bone with the bone of the far lateral craniectomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -22.07,
@@ -5732,7 +5732,7 @@
    "category": "bone",
    "approach": "far_lateral",
    "replaces": "sb_temporal_bone",
-   "derivation": "The CT's temporal bone with the bone of the far lateral craniectomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's temporal bone with the bone of the far lateral craniectomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -46.92,
@@ -5812,7 +5812,7 @@
    "category": "bone",
    "approach": "kawase",
    "replaces": "sb_occipital_bone",
-   "derivation": "The CT's occipital bone with the bone of the anterior petrosectomy (kawase) removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's occipital bone with the bone of the anterior petrosectomy (kawase) removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -22.21,
@@ -5857,7 +5857,7 @@
    "category": "bone",
    "approach": "kawase",
    "replaces": "sb_parietal_bone",
-   "derivation": "The CT's parietal bone with the bone of the anterior petrosectomy (kawase) removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's parietal bone with the bone of the anterior petrosectomy (kawase) removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -38.51,
@@ -5902,7 +5902,7 @@
    "category": "bone",
    "approach": "kawase",
    "replaces": "sb_sphenoid_bone",
-   "derivation": "The CT's sphenoid bone with the bone of the anterior petrosectomy (kawase) removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's sphenoid bone with the bone of the anterior petrosectomy (kawase) removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -18.38,
@@ -5947,7 +5947,7 @@
    "category": "bone",
    "approach": "kawase",
    "replaces": "sb_temporal_bone",
-   "derivation": "The CT's temporal bone with the bone of the anterior petrosectomy (kawase) removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's temporal bone with the bone of the anterior petrosectomy (kawase) removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -46.92,
@@ -6107,7 +6107,7 @@
    "category": "bone",
    "approach": "subtemporal",
    "replaces": "sb_frontal_bone",
-   "derivation": "The CT's frontal bone, which the subtemporal craniotomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_approach.py). The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.",
+   "derivation": "This model's frontal bone, which the subtemporal craniotomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_approach.py). The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.",
    "centroid": {
     "L": [
      -22.73,
@@ -6152,7 +6152,7 @@
    "category": "bone",
    "approach": "subtemporal",
    "replaces": "sb_parietal_bone",
-   "derivation": "The CT's parietal bone with the bone of the subtemporal craniotomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's parietal bone with the bone of the subtemporal craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -38.51,
@@ -6197,7 +6197,7 @@
    "category": "bone",
    "approach": "subtemporal",
    "replaces": "sb_sphenoid_bone",
-   "derivation": "The CT's sphenoid bone with the bone of the subtemporal craniotomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's sphenoid bone with the bone of the subtemporal craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -18.38,
@@ -6242,7 +6242,7 @@
    "category": "bone",
    "approach": "subtemporal",
    "replaces": "sb_temporal_bone",
-   "derivation": "The CT's temporal bone with the bone of the subtemporal craniotomy removed (pipeline/skullbase_v3_approach.py).",
+   "derivation": "This model's temporal bone with the bone of the subtemporal craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
      -46.92,
