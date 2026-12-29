@@ -83,6 +83,19 @@ describe('the dissection module\'s burr holes lie on the bone their craniotomy r
     for (const k of ['pterional', 'orbitozygomatic']) expect(AP[k].how.split('then moved by rule').length - 1, k).toBe(1);
   });
 
+  it('the left pterional flap keeps off the hollow behind the drawn brow', async () => {
+    // (the space the scan's defacing blanked out, which the brow and rim drawn from the fitted model close in front: it is no
+    // frontal sinus, and a flap that reached it would open a false pocket. The flap keeps 1.5 mm off it, as off the orbit
+    // (pipeline/skullbase_v3_approach.py, pterional(), HOLE_ORBIT_MM). Ten points of the hollow (mm), spread over the part of
+    // it that lies within 1 mm of the flap drawn without that rule (it then touches 326 voxels of the hollow, now none):
+    // measured 29 December 2026. The bar leaves half a millimetre for the cut's smoothed edge: a test's bound)
+    const HOLLOW = [[-40.6, 44.0, 36.9], [-44.1, 29.8, 22.7], [-46.6, 35.1, 32.5], [-40.0, 38.0, 32.9], [-48.1, 29.8, 28.5],
+      [-42.0, 33.4, 28.0], [-44.4, 39.6, 34.9], [-43.1, 35.8, 30.8], [-45.0, 31.2, 25.9], [-41.1, 41.1, 34.9]];
+    const st = CASES.find(([k]) => k === 'clinoidectomy L')![1];
+    const { P, T } = await meshSoup(FILE.get(st.bone ?? st.removed)!);
+    fromSurface(HOLLOW, P, T).forEach((x, i) => expect(x, `the hollow at ${JSON.stringify(HOLLOW[i])} lies ${x.toFixed(2)} mm from the flap`).toBeGreaterThan(1.0));
+  }, 60_000);
+
   it.each(CASES)('%s: every burr hole within 2 mm of the piece', async (k, st) => {
     const file = FILE.get(st.bone ?? st.removed)!;
     const { P, T } = await meshSoup(file);

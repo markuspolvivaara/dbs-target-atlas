@@ -5268,20 +5268,20 @@
    "name": "Ethmoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_ethmoid_bone.glb",
-   "bytes": 128540,
+   "bytes": 223068,
    "refIds": [],
    "category": "bone",
-   "derivation": "Cut at the midline (x = 0) into left and right halves. The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 17 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
+   "derivation": "Cut at the midline (x = 0) into left and right halves. The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, in the block blanked out in front of the orbits before the scan was released, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 65 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.04 mm before, 0.84 mm after), the CT giving way to it over the last 6 mm inside the edge, except where the model covers the CT’s own bone on both sides, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -7.04,
-     21.8,
-     -7.73
+     -6.21,
+     29.32,
+     -4.94
     ],
     "R": [
-     7.76,
-     22.21,
-     -8.27
+     7.32,
+     30.63,
+     -2.81
     ]
    },
    "layer": "nuclei"
@@ -5312,20 +5312,20 @@
    "name": "Frontal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_frontal_bone.glb",
-   "bytes": 566444,
+   "bytes": 553768,
    "refIds": [],
    "category": "bone",
-   "derivation": "Cut at the midline (x = 0) into left and right halves. The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 36 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
+   "derivation": "Cut at the midline (x = 0) into left and right halves. The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, in the block blanked out in front of the orbits before the scan was released, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 57 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.04 mm before, 0.84 mm after), the CT giving way to it over the last 6 mm inside the edge, except where the model covers the CT’s own bone on both sides, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it. The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.",
    "centroid": {
     "L": [
-     -24.16,
-     32.54,
-     41.95
+     -22.73,
+     34.96,
+     40.22
     ],
     "R": [
-     24.34,
-     35.83,
-     40.94
+     23.57,
+     38.02,
+     39.71
     ]
    },
    "layer": "nuclei"
@@ -5356,20 +5356,20 @@
    "name": "Inferior nasal concha bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_inferior_nasal_concha_bone.glb",
-   "bytes": 36056,
+   "bytes": 42456,
    "refIds": [],
    "category": "bone",
-   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
+   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.23 mm before, 1.15 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -6.57,
-     30.04,
-     -24.89
+     -9.08,
+     35.49,
+     -22.34
     ],
     "R": [
-     8.8,
-     30.27,
-     -26.86
+     10.02,
+     35.36,
+     -21.58
     ]
    },
    "layer": "nuclei"
@@ -5400,20 +5400,20 @@
    "name": "Lacrimal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_lacrimal_bone.glb",
-   "bytes": 29356,
+   "bytes": 33656,
    "refIds": [],
    "category": "bone",
-   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
+   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.23 mm before, 1.15 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -8.07,
-     32.44,
-     -9.73
+     -7.32,
+     40.96,
+     -3.74
     ],
     "R": [
-     9.16,
-     30.8,
-     -5.95
+     11.97,
+     39.91,
+     -2.84
     ]
    },
    "layer": "nuclei"
@@ -5444,20 +5444,20 @@
    "name": "Maxilla",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_maxilla.glb",
-   "bytes": 264660,
+   "bytes": 308000,
    "refIds": [],
    "category": "bone",
-   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
+   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.23 mm before, 1.15 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -14.42,
-     36.86,
-     -27.98
+     -15.44,
+     41.98,
+     -23.99
     ],
     "R": [
-     15.59,
-     36.48,
-     -29.5
+     19.22,
+     41.08,
+     -23.7
     ]
    },
    "layer": "nuclei"
@@ -5488,20 +5488,20 @@
    "name": "Nasal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_nasal_bone.glb",
-   "bytes": 33572,
+   "bytes": 27228,
    "refIds": [],
    "category": "bone",
-   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
+   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.23 mm before, 1.15 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -2.5,
-     48.65,
-     -5.74
+     0.45,
+     59.12,
+     1.25
     ],
     "R": [
-     2.97,
-     47.36,
-     -6.87
+     6.05,
+     59.48,
+     1.21
     ]
    },
    "layer": "nuclei"
@@ -5532,20 +5532,20 @@
    "name": "Occipital bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_occipital_bone.glb",
-   "bytes": 490720,
+   "bytes": 459272,
    "refIds": [],
    "category": "bone",
-   "derivation": "Cut at the midline (x = 0) into left and right halves. The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 20 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
+   "derivation": "Cut at the midline (x = 0) into left and right halves. The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 17 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.04 mm before, 0.84 mm after), the CT giving way to it over the last 6 mm inside the edge, except where the model covers the CT’s own bone on both sides, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -23.73,
-     -61.17,
-     -20.68
+     -22.21,
+     -56.82,
+     -21.85
     ],
     "R": [
-     22.27,
-     -58.25,
-     -21.39
+     22.99,
+     -54.55,
+     -23.18
     ]
    },
    "layer": "nuclei"
@@ -5576,20 +5576,20 @@
    "name": "Palatine bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_palatine_bone.glb",
-   "bytes": 87060,
+   "bytes": 97652,
    "refIds": [],
    "category": "bone",
-   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
+   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.23 mm before, 1.15 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -10.74,
-     18.34,
-     -25.73
+     -12.94,
+     21.12,
+     -20.92
     ],
     "R": [
-     11.53,
-     17.96,
-     -24.33
+     12.18,
+     20.71,
+     -21.24
     ]
    },
    "layer": "nuclei"
@@ -5620,20 +5620,20 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_parietal_bone.glb",
-   "bytes": 562520,
+   "bytes": 518804,
    "refIds": [],
    "category": "bone",
-   "derivation": "The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 24 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
+   "derivation": "The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 24 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.04 mm before, 0.84 mm after), the CT giving way to it over the last 6 mm inside the edge, except where the model covers the CT’s own bone on both sides, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -41.71,
-     -43.67,
-     53.63
+     -38.51,
+     -45.26,
+     57.18
     ],
     "R": [
-     40.28,
-     -42.44,
-     58.32
+     40.44,
+     -42.92,
+     58.06
     ]
    },
    "layer": "nuclei"
@@ -5664,20 +5664,20 @@
    "name": "Sphenoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_sphenoid_bone.glb",
-   "bytes": 415400,
+   "bytes": 428920,
    "refIds": [],
    "category": "bone",
-   "derivation": "Cut at the midline (x = 0) into left and right halves. The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 3 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
+   "derivation": "Cut at the midline (x = 0) into left and right halves. The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, in the block blanked out in front of the orbits before the scan was released, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 6 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.04 mm before, 0.84 mm after), the CT giving way to it over the last 6 mm inside the edge, except where the model covers the CT’s own bone on both sides, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -18.44,
-     7.14,
-     -5.66
+     -18.38,
+     8.57,
+     -4.3
     ],
     "R": [
-     20.43,
-     9.09,
-     -5.03
+     19.79,
+     9.69,
+     -4.88
     ]
    },
    "layer": "nuclei"
@@ -5708,20 +5708,20 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_temporal_bone.glb",
-   "bytes": 746756,
+   "bytes": 693924,
    "refIds": [],
    "category": "bone",
-   "derivation": "The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 14 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.06 mm before, 0.83 mm after), the CT giving way to it over the last 6 mm inside the edge, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
+   "derivation": "The CT angiogram's bone surface where the scan reaches (as in Skull base v2: 400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the Z-Anatomy model fitted onto it. Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about 13 % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT and fitted again onto the CT's bone within 25 mm of the edge (median distance 1.04 mm before, 0.84 mm after), the CT giving way to it over the last 6 mm inside the edge, except where the model covers the CT’s own bone on both sides, so the two make one surface (a fitted model, another person's anatomy, not this patient's). Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -48.98,
-     -23.26,
-     -12.6
+     -46.92,
+     -22.25,
+     -16.13
     ],
     "R": [
-     47.35,
-     -22.29,
-     -16.12
+     47.74,
+     -23.23,
+     -19.28
     ]
    },
    "layer": "nuclei"
@@ -5752,20 +5752,20 @@
    "name": "Vomer",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_vomer.glb",
-   "bytes": 42952,
+   "bytes": 46140,
    "refIds": [],
    "category": "bone",
-   "derivation": "Cut at the midline (x = 0) into left and right halves. The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
+   "derivation": "Cut at the midline (x = 0) into left and right halves. The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.23 mm before, 1.15 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -2.07,
-     17.15,
-     -21.4
+     -2.64,
+     18.4,
+     -16.59
     ],
     "R": [
-     2.66,
-     19.36,
-     -20.96
+     2.21,
+     24.72,
+     -15.7
     ]
    },
    "layer": "nuclei"
@@ -5796,20 +5796,20 @@
    "name": "Zygomatic bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_zygomatic_bone.glb",
-   "bytes": 93212,
+   "bytes": 91660,
    "refIds": [],
    "category": "bone",
-   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.24 mm before, 1.17 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
+   "derivation": "The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows: this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the CT's facial bone (median distance 1.23 mm before, 1.15 mm after) and blended into the CT's cranium across the sutures over 1.5 mm. Shading darkened where neighbouring bone encloses it.",
    "centroid": {
     "L": [
-     -42.17,
-     23.08,
-     -6.55
+     -41.81,
+     26.59,
+     -5.34
     ],
     "R": [
-     44.74,
-     28.78,
-     -8.0
+     47.08,
+     32.58,
+     -5.03
     ]
    },
    "layer": "nuclei"
@@ -6113,7 +6113,7 @@
   "name": "TopBrain 2025 CT angiogram (case 011) with OpenEar temporal bone ALPHA registered onto it",
   "licence": "TopBrain data: open use with attribution, non-commercial (University Hospital Zurich); OpenEar: CC BY 4.0; the nerves' courses derive from Z-Anatomy: CC BY-SA 4.0 (BodyParts3D CC BY-SA 2.1 Japan); definitions Wikipedia CC BY-SA 3.0 (as shipped with Z-Anatomy); TotalSegmentator segmentations (Apache-2.0 models); the surgical view's template brain: Lead-DBS, GPL-3.0 (FreeSurfer labels: research use)",
   "url": "https://zenodo.org/records/1473724",
-  "note": "The bone and the labelled vessels are one adult's CT angiogram (TopBrain case 011); the cervical carotids, jugular veins and optic nerves are TotalSegmentator's segmentations of it. The temporal bone's contents (facial nerve, chorda tympani, cochleovestibular nerve, perilymphatic spaces, ossicles, tympanic membrane, petrous carotid) are a real ear's: OpenEar specimen ALPHA, registered onto each temporal bone of this CT, the left ear mirrored. The cranial nerves are routed through this CT's foramina from the Z-Anatomy model fitted onto it (their cisternal courses approximate). The greater petrosal nerve is drawn by rule. The surgical view's brain is a template (the Lead-DBS MNI 2009b pial surface, GPL-3.0) fitted into this CT, and its craniotomy is cut out of the CT's bone by rule.",
+  "note": "The bone and the labelled vessels are one adult's CT angiogram (TopBrain case 011), but beyond the scan, in the face and at the brow the bone is the fitted Z-Anatomy model's; the cervical carotids, jugular veins and optic nerves are TotalSegmentator's segmentations of it. The temporal bone's contents (facial nerve, chorda tympani, cochleovestibular nerve, perilymphatic spaces, ossicles, tympanic membrane, petrous carotid) are a real ear's: OpenEar specimen ALPHA, registered onto each temporal bone of this CT, the left ear mirrored. The cranial nerves are routed through this CT's foramina from the Z-Anatomy model fitted onto it (their cisternal courses approximate). The greater petrosal nerve is drawn by rule. The surgical view's brain is a template (the Lead-DBS MNI 2009b pial surface, GPL-3.0) fitted into this CT, and its craniotomy is cut out of the CT's bone by rule.",
   "attribution": [
    "OpenEar library (Sieber D, Erfurt P, John S, et al.), specimen ALPHA: segmentations - https://zenodo.org/records/1473724 - CC BY 4.0",
    "TopBrain 2025 challenge data (University Hospital Zurich): CT angiogram and vessel labels of case topcow_ct_011 - https://topbrain2025.grand-challenge.org, https://zenodo.org/records/16878417 - open use, source given, non-commercial",

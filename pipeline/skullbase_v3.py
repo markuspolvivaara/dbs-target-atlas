@@ -549,7 +549,12 @@ def main() -> int:
 CARRIED = ("Anterior inferior cerebellar artery", "Superior cerebellar artery",   # besides the nerves
            "Medial pontine branches of basilar artery", "Lateral pontine branches of basilar artery", "Anterior spinal artery")
 HINDBRAIN_CLEAR_MM = 0.3   # the carried arteries' surfaces kept this far outside the fitted cerebellum and brainstem
-MIDLINE_PAIRS = ("Anterior spinal artery",)   # left and right halves that lie together on the midline of the medulla
+# pairs whose left and right halves lie together on the midline: checked as left of each other with their middle within 5 mm
+# of x = 0, not each on its own side of it. The anterior spinal artery on the medulla's midline. The nasal bones meet on
+# the midline, and at the front this skull's midline is not x = 0: the CT's own frontal crest right above the nose lies at
+# x +2.5 to +3.5 (y 40 to 50), the fitted nose's middle at +3.25, the hard palate's at -0.3 (29 December 2026).
+# TODO(verify): the nose's own place; the scan does not show it (blanked out before release).
+MIDLINE_PAIRS = ("Anterior spinal artery", "Nasal bone")
 COURSE_TURN_MAX_DEG = 100.0   # a smoothed fitted course turns by no more than this over 4 mm (it does not fold back on itself)
 ENTRY_TURN_MAX_DEG = 30.0     # a nerve re-routed into the cavernous sinus (III, IV, VI) turns by no more than this between
                               # points 0.5 mm apart (as built: 7 to 24)
@@ -1148,7 +1153,8 @@ def write_outputs(ct: CT, ears: dict, fits: dict, cross: dict) -> None:
         "structures": items,
         "arterySystems": v2["arterySystems"],
         "dataset": {"name": dataset["name"], "licence": dataset["licence"], "url": dataset["url"],
-                    "note": "The bone and the labelled vessels are one adult's CT angiogram (TopBrain case 011); the cervical carotids, "
+                    "note": "The bone and the labelled vessels are one adult's CT angiogram (TopBrain case 011), but beyond the scan, in "
+                            "the face and at the brow the bone is the fitted Z-Anatomy model's; the cervical carotids, "
                             "jugular veins and optic nerves are TotalSegmentator's segmentations of it. The temporal bone's contents "
                             "(facial nerve, chorda tympani, perilymphatic spaces, ossicles, tympanic membrane, "
                             "petrous carotid) are a real ear's: OpenEar specimen ALPHA, registered onto each temporal bone of this CT, the "
@@ -1499,11 +1505,14 @@ def skull_items(items: list, v2: dict) -> bool:
                  f"CT's facial bone (median distance {rep['face']['medianBeforeMm']} mm before, {rep['face']['medianAfterMm']} mm "
                  f"after) and blended into the CT's cranium across the sutures over {rep['seamMm']} mm. " if face else
                  "All of it lies within the scan. " if share == 0 else
-                 f"Beyond the scan's edge, and on the skull's outer surface where v2 drew walls around enclosed air by rule (about "
+                 "Beyond the scan's edge, " + ("in the block blanked out in front of the orbits before the scan was released, "
+                                               if base in BLOCK_BONES else "") +
+                 f"and on the skull's outer surface where v2 drew walls around enclosed air by rule (about "
                  f"{share} % of its surface in all), it is the Z-Anatomy model itself, fitted onto this CT "
                  f"and fitted again onto the CT's bone within {rep['edgeFitMm']:.0f} mm of the edge (median distance "
                  f"{rep['edge']['medianBeforeMm']} mm before, {rep['edge']['medianAfterMm']} mm after), the CT giving way to it "
-                 f"over the last {rep['blendMm']:.0f} mm inside the edge, so the two make one surface (a fitted model, another "
+                 f"over the last {rep['blendMm']:.0f} mm inside the edge, except where the model covers the CT’s own bone on both sides, "
+                 "so the two make one surface (a fitted model, another "
                  "person's anatomy, not this patient's). ")
         items.append({**{k: src[k] for k in ("colour", "dataset", "source", "licence", "citation", "citationUrls")},
                       "aliases": src["aliases"] if base in v2b else [], "id": sid, "name": base, "type": "bone",
@@ -1512,9 +1521,23 @@ def skull_items(items: list, v2: dict) -> bool:
                                     + ("" if face else "The CT angiogram's bone surface where the scan reaches (as in Skull base v2: "
                                        "400 HU, thin bone down to 170 HU next to it and the walls of the air sinuses, outside the labelled "
                                        "vessels; holes in the thin orbital roofs closed by rule), the part nearest this bone of the "
-                                       "Z-Anatomy model fitted onto it. ") + where + "Shading darkened where neighbouring bone encloses it.",
+                                       "Z-Anatomy model fitted onto it. ") + where + "Shading darkened where neighbouring bone encloses it." + brow_note(base),
                       "centroid": {"L": cent.get("L", cent.get("R")), "R": cent.get("R", cent.get("L"))}})
     return True
+
+
+# The brow is the fitted model's (skullbase_v3_skull.py, DRAWN_BROW): the card of every frontal bone drawn from v3's skull
+# says so, the whole one's and the cut ones' (the owner's wording, 29 December 2026)
+BROW_NOTE = " The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus."
+# the cranial bones with surface in or beside the block that the scan's defacing blanked out (share of their surface points in
+# it: the frontal bone 21 %, the ethmoid 30 %, the sphenoid 0.1 % with 2.5 % within BLEND_MM of it; the others under 1 %)
+BLOCK_BONES = ("Frontal bone", "Ethmoid bone", "Sphenoid bone")
+
+
+def brow_note(base: str) -> str:
+    """What the card of a bone of v3's skull says of the brow: BROW_NOTE for the frontal bone, if the brow is drawn."""
+    import skullbase_v3_skull as SK
+    return BROW_NOTE if base == "Frontal bone" and SK.DRAWN_BROW else ""
 
 
 def approach_items(items: list, ex2: dict, build: Path | None = None, kind: str = KIND, prefix: str = PREFIX,
@@ -1556,7 +1579,8 @@ def approach_items(items: list, ex2: dict, build: Path | None = None, kind: str 
                           "derivation": (f"{owner} {base.lower()} with the bone of the {ap['name'].lower()} removed "
                                          "(pipeline/skullbase_v3_approach.py)." if any(SB.split_pair(c)[0] == base for c in ap.get("cutBones", ap["bones"])) else
                                          f"{owner} {base.lower()}, which the {ap['name'].lower()} does not cut, remeshed within a few "
-                                         "millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_approach.py)."),
+                                         "millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_approach.py).")
+                                        + (brow_note(base) if kind == KIND else ""),       # (v1's skull is another)
                           "centroid": {"L": cent.get("L", cent.get("R")), "R": cent.get("R", cent.get("L"))}})
             ids.append(sid)
         v, t = np.array(ap["removed"]["verts"], float), np.array(ap["removed"]["tris"], int)
@@ -1779,8 +1803,8 @@ def validate() -> int:
             elif it.get("category") in ("tumour", "guide"):     # drawn on the right, or across the midline
                 check(c["R"][0] > -5, f"{it['id']}: not on the right {c}")
             elif it.get("tumourView") or it["name"] in MIDLINE_PAIRS:
-                # a piece pushed by a tumour may cross the midline, and a pair that runs together on the brainstem's
-                # midline lies where the fitted brainstem's is: each stays on its own side of its other half
+                # a piece pushed by a tumour may cross the midline, and a pair that lies together on the midline lies where
+                # the brainstem's, or the skull's, is there (MIDLINE_PAIRS): each stays on its own side of its other half
                 check(c["L"][0] < c["R"][0], f"{it['id']}: sides {c}")
                 check(it.get("tumourView") or abs(c["R"][0] + c["L"][0]) / 2 < 5, f"{it['id']}: off the midline {c}")
             else:
@@ -1834,6 +1858,12 @@ def validate() -> int:
     HALF_TAKEN_MAX_VOX = 20
     check(oz.get("halfTakenInSolidVox") is not None and oz["halfTakenInSolidVox"] <= HALF_TAKEN_MAX_VOX,
           f"orbitozygomatic: a group of {oz.get('halfTakenInSolidVox')} voxels of bone half taken inside its pieces (more than {HALF_TAKEN_MAX_VOX})")
+    # the skull drawn is the one fitted without the block that the scan's defacing blanked out (skullbase_v3_skull.py,
+    # open_fit(): the block counts as outside the scan), and its brow is drawn or not as the switch says
+    import skullbase_v3_skull as SK
+    of = SK.BUILD / f"skull_open_fit_{SK.params_hash()}.npz"
+    check(of.exists() and json.loads(str(np.load(of)["report"])) == fit["skull"]["fit"], "the skull drawn is not the one fitted without the blanked block")
+    check(fit["skull"]["brow"]["drawn"] == SK.DRAWN_BROW, f"the brow: drawn {fit['skull']['brow']['drawn']}, the switch says {SK.DRAWN_BROW}")
     for nerve, sides in fit["nerves"].items():
         for s, r in sides.items():
             check(r["boneCrossedMm"] <= 2.0, f"{nerve} {s}: crosses {r['boneCrossedMm']} mm of bone")

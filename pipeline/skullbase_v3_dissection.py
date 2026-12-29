@@ -664,7 +664,8 @@ def meshes(only: list[str] | None = None) -> int:
                                    derivation=(f"This CT's {base.lower()} with the bone of the {SIDE_WORD[side]} {aid_name(aid)} removed, every stage "
                                                "of it, for the dissection module (pipeline/skullbase_v3_dissection.py)." if cut else
                                                f"This CT's {base.lower()}, which the {SIDE_WORD[side]} {aid_name(aid)} does not cut, remeshed within a few "
-                                               "millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_dissection.py).")))
+                                               "millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_dissection.py).")
+                                              + V3.brow_note(base)))
                 copies.append(cid)
             rec["copies"] = copies
             for kind_, group in (("stages", st), ("outline", outl)):
@@ -733,19 +734,33 @@ def stage_holes(a_info: dict, sid: str) -> dict:
     return {k: inf[k] for k in ("burrHoles", "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm") if k in inf}
 
 
+# The left clinoidectomy's keyhole stands on the fitted model's bone, not this person's (the owner's wording, 29 December
+# 2026). Measured on this skull: the drawn outer surface within 5 mm of the hole lies a median 3.2 mm (10th to 90th percentile
+# 1.7 to 4.9) from the CT's own bone mask, 3.5 mm from its bone over 400 HU; every other hole of either side 2.0 mm or less.
+# The words hold for the hole at this place (mm): one that has moved more than 1 mm from it is to be measured again.
+ON_MODEL_KEYHOLE = (np.array([-50.1, 29.7, 29.9]), "about 3 mm")
+
+
 def piece_how(aid: str, sid: str, a_info: dict) -> str:
     """A piece's description (PIECE_HOW); the clinoidectomy's craniotomy says how far this side's burr holes were moved
     onto the flap by rule, if any was (measured; skullbase_v3_approach.py, hole_onto_flap; a hole moved less than
-    A.HOLE_SAY_MM is not named)."""
+    A.HOLE_SAY_MM is not named), and that the left keyhole stands on the model's bone (ON_MODEL_KEYHOLE)."""
     how = PIECE_HOW[(aid, sid)]
     mv = a_info["info"].get("burrHolesMovedMm") if (aid, sid) == ("clinoidectomy", "craniotomy") else None
     if mv and any(d >= A.HOLE_SAY_MM for d in mv):
         names = ("the keyhole", "the frontal hole", "the temporal hole", "the posterior hole")
         moved = [f"{n_} moved {d:.0f} mm" for n_, d in zip(names, mv) if d >= A.HOLE_SAY_MM]
+        # (a_info's first hole is the keyhole, in the model's frame: the left's x is negative)
+        model, key, (at, far) = "", np.array(a_info["info"]["burrHoles"][0], float), ON_MODEL_KEYHOLE
+        if key[0] < 0:
+            if np.linalg.norm(key - at) > 1.0:
+                raise SystemExit(f"piece_how: the left keyhole {key.tolist()} has moved from {at.tolist()}: measure again how "
+                                 "far outside the CT's own bone it stands (ON_MODEL_KEYHOLE)")
+            model = f"; the keyhole stands on the model’s bone, {far} outside this person’s own"
         how = how.replace("four burr holes (pipeline/skullbase_v3_approach.py, pterional)",
                           "four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side "
                           + " and ".join(moved) + " onto the flap by rule from where the sources place "
-                          + ("it" if len(moved) == 1 else "them") + ")")
+                          + ("it" if len(moved) == 1 else "them") + model + ")")
         assert how != PIECE_HOW[(aid, sid)], "piece_how: the clinoidectomy craniotomy's text has changed"
     return how
 

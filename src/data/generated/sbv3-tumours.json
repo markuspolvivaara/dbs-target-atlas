@@ -300,16 +300,16 @@
   "olfactory": {
    "site": [
     0.0,
-    25.09,
-    18.73
+    24.86,
+    18.69
    ],
    "centre": [
     0.0,
-    22.87,
-    26.68
+    22.65,
+    26.64
    ],
    "diameterRuleMm": 30.0,
-   "ml": 12.01,
+   "ml": 12.02,
    "normal": [
     0.0,
     -0.27,
@@ -319,7 +319,7 @@
     "pointsInside": 793,
     "leftInside": 0,
     "rounds": 4,
-    "maxMovedMm": 22.43
+    "maxMovedMm": 22.41
    },
    "vessels": {}
   },

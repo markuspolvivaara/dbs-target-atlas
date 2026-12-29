@@ -879,12 +879,14 @@ def pterional_frame(S: Skull) -> dict:
 def side_orbit(S: Skull) -> tuple[np.ndarray, dict]:
     """The real orbit on the side the makers cut (v3; real_orbit()), as the pterional's hole rule reads it (its flap's
     direction, the zygomatic bone its lines of sight pass through, the box round its keyhole as the sources place it);
-    computed once per side."""
+    computed once per side. Only the soft tissue the CT shows counts: the space the defacing blanked in front of it does
+    not. Behind the rim drawn from the fitted model part of that space is neither the orbit nor readable, and counted as
+    orbit it had pushed the left keyhole of the dissection up by more than 12 mm on this skull."""
     cache = S.__dict__.setdefault("_orbits", {})
     key = (S.side, S.mirror)
     if key not in cache:
         fr = pterional_frame(S)
-        cache[key] = real_orbit(S, fr["n"], fr["zygMask"], fr["placed"][1], PT_SOFT_MM)
+        cache[key] = real_orbit(S, fr["n"], fr["zygMask"], fr["placed"][1], PT_SOFT_MM, defaced=False)
         print(f"real orbit ({S.side}): {cache[key][1]}", flush=True)
     return cache[key]
 
@@ -937,7 +939,10 @@ def pterional(S: Skull) -> dict:
     free = inside_outline(S, whole, n_p, PT_EDGE_MM)
     m = no_slots(S, whole, m, n_p, SLOT_MM) | (m & free)
     if PROFILE == "v3":     # (the finished flap keeps HOLE_ORBIT_MM of bone over the orbit, as its burr holes do)
-        m &= ndimage.distance_transform_edt(~orbit) * STEP >= HOLE_ORBIT_MM
+        # (here the unreadable blanked space next to it counts too: behind the drawn rim it is a hollow, which the flap
+        # would open; the holes read the soft tissue alone, side_orbit())
+        orbit_ = orbit | real_orbit(S, fr["n"], fr["zygMask"], fr["placed"][1], PT_SOFT_MM)[0]
+        m &= ndimage.distance_transform_edt(~orbit_) * STEP >= HOLE_ORBIT_MM
     # (v3: each burr hole on the flap as drawn (its largest connected part only: flap_part()), within HOLE_REACH_MM of
     # it, with the bone its disc drills HOLE_ORBIT_MM or more from the real orbit; a hole that is not is moved by rule
     # (hole_onto_flap), a hole that is stays. The flap is not cut again: the outline stays the oval through the holes as
@@ -1184,7 +1189,8 @@ def right_points(S: "Skull") -> dict:
         near the notch, a few mm behind the margin (as the fitted model's left label does): the cards say "a point near
         the supraorbital notch".
     The same rules on the left come 4.7 and 4.3 mm from the fitted model's left points (REPORT, December 2026; 5.6 and
-    5.2 mm on the skull as rebuilt on 22 December). The dissection module's left keyhole and left frontal burr hole are
+    5.2 mm on the skull as rebuilt on 22 December, 9.1 and 6.1 mm with the face fitted again on 29 December: the model's left
+    points are still carried by v2's own fit). The dissection module's left keyhole and left frontal burr hole are
     placed from these rules' points on the left too (located_frontozygomatic(), located_notch())."""
     out = {}
     v3 = {l["name"]: l for l in json.loads((REPO / "src" / "data" / "generated" / "sbv3-landmarks.json").read_text())
@@ -2318,17 +2324,20 @@ def zygomatic_root(S: Skull, floor_z: float) -> dict:
     ys = np.arange(ARCH_Y_MM[0], ARCH_Y_MM[1] - 0.25, -0.5)
     bars = [bar(float(y)) for y in ys]
     is_arch = np.array([h >= ARCH_BAR_MM for h, _ in bars])
-    i = 0
-    while i < len(ys):      # the first stretch of it, coming from the front, that is long enough to be the arch
+    i, root = 0, None
+    while i < len(ys):      # the last stretch of it, coming from the front, that is long enough to be the arch
+                            # (the first can be a stretch of the cheekbone's front, which is not the arch)
         if is_arch[i]:
             j = i
             while j + 1 < len(ys) and is_arch[j + 1]:
                 j += 1
             if ys[i] - ys[j] >= ARCH_MIN_MM:
                 tops = [t for (_, t) in bars[max(i, j - 4):j + 1]]      # (its upper surface over its last 2 mm)
-                return {"y": float(ys[j]), "topZ": round(float(np.median(tops)) + 0.5, 1), "frontY": float(ys[i])}
+                root = {"y": float(ys[j]), "topZ": round(float(np.median(tops)) + 0.5, 1), "frontY": float(ys[i])}
             i = j
         i += 1
+    if root:
+        return root
     raise SystemExit("subtemporal: no zygomatic arch found on the skull's right side")
 
 

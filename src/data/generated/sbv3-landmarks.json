@@ -701,14 +701,14 @@
   "bone": "Frontal bone",
   "part": null,
   "ras": [
-   0.32,
-   39.28,
-   16.04
+   0.85,
+   38.78,
+   16.5
   ],
   "side": "M",
   "boneFrom": "fitted model, put on this CT's bone",
   "distanceToBoneMm": 0.0,
-  "placed": "The Z-Anatomy model's point, fitted onto this CT, moved 0.9 mm to the CT's bone surface (approximate)."
+  "placed": "The Z-Anatomy model's point, fitted onto this CT, moved 0.3 mm to the CT's bone surface (approximate)."
  },
  {
   "id": "lm_sphenoidal_yoke",

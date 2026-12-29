@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { APPROACH_GEOM, crossCheckSb, DEFINITIONS, definitionFor, LANDMARKS, NOT_YET_SHOWN, REGIONS, SB_MANIFEST } from '../../src/skullbase';
 import { SB_GROUP, SB_GROUPS } from '../../src/skullbase/groups';
@@ -361,8 +362,7 @@ describe('shipped skull-base GLBs', () => {
 });
 
 describe('e2e group list stays in step with the groups module', () => {
-  it('ids and names match tests/e2e/smoke.spec.ts', async () => {
-    const { readFileSync } = await import('node:fs');
+  it('ids and names match tests/e2e/smoke.spec.ts', () => {
     const spec = readFileSync(new URL('../e2e/smoke.spec.ts', import.meta.url), 'utf8');
     for (const g of SB_GROUPS) if (g.kind === 'bone') expect(spec, g.name).toContain(`'${g.name}'`);
     // (the overview, the regions, three systems, six bone views and the surgical views cut on this model's skull)
@@ -819,10 +819,40 @@ describe('v3 surgical view: the pterional craniotomy and the template brain fitt
       if (b) expect(b.derivation, n).toMatch(/fitted onto this CT, except small areas beside the cranium where the CT’s own bone shows/);
     }
     expect(bones.find((b) => b.name === 'Sphenoid bone')!.derivation).toMatch(/CT angiogram's bone surface/);
-    // the refits bring the model closer to the CT's bone
-    expect(fit.skull.face.withinAfter).toBeGreaterThanOrEqual(fit.skull.face.withinBefore);
+    // the refits bring the model closer to the CT's bone. The face's: by the median distance; the share of points within
+    // 4 mm falls a little since the blanked block is left out of the fits (0.885 to 0.865, 29 December 2026), so the page
+    // shows both pairs of figures, as measured
+    expect(fit.skull.face.medianAfterMm).toBeLessThan(fit.skull.face.medianBeforeMm);
+    const page = readFileSync(new URL('../../src/ui/skullbase-pages.ts', import.meta.url), 'utf8');
+    expect(page).toContain('median distance ${f.skull.face.medianBeforeMm} mm before, ${f.skull.face.medianAfterMm} mm after; within 4 mm: '
+      + '${Math.round(f.skull.face.withinBefore * 100)} % of points before, ${Math.round(f.skull.face.withinAfter * 100)} % after');
     expect(fit.skull.edge.medianAfterMm).toBeLessThan(fit.skull.edge.medianBeforeMm);
     expect(fit.skull.edge.p90AfterMm).toBeLessThan(2.5);
+  });
+  it('fits the face without the block blanked out of the scan: it keeps the model\'s own depth, front to back', () => {
+    // (with the block read as part of the scan, the fit drew the face back onto the bone behind the cut: the nasal bones
+    // lay 62 % as far in front of the cheekbones as in the model itself, now 88 %; the bar lies between the two and is a
+    // test's bound, not anatomy. pipeline/skullbase_v3.py validate() checks that the fit drawn is the one without the block)
+    const ahead = (m: { structures: { id: string; centroid: { L: number[]; R: number[] } | null }[] }) => {
+      const y = (id: string) => { const c = m.structures.find((x) => x.id === id)!.centroid!; return (c.L[1] + c.R[1]) / 2; };
+      return y('sb_nasal_bone') - y('sb_zygomatic_bone');
+    };
+    expect(ahead(v3) / ahead(SB_MANIFEST)).toBeGreaterThan(0.75);
+  });
+  it('the brow is the fitted model\'s, and the card of every frontal bone cut from this skull says so', async () => {
+    const fit = (await import('../../src/data/generated/sbv3-fit.json')).default as unknown as { skull: { brow: { drawn: boolean } } };
+    expect(fit.skull.brow.drawn).toBe(true);
+    const says = ' The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.';
+    const read = (f: string) => (JSON.parse(readFileSync(new URL(`../../src/data/generated/${f}-manifest.json`, import.meta.url), 'utf8')) as { structures: { id: string; name: string; derivation: string }[] }).structures;
+    // (the whole bone and the ones the views' craniotomies cut or remesh; the vascular section's copy of the whole one)
+    for (const [f, n] of [['sbv3', 6], ['dissection', 2], ['va', 1]] as const) {
+      const cards = read(f).filter((s) => s.name === 'Frontal bone');
+      expect(cards, f).toHaveLength(n);
+      for (const s of cards) expect(s.derivation.endsWith(says), s.id).toBe(true);
+      for (const s of read(f).filter((x) => x.name !== 'Frontal bone')) expect(s.derivation ?? '', s.id).not.toContain('The brow is');
+    }
+    // (v1's skull and the ventricles section's, v2's, have no such brow)
+    for (const f of ['sb', 've']) for (const s of read(f)) expect(s.derivation ?? '', s.id).not.toContain('The brow is');
   });
   it('the view draws the cut bones, the removed bone see-through and the brain; elsewhere none of them', () => {
     const p = S3.skullPlan('transsylvian', null);

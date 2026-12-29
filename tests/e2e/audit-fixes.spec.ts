@@ -3242,3 +3242,29 @@ test('fault 4: the outline of a see-through or cut-open chosen vertebra is a ban
   expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
 });
+
+// The face fitted again without the block blanked out of the scan, its brow drawn from the generic model (29 December
+// 2026): the Sources page says so with the figures as measured, and so does the frontal bone's card, the whole bone's and
+// a craniotomy's cut one, so that nothing passes the brow off as the scanned person's.
+test('the face: the Sources page and the frontal bone’s cards say that the brow is the model’s', async ({ page }) => {
+  const g = guard(page);
+  const F = (JSON.parse(readFileSync(new URL('../../src/data/generated/sbv3-fit.json', import.meta.url), 'utf8')) as {
+    skull: { face: { medianBeforeMm: number; medianAfterMm: number; withinBefore: number; withinAfter: number }; joined: { templesMl: number } } }).skull;
+  await page.goto('./skullbase/#/sources');
+  const main = page.locator('main');
+  await expect(main).toContainText('fitted onto this CT without the block blanked out in front of the orbits before the scan was released');
+  await expect(main).toContainText(`median distance ${F.face.medianBeforeMm} mm before, ${F.face.medianAfterMm} mm after; `
+    + `within 4 mm: ${Math.round(F.face.withinBefore * 100)} % of points before, ${Math.round(F.face.withinAfter * 100)} % after`);
+  await expect(main).toContainText('The brow drawn there is the model’s, brought forward by rule to meet the CT’s bone; it is not this person’s.');
+  await expect(main).toContainText(`At both temples a narrow gap is filled by rule (about ${F.joined.templesMl.toFixed(1)} ml)`);
+  await expect(main).toContainText('Five openings are gaps in the drawing: in the left orbit’s medial wall and floor');
+  await expect(main).not.toContainText('Most of the walls drawn by rule');
+  for (const hash of ['g=floor&sel=sb_frontal_bone', 'g=transsylvian&sel=sb_appr_pterional__frontal_bone']) {
+    await open(page, `./skullbase/#/atlas?${hash}`);
+    const card = page.locator('.card.sel');
+    await openFold(card, 'Geometry');
+    await expect(card, hash).toContainText('The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.');
+  }
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});

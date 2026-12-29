@@ -4,8 +4,8 @@
   "name": "Bregma",
   "ras": [
    0.0,
-   6.15,
-   100.0
+   5.87,
+   100.25
   ],
   "side": "M",
   "how": "Where this CT's frontal and parietal bones meet at the midline, on the outer table (the names from the fitted Z-Anatomy model)."
@@ -25,9 +25,9 @@
   "id": "lm_kocher_chen_r",
   "name": "Kocher's point (Chen 2025)",
   "ras": [
-   24.83,
-   14.76,
-   93.28
+   24.8,
+   14.69,
+   93.14
   ],
   "side": "R",
   "how": "10 mm in front of the coronal suture along the outer table, 25 mm from the midline."
@@ -36,9 +36,9 @@
   "id": "lm_kocher_park_r",
   "name": "Kocher's point (Park 2020)",
   "ras": [
-   29.62,
-   17.75,
-   89.81
+   29.59,
+   17.65,
+   89.7
   ],
   "side": "R",
   "how": "10 mm in front of the coronal suture along the outer table, 30 mm from the midline."
@@ -69,9 +69,9 @@
   "id": "lm_kocher_chen_l",
   "name": "Kocher's point (Chen 2025)",
   "ras": [
-   -23.66,
-   14.61,
-   91.41
+   -23.71,
+   14.65,
+   91.5
   ],
   "side": "L",
   "how": "10 mm in front of the coronal suture along the outer table, 25 mm from the midline."
@@ -80,9 +80,9 @@
   "id": "lm_kocher_park_l",
   "name": "Kocher's point (Park 2020)",
   "ras": [
-   -28.55,
-   15.32,
-   88.8
+   -28.59,
+   15.41,
+   88.87
   ],
   "side": "L",
   "how": "10 mm in front of the coronal suture along the outer table, 30 mm from the midline."
@@ -114,8 +114,8 @@
   "name": "Frazier's point",
   "ras": [
    35.52,
-   -95.7,
-   30.33
+   -95.59,
+   30.66
   ],
   "side": "R",
   "how": "60 mm up the outer table from the inion along the midline and, at that height, 35 mm from the midline (the published 3 to 4 cm: 35 mm is a drawing choice). It lies on this CT's parietal bone (named from the fitted model), as in the dissections."
@@ -125,8 +125,8 @@
   "name": "Frazier's point",
   "ras": [
    -34.48,
-   -99.45,
-   30.33
+   -99.34,
+   30.66
   ],
   "side": "L",
   "how": "60 mm up the outer table from the inion along the midline and, at that height, 35 mm from the midline (the published 3 to 4 cm: 35 mm is a drawing choice). It lies on this CT's parietal bone (named from the fitted model), as in the dissections."
