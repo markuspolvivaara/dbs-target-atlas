@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import type { CameraPreset, ManifestStructure } from '../data/schema';
 import type { Hemi, LayerKey } from '../state';
-import { BS, BS_MANIFEST, BS_REF, DEFINITIONS, kindOf, KIND_LABEL, MEASURED, nervesOf, nucleiOf, OWN, TRACT_FIT, ZONE_GEOM, ZONE_TEXT, type Kind } from '../brainstem';
-import { AAN_GENERAL, AAN_TRANSMITTER, HCP_ATLAS, NERVE_COMPONENTS, NOT_DRAWN, NUCLEI_LEVEL, NUCLEI_NOT_MODELLED, SEZ_GENERAL, SHARED_NUCLEI, TRACT_TEXT } from '../brainstem/content';
+import { BS, BS_MANIFEST, BS_REF, DEFINITIONS, kindOf, KIND_LABEL, MEASURED, nervesOf, notesOf, nucleiOf, OWN, TRACT_FIT, ZONE_GEOM, ZONE_TEXT, type Kind } from '../brainstem';
+import { AAN_GENERAL, AAN_TRANSMITTER, HCP_ATLAS, NERVE_COMPONENTS, NOT_DRAWN, NUCLEI_LEVEL, NUCLEI_NOT_MODELLED, NUCLEUS_SUMMARY, SEZ_GENERAL, SHARED_NUCLEI, TRACT_TEXT } from '../brainstem/content';
 import { BS_GROUP, BS_GROUPS, type BsGroup } from '../brainstem/groups';
 import { bsScene, liesInside, type BsPlan } from '../brainstem/scene';
 import type { Claim } from '../brainstem/schema';
@@ -16,7 +16,7 @@ import { citationPanel } from './citations';
 import { figureControl } from './figure';
 import { tech } from './fold';
 import { structureBar } from './structurebar';
-import { refLinksFrom } from './reflinks';
+import { refLinksFrom, textWithRefs } from './reflinks';
 import { bindSheetDrag, buildSlicesPane, drawGizmo, layoutLabels, syncSlicesPane, type LabelItem, stageStatus, revealCard, viewButtons, scrollHint, watchOverlays, keepFocus, rovingToolbar, viewFailed } from './stage';
 import { MeasureTool } from './measure';
 import { chips, clear, eyeIcon, fmtMm } from './widgets';
@@ -46,6 +46,9 @@ const tokenOf = (id: string) => BS.get(id)?.colour.token ?? 'ctx';
 const refs = (ids: string[]) => refLinksFrom(BS_REF, ids);
 const claimList = (cl: Claim[]) => h('ul', { class: 'evidence' }, ...cl.map((c) => h('li', {}, c.text, ' ', refs(c.refIds))));
 const section = (title: string, cl: Claim[]) => (cl.length ? [h('dt', {}, title), h('dd', {}, claimList(cl))] : null);
+/** how a structure put elsewhere than its source has it is drawn (content.ts DRAWN, src/tracts/drawn.ts), on its card */
+const drawnRow = (id: string) => (notesOf(id).length
+  ? [h('dt', {}, 'How it is drawn here'), h('dd', { class: 'drawn-here' }, ...notesOf(id).map((x) => h('p', {}, textWithRefs(BS_REF, x.text, x.refIds))))] : null);
 const pos = (v: unknown) => (Array.isArray(v) ? `${v.map((x) => fmtMm(Number(x))).join(', ')} mm` : String(v));
 const pct = (share: number) => `${Math.round(share * 100)} %`;
 const romans = (cns: number[]) => cns.map((n) => ROMAN[n]).join(', ');
@@ -263,7 +266,7 @@ export class BrainstemAtlasPage {
       g.id === 'arousal' ? [h('h3', {}, 'The network'), claimList(AAN_GENERAL)] : null,
       g.id === 'tracts' ? [h('h3', {}, 'The four tracts from the HCP-YA atlas'), claimList(HCP_ATLAS)] : null,
       g.kind === 'overview' && g.id === 'overview' ? h('p', { class: 'aside' },
-        `Model fitted to the ICBM 2009b template’s brainstem: the surface lies within ${fmtMm(BS_MANIFEST.fit.warpedMedianMm)} mm (median; 90 % within ${fmtMm(BS_MANIFEST.fit.warpedP90Mm)} mm) of the template’s tissue–fluid boundary where both are matched. Nerves, arteries and the model’s nuclei are carried along: approximate.`) : null);
+        `Model fitted to the ICBM 2009b template’s brainstem: the surface lies within ${fmtMm(BS_MANIFEST.fit.warpedMedianMm)} mm (median; 90 % within ${fmtMm(BS_MANIFEST.fit.warpedP90Mm)} mm) of the template’s tissue–fluid boundary where both are matched. Nerves, arteries and the model’s nuclei are carried along, some then moved to where atlases have them: approximate.`) : null);
     if (s.sel) pane.append(h('details', { class: 'more' }, h('summary', {}, `About ${g.name}`), groupCard));
     else pane.append(groupCard);
   }
@@ -319,35 +322,43 @@ export class BrainstemAtlasPage {
       return h('article', { class: 'card sel', style }, ...head(`${KIND_LABEL[k]} · ${romans(cns)}`),
         h('p', { class: 'aside schematic-note' }, k === 'nerve'
           ? 'The model’s nerve fitted to the template with the brainstem: its exit point and course are approximate.'
-          : 'The model’s nucleus is a simple shape for its position and extent, fitted to the template with the brainstem: approximate.'),
+          : notesOf(id).length || NUCLEUS_SUMMARY[id] ? 'A simple shape for the nucleus’s position and extent, placed by rule in the fitted brainstem: approximate.'
+            : 'The model’s nucleus is a simple shape for its position and extent, fitted to the template with the brainstem: approximate.'),
+        ...(NUCLEUS_SUMMARY[id] ?? []).map((x) => h('p', {}, textWithRefs(BS_REF, x.text, x.refIds))),
         h('dl', {},
           shared ? [h('dt', {}, `Serves cranial nerves ${romanList(cns)}`), h('dd', {}, claimList(shared))]
             : comp ? [h('dt', {}, `Cranial nerve ${ROMAN[cn]}: functional components`), h('dd', {}, comp.text, ' ', refs(comp.refIds))] : null,
           k === 'cnNucleus' && nerves.length ? [h('dt', {}, nerves.length > 1 ? 'Nerves' : 'Nerve'), h('dd', {}, ...nerves.flatMap((x, i) => [i ? ', ' : '', link(x)]))] : null,
           // a nucleus the model has out of place, moved before the fit: its level from a source (how far is under Geometry)
           st.movedMm && NUCLEI_LEVEL[id] ? [h('dt', {}, `Level (moved ${fmtMm(st.movedMm)} mm in the model)`), h('dd', { class: 'nucleus-level' }, NUCLEI_LEVEL[id].text, ' ', refs(NUCLEI_LEVEL[id].refIds))] : null,
+          drawnRow(id),
           k === 'nerve' && nuclei.length ? [h('dt', {}, 'Nuclei in this model'), h('dd', {}, ...nuclei.flatMap((x, i) => [i ? ', ' : '', ...nucleus(x)]))] : null,
-          k === 'nerve' && !nuclei.length ? [h('dt', {}, 'Nuclei'), h('dd', { class: 'not-modelled' }, missing ? [h('p', {}, missing.lead), claimList(missing.claims)] : 'The model has none for this nerve.')] : null,
+          // the nuclei not (all) drawn: what the sources say of them (the check in brainstem/index.ts sees to it that a
+          // nerve with none drawn has this)
+          k === 'nerve' && missing ? [h('dt', {}, 'Nuclei'), h('dd', { class: 'not-modelled' }, h('p', {}, missing.lead), claimList(missing.claims))] : null,
           ...(defBlock ?? []), ...this.measuredRows(id), ...geometry));
     }
     if (k === 'tract' && OWN.has(id)) {
-      // a tract drawn as the HCP-YA atlas's streamlines: what it is, and how it sits on this template
+      // a tract drawn as the HCP-YA atlas's streamlines: what it is, how it is drawn, and how it sits on this template
       const t = TRACT_TEXT[id];
       const f = TRACT_FIT[id];
       const both = (fn: (x: (typeof f)['L']) => string) => `${fn(f.L)} (left) and ${fn(f.R)} (right)`;
+      // (to the atlas's own lower edge, where the drawn lines end as the atlas's do; the spinothalamic tract is drawn on
+      // below it, the lateral lemniscus cut above it)
+      const toEdge = ([f.L, f.R]).every((x) => x.zMm[0] === x.asAtlas.zMm[0]);
       const rows = [
         `Streamlines drawn: ${both((x) => String(x.streamlines))}, every one the atlas has for the tract${f.L.streamlines + f.R.streamlines < f.L.sourceStreamlines + f.R.sourceStreamlines ? ' but those shorter than 10 mm' : ''}; a median ${both((x) => `${fmtMm(x.lengthMm[1])} mm`)} long.`,
-        `They run from z = ${both((x) => `${fmtMm(x.zMm[0])} mm`)}, the atlas’s lower edge, up to z = ${both((x) => `${fmtMm(x.zMm[1])} mm`)}.`,
+        `They run from z = ${both((x) => `${fmtMm(x.zMm[0])} mm`)}${toEdge ? ', the atlas’s lower edge,' : ''} up to z = ${both((x) => `${fmtMm(x.zMm[1])} mm`)}.`,
         `Inside the fitted brainstem: ${both((x) => pct(x.insideShare))} of their length at the brainstem’s levels; the farthest point lies ${both((x) => `${fmtMm(x.outsideMaxMm)} mm`)} outside it.`,
         `Fluid on the T2 template: ${both((x) => pct(x.fluidShare))} of their length; in the model’s fourth ventricle or aqueduct: ${both((x) => pct(x.inVentricleShare))}.`,
       ];
       return h('article', { class: 'card sel', style }, ...head('Tract · HCP-YA atlas'),
-        h('p', { class: 'aside schematic-note' }, 'Streamlines of a tractography atlas, drawn where that atlas has them: a guide to where the tract runs, not its outline, and their number is not its size. They stop near z = −50 mm because the atlas does; the tract itself runs on.'),
+        h('p', { class: 'aside schematic-note' }, `Streamlines of a tractography atlas, in the pons moved to where anatomical atlases have the tract: a guide to where the tract runs, not its outline, and their number is not its size.${toEdge ? ' They stop near z = −50 mm because the atlas does; the tract itself runs on.' : ''}`),
         h('p', {}, t.summary),
-        h('dl', {}, ...(section('What the sources say', t.claims) ?? []), ...(section('Published measurements', t.measures) ?? []),
+        h('dl', {}, ...(drawnRow(id) ?? []), ...(section('What the sources say', t.claims) ?? []), ...(section('Published measurements', t.measures) ?? []),
           ...tech('how-sits', 'How it sits on this template (measured)',
           h('dd', { class: 'tract-fit' }, h('ul', { class: 'plain' }, ...rows.map((r) => h('li', {}, r))),
-            h('p', { class: 'aside' }, 'The atlas is in ICBM-152 space as FSL’s fractional anisotropy template has it; this section is drawn on the ICBM 2009b template. The streamlines are drawn without a shift, so these figures say how well the two agree here.'))),
+            h('p', { class: 'aside' }, 'The atlas is in ICBM-152 space as FSL’s fractional anisotropy template has it; this section is drawn on the ICBM 2009b template. Down to z = −13 mm the streamlines are drawn without a shift; below that they are moved, and these figures are of the streamlines as drawn.'))),
           h('dt', {}, 'The atlas'), h('dd', {}, claimList(HCP_ATLAS)),
           ...geometry));
     }
@@ -356,6 +367,7 @@ export class BrainstemAtlasPage {
       return h('article', { class: 'card sel', style }, ...head(KIND_LABEL[k]),
         h('dl', {}, h('dt', {}, 'From'), h('dd', {}, wm ? 'The white-matter section (HCP-1065 tractography atlas, Yeh 2022). ' : 'The DBS section’s atlases. ',
           h('a', { href: `${SITE_ROOT}${wm ? 'tracts' : 'dbs'}/` }, wm ? 'Open the white-matter section' : 'Open the DBS section'), ' for its card with sources.'),
+          drawnRow(id),
           ...tech('licence', 'Licence', h('dd', {}, st.licence))));
     }
     return h('article', { class: 'card sel', style }, ...head(KIND_LABEL[k]),
@@ -379,7 +391,7 @@ export class BrainstemAtlasPage {
       case 'sez_suprafacial': case 'sez_infrafacial': case 'sez_median_sulcus':
         rows.push(['Floor of the fourth ventricle in this model', `${fmtMm(m.floorLengthMm as number)} mm from the aqueduct (z ${fmtMm(m.aqueductOpeningZ as number)}) to the obex (z ${fmtMm(m.obexZ as number)})`]);
         if (fc) rows.push(['Facial colliculus placed at', `z ${fmtMm(fc.rostralMarginZ)} to ${fmtMm(fc.caudalMarginZ)} mm`]);
-        side('abducensNucleusZ', 'The model’s abducens nucleus, z (mm)');
+        side('abducensNucleusZ', 'The abducens nucleus as drawn, z (mm)');
         break;
       case 'sez_anterolateral_sulcus': case 'bs_cn_hypoglossal_nerve': side('hypoglossalRootlets', 'Hypoglossal rootlets found leaving the medulla'); break;
     }

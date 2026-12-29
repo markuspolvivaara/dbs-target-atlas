@@ -207,7 +207,10 @@ licence) with attribution.
 - Changes made: the streamlines' points moved by half a voxel (the files give them from the first voxel's
   centre), streamlines subsampled and resampled, the tracts stored as one file across the midline (the corpus
   callosum, the anterior commissure, the superior and middle cerebellar peduncles) cut at the midline, files
-  converted to compressed glTF.
+  converted to compressed glTF. In the brainstem three tracts were moved (pipeline/brainstem_positions.py): the medial
+  lemniscus, below z = -13 mm, to where two anatomical atlases have it (NextBrain, CC0 1.0; Rushmore 2020, CC BY
+  4.0, distances measured on its plates; both cited under the brainstem section) and on down to the lower medulla;
+  the last centimetre of the corticospinal and corticobulbar tracts into the pyramid.
 - HCP acknowledgement (required, as above):
 
 > Data were provided [in part] by the Human Connectome Project, WU-Minn Consortium (Principal Investigators: David Van Essen and Kamil Ugurbil; 1U54MH091657) funded by the 16 NIH Institutes and Centers that support the NIH Blueprint for Neuroscience Research; and by the McDonnell Center for Systems Neuroscience at Washington University.
@@ -309,11 +312,14 @@ vessel files (TopBrain, see above). They are **not** GPL-licensed: TopBrain data
 The meshes in `public/assets/brainstem/` and the files `bs-manifest.json`, `bs-zones.json` and `bs-definitions.json`
 are **not** GPL-licensed. The arousal network nuclei (`bs_aan_*.glb`) are derived from the Harvard Ascending Arousal
 Network atlas 2.0 (CC0 1.0); four tracts (`bs_t_*.glb`) from the HCP-YA tractography atlas (CC BY-SA 4.0 (brain.labsolver.org/hcp_trk_atlas.html; the volumes: Zenodo record 10.5281/zenodo.3627772); derived from Human Connectome Project data, so also subject to the WU-Minn HCP Open Access Data Use Terms);
-everything else from Z-Anatomy, itself based on BodyParts3D (CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0).
+everything else from Z-Anatomy, itself based on BodyParts3D (CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0), except one new shape
+(`bs_n_spinal_trigeminal.glb`) and the vestibular nuclei (`bs_n_vestibular.glb`), made from NextBrain's labels and laid
+into the Z-Anatomy model. Tracts, nuclei and nerve courses in the pons and medulla were moved to places read from
+NextBrain (CC0 1.0 (the atlas files, UCL Research Data Repository)) and Rushmore 2020 (CC BY 4.0).
 The section also shows the white-matter section's tracts and the DBS section's deep nuclei, under their licences above.
 
 - Source: https://github.com/Z-Anatomy/Models-of-human-anatomy
-- Note: One adult model (BodyParts3D), fitted onto the ICBM 2009b template's brainstem: a similarity transform, then a smooth deformation, to the boundary between brainstem tissue and fluid on the T2 template. The surface follows the template closely; nerves, arteries and the nuclei inside are carried along, so their positions are approximate (the model's nuclei are simple shapes).
+- Note: One adult model (BodyParts3D), fitted onto the ICBM 2009b template's brainstem: a similarity transform, then a smooth deformation, to the boundary between brainstem tissue and fluid on the T2 template. The surface follows the template closely; nerves, arteries and the nuclei inside are carried along, so their positions are approximate (the model's nuclei are simple shapes). In the pons and medulla some nuclei and the inner courses of cranial nerves V to XI were then put where two anatomical atlases have them.
 - Attribution: BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan
 - Attribution: Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0
 - Attribution: Definitions: Wikipedia - CC-BY-SA 3.0 (the source page is linked on each definition)
@@ -325,20 +331,35 @@ The section also shows the white-matter section's tracts and the DBS section's d
 - Cite: Edlow BL, Kinney HC. Harvard Ascending Arousal Network Atlas – Version 2.0 [dataset]. Dryad; 2023. doi:10.5061/dryad.zw3r228d2.
 - Cite: Olchanyi MD, Augustinack J, Haynes RL, et al. Automated MRI segmentation of brainstem nuclei critical to consciousness. Hum Brain Mapp. 2025;46(14):e70357. doi:10.1002/hbm.70357.
 - Source: https://brain.labsolver.org/hcp_trk_atlas.html
-- Note: The atlas's streamlines of each tract and side, from tractography on the averaged diffusion MRI of 842 Human Connectome Project participants, labelled by neuroanatomists. Space: ICBM-152 as FSL's fractional anisotropy template has it (Yeh 2018), not the ICBM 2009b template this section is drawn on; the streamlines are drawn where the atlas has them, without a shift, and each tract's card states how they sit in the fitted brainstem and on the T2 template. The atlas's grid ends at z = -50.5 mm, about where this model's pons meets its medulla, and its streamlines end there (the spinothalamic tract's about 2 mm lower), so no tract of the atlas is drawn through the medulla. The streamline files were checked against the atlas's volumes of the same tracts (NIfTI files, Zenodo).
+- Note: The atlas's streamlines of each tract and side, from tractography on the averaged diffusion MRI of 842 Human Connectome Project participants, labelled by neuroanatomists. Space: ICBM-152 as FSL's fractional anisotropy template has it (Yeh 2018), not the ICBM 2009b template this section is drawn on; the streamlines are drawn where the atlas has them down to z = -13 mm; below that they are led, by z = -34 mm in full, to where two anatomical atlases have the tracts (NextBrain and Rushmore 2020), and each tract's card states how they sit in the fitted brainstem and on the T2 template. The atlas's grid ends at z = -50.5 mm, about where this model's pons meets its medulla; of the four only the spinothalamic tract is drawn on through the medulla, by rule. The streamline files were checked against the atlas's volumes of the same tracts (NIfTI files, Zenodo).
 - Attribution: Yeh FC (2018). HCP-YA (HCP842) tractography atlas: streamline files, brain.labsolver.org/hcp_trk_atlas.html. CC BY-SA 4.0
 - Attribution: Yeh FC (2018). HCP-YA Tractography Atlas (NIFTI Files). Zenodo. CC BY-SA 4.0
 - Cite: Yeh FC. HCP842 population-averaged tractography atlas (Yeh 2018): streamline files [dataset]. brain.labsolver.org/hcp_trk_atlas.html; files of 18 July 2023, retrieved 18 November 2026.
 - Cite: Yeh FC. HCP-YA Tractography Atlas (NIFTI Files) [dataset]. Zenodo; 2018. doi:10.5281/zenodo.3627772.
 - Cite: Yeh FC, Panesar S, Fernandes D, Meola A, Yoshino M, Fernandez-Miranda JC, et al. Population-averaged atlas of the macroscale human structural connectome and its network topology. NeuroImage. 2018;178:57-68. doi:10.1016/j.neuroimage.2018.05.027.
+- Source: https://doi.org/10.5522/04/24243835.v1
+- Note: Made from the histology of five human hemispheres, anchored on the MNI template; the file of hard labels was used, one side. Read from it, level by level: the places of tracts and nuclei of the pons and medulla, and the shape of the vestibular nuclei and of the upper part of the spinal trigeminal tract and nucleus. Its own midline was put on x = 0; the shapes were laid into this section's fitted brainstem and mirrored to the right side.
+- Attribution: Casamitjana A et al. (2025). NextBrain, a probabilistic histological atlas of the human brain. Files: Iglesias Gonzalez E et al. (2023), UCL Research Data Repository. CC0 1.0
+- Cite: Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.
+- Cite: Iglesias Gonzalez E, Casamitjana A, Atzeni A, Billot B, Thomas D, Blackburn E, et al. Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 "BUNGEE-TOOLS") [dataset]. University College London; 2023. doi:10.5522/04/24243835.v1.
+- Source: https://doi.org/10.3389/fnana.2020.00040
+- Note: One ex vivo human brainstem on MRI, with labelled plates. Distances from the midline and from the floor of the fourth ventricle were measured on the plates and used to place tracts, nuclei and nerve courses in the pons and medulla. No picture of it is shown.
+- Attribution: Rushmore RJ et al. (2020). 3D Exploration of the Brainstem in 50-Micron Resolution MRI. Front Neuroanat 14:40. CC BY 4.0
+- Cite: Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040.
 - Changes made: the brainstem, its surface features, ventricles, cranial nerve nuclei, cranial nerves III-XII and the
   arteries around it exported from the Z-Anatomy Blender file (pipeline/brainstem_export.py) and fitted into MNI space
   onto the ICBM 2009b T2 template (pipeline/brainstem_fit.py); nerves and arteries rebuilt as tubes and kept near the
   brainstem; safe entry zones drawn by rule on the fitted surface; the AAN labels' surfaces taken after resampling to
-  0.5 mm; of the HCP-YA atlas, the volumes of four tracts (the medial longitudinal fasciculus, the central tegmental
-  tract, the spinothalamic tract and the lateral lemniscus, both sides) turned into surfaces after resampling to 0.5 mm
-  and light smoothing, drawn where the atlas has them; midline structures cut at x = 0; files converted to compressed
-  glTF; definitions shortened to their lead section.
+  0.5 mm; of the HCP-YA atlas, the streamlines of four tracts (the medial longitudinal fasciculus, the central tegmental
+  tract, the spinothalamic tract and the lateral lemniscus, both sides), moved by half a voxel, those shorter than 10 mm
+  left out, the rest resampled to 1 mm; midline structures cut at x = 0; files converted to compressed glTF;
+  definitions shortened to their lead section.
+- Changes made to positions (pipeline/brainstem_positions.py, pipeline/sources/brainstem-positions.json): below z = -13 mm
+  the four tracts led to where the two anatomical atlases have them; the abducens, salivatory and cochlear nuclei
+  moved; the facial, ambiguus, solitary and vestibular nuclei drawn anew; the courses of the cranial nerves V to XI
+  inside the brainstem laid anew; the model's motor and sensory roots of the trigeminal nerve left out; the spinal
+  trigeminal tract and nucleus added. From NextBrain: places and shapes read from its labels, its midline put on x = 0.
+  From Rushmore 2020 (changes made): distances measured on its plates and turned into tables.
 
 ## Ventricles section (TopBrain 2025 CT angiogram, case 011, with the Z-Anatomy ventricles fitted onto it)
 

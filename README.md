@@ -51,6 +51,12 @@ separate sets; one tract, the acoustic radiation, is a shell from the Pandora at
   tract (decussating and non-decussating), medial lemniscus, reticulospinal tract, frontal / parietal /
   occipital corticopontine tracts.
 
+- **Three tracts are moved in the brainstem** (`pipeline/brainstem_positions.py`, December 2026; see the Brainstem
+  section below): the medial lemniscus below z = −13 mm, to where two anatomical atlases have it and on down to
+  z = −62 to −65 mm (154 mm long as drawn, 137 mm the same streamlines in the atlas), and the last centimetre of the
+  corticospinal and corticobulbar tracts, drawn together into the pyramid. Every other tract is the atlas's own course.
+  Their cards say so, and the reticulospinal tract's says that it is not moved and where it runs wrong
+  (`src/tracts/drawn.ts`).
 - **The acoustic radiation is a shell, not streamlines** (`pipeline/wm_shell.py`; the owner's choices of
   23 November 2026). HCP-1065's bundle ends beside the atrium, 22 mm (left) and 24 mm (right) from Heschl's
   gyrus, and was withdrawn on 15 November. No open atlas was found that gives the tract's streamlines to the
@@ -790,19 +796,30 @@ entry zones for brainstem surgery.
 
 - **Anatomy**: the Z-Anatomy model's brainstem (its surface features: crus, colliculi, olive, pyramid, medial
   geniculate body), the aqueduct and fourth ventricle, the cranial nerve nuclei the model has (all but the trigeminal
-  nuclei: the trigeminal nerve's card says they are not modelled and gives, from sources, where the four lie and what
-  each serves), cranial nerves III–XII and the vertebrobasilar arteries next to the brainstem. A nucleus that serves
+  nuclei, of which the spinal one is drawn from the NextBrain atlas: the trigeminal nerve's card says so and gives,
+  from sources, where the four lie and what each serves), cranial nerves III–XII and the vertebrobasilar arteries next to the brainstem. A nucleus that serves
   several nerves lists them all (`cranialNerves` in the manifest: the nucleus ambiguus IX, X and XI, the nucleus of
-  the solitary tract VII, IX and X), with a sourced sentence on what each nerve has in it, and each of those nerves'
+  the solitary tract VII, IX and X, the spinal trigeminal nucleus V, IX and X), with a sourced sentence on what each nerve has in it, and each of those nerves'
   cards lists the nucleus. Fitted into MNI space by
   `pipeline/brainstem_fit.py`: the ICBM 2009b T2 template, averaged with its mirror image, gives the tissue–fluid
   boundary (cisterns, aqueduct, fourth ventricle); the model's brainstem and ventricle walls are matched to it where
   their normals agree, by a similarity transform kept on the midline (pitch, shift, one scale) and then a smooth,
-  left–right symmetric deformation. The matched surface lies a median 0.8 mm (90 % within 2.6 mm) from the
-  template's boundary, and 99.4 % of the HCP-1065 corticospinal tract's points between z −55 and −30 mm (built
+  left–right symmetric deformation. The matched surface lies a median 0.6 mm (90 % within 1.9 mm) from the
+  template's boundary, and 99.3 % of the HCP-1065 corticospinal tract's points between z −55 and −30 mm (built
   independently) lie inside the fitted pons and medulla. Nerves, arteries and the model's nuclei (simple shapes) are carried along, so the cards call
   them approximate; the model's red nucleus, for one, sits about 5 mm below the Lead-DBS one, so the red nucleus,
   substantia nigra, STN, thalamus and dentate nucleus come from the DBS section's atlases instead.
+- **Positions in the pons and medulla** (`pipeline/brainstem_positions.py`, tables in
+  `pipeline/sources/brainstem-positions.json`; December 2026): after the fit, tracts, nuclei and nerve courses that lay
+  in the wrong place are put where two anatomical atlases have them, NextBrain (Casamitjana 2025, CC0) and Rushmore 2020
+  (CC BY 4.0, distances measured on its plates). Tracts are led there between z = −13 and −34 mm, each streamline
+  keeping its place in the bundle; the abducens, salivatory and cochlear nuclei are moved; the facial, ambiguus,
+  solitary and vestibular nuclei are drawn anew; the spinal trigeminal tract and nucleus is added; nerves V to XI get a
+  new course inside the brainstem and keep every vertex outside it; the model's motor and sensory roots of the
+  trigeminal nerve are left out. Each card says what was done (`DRAWN` in `src/brainstem/content.ts`), and the
+  manifest by how much (`movedMm`) and from what (`placedFrom`). Drawn by rule, not read from an atlas: every course
+  below z = −50 mm, the depth of the spinothalamic tract and the spinal trigeminal shape in the medulla, the
+  thickness of the facial, ambiguus and solitary nuclei. Not moved: the reticulospinal tract (neither atlas shows it).
 - **Ascending arousal network**: the ten brainstem nuclei of the Harvard AAN atlas 2.0 (CC0; MNI-native).
 - **Tracts**: the brainstem tracts of the white-matter section (HCP-1065), drawn as streamlines. Four tracts that
   atlas lacks are the section's own (`bs_t_*.glb`), drawn the same way: the medial longitudinal fasciculus, the central
@@ -819,12 +836,14 @@ entry zones for brainstem surgery.
     volume; read from the corner, 67 to 95 %.
   - That atlas is in ICBM-152 space as FSL's FA template has it, not on the ICBM 2009b template, and its grid ends at
     z = −50.5 mm (about where this model's pons meets its medulla; the spinothalamic tract's streamlines run 2 mm
-    on), so the tracts are drawn where the atlas has them, without a shift, and not through the medulla. The build
-    measures each side against the fitted brainstem and the T2 template (`tract_fit`: `fit.tracts` in the manifest)
+    on). Down to z = −13 mm the tracts are drawn where the atlas has them, without a shift; below that they are led to
+    the anatomical atlases' places (above). The fasciculus and the central tegmental tract end where the atlas's grid
+    does, the lateral lemniscus is cut at z = −42.5 to −45.5 mm, and the spinothalamic tract is drawn on through the
+    medulla to z = −62 to −65 mm. The build measures each side against the fitted brainstem and the T2 template (`tract_fit`: `fit.tracts` in the manifest)
     and each tract's card and the Sources page state the result. Inside the fitted brainstem, of the streamlines'
-    length at its levels: fasciculus 98 % (left) and 96 % (right), central tegmental tract 92 % and 95 %,
-    spinothalamic tract 91 % and 85 %, lateral lemniscus 76 % and 59 %; fluid on the T2 template: 0 % and 10 %,
-    2 % and 0 %, 2 % and 13 %, 22 % and 47 %. The right lateral lemniscus fits worst.
+    length at its levels: fasciculus 98 % (left) and 98 % (right), central tegmental tract 93 % and 95 %,
+    spinothalamic tract 93 % and 88 %, lateral lemniscus 75 % and 61 %; fluid on the T2 template: 3 % and 4 %,
+    0 % and 0 %, 1 % and 6 %, 5 % and 35 %. The right lateral lemniscus fits worst.
   - The fasciculus is also in the view of the fourth ventricle's floor: choosing it (or a nucleus under the floor)
     from that view's card draws the surface see-through. Under a solid surface none of the four is drawn (`bsPlan`):
     the parts that lie outside the fitted surface would show on it as stray lines.
@@ -846,11 +865,15 @@ entry zones for brainstem surgery.
   components (Kim 2020, Table 1); the model's structures also show the Wikipedia definition Z-Anatomy ships,
   labelled as such. The trigeminal nuclei, the shared nuclei and the four HCP-YA tracts (November 2026) are each
   sourced from an open-access full text: Turnbull 2025, Kaya 2023, Henssen 2019a and 2019b, García Santos 2018,
-  Stephani 2011, Li 2021, Donatelli 2023, Sitek 2019 and Yeh 2018 (its author manuscript). The Brainstem Navigator atlas was not used: its licence forbids redistributing information
+  Stephani 2011, Li 2021, Donatelli 2023, Sitek 2019 and Yeh 2018 (its author manuscript). Where a structure was moved
+  the card cites the atlas it was read from (and Singh 2020, Kanbayashi 2021 and, for the salivatory nuclei, UTHealth's
+  Neuroanatomy Online, the one reference that is a web page). The Brainstem Navigator atlas was not used: its licence forbids redistributing information
   derived from it.
 - Pipeline: `pipeline/brainstem_export.py` (in Blender), then `pipeline/brainstem_build.py` (fit, meshes, zones,
   manifest), `node pipeline/compress.mjs brainstem`, `pipeline/brainstem_build.py finalize` (checks sides, positions,
-  the fit, the zones, the tracts and the shared nuclei). `pipeline/brainstem_build.py tracts` redoes only the four
+  the fit, the zones, the tracts and the shared nuclei). `pipeline/brainstem_build.py positions` redoes only what
+  is moved in the pons and medulla (then `compress.mjs brainstem` on the files it names, and `finalize`);
+  `pipeline/brainstem_build.py tracts` redoes only the four
   HCP-YA tracts and the shared nuclei's lists in the manifest as built, leaving every other file as it is;
   `pipeline/brainstem_build.py aan` likewise the arousal network's nuclei. Those are moved 0.5 mm to the left: every
   label of the AAN 2.0 atlas is mirror-symmetric about x = +0.5 mm, half a voxel off the template's midline, so the
@@ -1432,7 +1455,9 @@ npm run pipeline
      +0.5) mm (the files, written by DSI Studio, give their points from the centre of the first
      voxel, not from its corner as the TrackVis format and nibabel have it: `read_trk`) → the same
      subsample of 300 streamlines per hemisphere on both sides (the corpus callosum and the other
-     one-file tracts cut at x = 0) → `public/assets/wm/` (the tract cards show where the
+     one-file tracts cut at x = 0) → the medial lemniscus, the corticospinal and the corticobulbar tract moved in the
+     brainstem (`brainstem_positions.py`; it reads the brainstem's fitted model, so `run_all.sh` exports that first; the
+     same streamlines as the atlas has them are kept in `data/build/wm-atlas/`) → `public/assets/wm/` (the tract cards show where the
      streamlines end, not the atlas's tract-to-region table: `wm_ends.py`, under the cortex section)
    - `wm_measure.py` (run after it): what the white-matter cards say of the atlas bundles
      themselves (the optic radiation's loop, where four bundles end, the fornix against the
@@ -1514,7 +1539,8 @@ Wikipedia definitions 3.0), not GPL. The skull base's detailed model (`public/as
 is derived from TopBrain 2025 data (University Hospital Zurich: open use with the source given, **non-commercial**;
 commercial use needs the data owner's permission) and from Z-Anatomy (CC BY-SA). The brainstem section's files (`public/assets/brainstem/`, `bs-*.json`) are **CC BY-SA**
 (Z-Anatomy, fitted into MNI space), except its arousal network nuclei (`bs_aan_*.glb`), which come from the Harvard
-Ascending Arousal Network atlas 2.0 (**CC0**), and its four tracts of the HCP-YA tractography atlas (`bs_t_*.glb`:
+Ascending Arousal Network atlas 2.0 (**CC0**), its vestibular nuclei and spinal trigeminal shape, made from NextBrain
+(**CC0**), and its four tracts of the HCP-YA tractography atlas (`bs_t_*.glb`:
 **CC BY-SA 4.0**, with the WU-Minn HCP data use terms). The cortex section's meshes (`public/assets/cortex/`, `ctx-*.json`) are
 GPL-3.0, non-commercial like the other Lead-DBS-derived assets; the spine section's files (`public/assets/spine/`,
 `spine-*.json`) are **CC BY-SA 4.0** (VerSe); their labels were made with FreeSurfer (MGH

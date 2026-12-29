@@ -106,7 +106,15 @@ describe('the site audit\u2019s B4: what each atlas bundle shows', () => {
       expect(ml[s].upper.nearCortexShare, s).toBe(1);
       for (const l of top(ml[s].upper.labels, 3)) expect(central, `${s} ${l}`).toContain(l);
     }
-    expect(text('wm_ml')).toContain(`about ${span(ml.L.lengthMedianMm, ml.R.lengthMedianMm)} mm from the medulla`);
+    // (and as drawn, led on through the medulla: longer than the same lines in the atlas)
+    const mlDrawn = MEASURED.drawn.wm_ml;
+    expect(text('wm_ml')).toContain(`about ${span(ml.L.lengthMedianMm, ml.R.lengthMedianMm)} mm from the medulla (${span(mlDrawn.L.lengthMedianMm, mlDrawn.R.lengthMedianMm)} mm as drawn here, on through the medulla)`);
+    for (const s of sides) {
+      expect(mlDrawn[s].lengthMedianMm - mlDrawn[s].atlasLengthMedianMm, s).toBeGreaterThan(10);
+      expect(mlDrawn[s].lowerEndZMm, s).toEqual([-65, -62]);
+      // the two motor tracts keep every height, so their length to about a millimetre
+      for (const id of ['wm_cst', 'wm_cbt'] as const) expect(Math.abs(MEASURED.drawn[id][s].lengthMedianMm - MEASURED.drawn[id][s].atlasLengthMedianMm), `${id} ${s}`).toBeLessThan(1.5);
+    }
     // the reticulospinal tract: prefrontal upper ends, on the right also orbital, none listed in the precentral gyrus
     const rst = MEASURED.ends.wm_rst;
     for (const s of sides) {

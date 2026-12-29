@@ -57,4 +57,18 @@ export const BS_REFERENCES: BsReference[] = [
     citation: 'Donatelli G, Emmi A, Costagli M, Cecchi P, Macchi V, Biagi L, et al. Brainstem anatomy with 7-T MRI: in vivo assessment and ex vivo comparison. Eur Radiol Exp. 2023;7(1):71. doi:10.1186/s41747-023-00389-y.' },
   { id: 'sitek2019', pmid: '31368891', pmcid: 'PMC6707786', shortLabel: 'Sitek 2019', url: doi('10.7554/elife.48932'),
     citation: 'Sitek KR, Gulban OF, Calabrese E, Johnson GA, Lage-Castellanos A, Moerel M, et al. Mapping the human subcortical auditory system using histology, postmortem MRI and in vivo MRI at 7T. Elife. 2019;8:e48932. doi:10.7554/elife.48932.' },
+  // December 2026 (the corrected positions in the pons and medulla; each looked up at PubMed on 29 December 2026). The
+  // two atlases: what the cards say of a place was read from NextBrain's label file and measured on Rushmore's plates.
+  // Singh 2020 (its volume of 2019 came out in January 2020): the table's 136.4 mm³ for the vestibular nuclei
+  { id: 'casamitjana2025', pmid: '41193801', pmcid: 'PMC12711564', shortLabel: 'Casamitjana 2025', calledToo: 'NextBrain', url: doi('10.1038/s41586-025-09708-2'),
+    citation: 'Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.' },
+  { id: 'rushmore2020', pmid: '33071761', pmcid: 'PMC7538715', shortLabel: 'Rushmore 2020', url: doi('10.3389/fnana.2020.00040'),
+    citation: 'Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040.' },
+  { id: 'kanbayashi2021', pmid: '34058995', pmcid: 'PMC8165998', shortLabel: 'Kanbayashi 2021', url: doi('10.1186/s12883-021-02247-z'),
+    citation: 'Kanbayashi T, Sonoo M. The course of facial corticobulbar tract fibers in the dorsolateral medulla oblongata. BMC Neurol. 2021;21(1):214. doi:10.1186/s12883-021-02247-z.' },
+  { id: 'singh2020', pmid: '32038134', pmcid: 'PMC6989551', shortLabel: 'Singh 2020', url: doi('10.3389/fnins.2019.01425'),
+    citation: 'Singh K, Indovina I, Augustinack JC, Nestor K, García-Gomar MG, Staab JP, et al. Probabilistic template of the lateral parabrachial nucleus, medial parabrachial nucleus, vestibular nuclei complex, and medullary viscero-sensory-motor nuclei complex in living humans from 7 Tesla MRI. Front Neurosci. 2020;13:1425. doi:10.3389/fnins.2019.01425.' },
+  // (a textbook on the web: no PubMed record. Its pages 12 and 17: where the two salivatory nuclei lie)
+  { id: 'uthealthlab9', webReadOn: '2026-12-29', shortLabel: 'UTHealth Neuroanatomy Online', url: 'https://nba.uth.tmc.edu/neuroanatomy/L9/Lab09p12_index.html',
+    citation: 'Neuroanatomy Online: an open access electronic laboratory for the neurosciences. Lab 9, Cranial nerve nuclei and brain stem circulation (pages 12 and 17). Department of Neurobiology and Anatomy, The University of Texas Medical School at Houston. Read 29 December 2026.' },
 ];

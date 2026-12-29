@@ -583,7 +583,7 @@
    "type": "tract",
    "role": "tract",
    "file": "assets/wm/wm_cst.glb",
-   "bytes": 264228,
+   "bytes": 264060,
    "colour": {
     "token": "wmCST",
     "light": "#0B847C",
@@ -601,7 +601,7 @@
     "https://doi.org/10.1016/j.neuroimage.2018.05.027"
    ],
    "refIds": [],
-   "derivation": "Up to 300 streamlines per hemisphere (fixed seed, the same number on both sides, so on-screen density says nothing about tract size or asymmetry), resampled to 2 mm.",
+   "derivation": "Up to 300 streamlines per hemisphere (fixed seed, the same number on both sides, so on-screen density says nothing about tract size or asymmetry), resampled to 2 mm. Its last centimetre is drawn together into the pyramid of the brainstem section's model (pipeline/brainstem_positions.py): from z = -36 mm, in full by z = -48 mm, each point keeping its height. Above that it is the atlas's.",
    "hcp": "confirmed",
    "category": "projection",
    "tier": "core",
@@ -615,13 +615,13 @@
    },
    "centroid": {
     "L": [
-     -18.52,
-     -17.52,
+     -18.46,
+     -17.48,
      8.95
     ],
     "R": [
-     19.15,
-     -16.91,
+     19.14,
+     -16.87,
      7.65
     ]
    }
@@ -635,7 +635,7 @@
    "type": "tract",
    "role": "tract",
    "file": "assets/wm/wm_cbt.glb",
-   "bytes": 199624,
+   "bytes": 199764,
    "colour": {
     "token": "wmCBT",
     "light": "#847C0B",
@@ -653,7 +653,7 @@
     "https://doi.org/10.1016/j.neuroimage.2018.05.027"
    ],
    "refIds": [],
-   "derivation": "Up to 300 streamlines per hemisphere (fixed seed, the same number on both sides, so on-screen density says nothing about tract size or asymmetry), resampled to 2 mm.",
+   "derivation": "Up to 300 streamlines per hemisphere (fixed seed, the same number on both sides, so on-screen density says nothing about tract size or asymmetry), resampled to 2 mm. Its last centimetre is drawn together into the pyramid of the brainstem section's model (pipeline/brainstem_positions.py): from z = -36 mm, in full by z = -48 mm, each point keeping its height. Above that it is the atlas's.",
    "hcp": "confirmed",
    "category": "projection",
    "tier": "core",
@@ -667,13 +667,13 @@
    },
    "centroid": {
     "L": [
-     -22.87,
-     -13.17,
+     -22.97,
+     -12.88,
      -4.37
     ],
     "R": [
-     22.95,
-     -12.77,
+     23.08,
+     -12.57,
      -3.36
     ]
    }
@@ -1697,7 +1697,7 @@
    "type": "tract",
    "role": "tract",
    "file": "assets/wm/wm_ml.glb",
-   "bytes": 269784,
+   "bytes": 442532,
    "colour": {
     "token": "wmML",
     "light": "#6231AA",
@@ -1708,14 +1708,20 @@
    "licence": "CC BY-SA 4.0 (brain.labsolver.org/hcp_trk_atlas.html); derived from Human Connectome Project data, so also subject to the WU-Minn HCP Open Access Data Use Terms",
    "citation": [
     "Yeh FC. Population-based tract-to-region connectome of the human brain and its hierarchical topology. Nat Commun. 2022;13(1):4933. doi:10.1038/s41467-022-32595-4.",
-    "Yeh FC, Panesar S, Fernandes D, Meola A, Yoshino M, Fernandez-Miranda JC, et al. Population-averaged atlas of the macroscale human structural connectome and its network topology. NeuroImage. 2018;178:57-68. doi:10.1016/j.neuroimage.2018.05.027."
+    "Yeh FC, Panesar S, Fernandes D, Meola A, Yoshino M, Fernandez-Miranda JC, et al. Population-averaged atlas of the macroscale human structural connectome and its network topology. NeuroImage. 2018;178:57-68. doi:10.1016/j.neuroimage.2018.05.027.",
+    "Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.",
+    "Iglesias Gonzalez E, Casamitjana A, Atzeni A, Billot B, Thomas D, Blackburn E, et al. Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 \"BUNGEE-TOOLS\") [dataset]. University College London; 2023. doi:10.5522/04/24243835.v1.",
+    "Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040."
    ],
    "citationUrls": [
     "https://doi.org/10.1038/s41467-022-32595-4",
-    "https://doi.org/10.1016/j.neuroimage.2018.05.027"
+    "https://doi.org/10.1016/j.neuroimage.2018.05.027",
+    "https://doi.org/10.1038/s41586-025-09708-2",
+    "https://doi.org/10.5522/04/24243835.v1",
+    "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "Up to 300 streamlines per hemisphere (fixed seed, the same number on both sides, so on-screen density says nothing about tract size or asymmetry), resampled to 2 mm.",
+   "derivation": "Up to 300 streamlines per hemisphere (fixed seed, the same number on both sides, so on-screen density says nothing about tract size or asymmetry), resampled to 2 mm. Moved in the brainstem (pipeline/brainstem_positions.py): the atlas's course down to z = -13 mm, then led, by z = -34 mm in full, to where NextBrain and Rushmore 2020 have the lemniscus, each streamline keeping its place in the bundle, with a point every 1 mm (every 0.5 mm below z = -46 mm). The atlas's streamlines end near z = -50 mm; below that the course is drawn, not tracked, down to z = -62 to -65 mm.",
    "hcp": "confirmed",
    "category": "projection",
    "tier": "fossa",
@@ -1729,14 +1735,14 @@
    },
    "centroid": {
     "L": [
-     -16.72,
-     -29.95,
-     11.8
+     -10.24,
+     -31.97,
+     -12.77
     ],
     "R": [
-     16.25,
-     -27.2,
-     11.73
+     9.92,
+     -30.4,
+     -12.95
     ]
    }
   },

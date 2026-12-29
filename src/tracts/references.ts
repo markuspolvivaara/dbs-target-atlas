@@ -211,4 +211,12 @@ export const WM_REFERENCES: WmReference[] = [
     citation: 'Schilling K, Gao Y, Janve V, Stepniewska I, Landman BA, Anderson AW. Confirmation of a gyral bias in diffusion MRI fiber tractography. Hum Brain Mapp. 2018;39(3):1449–1466. doi:10.1002/hbm.23936.' },
   { id: 'maierhein2017', pmid: '29116093', shortLabel: 'Maier-Hein 2017', url: doi('10.1038/s41467-017-01285-x'),
     citation: 'Maier-Hein KH, Neher PF, Houde JC, Côté MA, Garyfallidis E, Zhong J, et al. The challenge of mapping the human connectome based on diffusion tractography. Nat Commun. 2017;8(1):1349. doi:10.1038/s41467-017-01285-x.' },
+  // December 2026: the atlases the medial lemniscus's course in the brainstem was taken from, and the corticobulbar
+  // tract's in the medulla (src/tracts/drawn.ts; the same papers as in src/brainstem/references.ts)
+  { id: 'casamitjana2025', pmid: '41193801', shortLabel: 'Casamitjana 2025', calledToo: 'NextBrain', url: doi('10.1038/s41586-025-09708-2'),
+    citation: 'Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.' },
+  { id: 'rushmore2020', pmid: '33071761', shortLabel: 'Rushmore 2020', url: doi('10.3389/fnana.2020.00040'),
+    citation: 'Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040.' },
+  { id: 'kanbayashi2021', pmid: '34058995', shortLabel: 'Kanbayashi 2021', url: doi('10.1186/s12883-021-02247-z'),
+    citation: 'Kanbayashi T, Sonoo M. The course of facial corticobulbar tract fibers in the dorsolateral medulla oblongata. BMC Neurol. 2021;21(1):214. doi:10.1186/s12883-021-02247-z.' },
 ];

@@ -17,7 +17,7 @@ export function tractRefsPage() {
   // which tract cards cite each reference
   const citedBy = new Map<string, Set<string>>();
   for (const t of WM.topics) {
-    for (const c of [...t.course, ...t.connections, ...t.functions, ...t.deficits, ...t.surgery, ...t.atlas]) {
+    for (const c of [...t.course, ...t.connections, ...t.functions, ...t.deficits, ...t.surgery, ...t.atlas, ...t.drawn]) {
       for (const r of c.refIds) { if (!citedBy.has(r)) citedBy.set(r, new Set()); citedBy.get(r)!.add(t.abbr); }
     }
   }
@@ -33,7 +33,7 @@ export function tractRefsPage() {
   abbr.sort(([a], [b]) => a.localeCompare(b));
   el.append(h('h1', {}, 'References'), abbreviationList(abbr), h('label', { class: 'search' }, 'Search references', q), count, list, empty,
     // (what was read, said as it is: the audit's B-011)
-    h('p', { class: 'aside' }, 'The statements on the tract cards cite these papers. Each record was retrieved from PubMed, and the statements were checked against its abstract; against the full text for the open-access papers read in full (Yeh 2018, Yeh 2022, Coenen 2021, Schilling 2018, Maier-Hein 2017, Morecraft 2018, Jiang 2020, Keser 2015, Hau 2016, Zhang 2020). The summary at the top of each card restates what the card’s cited statements say and cites nothing itself; the figures marked measured come from the atlas’s files.'));
+    h('p', { class: 'aside' }, 'The statements on the tract cards cite these papers. Each record was retrieved from PubMed, and the statements were checked against its abstract; against the full text for the open-access papers read in full (Yeh 2018, Yeh 2022, Coenen 2021, Schilling 2018, Maier-Hein 2017, Morecraft 2018, Jiang 2020, Keser 2015, Hau 2016, Zhang 2020, Kanbayashi 2021). The summary at the top of each card restates what the card’s cited statements say and cites nothing itself; the figures marked measured come from the atlas’s files.'));
   function render() {
     const s = q.value.trim().toLowerCase();
     const tags = (id: string) => [...(citedBy.get(id) ?? [])].join(', ');
@@ -64,11 +64,11 @@ export function tractCreditsPage() {
     h('h1', {}, 'Credits and licences'),
     h('section', { class: 'card', id: 'hcp1065' },
       h('h2', {}, d.name),
-      h('p', {}, 'Every tract drawn as streamlines in this section comes from this population-averaged tractography atlas, built from diffusion MRI of 1065 Human Connectome Project young adults. Nothing is hand-modelled.'),
+      h('p', {}, 'Every tract drawn as streamlines in this section comes from this population-averaged tractography atlas, built from diffusion MRI of 1065 Human Connectome Project young adults. None is hand-modelled, but the course of three in the brainstem is moved by rule (below).'),
       h('p', {}, h('strong', {}, 'Licence: '), d.licence, '. These files are not under the GPL like the rest of the project: adapted versions must stay under CC BY-SA 4.0 with attribution.'),
       h('p', { class: 'aside' }, d.note),
       ...d.citation.map((c, i) => h('p', { class: 'cite' }, c, ' ', h('a', { href: d.citationUrls[i], target: '_blank', rel: 'noopener' }, 'DOI'))),
-      h('p', { class: 'aside' }, 'Changes made: the streamlines’ points moved by half a voxel (the files give them from the first voxel’s centre), streamlines subsampled (the same number per hemisphere) and resampled to 2 mm, the tracts stored as one file across the midline (the corpus callosum, the anterior commissure, the superior and middle cerebellar peduncles) cut at the midline, files converted to compressed glTF. The atlas’s volumes of the same tracts were used only to check the streamline files. Where each bundle’s streamlines end on the cortex (the tract cards, and the patches below) is measured by this project’s pipeline on all streamlines of each bundle (pipeline/wm_ends.py).'),
+      h('p', { class: 'aside' }, 'Changes made: the streamlines’ points moved by half a voxel (the files give them from the first voxel’s centre), streamlines subsampled (the same number per hemisphere) and resampled to 2 mm, the tracts stored as one file across the midline (the corpus callosum, the anterior commissure, the superior and middle cerebellar peduncles) cut at the midline, files converted to compressed glTF. In the brainstem three tracts were moved: the medial lemniscus, below z = −13 mm, to where two anatomical atlases have it (NextBrain, CC0 1.0; Rushmore 2020, CC BY 4.0, distances measured on its plates) and on down to the lower medulla; the last centimetre of the corticospinal and corticobulbar tracts into the pyramid. The atlas’s volumes of the same tracts were used only to check the streamline files. Where each bundle’s streamlines end on the cortex (the tract cards, and the patches below) is measured by this project’s pipeline on all streamlines of each bundle (pipeline/wm_ends.py).'),
       h('p', {}, h('a', { href: d.url, target: '_blank', rel: 'noopener' }, 'Atlas page')),
     ),
     h('section', { class: 'card', id: 'pandora' },

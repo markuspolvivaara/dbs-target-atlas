@@ -199,9 +199,12 @@ export const ManifestStructureSchema = z.object({
   schematic: z.boolean().optional(),
   /** skull base, detailed model: carried over from the Z-Anatomy model fitted onto the CT, so its position is approximate */
   fitted: z.boolean().optional(),
-  /** brainstem: how far (mm) a nucleus was moved in the source model before the fit, where the model has it out of place
-   *  (the nuclei of the third and fourth nerves; its card says why) */
-  movedMm: z.number().optional(),
+  /** brainstem: how far (mm) a nucleus's middle was moved, where the source model has it out of place: before the fit (the
+   *  nuclei of the third and fourth nerves) or after it, or drawn anew there (pipeline/brainstem_positions.py); its card
+   *  says why */
+  movedMm: z.number().positive().optional(),
+  /** brainstem: the atlases (dataset ids) a structure's place in the pons and medulla was read from */
+  placedFrom: z.array(z.enum(['nextbrain', 'rushmore2020'])).min(1).optional(),
   /** skull base v3: the surgical approach this structure belongs to (a cut bone, or the bone removed) */
   approach: z.string().optional(),
   /** skull base v3: the bone a cut bone replaces in its approach's view */
@@ -379,20 +382,35 @@ export const VaManifestSchema = z.object({
 });
 
 /** How one side of a tract of the HCP-YA atlas sits on this section's template (brainstem_build.py tract_fit): the
- * atlas is in another ICBM-152 space and its streamlines are drawn without a shift, so this is measured. The
+ * atlas is in another ICBM-152 space, and below z -13 mm its streamlines are moved (pipeline/brainstem_positions.py), so
+ * this is measured, on the streamlines as drawn. The
  * streamlines drawn and the number the atlas's file holds; of their points (one per millimetre, so a share of points
  * is a share of length): how many lie at the fitted brainstem's levels, the share of those inside the fitted
  * brainstem, more than 1 mm outside it, the farthest outside (mm) and the share in the model's fourth ventricle or
  * aqueduct; the share of all of them that are fluid on the T2 template; the streamlines' extent along z (mm) and
  * their lengths (mm: shortest, median, longest); and the check of the file's coordinates: the share of the points
  * in the atlas's grid that lie in the atlas's own volume of the tract, the same share had they been read from the
- * voxel's corner as the TrackVis format has it, and the share below the grid. */
+ * voxel's corner as the TrackVis format has it, and the share below the grid (these three of the atlas's file, not of the
+ * tract as moved). `asAtlas`: the same measures of the same streamlines before the move; `moved`: of the points below
+ * z = belowZMm, the farthest outside the brainstem (mm; negative: inside), the nearest to the ventricle, and the range
+ * of the streamlines' lower ends. */
 const TractFitSchema = z.object({
   streamlines: z.number().int().positive(), sourceStreamlines: z.number().int().positive(), points: z.number().int().positive(),
   zMm: z.tuple([z.number(), z.number()]), lengthMm: z.tuple([z.number(), z.number(), z.number()]),
   atBrainstemLevels: z.number().int().positive(), insideShare: z.number().min(0).max(1), outsideOver1mmShare: z.number().min(0).max(1),
   outsideMaxMm: z.number().min(0), inVentricleShare: z.number().min(0).max(1), fluidShare: z.number().min(0).max(1),
   inOwnVolumeShare: z.number().min(0.99).max(1), cornerReadShare: z.number().min(0).max(1), belowGridShare: z.number().min(0).max(1),
+  moved: z.object({
+    belowZMm: z.number(), points: z.number().int().positive(), outsideMaxMm: z.number(), ventricleNearestMm: z.number(),
+    lowerEndZMm: z.tuple([z.number(), z.number()]),
+  }),
+  asAtlas: z.object({ zMm: z.tuple([z.number(), z.number()]), lengthMm: z.tuple([z.number(), z.number(), z.number()]), insideShare: z.number(), fluidShare: z.number() }),
+});
+/** How a nerve whose inner course was laid anew kept its outside, per side: vertices and triangles outside the brainstem,
+ * those kept byte for byte, the new vertices, and the farthest of these outside the brainstem (mm) */
+const NerveFitSchema = z.object({
+  outsideVertices: z.number().int().positive(), outsideVerticesKept: z.number().int(), outsideTriangles: z.number().int().positive(), outsideTrianglesKept: z.number().int(),
+  newVertices: z.number().int().positive(), newOutsideMm: z.number().min(0),
 });
 export type TractFit = z.infer<typeof TractFitSchema>;
 
@@ -425,6 +443,8 @@ export const BsManifestSchema = z.object({
     arteriesInSolids: z.array(z.object({ artery: z.string(), side: z.string(), routed: z.boolean(), vertices: z.number(), inside: z.number(), deepestMm: z.number() })).min(1),
     /** the tracts of the HCP-YA atlas, by structure id and side */
     tracts: z.record(z.string(), z.object({ L: TractFitSchema, R: TractFitSchema })),
+    /** the nerves V to XI, their courses inside the brainstem laid anew, by structure id and side */
+    nerves: z.record(z.string(), z.object({ L: NerveFitSchema, R: NerveFitSchema })),
   }),
   datasets: z.record(z.string(), DatasetInfoSchema),
   dataset: DatasetInfoSchema,

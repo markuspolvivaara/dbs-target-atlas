@@ -6,7 +6,8 @@ Steps
   2. cortex: Lead-DBS template surface -> decimation -> parcel labels
      (HMAT volume, Desikan-Killiany annotation) -> one sub-mesh per parcel
   3. tracts: streamlines -> filter -> resample to 2 mm -> fixed-seed subsample
-     (also the white-matter section: HCP-1065 tracts and their cortical connections)
+     (also the white-matter section: HCP-1065 tracts and their cortical connections; the medial lemniscus and the
+     two motor tracts are then moved in the brainstem, brainstem_positions.py, which needs brainstem_export.py's output)
   4. T1: 0.5 mm template -> 1 mm whole brain + 0.5 mm subcortical crop (uint8)
   5. coordinates.json (centroids, sweet-spot peaks) and build/report.json
 
@@ -34,6 +35,7 @@ from scipy.spatial import cKDTree
 from skimage import measure
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import brainstem_positions as BP  # noqa: E402
 import config as C  # noqa: E402
 from glb import LINES, TRIANGLES, write_glb  # noqa: E402
 
@@ -545,8 +547,49 @@ def line_nodes(per_side: dict[str, list[np.ndarray]], budget: int, rng: np.rando
     return nodes, rep
 
 
+def glb_lines(path: Path) -> dict[str, list[np.ndarray]]:
+    """The streamlines of a tract's GLB as written into the build folder, by node name."""
+    b = Path(path).read_bytes()
+    n = int.from_bytes(b[12:16], "little")
+    g, blob = json.loads(b[20:20 + n]), b[20 + n + 8:]
+
+    def acc(i: int) -> np.ndarray:
+        a = g["accessors"][i]
+        k, dt = {"SCALAR": 1, "VEC3": 3}[a["type"]], {5126: np.float32, 5125: np.uint32, 5123: np.uint16}[a["componentType"]]
+        return np.frombuffer(blob, dt, a["count"] * k, g["bufferViews"][a["bufferView"]].get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, k)
+    out = {}
+    for nd in g["nodes"]:
+        p = g["meshes"][nd["mesh"]]["primitives"][0]
+        out[nd["name"]] = polylines(acc(p["attributes"]["POSITION"]), acc(p["indices"]).reshape(-1, 2).astype(int))
+    return out
+
+
+def polylines(pos: np.ndarray, e: np.ndarray) -> list[np.ndarray]:
+    """The streamlines of a node of line segments (line_nodes): a new one starts where the last one's points end."""
+    return np.split(pos, e[1:, 0][e[1:, 0] != e[:-1, 1]])
+
+
+def moved_wm(tid: str, nodes: list[dict], rep: dict, solids) -> None:
+    """A tract of brainstem_positions.WM_MOVED (the medial lemniscus, the corticospinal and corticobulbar tracts), its
+    sample already drawn: its lower part moved to where anatomical atlases have it, in place in its nodes and report. The
+    tract as the atlas has it goes to wm-atlas/ (brainstem_build.py checks its fit against that, not against this)."""
+    write_glb(BUILD / "wm-atlas" / f"{tid}.glb", nodes, {"id": tid})
+    for nd in nodes:
+        lines = polylines(nd["positions"], nd["indices"])
+        moved = BP.move_tract(tid, lines, nd["name"], solids)
+        first = np.cumsum([0] + [len(sl) for sl in moved[:-1]])
+        nd["positions"] = pos = np.vstack(moved)
+        nd["indices"] = np.vstack([np.column_stack([np.arange(a, a + len(sl) - 1), np.arange(a + 1, a + len(sl))]) for a, sl in zip(first, moved)])
+        rep[nd["name"]].update(points=int(len(pos)), meanX=round(float(pos[:, 0].mean()), 2), centroid=pos.mean(0).round(2).tolist(),
+                               lowerEndZMm=[round(float(f(sl[:, 2].min() for sl in moved)), 1) for f in (min, max)],
+                               drawnLengthMedianMm=round(float(np.median([np.linalg.norm(np.diff(sl, axis=0), axis=1).sum() for sl in moved])), 1),
+                               atlasLengthMedianMm=round(float(np.median([np.linalg.norm(np.diff(sl, axis=0), axis=1).sum() for sl in lines])), 1))
+
+
 def build_wm(report: dict) -> None:
-    """Tier-1 tracts of the white-matter section."""
+    """Tier-1 tracts of the white-matter section. Three of them are moved in the brainstem once their sample is drawn
+    (moved_wm), so every other tract's file stays as it is."""
+    solids = BP.Solids.fitted()      # (the lemniscus is laid clear of the fitted brainstem's pyramid, olive and ventricle)
     rng = np.random.default_rng(C.RANDOM_SEED)
     base = RAW / "hcp1065" / "tracts"
     for t in C.WM_TRACTS:
@@ -572,6 +615,8 @@ def build_wm(report: dict) -> None:
             nodes, rep = line_nodes(per_side, C.WM_BUDGET, np.random.default_rng([C.RANDOM_SEED, zlib.crc32(t.id.encode())]))
         else:
             nodes, rep = line_nodes(per_side, C.WM_BUDGET, rng)
+        if t.id in BP.WM_MOVED:
+            moved_wm(t.id, nodes, rep, solids)
         write_glb(BUILD / "wm" / f"{t.id}.glb", nodes, {"id": t.id})
         report[t.id] = rep
         print(f"wm {t.id:11s} L {rep['L']['streamlines']}/{rep['L']['sourceStreamlines']}  R {rep['R']['streamlines']}/{rep['R']['sourceStreamlines']}")

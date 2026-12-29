@@ -211,3 +211,40 @@ export async function morphSoup(file: string, target: string): Promise<{ P: Floa
   }
   return { P: Float64Array.from(P), D: Float64Array.from(D), T: Uint32Array.from(T) };
 }
+
+/**
+ * Where a shipped streamline file crosses each of some axial planes: per side (its node), per plane, the crossing points
+ * [x, y] (mm). The file's lines are pairs of points (LINES) or one strip each.
+ */
+export async function lineCrossings(file: string, zs: number[]): Promise<Record<string, [number, number][][]>> {
+  await MeshoptDecoder.ready;
+  const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+  const doc = await io.readBinary(new Uint8Array(readFileSync(new URL(`../../public/${file}`, import.meta.url))));
+  const out: Record<string, [number, number][][]> = {};
+  for (const node of doc.getRoot().listNodes()) {
+    const mesh = node.getMesh();
+    if (!mesh) continue;
+    const m = node.getWorldMatrix(), el: number[] = [];
+    const at: [number, number][][] = zs.map(() => []);
+    for (const prim of mesh.listPrimitives()) {
+      const acc = prim.getAttribute('POSITION')!;
+      const P = Array.from({ length: acc.getCount() }, (_, i) => {
+        acc.getElement(i, el);
+        return [0, 1, 2].map((k) => m[k] * el[0] + m[4 + k] * el[1] + m[8 + k] * el[2] + m[12 + k]);
+      });
+      const mode = prim.getMode();
+      if (mode !== 1 && mode !== 3) throw new Error(`${file}: not lines (mode ${mode})`);
+      const idx = prim.getIndices()?.getArray() ?? P.map((_, i) => i);
+      for (let i = 0; i + 1 < idx.length; i += mode === 1 ? 2 : 1) {
+        const a = P[idx[i]], b = P[idx[i + 1]];
+        zs.forEach((z, k) => {
+          if ((a[2] - z) * (b[2] - z) >= 0) return;
+          const t = (z - a[2]) / (b[2] - a[2]);
+          at[k].push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
+        });
+      }
+    }
+    out[node.getName()] = at;
+  }
+  return out;
+}
