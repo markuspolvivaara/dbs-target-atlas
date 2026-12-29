@@ -141,7 +141,8 @@ WM_MOVED_NOTE = {
     "wm_ml": (" Moved in the brainstem (pipeline/brainstem_positions.py): the atlas's course down to z = {top:g} mm, then led, by z = "
               "{target:g} mm in full, to where NextBrain and Rushmore 2020 have the lemniscus, each streamline keeping its place in the bundle, "
               "with a point every 1 mm (every 0.5 mm below z = -46 mm). "
-              "The atlas's streamlines end near z = -50 mm; below that the course is drawn, not tracked, down to z = {hi:g} to {lo:g} mm.",
+              "The atlas's streamlines end near z = -50 mm or higher ({short} above z = {near:g} mm, the highest at {highest}). Below its "
+              "own end each one's course is drawn, not tracked, down to z = {hi:g} to {lo:g} mm.",
               ["casamitjana2025", "iglesias2023nextbrain", "rushmore2020"]),
     "wm_cst": (" Its last centimetre is drawn together into the pyramid of the brainstem section's model (pipeline/brainstem_positions.py): "
                "from z = {top:g} mm, in full by z = {target:g} mm, each point keeping its height. Above that it is the atlas's.", []),
@@ -157,7 +158,10 @@ def wm_moved(tid: str, r: dict) -> tuple[str, dict]:
     top, target = (BP.MOTOR_TOP, BP.MOTOR_TARGET) if BP.WM_MOVED[tid] == "motor" else (BP.Z_TOP, BP.Z_TARGET)
     lo, hi = min(r[s]["lowerEndZMm"][0] for s in "LR"), max(r[s]["lowerEndZMm"][1] for s in "LR")
     own = dataset_block("hcp1065")
-    return text.format(top=top, target=target, lo=lo, hi=hi), {
+    ends = {s: r[s]["lowerEnds"] for s in "LR"}
+    short = " and ".join(f"{ends[s]['atlasShort']} of {r[s]['streamlines']} on the {side}" for s, side in (("L", "left"), ("R", "right")))
+    highest = " and ".join(f"{ends[s]['atlasZMm'][1]:g}" for s in "LR")
+    return text.format(top=top, target=target, lo=lo, hi=hi, short=short, near=BP.ATLAS_END_Z, highest=highest), {
         "citation": own["citation"] + [CITES[c]["citation"] for c in cites], "citationUrls": own["citationUrls"] + [CITES[c]["url"] for c in cites]}
 
 

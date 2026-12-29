@@ -787,10 +787,26 @@ HCP_PLACED = {   # id -> (where, how it ends, the datasets its place is from)
     "bs_t_mlf": ("Rushmore 2020 has the tract", HCP_ENDS, RUSH),
     "bs_t_ctt": ("NextBrain and Rushmore 2020 have the tract", HCP_ENDS, NB_RUSH),
     "bs_t_stt": ("NextBrain has the tract; in the medulla they are laid by rule under the side surface, behind the olive: approximate",
-                 "The atlas's grid ends near z = -50 mm: below that the course is drawn, not tracked, down to z = -62 to -65 mm.", NB_RUSH),
-    "bs_t_ll": ("NextBrain and Rushmore 2020 have the tract", "They are cut at z = -42.5 to -45.5 mm, where Rushmore 2020's plates "
-                "last outline the tract; the atlas's own lines run on to its grid's end, near z = -50 mm.", NB_RUSH),
+                 "The atlas's grid ends near z = -50 mm, and {short} end above z = {near:g} mm: below its own end each streamline's course is "
+                 "drawn, not tracked, down to z = -62 to -65 mm.", NB_RUSH),
+    "bs_t_ll": ("NextBrain and Rushmore 2020 have the tract", "Those that run on to the atlas's grid's end, near z = -50 mm, are cut at "
+                "z = -42.5 to -45.5 mm, where Rushmore 2020's plates last outline the tract: {cut}. {own}", NB_RUSH),
 }
+
+
+def ends_said(sides: dict) -> dict[str, str | float]:
+    """What a moved tract's lower ends (BP.lower_ends, both sides) give its derivation: how many of the atlas's
+    streamlines stop short of its lower edge, how many are cut, and those that end where the atlas has them."""
+    short, cut, own = [], [], []
+    for sd, side in (("L", "left"), ("R", "right")):
+        e, n = sides[sd]["lowerEnds"], sides[sd]["streamlines"]
+        short.append(f"{e['atlasShort']} of its {n} streamlines on the {side}")
+        c = e.get("cut", {"streamlines": 0})["streamlines"]
+        cut.append(f"all {n} on the {side}" if c == n else f"{c} of the {n} on the {side}")
+        if "own" in e:
+            lo, hi = e["own"]["zMm"]
+            own.append(f"The other {e['own']['streamlines']} on the {side} end at z = {hi:g} to {lo:g} mm, as in the atlas.")
+    return {"near": BP.ATLAS_END_Z, "short": " and ".join(short), "cut": " and ".join(cut), "own": " ".join(own)}
 
 
 def hcp_volume(stem: str, sd: str) -> tuple[np.ndarray, np.ndarray]:
@@ -862,7 +878,7 @@ def tract_fit(lines: list[np.ndarray], drawn: list[np.ndarray], held: int, half:
               surf: Surface, csf: Surface, t2, solids: "BP.Solids") -> dict:
     """How one side of an HCP-YA tract sits on this section's template (tract_sits): as drawn, and under "asAtlas" as the
     atlas has it, in ICBM-152 space as FSL's FA template has it, before brainstem_positions.py moved it. Of the drawn
-    streamlines also what lies where the move is complete ("moved": below BP.Z_TARGET, on the 0.25 mm grid the move is
+    streamlines also their lower ends against the atlas's ("lowerEnds": BP.lower_ends) and what lies where the move is complete ("moved": below BP.Z_TARGET, on the 0.25 mm grid the move is
     made on, how far outside the brainstem the outermost point lies (mm, negative: inside it), the distance of the
     nearest point from the ventricle, the lowest and highest lower end). And the check of the file's coordinates, on
     the atlas's own streamlines: how many the file holds, the share of the points inside the atlas's grid that lie in
@@ -884,6 +900,7 @@ def tract_fit(lines: list[np.ndarray], drawn: list[np.ndarray], held: int, half:
         "moved": {"belowZMm": BP.Z_TARGET, "points": int(len(low)), "outsideMaxMm": round(float(solids.outside_mm(low).max()), 2),
                   "ventricleNearestMm": round(float(BP.sample(solids.ventricle, low).min()), 2),
                   "lowerEndZMm": [round(min(ends), 1), round(max(ends), 1)]},
+        "lowerEnds": BP.lower_ends(lines, drawn),
         "asAtlas": tract_sits(lines, surf, csf, t2),
         "inOwnVolumeShare": round(in_own, 3), "cornerReadShare": round(own(P - half)[1], 3),
         "belowGridShare": round(float((ijk[:, 2] < 0).mean()), 3),
@@ -930,7 +947,7 @@ def hcp_tracts(surf: Surface, csf_meshes: dict[str, tuple[np.ndarray, np.ndarray
         report[sid] = sides
         n = {sd: sides[sd]["streamlines"] for sd in sides}
         where, end, placed = HCP_PLACED[sid]
-        items.append(structure(sid, name, "tract", token, nodes, HCP_DERIVATION.format(**n, where=where, end=end), dataset="hcp842",
+        items.append(structure(sid, name, "tract", token, nodes, HCP_DERIVATION.format(**n, where=where, end=end.format(**ends_said(sides))), dataset="hcp842",
                                placed_from=placed, category="tract", abbr=abbr,
                                aliases=[abbr], role="tract", streamlines=n, sourceStreamlines={sd: sides[sd]["sourceStreamlines"] for sd in sides}))
     return items, report
@@ -1272,6 +1289,7 @@ def positions_only() -> int:
     m["fit"]["nerves"] = nerves
     m["fit"].update(tract_check(surf))
     m["datasets"], m["generatedBy"] = dataset_infos(), GENERATED_BY
+    m["dataset"] = m["datasets"]["zanatomy"]
     for sd in ("L", "R"):
         z["measured"][f"abducensNucleusZ{sd}"] = round(float(drawn[f"Nucleus of abducens nerve.{sd.lower()}"].mean(0)[2]), 1)
     p.write_text(json.dumps(m, indent=1, ensure_ascii=False))
@@ -1317,7 +1335,6 @@ def main() -> int:
     BUILD.mkdir(parents=True, exist_ok=True)
     for old in BUILD.glob("*.glb"):
         old.unlink()
-    za_cit, za_urls = cite(ZA["cite"])
     items: list[dict] = []
     fitted_meshes: dict[str, np.ndarray] = {}
 
@@ -1424,15 +1441,13 @@ def main() -> int:
         d = definition(raw)
         if d and n in names:
             defs[n] = d
-    za = DATASETS["zanatomy"]
     manifest = {
         "space": "MNI ICBM 2009b nonlinear asymmetric, RAS millimetres",
         "generatedBy": GENERATED_BY,
         "structures": items,
         "fit": report,
         "datasets": dataset_infos(),
-        "dataset": {"name": za["name"], "licence": za["licence"], "url": za["url"], "note": za["note"], "attribution": za["attribution"],
-                    "citation": za_cit, "citationUrls": za_urls},
+        "dataset": dataset_infos()["zanatomy"],
     }
     GEN.mkdir(parents=True, exist_ok=True)
     (GEN / "bs-manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
@@ -2007,6 +2022,14 @@ def validate() -> int:
                       f"{sid} {sd}: lower ends at z {lo} to {hi} mm, not {t['lowerEndZ']} +- {t['lowerEndSpreadMm']}")
             elif "cutZ" in t:
                 check(abs(lo - t["cutZ"]) <= t["lowerEndSpreadMm"] + 0.05, f"{sid} {sd}: lowest end at z {lo} mm, not cut at {t['cutZ']} +- {t['lowerEndSpreadMm']}")
+                # every streamline ends at the cut or, where the atlas's own ends above it, there
+                e = f["lowerEnds"]
+                cut, own = (e.get(k, {"streamlines": 0, "zMm": [t["cutZ"]] * 2}) for k in ("cut", "own"))
+                check(cut["streamlines"] + own["streamlines"] == f["streamlines"] and "drawnOn" not in e,
+                      f"{sid} {sd}: {cut['streamlines']} cut and {own['streamlines']} ending as in the atlas, of {f['streamlines']}")
+                check(all(abs(z - t["cutZ"]) <= t["lowerEndSpreadMm"] + 0.05 for z in cut["zMm"]), f"{sid} {sd}: cut at z {cut['zMm']}, not {t['cutZ']} +- {t['lowerEndSpreadMm']}")
+                check(own["zMm"][0] >= t["cutZ"] - t["lowerEndSpreadMm"], f"{sid} {sd}: ends as in the atlas at z {own['zMm']}, below the cut")
+                print(f"  {sid} {sd}: {cut['streamlines']} streamlines cut at z {cut['zMm']}, {own['streamlines']} end as in the atlas" + (f" at z {own['zMm']}" if own["streamlines"] else ""))
             else:
                 check(-53.5 <= lo <= -50.0, f"{sid} {sd}: lowest end at z {lo} mm")
             # the streamline file read in the atlas's own coordinates: its points lie in the atlas's volume of the tract

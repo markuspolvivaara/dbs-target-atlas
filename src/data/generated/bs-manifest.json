@@ -1791,7 +1791,7 @@
     "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "The streamlines of the atlas's bundle for this tract (195 on the left, 199 on the right: all but those shorter than 10 mm), resampled to 1 mm. Down to z = -13 mm they are drawn where the atlas has them, in its own ICBM-152 space, without a shift onto this section's ICBM 2009b template. Below that they are led, by z = -34 mm in full, to where NextBrain has the tract; in the medulla they are laid by rule under the side surface, behind the olive: approximate, each keeping its place in the bundle (brainstem_positions.py). The atlas's grid ends near z = -50 mm: below that the course is drawn, not tracked, down to z = -62 to -65 mm. On-screen density is the atlas's count of streamlines, not a measure of the tract's size.",
+   "derivation": "The streamlines of the atlas's bundle for this tract (195 on the left, 199 on the right: all but those shorter than 10 mm), resampled to 1 mm. Down to z = -13 mm they are drawn where the atlas has them, in its own ICBM-152 space, without a shift onto this section's ICBM 2009b template. Below that they are led, by z = -34 mm in full, to where NextBrain has the tract; in the medulla they are laid by rule under the side surface, behind the olive: approximate, each keeping its place in the bundle (brainstem_positions.py). The atlas's grid ends near z = -50 mm, and 19 of its 195 streamlines on the left and 20 of its 199 streamlines on the right end above z = -49 mm: below its own end each streamline's course is drawn, not tracked, down to z = -62 to -65 mm. On-screen density is the atlas's count of streamlines, not a measure of the tract's size.",
    "centroid": {
     "L": [
      -8.64,
@@ -1854,7 +1854,7 @@
     "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "The streamlines of the atlas's bundle for this tract (54 on the left, 43 on the right: all but those shorter than 10 mm), resampled to 1 mm. Down to z = -13 mm they are drawn where the atlas has them, in its own ICBM-152 space, without a shift onto this section's ICBM 2009b template. Below that they are led, by z = -34 mm in full, to where NextBrain and Rushmore 2020 have the tract, each keeping its place in the bundle (brainstem_positions.py). They are cut at z = -42.5 to -45.5 mm, where Rushmore 2020's plates last outline the tract; the atlas's own lines run on to its grid's end, near z = -50 mm. On-screen density is the atlas's count of streamlines, not a measure of the tract's size.",
+   "derivation": "The streamlines of the atlas's bundle for this tract (54 on the left, 43 on the right: all but those shorter than 10 mm), resampled to 1 mm. Down to z = -13 mm they are drawn where the atlas has them, in its own ICBM-152 space, without a shift onto this section's ICBM 2009b template. Below that they are led, by z = -34 mm in full, to where NextBrain and Rushmore 2020 have the tract, each keeping its place in the bundle (brainstem_positions.py). Those that run on to the atlas's grid's end, near z = -50 mm, are cut at z = -42.5 to -45.5 mm, where Rushmore 2020's plates last outline the tract: all 54 on the left and 25 of the 43 on the right. The other 18 on the right end at z = -28.5 to -30.6 mm, as in the atlas. On-screen density is the atlas's count of streamlines, not a measure of the tract's size.",
    "centroid": {
     "L": [
      -7.92,
@@ -3317,6 +3317,20 @@
        -50.1
       ]
      },
+     "lowerEnds": {
+      "own": {
+       "streamlines": 10,
+       "zMm": [
+        -50.4,
+        -50.1
+       ]
+      },
+      "atlasZMm": [
+       -50.4,
+       -50.1
+      ],
+      "atlasShort": 0
+     },
      "asAtlas": {
       "streamlines": 10,
       "points": 553,
@@ -3368,6 +3382,20 @@
        -50.4,
        -50.1
       ]
+     },
+     "lowerEnds": {
+      "own": {
+       "streamlines": 9,
+       "zMm": [
+        -50.4,
+        -50.1
+       ]
+      },
+      "atlasZMm": [
+       -50.4,
+       -50.1
+      ],
+      "atlasShort": 0
      },
      "asAtlas": {
       "streamlines": 9,
@@ -3423,6 +3451,20 @@
        -50.0
       ]
      },
+     "lowerEnds": {
+      "own": {
+       "streamlines": 15,
+       "zMm": [
+        -50.4,
+        -50.0
+       ]
+      },
+      "atlasZMm": [
+       -50.4,
+       -50.0
+      ],
+      "atlasShort": 0
+     },
      "asAtlas": {
       "streamlines": 15,
       "points": 881,
@@ -3474,6 +3516,20 @@
        -50.5,
        -50.0
       ]
+     },
+     "lowerEnds": {
+      "own": {
+       "streamlines": 21,
+       "zMm": [
+        -50.5,
+        -50.0
+       ]
+      },
+      "atlasZMm": [
+       -50.5,
+       -50.0
+      ],
+      "atlasShort": 0
      },
      "asAtlas": {
       "streamlines": 21,
@@ -3529,6 +3585,20 @@
        -62.0
       ]
      },
+     "lowerEnds": {
+      "drawnOn": {
+       "streamlines": 195,
+       "zMm": [
+        -65.0,
+        -62.0
+       ]
+      },
+      "atlasZMm": [
+       -52.8,
+       -42.3
+      ],
+      "atlasShort": 19
+     },
      "asAtlas": {
       "streamlines": 195,
       "points": 12079,
@@ -3580,6 +3650,20 @@
        -65.0,
        -62.0
       ]
+     },
+     "lowerEnds": {
+      "drawnOn": {
+       "streamlines": 199,
+       "zMm": [
+        -65.0,
+        -62.0
+       ]
+      },
+      "atlasZMm": [
+       -52.8,
+       -28.4
+      ],
+      "atlasShort": 20
      },
      "asAtlas": {
       "streamlines": 199,
@@ -3635,6 +3719,20 @@
        -42.5
       ]
      },
+     "lowerEnds": {
+      "cut": {
+       "streamlines": 54,
+       "zMm": [
+        -45.5,
+        -42.5
+       ]
+      },
+      "atlasZMm": [
+       -50.5,
+       -50.0
+      ],
+      "atlasShort": 0
+     },
      "asAtlas": {
       "streamlines": 54,
       "points": 2546,
@@ -3686,6 +3784,27 @@
        -45.5,
        -28.5
       ]
+     },
+     "lowerEnds": {
+      "cut": {
+       "streamlines": 25,
+       "zMm": [
+        -45.5,
+        -42.5
+       ]
+      },
+      "own": {
+       "streamlines": 18,
+       "zMm": [
+        -30.6,
+        -28.5
+       ]
+      },
+      "atlasZMm": [
+       -50.5,
+       -28.5
+      ],
+      "atlasShort": 18
      },
      "asAtlas": {
       "streamlines": 43,
@@ -4041,7 +4160,7 @@
   "name": "Z-Anatomy (based on BodyParts3D), fitted into MNI space",
   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
   "url": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
-  "note": "One adult model (BodyParts3D), fitted onto the ICBM 2009b template's brainstem: a similarity transform, then a smooth deformation, to the boundary between brainstem tissue and fluid on the T2 template. The surface follows the template closely; nerves, arteries and the nuclei inside are carried along, so their positions are approximate (the model's nuclei are simple shapes).",
+  "note": "One adult model (BodyParts3D), fitted onto the ICBM 2009b template's brainstem: a similarity transform, then a smooth deformation, to the boundary between brainstem tissue and fluid on the T2 template. The surface follows the template closely; nerves, arteries and the nuclei inside are carried along, so their positions are approximate (the model's nuclei are simple shapes). In the pons and medulla some nuclei and the inner courses of cranial nerves V to XI were then put where two anatomical atlases have them.",
   "attribution": [
    "BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan",
    "Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0",

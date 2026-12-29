@@ -1721,7 +1721,7 @@
     "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "Up to 300 streamlines per hemisphere (fixed seed, the same number on both sides, so on-screen density says nothing about tract size or asymmetry), resampled to 2 mm. Moved in the brainstem (pipeline/brainstem_positions.py): the atlas's course down to z = -13 mm, then led, by z = -34 mm in full, to where NextBrain and Rushmore 2020 have the lemniscus, each streamline keeping its place in the bundle, with a point every 1 mm (every 0.5 mm below z = -46 mm). The atlas's streamlines end near z = -50 mm; below that the course is drawn, not tracked, down to z = -62 to -65 mm.",
+   "derivation": "Up to 300 streamlines per hemisphere (fixed seed, the same number on both sides, so on-screen density says nothing about tract size or asymmetry), resampled to 2 mm. Moved in the brainstem (pipeline/brainstem_positions.py): the atlas's course down to z = -13 mm, then led, by z = -34 mm in full, to where NextBrain and Rushmore 2020 have the lemniscus, each streamline keeping its place in the bundle, with a point every 1 mm (every 0.5 mm below z = -46 mm). The atlas's streamlines end near z = -50 mm or higher (107 of 300 on the left and 128 of 300 on the right above z = -49 mm, the highest at -31.6 and -30.8). Below its own end each one's course is drawn, not tracked, down to z = -62 to -65 mm.",
    "hcp": "confirmed",
    "category": "projection",
    "tier": "fossa",

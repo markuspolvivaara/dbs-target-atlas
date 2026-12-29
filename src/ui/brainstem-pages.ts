@@ -19,7 +19,7 @@ export function bsSourcesPage() {
     h('h1', {}, 'Sources'),
     h('section', { class: 'card' },
       h('h2', {}, 'References'),
-      h('p', {}, 'Every sourced statement on the cards cites its source. (The views’ descriptions and the notes on how something is drawn are the site’s own and cite nothing.) Statements citing a reference with an open-access full text (PMC) were checked against that text; the others against their abstracts. Where the two atlases have a structure was read from NextBrain’s label file and measured on Rushmore 2020’s plates.'),
+      h('p', {}, 'Every sourced statement on the cards cites its source. (The views’ descriptions are the site’s own and cite nothing. The notes on how something is drawn are the site’s own too; those that name an atlas, a paper or a web page as the source of a place or a figure cite it.) Statements citing a reference with an open-access full text (PMC) were checked against that text; the others against their abstracts, and those citing the one web page (UTHealth Neuroanatomy Online) against that page as read on 29 December 2026. Where the two atlases have a structure was read from NextBrain’s label file and measured on Rushmore 2020’s plates.'),
       h('ul', { class: 'refs' }, ...BS_REFS.map((r) => h('li', {}, r.citation, ' ',
         // (a web page has neither)
         r.pmid ? [h('a', { href: r.url, target: '_blank', rel: 'noopener' }, 'DOI'), ' · ',

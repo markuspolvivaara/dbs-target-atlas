@@ -393,7 +393,10 @@ export const VaManifestSchema = z.object({
  * voxel's corner as the TrackVis format has it, and the share below the grid (these three of the atlas's file, not of the
  * tract as moved). `asAtlas`: the same measures of the same streamlines before the move; `moved`: of the points below
  * z = belowZMm, the farthest outside the brainstem (mm; negative: inside), the nearest to the ventricle, and the range
- * of the streamlines' lower ends. */
+ * of the streamlines' lower ends. `lowerEnds`: of the streamlines as drawn, how many end higher than the atlas has them
+ * (cut), where it has them (own) and lower (drawnOn), each with the range of those ends (z, mm; a kind with none is left
+ * out); the range of the atlas's own lower ends, and how many of them lie above z -49 mm, short of its lower edge. */
+const LowerEndsSchema = z.object({ streamlines: z.number().int().positive(), zMm: z.tuple([z.number(), z.number()]) });
 const TractFitSchema = z.object({
   streamlines: z.number().int().positive(), sourceStreamlines: z.number().int().positive(), points: z.number().int().positive(),
   zMm: z.tuple([z.number(), z.number()]), lengthMm: z.tuple([z.number(), z.number(), z.number()]),
@@ -403,6 +406,10 @@ const TractFitSchema = z.object({
   moved: z.object({
     belowZMm: z.number(), points: z.number().int().positive(), outsideMaxMm: z.number(), ventricleNearestMm: z.number(),
     lowerEndZMm: z.tuple([z.number(), z.number()]),
+  }),
+  lowerEnds: z.object({
+    cut: LowerEndsSchema.optional(), own: LowerEndsSchema.optional(), drawnOn: LowerEndsSchema.optional(),
+    atlasZMm: z.tuple([z.number(), z.number()]), atlasShort: z.number().int().min(0),
   }),
   asAtlas: z.object({ zMm: z.tuple([z.number(), z.number()]), lengthMm: z.tuple([z.number(), z.number(), z.number()]), insideShare: z.number(), fluidShare: z.number() }),
 });

@@ -582,6 +582,7 @@ def moved_wm(tid: str, nodes: list[dict], rep: dict, solids) -> None:
         nd["indices"] = np.vstack([np.column_stack([np.arange(a, a + len(sl) - 1), np.arange(a + 1, a + len(sl))]) for a, sl in zip(first, moved)])
         rep[nd["name"]].update(points=int(len(pos)), meanX=round(float(pos[:, 0].mean()), 2), centroid=pos.mean(0).round(2).tolist(),
                                lowerEndZMm=[round(float(f(sl[:, 2].min() for sl in moved)), 1) for f in (min, max)],
+                               lowerEnds=BP.lower_ends(lines, moved),
                                drawnLengthMedianMm=round(float(np.median([np.linalg.norm(np.diff(sl, axis=0), axis=1).sum() for sl in moved])), 1),
                                atlasLengthMedianMm=round(float(np.median([np.linalg.norm(np.diff(sl, axis=0), axis=1).sum() for sl in lines])), 1))
 

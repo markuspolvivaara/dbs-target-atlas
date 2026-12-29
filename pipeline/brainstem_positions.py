@@ -46,6 +46,7 @@ HCP_YA_MOVED = {"bs_t_mlf": "fasciculus", "bs_t_ctt": "centralTegmental", "bs_t_
 WM_MOVED = {"wm_ml": "lemniscus", "wm_cst": "motor", "wm_cbt": "motor"}
 Z_TOP, Z_TARGET = P["blend"]["z"]              # the atlas above the first, the target below the second (MNI z, mm)
 MOTOR_TOP, MOTOR_TARGET = P["blend"]["motorZ"]  # the same for the two motor tracts
+ATLAS_END_Z = -49.0      # both tractography atlases end near z = -50 mm; a streamline ending above this stops short of that
 # a streamline is kept this far (mm) from the pyramid, the olive, the ventricle and (inside) the surface
 CLEAR_PYRAMID_MM = CLEAR_OLIVE_MM = 0.12
 CLEAR_VENTRICLE_MM = CLEAR_SURFACE_MM = 0.3
@@ -414,6 +415,20 @@ def move_tract(sid: str, lines: list[np.ndarray], side: str, S: Solids | None) -
 
 
 # ---------------------------------------------------------------- nuclei
+def lower_ends(lines: list[np.ndarray], drawn: list[np.ndarray]) -> dict:
+    """Where the streamlines of a moved tract end below, against the same streamlines as the atlas has them (`lines`):
+    how many end higher than the atlas ("cut"), where the atlas has them ("own") and lower ("drawnOn"), each with the
+    range of the drawn ends (z, mm; a kind with none is left out); the range of the atlas's own ends, and how many of
+    those lie above ATLAS_END_Z, so short of the atlas's lower edge."""
+    if len(lines) != len(drawn):
+        raise SystemExit(f"lower_ends: {len(drawn)} streamlines drawn of {len(lines)}")
+    own, now = (np.array([sl[:, 2].min() for sl in q]) for q in (lines, drawn))
+    span = lambda z: [round(float(z.min()), 1), round(float(z.max()), 1)]  # noqa: E731
+    kinds = {"cut": now > own + 0.05, "own": np.abs(now - own) <= 0.05, "drawnOn": now < own - 0.05}
+    return {**{k: {"streamlines": int(m.sum()), "zMm": span(now[m])} for k, m in kinds.items() if m.any()},
+            "atlasZMm": span(own), "atlasShort": int((own > ATLAS_END_Z).sum())}
+
+
 def middle(v: np.ndarray) -> np.ndarray:
     return (v.min(0) + v.max(0)) / 2
 

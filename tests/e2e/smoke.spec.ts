@@ -492,6 +492,10 @@ test('tracts section: references, credits and the way home', async ({ page }) =>
   await page.goto('./tracts/#/refs');
   await page.fill('#ref-q', 'Meyer');
   await expect(page.locator('.count')).toContainText('reference');
+  // an atlas is found by the name the cards call it by, too
+  await page.fill('#ref-q', 'NextBrain');
+  await expect(page.locator('.count')).toHaveText('1 reference');
+  await expect(page.locator('#ref-casamitjana2025')).toBeVisible();
   await page.goto('./tracts/#/credits');
   await expect(page.locator('.page:not([hidden]) h1')).toHaveText('Credits and licences');
   await expect(page.locator('#hcp1065')).toContainText('CC BY-SA 4.0');

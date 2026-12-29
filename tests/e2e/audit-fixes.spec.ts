@@ -1444,6 +1444,9 @@ test('brainstem: the HCP-YA tracts, the nuclei shared between nerves and the tri
   await expect(page.locator('#hcp-tracts')).toContainText("The atlas's grid ends at z = -50.5 mm");
   await expect(page.locator('.page:not([hidden])')).toContainText('from the centre of the atlas’s first voxel');
   await expect(page.locator('.page:not([hidden])')).toContainText('Down to z = −13 mm no shift was applied; below that the streamlines were moved');
+  // what is cited: the notes on how something is drawn, where they name their source; how the web page was read
+  await expect(page.locator('.page:not([hidden])')).toContainText('those that name an atlas, a paper or a web page as the source of a place or a figure cite it.');
+  await expect(page.locator('.page:not([hidden])')).toContainText('the one web page (UTHealth Neuroanatomy Online) against that page as read on 29 December 2026');
   // (a web page among the references has no DOI and no PubMed link)
   await expect(page.locator('.refs li', { hasText: 'Neuroanatomy Online' }).locator('a')).toHaveText(['Source page']);
   await expect(page.locator('.page:not([hidden])')).toContainText('Sitek KR');

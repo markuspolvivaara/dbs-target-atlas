@@ -818,8 +818,9 @@ entry zones for brainstem surgery.
   new course inside the brainstem and keep every vertex outside it; the model's motor and sensory roots of the
   trigeminal nerve are left out. Each card says what was done (`DRAWN` in `src/brainstem/content.ts`), and the
   manifest by how much (`movedMm`) and from what (`placedFrom`). Drawn by rule, not read from an atlas: every course
-  below z = −50 mm, the depth of the spinothalamic tract and the spinal trigeminal shape in the medulla, the
-  thickness of the facial, ambiguus and solitary nuclei. Not moved: the reticulospinal tract (neither atlas shows it).
+  below z = −50 mm (and that of the streamlines that end higher in the tractography, from their own end), the place of
+  the two salivatory nuclei (no atlas used shows them; a textbook's description), the depth of the spinothalamic tract
+  and the spinal trigeminal shape in the medulla, the thickness of the facial, ambiguus and solitary nuclei. Not moved: the reticulospinal tract (neither atlas shows it).
 - **Ascending arousal network**: the ten brainstem nuclei of the Harvard AAN atlas 2.0 (CC0; MNI-native).
 - **Tracts**: the brainstem tracts of the white-matter section (HCP-1065), drawn as streamlines. Four tracts that
   atlas lacks are the section's own (`bs_t_*.glb`), drawn the same way: the medial longitudinal fasciculus, the central
@@ -838,8 +839,9 @@ entry zones for brainstem surgery.
     z = −50.5 mm (about where this model's pons meets its medulla; the spinothalamic tract's streamlines run 2 mm
     on). Down to z = −13 mm the tracts are drawn where the atlas has them, without a shift; below that they are led to
     the anatomical atlases' places (above). The fasciculus and the central tegmental tract end where the atlas's grid
-    does, the lateral lemniscus is cut at z = −42.5 to −45.5 mm, and the spinothalamic tract is drawn on through the
-    medulla to z = −62 to −65 mm. The build measures each side against the fitted brainstem and the T2 template (`tract_fit`: `fit.tracts` in the manifest)
+    does. The lateral lemniscus is cut at z = −42.5 to −45.5 mm: all 54 streamlines on the left and 25 of the 43 on the
+    right, the other 18 on the right ending at z = −28.5 to −30.6 mm as in the atlas. The spinothalamic tract is drawn on
+    through the medulla to z = −62 to −65 mm. The build measures each side against the fitted brainstem and the T2 template (`tract_fit`: `fit.tracts` in the manifest)
     and each tract's card and the Sources page state the result. Inside the fitted brainstem, of the streamlines'
     length at its levels: fasciculus 98 % (left) and 98 % (right), central tegmental tract 93 % and 95 %,
     spinothalamic tract 93 % and 88 %, lateral lemniscus 75 % and 61 %; fluid on the T2 template: 3 % and 4 %,

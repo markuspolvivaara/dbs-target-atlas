@@ -33,12 +33,12 @@ export function tractRefsPage() {
   abbr.sort(([a], [b]) => a.localeCompare(b));
   el.append(h('h1', {}, 'References'), abbreviationList(abbr), h('label', { class: 'search' }, 'Search references', q), count, list, empty,
     // (what was read, said as it is: the audit's B-011)
-    h('p', { class: 'aside' }, 'The statements on the tract cards cite these papers. Each record was retrieved from PubMed, and the statements were checked against its abstract; against the full text for the open-access papers read in full (Yeh 2018, Yeh 2022, Coenen 2021, Schilling 2018, Maier-Hein 2017, Morecraft 2018, Jiang 2020, Keser 2015, Hau 2016, Zhang 2020, Kanbayashi 2021). The summary at the top of each card restates what the card’s cited statements say and cites nothing itself; the figures marked measured come from the atlas’s files.'));
+    h('p', { class: 'aside' }, 'The statements on the tract cards cite these papers. Each record was retrieved from PubMed, and the statements were checked against its abstract; against the full text for the open-access papers read in full (Yeh 2018, Yeh 2022, Coenen 2021, Schilling 2018, Maier-Hein 2017, Morecraft 2018, Jiang 2020, Keser 2015, Hau 2016, Zhang 2020, Kanbayashi 2021). The summary at the top of each card restates what the card’s cited statements say and cites nothing itself; the figures marked measured come from the atlas’s files or, where said, from the tract as drawn. Where the two anatomical atlases (NextBrain, Casamitjana 2025, and Rushmore 2020) have the medial lemniscus was read from NextBrain’s label file and measured on Rushmore 2020’s plates.'));
   function render() {
     const s = q.value.trim().toLowerCase();
     const tags = (id: string) => [...(citedBy.get(id) ?? [])].join(', ');
     const items = WM.references
-      .filter((r) => !s || `${r.citation} ${r.shortLabel} ${tags(r.id)}`.toLowerCase().includes(s))
+      .filter((r) => !s || `${r.citation} ${r.shortLabel} ${r.calledToo ?? ''} ${tags(r.id)}`.toLowerCase().includes(s))
       .sort((a, b) => a.shortLabel.localeCompare(b.shortLabel));
     clear(list);
     for (const r of items) list.append(h('li', { id: `ref-${r.id}` },

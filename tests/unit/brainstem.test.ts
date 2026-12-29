@@ -171,9 +171,16 @@ describe('brainstem data', () => {
         const [low, high] = f.moved.lowerEndZMm;
         expect(f.zMm[0], where).toBe(low);
         if (id === 'bs_t_stt') expect([low, high], where).toEqual([-65, -62]);
-        // (one short streamline on the right ends at z -28.5, as in the atlas)
+        // (18 of the 43 on the right end at z -28.5 to -30.6, as in the atlas: above the cut)
         else if (id === 'bs_t_ll') expect([low, high], where).toEqual([-45.5, side === 'L' ? -42.5 : -28.5]);
         else { expect(f.zMm[0], where).toBe(f.asAtlas.zMm[0]); expect(high, where).toBeLessThanOrEqual(-50); }
+        // every lower end accounted for: cut, where the atlas has it, or drawn on
+        const e = f.lowerEnds;
+        expect((e.cut?.streamlines ?? 0) + (e.own?.streamlines ?? 0) + (e.drawnOn?.streamlines ?? 0), where).toBe(f.streamlines);
+        if (id === 'bs_t_ll') {
+          expect([e.cut, e.own, e.drawnOn], where).toEqual(side === 'L' ? [{ streamlines: 54, zMm: [-45.5, -42.5] }, undefined, undefined]
+            : [{ streamlines: 25, zMm: [-45.5, -42.5] }, { streamlines: 18, zMm: [-30.6, -28.5] }, undefined]);
+        } else expect((id === 'bs_t_stt' ? e.drawnOn : e.own)?.streamlines, where).toBe(f.streamlines);
         // their upper ends are the atlas's: up to the top of the midbrain or just past it
         expect(f.zMm[1], where).toBe(f.asAtlas.zMm[1]);
         expect(f.zMm[1], where).toBeGreaterThan(-10);
@@ -214,6 +221,16 @@ describe('brainstem data', () => {
     expect(TRACT_TEXT.bs_t_mlf.measures[0].text).toMatch(/0\.50 mm \(left\) and 0\.48 mm \(right\) from the median sulcus and 1\.41 mm and 1\.51 mm from the floor/);
   });
   // December 2026: put where two anatomical atlases have them (pipeline/brainstem_positions.py)
+  it('the card of a moved tract says where its streamlines end, the short ones too', async () => {
+    const ll = BS.get('bs_t_ll')!.derivation, stt = BS.get('bs_t_stt')!.derivation;
+    expect(ll).toContain('are cut at z = -42.5 to -45.5 mm, where Rushmore 2020\'s plates last outline the tract: all 54 on the left and 25 of the 43 on the right. The other 18 on the right end at z = -28.5 to -30.6 mm, as in the atlas.');
+    const s = TRACT_FIT.bs_t_stt;
+    expect(stt).toContain(`${s.L.lowerEnds.atlasShort} of its ${s.L.streamlines} streamlines on the left and ${s.R.lowerEnds.atlasShort} of its ${s.R.streamlines} streamlines on the right end above z = -49 mm: below its own end each streamline's course is drawn, not tracked`);
+    // counted in the shipped file: the lines crossing a plane above the short ones' ends (on the right one of the 43 starts
+    // below it, at z -28.9) and one between those ends and the cut
+    const at = await lineCrossings(BS.get('bs_t_ll')!.file, [-28.02, -36.02]);
+    expect([at.L.map((x) => x.length), at.R.map((x) => x.length)]).toEqual([[54, 54], [42, 25]]);
+  });
   it('what was moved or drawn anew says so on its card, from its source', () => {
     const moved = BS_MANIFEST.structures.filter((s) => s.category === 'cnNucleus' && s.movedMm).map((s) => s.id);
     expect(moved).toHaveLength(12);
