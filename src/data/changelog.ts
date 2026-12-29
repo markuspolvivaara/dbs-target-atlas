@@ -37,6 +37,10 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-29', section: 'dissection', kind: 'correction', prs: [103],
+    text: 'Dissection module: the left pterional opening’s frontal burr hole is now placed from the point near the supraorbital notch located on this skull, as the right’s already was, instead of from the fitted model’s left landmark. The upper front corner of the left clinoidectomy’s opening moves by up to 4 mm, towards the midline and upwards, and volumes on the left bone pieces’ cards change.' },
+  { date: '2026-12-27', section: 'dissection', kind: 'correction', prs: [102],
+    text: 'Dissection module: the left pterional keyhole is now placed from the frontozygomatic suture’s upper end located on this skull, as the right’s already was, instead of from the fitted model’s left landmark; it now lies about 7 mm above the suture (it was about 12 mm). The burr holes are not drawn, so the opening looks the same and only the figures on the left craniotomy’s card change.' },
   { date: '2026-12-25', section: 'skullbase', kind: 'correction', prs: [101],
     text: 'Skull base: the CT’s own solid bone is now drawn where the model used to stand in for it, which closes a gap at the left pterion and lateral orbital wall, restores the right lateral orbital rim and rounds out both mastoids (small air-cell pits remain). A thin spike of bone at the orbital apex is gone from the pterional and orbitozygomatic views, and a lacy plate on the left occipital condyle from the dissection module’s far lateral approach.' },
   { date: '2026-12-22', section: 'skullbase', kind: 'correction', prs: [99],
