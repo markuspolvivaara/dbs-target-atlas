@@ -4437,7 +4437,7 @@
    "name": "Frontal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__frontal_bone.glb",
-   "bytes": 599180,
+   "bytes": 595648,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4445,14 +4445,14 @@
    "derivation": "The CT's frontal bone with the bone of the pterional (frontotemporal) craniotomy removed (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     -22.32,
-     33.8,
+     -22.33,
+     33.79,
      41.75
     ],
     "R": [
-     23.97,
-     37.04,
-     38.66
+     23.81,
+     37.02,
+     38.71
     ]
    }
   },
@@ -4482,7 +4482,7 @@
    "name": "Parietal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__parietal_bone.glb",
-   "bytes": 564948,
+   "bytes": 564592,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4495,9 +4495,9 @@
      55.62
     ],
     "R": [
-     40.82,
-     -45.02,
-     58.45
+     40.8,
+     -45.04,
+     58.46
     ]
    }
   },
@@ -4527,7 +4527,7 @@
    "name": "Sphenoid bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__sphenoid_bone.glb",
-   "bytes": 420112,
+   "bytes": 420044,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4542,7 +4542,7 @@
     "R": [
      19.88,
      9.13,
-     -5.13
+     -5.14
     ]
    }
   },
@@ -4572,7 +4572,7 @@
    "name": "Temporal bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__temporal_bone.glb",
-   "bytes": 743528,
+   "bytes": 743544,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4617,7 +4617,7 @@
    "name": "Zygomatic bone",
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__zygomatic_bone.glb",
-   "bytes": 93688,
+   "bytes": 93648,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
@@ -4632,7 +4632,7 @@
     "R": [
      44.49,
      28.72,
-     -7.64
+     -7.66
     ]
    }
   },
@@ -4642,7 +4642,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/sb_appr_pterional__removed.glb",
-   "bytes": 246956,
+   "bytes": 247348,
    "colour": {
     "token": "sbRemoved",
     "light": "#5F81DD",
@@ -4657,17 +4657,17 @@
    "category": "removed",
    "approach": "pterional",
    "layer": "nuclei",
-   "derivation": "The bone the pterional (frontotemporal) craniotomy removes: 13.9 ml. A flap through the skull joining four burr holes on this skull: the keyhole just above the frontozygomatic suture (Yilmaz 2025, Sevgi 2026; placed from the suture's upper end as located on this skull, 6 mm up and 3 mm back, then onto the bone's surface: 6 mm from that landmark; then moved by rule 7 mm onto the flap, to the nearest point of the outer surface where the flap takes the bone and all the bone under it (a hole of 5 mm radius, illustrative) lies 1.5 mm or more from the orbit); a frontal hole near the superior orbital rim (Yilmaz 2025; placed 20 mm above, 10 mm lateral to and 8 mm behind a point near the supraorbital notch, a few mm behind the margin (as located on this skull), then onto the bone's surface: 26 mm from that point, 35 mm from the keyhole); a temporal hole on the squama near the zygomatic root (Sevgi 2026; here 14 mm above the level of the foramen spinosum); and a posterior hole below the superior temporal line (Yilmaz 2025: near the coronal suture; here 30 mm behind and 18 mm above the pterion, illustrative). Then the lateral two-thirds of the sphenoid ridge drilled, as in Yasargil's modification (Yilmaz 2025): the ridge between the anterior and middle fossae as found on this skull, and the bone within 6 mm of a line from the pterion towards the anterior clinoid process, each to two-thirds of the way from the pterion to the process's tip (33 of 49 mm); and, over the first half of that, the opening's edge where the ridge starts taken back towards the cavity, as the basal drilling takes the residual sphenoid wing and temporal squama (Yilmaz 2025; here the sphenoid, frontal and temporal bone within 6 mm of both the opening and the cavity and 14 mm of the line, illustrative, keeping 1.5 mm of bone over the orbit). As cut, the bone removed ends 18 mm from the process (Yilmaz 2025 limits this resection at the meningo-orbital artery, at the superior orbital fissure's superolateral corner, which the model does not show). The drilled bone is a piece of its own: with the switch for the ridge off it is drawn back, the ridge intact (1.1 ml). With the anterior clinoidectomy switched on, the anterior clinoid process is taken too (0.2 ml, drawn by rule): the rest of the ridge between the fossae, from where the drilling stops to the process's tip, and the bone within 5 mm of the tip as found on this CT; the optic canal's roof and the optic strut, which are drilled to free it, are not drawn taken. The flap is the oval round the four holes (seen face on, they lie on its margin), a smooth curve as a craniotome cuts it, behind the zygomatic bone (which stays), leaving no slot under bone it keeps narrower than 3 mm, the corners where the cranial floor is kept rounded over 2.5 mm and its edge smoothed over 1 mm (illustrative). Burr holes: (50, 34, 31) mm, (35, 53, 55) mm, (58, -6, -6) mm, (66, -10, 40) mm. The points it is placed from are this side's own: the foramen spinosum and the anterior clinoid process's tip as found on this CT; the pterion, the frontozygomatic suture's upper end and the supraorbital notch from the fitted model, the last two located by rule and approximate.",
+   "derivation": "The bone the pterional (frontotemporal) craniotomy removes: 14.1 ml. A flap through the skull joining four burr holes on this skull: the keyhole just above the frontozygomatic suture (Yilmaz 2025, Sevgi 2026; placed from the suture's upper end as located on this skull, 6 mm up and 3 mm back, then onto the bone's surface: 6 mm from that landmark; then moved by rule 6 mm onto the flap, to the nearest point of the outer surface where the flap takes the bone and all the bone under it (a hole of 5 mm radius, illustrative) lies 1.5 mm or more from the orbit); a frontal hole near the superior orbital rim (Yilmaz 2025; placed 20 mm above, 10 mm lateral to and 8 mm behind a point near the supraorbital notch, a few mm behind the margin (as located on this skull), then onto the bone's surface: 26 mm from that point, 37 mm from the keyhole); a temporal hole on the squama near the zygomatic root (Sevgi 2026; here 14 mm above the level of the foramen spinosum); and a posterior hole below the superior temporal line (Yilmaz 2025: near the coronal suture; here 30 mm behind and 18 mm above the pterion, illustrative). Then the lateral two-thirds of the sphenoid ridge drilled, as in Yasargil's modification (Yilmaz 2025): the ridge between the anterior and middle fossae as found on this skull, and the bone within 6 mm of a line from the pterion towards the anterior clinoid process, each to two-thirds of the way from the pterion to the process's tip (33 of 49 mm); and, over the first half of that, the opening's edge where the ridge starts taken back towards the cavity, as the basal drilling takes the residual sphenoid wing and temporal squama (Yilmaz 2025; here the sphenoid, frontal and temporal bone within 6 mm of both the opening and the cavity and 14 mm of the line, illustrative, keeping 1.5 mm of bone over the orbit). As cut, the bone removed ends 18 mm from the process (Yilmaz 2025 limits this resection at the meningo-orbital artery, at the superior orbital fissure's superolateral corner, which the model does not show). The drilled bone is a piece of its own: with the switch for the ridge off it is drawn back, the ridge intact (1.0 ml). With the anterior clinoidectomy switched on, the anterior clinoid process is taken too (0.2 ml, drawn by rule): the rest of the ridge between the fossae, from where the drilling stops to the process's tip, and the bone within 5 mm of the tip as found on this CT; the optic canal's roof and the optic strut, which are drilled to free it, are not drawn taken. The flap is the oval round the four holes (seen face on, they lie on its margin), a smooth curve as a craniotome cuts it, behind the zygomatic bone (which stays), leaving no slot under bone it keeps narrower than 3 mm, the corners where the cranial floor is kept rounded over 2.5 mm and its edge smoothed over 1 mm (illustrative). Burr holes: (50, 32, 28) mm, (35, 53, 55) mm, (58, -6, -6) mm, (66, -10, 40) mm. The points it is placed from are this side's own: the foramen spinosum and the anterior clinoid process's tip as found on this CT; the pterion, the frontozygomatic suture's upper end and the supraorbital notch from the fitted model, the last two located by rule and approximate.",
    "centroid": {
     "L": [
-     52.62,
-     16.31,
-     30.27
+     52.57,
+     16.46,
+     30.28
     ],
     "R": [
-     52.62,
-     16.31,
-     30.27
+     52.57,
+     16.46,
+     30.28
     ]
    }
   },
@@ -4742,22 +4742,22 @@
    "aliases": [],
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_pterional__ridge.glb",
-   "bytes": 57364,
+   "bytes": 53120,
    "refIds": [],
    "category": "bone",
    "approach": "pterional",
    "ridge": true,
-   "derivation": "The bone the pterional (frontotemporal) craniotomy's drilling of the lateral sphenoid ridge takes, as a piece of its own (1.1 ml): drawn as the bone removed, or as bone with the view's switch for the ridge off. The ridge between the anterior and middle fossae and the bone round the line from the pterion towards the anterior clinoid process, to two-thirds of the way, and the opening's edge where the ridge starts, drawn by rule (pipeline/skullbase_v3_approach.py).",
+   "derivation": "The bone the pterional (frontotemporal) craniotomy's drilling of the lateral sphenoid ridge takes, as a piece of its own (1.0 ml): drawn as the bone removed, or as bone with the view's switch for the ridge off. The ridge between the anterior and middle fossae and the bone round the line from the pterion towards the anterior clinoid process, to two-thirds of the way, and the opening's edge where the ridge starts, drawn by rule (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     43.2,
-     21.39,
-     17.73
+     42.18,
+     21.77,
+     17.31
     ],
     "R": [
-     43.2,
-     21.39,
-     17.73
+     42.18,
+     21.77,
+     17.31
     ]
    }
   },
@@ -5537,7 +5537,7 @@
    "aliases": [],
    "type": "soft",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__removed.glb",
-   "bytes": 329144,
+   "bytes": 328172,
    "colour": {
     "token": "sbRemoved",
     "light": "#5F81DD",
@@ -5552,17 +5552,17 @@
    "category": "removed",
    "approach": "orbitozygomatic",
    "layer": "nuclei",
-   "derivation": "The bone the orbitozygomatic craniotomy removes: 23.8 ml. A flap through the skull joining four burr holes on this skull: the keyhole just above the frontozygomatic suture (Yilmaz 2025, Sevgi 2026; placed from the suture's upper end as located on this skull, 6 mm up and 3 mm back, then onto the bone's surface: 6 mm from that landmark; then moved by rule 7 mm onto the flap, to the nearest point of the outer surface where the flap takes the bone and all the bone under it (a hole of 5 mm radius, illustrative) lies 1.5 mm or more from the orbit); a frontal hole near the superior orbital rim (Yilmaz 2025; placed 20 mm above, 10 mm lateral to and 8 mm behind a point near the supraorbital notch, a few mm behind the margin (as located on this skull), then onto the bone's surface: 26 mm from that point, 35 mm from the keyhole); a temporal hole on the squama near the zygomatic root (Sevgi 2026; here 14 mm above the level of the foramen spinosum); and a posterior hole below the superior temporal line (Yilmaz 2025: near the coronal suture; here 30 mm behind and 18 mm above the pterion, illustrative). Then the lateral two-thirds of the sphenoid ridge drilled, as in Yasargil's modification (Yilmaz 2025): the ridge between the anterior and middle fossae as found on this skull, and the bone within 6 mm of a line from the pterion towards the anterior clinoid process, each to two-thirds of the way from the pterion to the process's tip (33 of 49 mm); and, over the first half of that, the opening's edge where the ridge starts taken back towards the cavity, as the basal drilling takes the residual sphenoid wing and temporal squama (Yilmaz 2025; here the sphenoid, frontal and temporal bone within 6 mm of both the opening and the cavity and 14 mm of the line, illustrative, keeping 1.5 mm of bone over the orbit). As cut, the bone removed ends 18 mm from the process (Yilmaz 2025 limits this resection at the meningo-orbital artery, at the superior orbital fissure's superolateral corner, which the model does not show). The drilled bone is a piece of its own: with the switch for the ridge off it is drawn back, the ridge intact (0.7 ml). With the anterior clinoidectomy switched on, the anterior clinoid process is taken too (0.2 ml, drawn by rule): the rest of the ridge between the fossae, from where the drilling stops to the process's tip, and the bone within 5 mm of the tip as found on this CT; the optic canal's roof and the optic strut, which are drilled to free it, are not drawn taken. The flap is the oval round the four holes (seen face on, they lie on its margin), a smooth curve as a craniotome cuts it, behind the zygomatic bone, leaving no slot under bone it keeps narrower than 3 mm, the corners where the cranial floor is kept rounded over 2.5 mm and its edge smoothed over 1 mm (illustrative). Burr holes: (50, 34, 31) mm, (35, 53, 55) mm, (58, -6, -6) mm, (66, -10, 40) mm. The points it is placed from are this side's own: the foramen spinosum and the anterior clinoid process's tip as found on this CT; the pterion, the frontozygomatic suture's upper end and the supraorbital notch from the fitted model, the last two located by rule and approximate. Then the orbitozygomatic piece (the two-piece craniotomy, Yilmaz 2025): the superolateral orbital rim from 4 mm lateral to the point near the supraorbital notch to 5 mm lateral to the frontozygomatic suture (its upper end as located on this skull), with the orbital roof 25 mm back from the rim, both down to the level of that upper end (illustrative), the zygoma's frontal process and its body down to 5 mm below the arch's level (Yilmaz 2025: the cut from the zygomatic body to the inferior orbital fissure about 1 cm below its frontal and temporal processes; its medial part with the infraorbital rim, medial of x = 33 mm, kept; illustrative), and the zygomatic arch from 8 mm in front of the zygomatic bone's back end back to its root in front of the articular tubercle (y = 0 mm here; illustrative). Thin bone the cut leaves beside it (thinner than 2 mm, within 2 mm of the cut, not the cranial floor) is taken with it, as a smoothed edge would wear it into strips (illustrative).",
+   "derivation": "The bone the orbitozygomatic craniotomy removes: 23.8 ml. A flap through the skull joining four burr holes on this skull: the keyhole just above the frontozygomatic suture (Yilmaz 2025, Sevgi 2026; placed from the suture's upper end as located on this skull, 6 mm up and 3 mm back, then onto the bone's surface: 6 mm from that landmark; then moved by rule 6 mm onto the flap, to the nearest point of the outer surface where the flap takes the bone and all the bone under it (a hole of 5 mm radius, illustrative) lies 1.5 mm or more from the orbit); a frontal hole near the superior orbital rim (Yilmaz 2025; placed 20 mm above, 10 mm lateral to and 8 mm behind a point near the supraorbital notch, a few mm behind the margin (as located on this skull), then onto the bone's surface: 26 mm from that point, 37 mm from the keyhole); a temporal hole on the squama near the zygomatic root (Sevgi 2026; here 14 mm above the level of the foramen spinosum); and a posterior hole below the superior temporal line (Yilmaz 2025: near the coronal suture; here 30 mm behind and 18 mm above the pterion, illustrative). Then the lateral two-thirds of the sphenoid ridge drilled, as in Yasargil's modification (Yilmaz 2025): the ridge between the anterior and middle fossae as found on this skull, and the bone within 6 mm of a line from the pterion towards the anterior clinoid process, each to two-thirds of the way from the pterion to the process's tip (33 of 49 mm); and, over the first half of that, the opening's edge where the ridge starts taken back towards the cavity, as the basal drilling takes the residual sphenoid wing and temporal squama (Yilmaz 2025; here the sphenoid, frontal and temporal bone within 6 mm of both the opening and the cavity and 14 mm of the line, illustrative, keeping 1.5 mm of bone over the orbit). As cut, the bone removed ends 18 mm from the process (Yilmaz 2025 limits this resection at the meningo-orbital artery, at the superior orbital fissure's superolateral corner, which the model does not show). The drilled bone is a piece of its own: with the switch for the ridge off it is drawn back, the ridge intact (0.6 ml). With the anterior clinoidectomy switched on, the anterior clinoid process is taken too (0.2 ml, drawn by rule): the rest of the ridge between the fossae, from where the drilling stops to the process's tip, and the bone within 5 mm of the tip as found on this CT; the optic canal's roof and the optic strut, which are drilled to free it, are not drawn taken. The flap is the oval round the four holes (seen face on, they lie on its margin), a smooth curve as a craniotome cuts it, behind the zygomatic bone, leaving no slot under bone it keeps narrower than 3 mm, the corners where the cranial floor is kept rounded over 2.5 mm and its edge smoothed over 1 mm (illustrative). Burr holes: (50, 32, 28) mm, (35, 53, 55) mm, (58, -6, -6) mm, (66, -10, 40) mm. The points it is placed from are this side's own: the foramen spinosum and the anterior clinoid process's tip as found on this CT; the pterion, the frontozygomatic suture's upper end and the supraorbital notch from the fitted model, the last two located by rule and approximate. Then the orbitozygomatic piece (the two-piece craniotomy, Yilmaz 2025): the superolateral orbital rim from 4 mm lateral to the point near the supraorbital notch to 5 mm lateral to the frontozygomatic suture (its upper end as located on this skull), with the orbital roof 25 mm back from the rim, both down to the level of that upper end (illustrative), the zygoma's frontal process and its body down to 5 mm below the arch's level (Yilmaz 2025: the cut from the zygomatic body to the inferior orbital fissure about 1 cm below its frontal and temporal processes; its medial part with the infraorbital rim, medial of x = 33 mm, kept; illustrative), and the zygomatic arch from 8 mm in front of the zygomatic bone's back end back to its root in front of the articular tubercle (y = 0 mm here; illustrative). Thin bone the cut leaves beside it (thinner than 2 mm, within 2 mm of the cut, not the cranial floor) is taken with it, as a smoothed edge would wear it into strips (illustrative).",
    "centroid": {
     "L": [
      47.07,
      22.72,
-     20.46
+     20.47
     ],
     "R": [
      47.07,
      22.72,
-     20.46
+     20.47
     ]
    }
   },
@@ -5637,22 +5637,22 @@
    "aliases": [],
    "type": "bone",
    "file": "assets/skullbase-v3/sb_appr_orbitozygomatic__ridge.glb",
-   "bytes": 44744,
+   "bytes": 38024,
    "refIds": [],
    "category": "bone",
    "approach": "orbitozygomatic",
    "ridge": true,
-   "derivation": "The bone the orbitozygomatic craniotomy's drilling of the lateral sphenoid ridge takes, as a piece of its own (0.7 ml): drawn as the bone removed, or as bone with the view's switch for the ridge off. The ridge between the anterior and middle fossae and the bone round the line from the pterion towards the anterior clinoid process, to two-thirds of the way, and the opening's edge where the ridge starts, with the thin bone the cut leaves beside them, drawn by rule (pipeline/skullbase_v3_approach.py).",
+   "derivation": "The bone the orbitozygomatic craniotomy's drilling of the lateral sphenoid ridge takes, as a piece of its own (0.6 ml): drawn as the bone removed, or as bone with the view's switch for the ridge off. The ridge between the anterior and middle fossae and the bone round the line from the pterion towards the anterior clinoid process, to two-thirds of the way, and the opening's edge where the ridge starts, with the thin bone the cut leaves beside them, drawn by rule (pipeline/skullbase_v3_approach.py).",
    "centroid": {
     "L": [
-     42.29,
-     19.92,
-     14.12
+     39.45,
+     20.8,
+     12.34
     ],
     "R": [
-     42.29,
-     19.92,
-     14.12
+     39.45,
+     20.8,
+     12.34
     ]
    }
   },
