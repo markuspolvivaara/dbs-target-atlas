@@ -14,8 +14,8 @@ import type { Claim, Note, ZoneContentInput } from './schema';
  * Sitek 2019 (PMC6707786), Kim 2020 (its Korean text) and Yeh 2018 (the author manuscript, PMC6921501).
  *
  * December 2026: tracts, nuclei and nerve courses in the pons and medulla put where two anatomical atlases have them
- * (pipeline/brainstem_positions.py). What the cards say of it (DRAWN, NUCLEUS_SUMMARY) is the owner's wording of
- * 29 December 2026, word for word.
+ * (pipeline/brainstem_positions.py), and the oculomotor nerve drawn anew from its nucleus to the cistern. What the cards
+ * say of it (DRAWN, NUCLEUS_SUMMARY) is the owner's wording of 29 December 2026, word for word.
  */
 
 const c = (text: string, ...refIds: string[]): Claim => ({ text, refIds });
@@ -302,9 +302,15 @@ const n = (text: string, ...refIds: string[]): Note => ({ text, refIds });
  * How a structure put in another place than the source model or the tractography atlas has it is drawn, by structure id
  * (December 2026; pipeline/brainstem_positions.py). A nucleus moved or drawn anew, and every structure whose place was
  * read from an atlas (the manifest's `movedMm` and `placedFrom`), has one with its source (index.ts). The white-matter
- * section's tracts have theirs in src/tracts/drawn.ts.
+ * section's tracts have theirs in src/tracts/drawn.ts. Two safe entry zones say here what they were placed from: they are
+ * held where they were until they are designed anew (pipeline/brainstem_build.py ZONES_AT_MODEL_EXIT).
  */
 export const DRAWN: Record<string, Note> = {
+  // (the red nucleus: Tomala 2026, about 60 % of the middle fibres pass beside its lower part, 30 % through its lowest part, 10 %
+  // through most of it. The exit's height is approximate: NextBrain, about 22 voxels on one side.)
+  bs_cn_oculomotor_nerve: n('Its course has been redrawn from the nucleus to the cistern: the source model (Z-Anatomy) takes it through the cerebral peduncle. Here its fibres run forwards in three strands: past the inner side of the red nucleus, through its lowest part (in life most fibres of this group pass beside it) and under it. They leave together in the interpeduncular fossa, at the inner edge of the peduncle. The nerve then runs between the posterior cerebral artery above and the superior cerebellar artery below (Tomala 2026, Hajrović 2026); as drawn here it leaves the midbrain just above the first part of the posterior cerebral artery and first passes down behind it. The distances from the midline follow the plates of Rushmore 2020. Smooth lines by rule: approximate.', 'tomala2026', 'hajrovic2026', 'rushmore2020'),
+  sez_perioculomotor: n('Not redrawn yet: this line was placed from the source model’s oculomotor nerve, before the nerve’s course was corrected, and lies hidden inside the cerebral peduncle.'),
+  sez_supratrigeminal: n('Not redrawn yet: this line was placed from the source model’s oculomotor nerve; the corrected nerve leaves the midbrain 3.5 mm nearer the midline.'),
   bs_t_stt: n('Below the midbrain this bundle has been moved to the outer end of the medial lemniscus in the pons (NextBrain). In the medulla its place, behind the olive, is approximate. Below z −50 mm its course is drawn, not tracked.', 'casamitjana2025'),
   bs_t_mlf: n('In the pons this bundle has been moved to where an anatomical atlas has it (Rushmore 2020); the tractography atlas has it too far from the midline.', 'rushmore2020'),
   bs_t_ctt: n('In the pons this bundle has been moved to where two anatomical atlases have it (NextBrain, Rushmore 2020); the tractography atlas has it too far back.', 'casamitjana2025', 'rushmore2020'),

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { CameraPreset, ManifestStructure } from '../data/schema';
 import type { Hemi, LayerKey } from '../state';
-import { BS, BS_MANIFEST, BS_REF, DEFINITIONS, kindOf, KIND_LABEL, MEASURED, nervesOf, notesOf, nucleiOf, OWN, TRACT_FIT, ZONE_GEOM, ZONE_TEXT, type Kind } from '../brainstem';
+import { BS, BS_MANIFEST, BS_REF, DEFINITIONS, kindOf, KIND_LABEL, MEASURED, nervesOf, notesOf, nucleiOf, OWN, REDRAWN_NERVE, TRACT_FIT, ZONE_GEOM, ZONE_TEXT, type Kind } from '../brainstem';
 import { AAN_GENERAL, AAN_TRANSMITTER, HCP_ATLAS, NERVE_COMPONENTS, NOT_DRAWN, NUCLEI_LEVEL, NUCLEI_NOT_MODELLED, NUCLEUS_SUMMARY, SEZ_GENERAL, SHARED_NUCLEI, TRACT_TEXT } from '../brainstem/content';
 import { BS_GROUP, BS_GROUPS, type BsGroup } from '../brainstem/groups';
 import { bsScene, liesInside, type BsPlan } from '../brainstem/scene';
@@ -290,6 +290,8 @@ export class BrainstemAtlasPage {
       const geo = ZONE_GEOM.get(id)!;
       return h('article', { class: 'card sel', style }, ...head(`Safe entry zone · ${REGION_LABEL[geo.region]}`),
         h('p', { class: 'aside schematic-note' }, 'Drawn by rule from the published definition on a model fitted to the template: a guide to where the zone lies, not a measured position.'),
+        // (a zone held where it was, though what it was placed from has moved)
+        ...notesOf(id).map((x) => h('p', { class: 'aside zone-held' }, textWithRefs(BS_REF, x.text, x.refIds))),
         h('p', {}, t.summary),
         h('dl', {}, ...(section('Where it lies', t.borders) ?? []), ...(section('Approach', t.approach) ?? []),
           ...(section('Risks and outcomes', t.risks) ?? []), ...(section('Published measurements', t.measures) ?? []),
@@ -320,8 +322,9 @@ export class BrainstemAtlasPage {
         return [link(x), others.length ? ` (shared with ${romanList(others)})` : ''];
       };
       return h('article', { class: 'card sel', style }, ...head(`${KIND_LABEL[k]} · ${romans(cns)}`),
-        h('p', { class: 'aside schematic-note' }, k === 'nerve'
-          ? 'The model’s nerve fitted to the template with the brainstem: its exit point and course are approximate.'
+        h('p', { class: 'aside schematic-note' }, id === REDRAWN_NERVE
+          ? 'Drawn anew from its nucleus to the cistern, further out the model’s nerve fitted to the template with the brainstem: its exit point and course are approximate.'
+          : k === 'nerve' ? 'The model’s nerve fitted to the template with the brainstem: its exit point and course are approximate.'
           : notesOf(id).length || NUCLEUS_SUMMARY[id] ? 'A simple shape for the nucleus’s position and extent, placed by rule in the fitted brainstem: approximate.'
             : 'The model’s nucleus is a simple shape for its position and extent, fitted to the template with the brainstem: approximate.'),
         ...(NUCLEUS_SUMMARY[id] ?? []).map((x) => h('p', {}, textWithRefs(BS_REF, x.text, x.refIds))),
@@ -382,7 +385,9 @@ export class BrainstemAtlasPage {
     const side = (key: string, label: string) => { if (m[`${key}R`] !== undefined) rows.push([label, `right ${pos(m[`${key}R`])}; left ${pos(m[`${key}L`])}`]); };
     const fc = m.facialColliculus as { rostralMarginZ: number; caudalMarginZ: number } | undefined;
     switch (id) {
-      case 'sez_perioculomotor': case 'bs_cn_oculomotor_nerve': side('oculomotorExit', 'Oculomotor nerve exit (MNI x, y, z)'); break;
+      // (the nerve as drawn, and the source model's, which the zone was placed from)
+      case REDRAWN_NERVE: side('oculomotorExit', 'Oculomotor nerve exit (MNI x, y, z)'); break;
+      case 'sez_perioculomotor': side('oculomotorExitSourceModel', 'Exit of the source model’s oculomotor nerve, which this line was placed from (MNI x, y, z)'); break;
       case 'sez_infracollicular': case 'bs_cn_trochlear_nerve': side('trochlearExit', 'Trochlear nerve where it runs furthest back (MNI x, y, z)'); break;
       case 'sez_peritrigeminal': case 'bs_cn_trigeminal_nerve': side('trigeminalEntry', 'Trigeminal nerve entry (MNI x, y, z)'); side('facialExit', 'Facial nerve exit (MNI x, y, z)'); break;
       case 'bs_cn_facial_nerve': side('facialExit', 'Facial nerve exit (MNI x, y, z)'); break;

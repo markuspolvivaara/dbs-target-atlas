@@ -41,6 +41,8 @@ export const nervesOf = (s: ManifestStructure): number[] => s.cranialNerves ?? (
 /** the nuclei drawn of a cranial nerve, those it shares with other nerves among them */
 export const nucleiOf = (cn: number): ManifestStructure[] => BS_MANIFEST.structures.filter((s) => s.category === 'cnNucleus' && nervesOf(s).includes(cn));
 
+/** the one nerve drawn anew outside the brainstem too, from its nucleus to the cistern (pipeline/brainstem_positions.py) */
+export const REDRAWN_NERVE = 'bs_cn_oculomotor_nerve';
 /** how a structure is drawn, where that is not simply as the source model or the tractography atlas has it */
 export const notesOf = (id: string): Note[] => (DRAWN[id] ? [DRAWN[id]] : WM_DRAWN[id] ?? []);
 /** what a card says of the atlas a structure's place was read from: the reference for each dataset of `placedFrom` */

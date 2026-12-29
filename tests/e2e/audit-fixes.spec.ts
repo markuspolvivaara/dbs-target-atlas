@@ -1431,6 +1431,20 @@ test('brainstem: the HCP-YA tracts, the nuclei shared between nerves and the tri
   await expect(card).toContainText('Spinal trigeminal tract and nucleus (shared with IX and X)');
   for (const name of ['Principal sensory nucleus', 'Motor nucleus', 'Mesencephalic nucleus', 'Spinal nucleus']) await expect(none).toContainText(name);
   await expect(none.locator('a.src', { hasText: 'Turnbull 2025' }).first()).toHaveAttribute('href', 'https://doi.org/10.3390/brainsci16010061');
+  // the oculomotor nerve, drawn anew to the cistern: how, from its sources, and where it leaves as drawn
+  await open(page, './brainstem/#/atlas?g=overview&sel=bs_cn_oculomotor_nerve');
+  await expect(card.locator('.schematic-note')).toContainText('Drawn anew from its nucleus to the cistern');
+  await expect(card.locator('.drawn-here')).toContainText('as drawn here it leaves the midbrain just above the first part of the posterior cerebral artery and first passes down behind it.');
+  expect(await card.locator('.drawn-here a.src').allTextContents()).toEqual(['Tomala 2026', 'Hajrović 2026', 'Rushmore 2020']);
+  await openFold(card, 'Measured in this model');
+  await expect(card).toContainText('Oculomotor nerve exit (MNI x, y, z): right 2.4, −15.7, −18.4 mm; left −2.4, −15.7, −18.4 mm');
+  // the zone that was placed from the source model's nerve, and stays there, says so and gives that nerve's exit
+  await open(page, './brainstem/#/atlas?g=sez_midbrain&sel=sez_perioculomotor');
+  await expect(card.locator('.zone-held')).toHaveText('Not redrawn yet: this line was placed from the source model’s oculomotor nerve, before the nerve’s course was corrected, and lies hidden inside the cerebral peduncle.');
+  await openFold(card, 'Measured in this model');
+  await expect(card).toContainText('Exit of the source model’s oculomotor nerve, which this line was placed from (MNI x, y, z): right 5.9, −16.0, −19.1 mm; left −5.9, −16.0, −19.1 mm');
+  await open(page, './brainstem/#/atlas?g=sez_pons&sel=sez_supratrigeminal');
+  await expect(card.locator('.zone-held')).toContainText('the corrected nerve leaves the midbrain 3.5 mm nearer the midline.');
   // the atlas is credited with its licence and the HCP terms, and the Sources page gives the measured fit
   await page.goto('./brainstem/#/credits');
   await expect(page.locator('#hcp842')).toContainText('CC BY-SA 4.0');

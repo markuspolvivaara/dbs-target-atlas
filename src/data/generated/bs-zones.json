@@ -5,7 +5,7 @@
    "name": "Perioculomotor zone (anterior mesencephalic zone)",
    "region": "midbrain",
    "kind": "line",
-   "construction": "A vertical line 6 mm long on the front of the midbrain, 2 mm lateral to where the model's oculomotor nerve leaves it (both values illustrative) (an incision parallel and lateral to the nerve, medial to the corticospinal fibres of the crus).",
+   "construction": "A vertical line 6 mm long on the front of the midbrain, 2 mm lateral to where the source model's oculomotor nerve leaves it (both values illustrative) (an incision parallel and lateral to the nerve, medial to the corticospinal fibres of the crus).",
    "anchor": {
     "L": [
      -7.33,
@@ -81,7 +81,7 @@
    "name": "Supratrigeminal zone (Cavalheiro 2015)",
    "region": "pons",
    "kind": "line",
-   "construction": "A vertical line 4 mm long on the front of the pons, starting just below the pontomesencephalic sulcus (the top of the model's pons there), in the sagittal plane of the oculomotor nerve's exit.",
+   "construction": "A vertical line 4 mm long on the front of the pons, starting just below the pontomesencephalic sulcus (the top of the model's pons there), in the sagittal plane where the source model's oculomotor nerve leaves the midbrain.",
    "anchor": {
     "L": [
      -5.93,
@@ -288,14 +288,14 @@
  ],
  "measured": {
   "oculomotorExitL": [
-   -5.9,
-   -16.0,
-   -19.1
+   -2.4,
+   -15.7,
+   -18.4
   ],
   "oculomotorExitR": [
-   5.9,
-   -16.0,
-   -19.1
+   2.4,
+   -15.7,
+   -18.4
   ],
   "lmsLengthL": 8.9,
   "lmsLengthR": 8.9,
@@ -343,7 +343,17 @@
   "hypoglossalRootletsL": 6,
   "hypoglossalRootletsR": 6,
   "obexZ": -58.7,
-  "aqueductOpeningZ": -21.0
+  "aqueductOpeningZ": -21.0,
+  "oculomotorExitSourceModelL": [
+   -5.9,
+   -16.0,
+   -19.1
+  ],
+  "oculomotorExitSourceModelR": [
+   5.9,
+   -16.0,
+   -19.1
+  ]
  },
  "surfaceCheck": {
   "sez_perioculomotor": {

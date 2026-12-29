@@ -18,6 +18,12 @@ What is taken from where (the numbers: pipeline/sources/brainstem-positions.json
     and the target, the tracts below z = -50 mm (the tractography ends there), the last centimetre of the corticospinal
     and corticobulbar tracts (into this model's pyramid), the nerves' courses inside the brainstem, the spinal
     trigeminal shape below the middle of the olive, the thickness of the nuclei drawn as columns.
+  - The oculomotor nerve is drawn anew from its nucleus to the cistern (THIRD), not only inside the brainstem: Z-Anatomy's
+    own runs through its own cerebral peduncle, leaves the front of it 7.4 mm from the midline and runs into the
+    posterior cerebral artery. Three strands (rostral, middle, caudal; the groups as Tomala 2026 reviews them) at the
+    distances from the midline of Rushmore 2020's plates, one exit on the inner wall of the interpeduncular fossa (its
+    height approximate, from NextBrain's label of the nerve's root), then by rule down behind the first part of the
+    posterior cerebral artery and between it and the superior cerebellar artery into the model's own nerve.
   - TODO(verify): the order of the fibres inside the lemniscus's band; that the abducens fascicles pass through the
     lemniscus (read off Rushmore 2020's plates, not from a text); the salivatory nuclei's place (a textbook's words only).
 
@@ -26,8 +32,12 @@ in the target section of its height, keeping its rank in the bundle; between the
 other. The motor tracts are only drawn together below z = -36 mm (draw_in).
 
 Sides. The left side is built and the right is its mirror image (the model is symmetric about x = 0); streamlines are each
-side's own, and so are the nerves' meshes: outside the brainstem every vertex and triangle of a nerve stays as it was
-(splice).
+side's own, and so are the nerves' meshes: outside the brainstem every vertex and triangle of nerves V to XI stays as it
+was, and of the oculomotor nerve those from the ring its new course joins (splice).
+
+The grid below (z -74 to -24 mm) does not reach the oculomotor nerve's new course (z -9 to -26 mm). Nothing here reads
+the grid for it (its course is all in its table); what became of it is measured on the solids' own meshes
+(brainstem_build.py third_nerve_fit), never with Solids.outside_mm, which calls whatever lies beyond the grid outside.
 """
 from __future__ import annotations
 
@@ -620,11 +630,35 @@ def joined(points: list[list[float]], c: np.ndarray, first: int) -> np.ndarray:
     return np.vstack([a[:np.linalg.norm(a - c[first], axis=1).argmin()], c[first]])
 
 
+def third_nerve(tubes: list[Tube]) -> tuple[list[dict], np.ndarray]:
+    """What splice is to change in the oculomotor nerve, worked out on the left side: its first tube kept from the ring
+    `joinRing` outwards and led back from there along the trunk to the exit and on inside as the middle strand; the
+    model's other three tubes left out; the rostral and the caudal strand and the twig to the Edinger-Westphal nucleus
+    new. And where the exit lies on it (its place in the first path)."""
+    e, c = P["nerves"][THIRD], tubes[0].c
+    k = int(np.linalg.norm(c - np.array(e["joinNear"]) * MIRROR, axis=1).argmin())
+    if k != e["joinRing"]:
+        raise SystemExit(f"{THIRD}: the ring nearest to {e['joinNear']} is {k}, not {e['joinRing']}: the model or its fit has changed")
+    strands, left = e["strands"], lambda q: list(np.array(q) * MIRROR)
+    line = joined([*strands["middle"], e["exit"], *e["trunk"]], c, k)      # from the nucleus to the kept ring
+    x = int(np.linalg.norm(line - np.array(e["exit"]) * MIRROR, axis=1).argmin())
+    r = np.where(np.arange(len(line)) >= x, e["radiusTrunkMm"], e["radiusStrandMm"])
+    r = np.convolve(np.pad(r, 1, mode="edge"), [0.25, 0.5, 0.25], "valid")
+    out = [{"tube": 0, "ring": k, "end": -1, "path": line[::-1], "r": r[::-1]}, *({"tube": i} for i in range(1, len(tubes)))]
+    # the other two run into the trunk: through its exit and to its third ring beyond it
+    rostral, caudal = (curve([*left(strands[n]), line[x], line[x + 3]]) for n in ("rostral", "caudal"))
+    on = np.linalg.norm(rostral - np.array(strands["rostral"][1]) * MIRROR, axis=1).argmin()
+    twig = curve([*left(e["edingerWestphalTwig"]), rostral[on]])
+    return out + [{"path": q, "r": e["radiusStrandMm"]} for q in (rostral, caudal, twig)], len(line) - 1 - x
+
+
 def nerve_changes(name: str, tubes: list[Tube], S: Solids) -> list[dict]:
     """What splice is to change in a nerve (its short name, P["nerves"]), worked out on the left side."""
     d, nuc = P["nerves"], P["nuclei"]
     left = lambda sid: np.array(nuc[sid]["centre"]) * MIRROR  # noqa: E731
     e = d.get(name)
+    if name == THIRD:
+        return third_nerve(tubes)[0]
     if name in ("trigeminal", "abducens", "facial"):
         c = tubes[0].c
         k = (int(np.linalg.norm(c - np.array(e["joinNear"]) * MIRROR, axis=1).argmin()) if "joinNear" in e
@@ -669,12 +703,13 @@ def nerve_changes(name: str, tubes: list[Tube], S: Solids) -> list[dict]:
     return out
 
 
-NERVES = ("trigeminal", "abducens", "facial", "vestibulocochlear", "glossopharyngeal", "vagus", "accessory")
+NERVES = ("trigeminal", "abducens", "facial", "vestibulocochlear", "glossopharyngeal", "vagus", "accessory")   # laid anew inside
+THIRD = "oculomotor"                                                                                          # drawn anew to the cistern
 
 
 def move_nerve(name: str, nodes: list[dict], S: Solids) -> list[dict]:
-    """A nerve's nodes (brainstem_build.tube_nodes) with its course inside the brainstem laid anew, each side from its
-    own vertices."""
+    """A nerve's nodes (brainstem_build.tube_nodes) with its course laid anew: of NERVES that inside the brainstem, of
+    THIRD that from its nucleus to the cistern. Each side from its own vertices."""
     out = []
     for nd in nodes:
         sg = -1 if nd["name"] == "L" else 1

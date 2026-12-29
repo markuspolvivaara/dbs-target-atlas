@@ -314,12 +314,12 @@ are **not** GPL-licensed. The arousal network nuclei (`bs_aan_*.glb`) are derive
 Network atlas 2.0 (CC0 1.0); four tracts (`bs_t_*.glb`) from the HCP-YA tractography atlas (CC BY-SA 4.0 (brain.labsolver.org/hcp_trk_atlas.html; the volumes: Zenodo record 10.5281/zenodo.3627772); derived from Human Connectome Project data, so also subject to the WU-Minn HCP Open Access Data Use Terms);
 everything else from Z-Anatomy, itself based on BodyParts3D (CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0), except one new shape
 (`bs_n_spinal_trigeminal.glb`) and the vestibular nuclei (`bs_n_vestibular.glb`), made from NextBrain's labels and laid
-into the Z-Anatomy model. Tracts, nuclei and nerve courses in the pons and medulla were moved to places read from
+into the Z-Anatomy model. Tracts, nuclei and nerve courses in the brainstem were moved to places read from
 NextBrain (CC0 1.0 (the atlas files, UCL Research Data Repository)) and Rushmore 2020 (CC BY 4.0).
 The section also shows the white-matter section's tracts and the DBS section's deep nuclei, under their licences above.
 
 - Source: https://github.com/Z-Anatomy/Models-of-human-anatomy
-- Note: One adult model (BodyParts3D), fitted onto the ICBM 2009b template's brainstem: a similarity transform, then a smooth deformation, to the boundary between brainstem tissue and fluid on the T2 template. The surface follows the template closely; nerves, arteries and the nuclei inside are carried along, so their positions are approximate (the model's nuclei are simple shapes). In the pons and medulla some nuclei and the inner courses of cranial nerves V to XI were then put where two anatomical atlases have them.
+- Note: One adult model (BodyParts3D), fitted onto the ICBM 2009b template's brainstem: a similarity transform, then a smooth deformation, to the boundary between brainstem tissue and fluid on the T2 template. The surface follows the template closely; nerves, arteries and the nuclei inside are carried along, so their positions are approximate (the model's nuclei are simple shapes). In the pons and medulla some nuclei and the inner courses of cranial nerves V to XI were then put where two anatomical atlases have them, and the oculomotor nerve was drawn anew from its nucleus to the cistern.
 - Attribution: BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan
 - Attribution: Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0
 - Attribution: Definitions: Wikipedia - CC-BY-SA 3.0 (the source page is linked on each definition)
@@ -338,12 +338,12 @@ The section also shows the white-matter section's tracts and the DBS section's d
 - Cite: Yeh FC. HCP-YA Tractography Atlas (NIFTI Files) [dataset]. Zenodo; 2018. doi:10.5281/zenodo.3627772.
 - Cite: Yeh FC, Panesar S, Fernandes D, Meola A, Yoshino M, Fernandez-Miranda JC, et al. Population-averaged atlas of the macroscale human structural connectome and its network topology. NeuroImage. 2018;178:57-68. doi:10.1016/j.neuroimage.2018.05.027.
 - Source: https://doi.org/10.5522/04/24243835.v1
-- Note: Made from the histology of five human hemispheres, anchored on the MNI template; the file of hard labels was used, one side. Read from it, level by level: the places of tracts and nuclei of the pons and medulla, and the shape of the vestibular nuclei and of the upper part of the spinal trigeminal tract and nucleus. Its own midline was put on x = 0; the shapes were laid into this section's fitted brainstem and mirrored to the right side.
+- Note: Made from the histology of five human hemispheres, anchored on the MNI template; the file of hard labels was used, one side. Read from it, level by level: the places of tracts and nuclei of the pons and medulla, the height at which the oculomotor nerve leaves the midbrain, and the shape of the vestibular nuclei and of the upper part of the spinal trigeminal tract and nucleus. Its own midline was put on x = 0; the shapes were laid into this section's fitted brainstem and mirrored to the right side.
 - Attribution: Casamitjana A et al. (2025). NextBrain, a probabilistic histological atlas of the human brain. Files: Iglesias Gonzalez E et al. (2023), UCL Research Data Repository. CC0 1.0
 - Cite: Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.
 - Cite: Iglesias Gonzalez E, Casamitjana A, Atzeni A, Billot B, Thomas D, Blackburn E, et al. Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 "BUNGEE-TOOLS") [dataset]. University College London; 2023. doi:10.5522/04/24243835.v1.
 - Source: https://doi.org/10.3389/fnana.2020.00040
-- Note: One ex vivo human brainstem on MRI, with labelled plates. Distances from the midline and from the floor of the fourth ventricle were measured on the plates and used to place tracts, nuclei and nerve courses in the pons and medulla. No picture of it is shown.
+- Note: One ex vivo human brainstem on MRI, with labelled plates. Distances from the midline and from the floor of the fourth ventricle were measured on the plates and used to place tracts, nuclei and nerve courses in the midbrain, pons and medulla. No picture of it is shown.
 - Attribution: Rushmore RJ et al. (2020). 3D Exploration of the Brainstem in 50-Micron Resolution MRI. Front Neuroanat 14:40. CC BY 4.0
 - Cite: Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040.
 - Changes made: the brainstem, its surface features, ventricles, cranial nerve nuclei, cranial nerves III-XII and the
@@ -357,9 +357,10 @@ The section also shows the white-matter section's tracts and the DBS section's d
 - Changes made to positions (pipeline/brainstem_positions.py, pipeline/sources/brainstem-positions.json): below z = -13 mm
   the four tracts led to where the two anatomical atlases have them; the abducens, salivatory and cochlear nuclei
   moved; the facial, ambiguus, solitary and vestibular nuclei drawn anew; the courses of the cranial nerves V to XI
-  inside the brainstem laid anew; the model's motor and sensory roots of the trigeminal nerve left out; the spinal
-  trigeminal tract and nucleus added. From NextBrain: places and shapes read from its labels, its midline put on x = 0.
-  From Rushmore 2020 (changes made): distances measured on its plates and turned into tables.
+  inside the brainstem laid anew; the oculomotor nerve drawn anew from its nucleus to the cistern; the model's motor
+  and sensory roots of the trigeminal nerve left out; the spinal trigeminal tract and nucleus added. From NextBrain:
+  places and shapes read from its labels, its midline put on x = 0. From Rushmore 2020 (changes made): distances
+  measured on its plates and turned into tables.
 
 ## Ventricles section (TopBrain 2025 CT angiogram, case 011, with the Z-Anatomy ventricles fitted onto it)
 
