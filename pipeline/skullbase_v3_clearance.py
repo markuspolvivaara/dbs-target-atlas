@@ -163,6 +163,21 @@ def bone_contact(items_list: list) -> dict:
     return out
 
 
+def record_bone_contact() -> dict:
+    """bone_contact of the nerves and vessels as the manifest now shows them, into the fit report (sbv3-fit.json's
+    "drawnBone": the Methods page's table and the validator read it). This step's own run measures the nerves before
+    skullbase_v3_roots.py cuts them at the brainstem and skullbase_v3_chiasm.py ends the optic nerves in the chiasm, so
+    the last of those, the chiasm step, measures them again (until December 2026 it did not: the table gave II, III, IV
+    and VII to XII as they were before those steps, X on the left 16 % where the nerve shown has 19 %)."""
+    contact = bone_contact(json.loads((GEN / "sbv3-manifest.json").read_text())["structures"])
+    fp = GEN / "sbv3-fit.json"
+    if fp.exists():
+        fit = json.loads(fp.read_text())
+        fit["drawnBone"] = contact
+        fp.write_text(json.dumps(fit, indent=1))
+    return contact
+
+
 def bone_check(contact: dict) -> list[tuple[bool, str]]:
     """The fitted courses that run on the hindbrain or on the bone (OFF_BONE), and the nerves the skull is carved round
     (CARVED: this fails when they have moved since skullbase_v3_skull.py carved it): out of the drawn bone."""
@@ -760,12 +775,11 @@ def main() -> int:
     p.write_text(json.dumps(m, indent=1, ensure_ascii=False))
     print(rep)
     checks = check(m["structures"])
-    # every vessel and nerve against the bone as drawn: into the fit report (the Methods page and the validator read it)
-    contact = bone_contact(m["structures"])
+    # every vessel and nerve against the bone as drawn: into the fit report (measured again after the chiasm step)
+    contact = record_bone_contact()
     fp = GEN / "sbv3-fit.json"
     if fp.exists():
         fit = json.loads(fp.read_text())
-        fit["drawnBone"] = contact
         fit["routedCourses"] = ROUTE_REPORT
         fp.write_text(json.dumps(fit, indent=1))
     checks += bone_check(contact)

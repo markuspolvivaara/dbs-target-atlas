@@ -1493,7 +1493,8 @@ def skull_items(items: list, v2: dict) -> bool:
         src = v2b.get(base, tmpl)
         share = round(beyond[base] * 100)
         face = base in rep.get("faceBones", [])
-        where = (f"The face is the Z-Anatomy model fitted onto this CT throughout (another person's anatomy, not this patient's): "
+        where = (f"The face is the Z-Anatomy model (another person's anatomy, not this patient's) fitted onto this CT, except small "
+                 "areas beside the cranium where the CT’s own bone shows: "
                  "this CT resolves the thin facial bones only in pieces. The model's face was fitted again on its own onto the "
                  f"CT's facial bone (median distance {rep['face']['medianBeforeMm']} mm before, {rep['face']['medianAfterMm']} mm "
                  f"after) and blended into the CT's cranium across the sutures over {rep['seamMm']} mm. " if face else

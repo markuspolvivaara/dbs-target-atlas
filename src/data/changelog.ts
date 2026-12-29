@@ -37,6 +37,8 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-29', section: 'dissection', kind: 'correction', prs: [103],
+    text: 'Dissection module: the left pterional opening’s frontal burr hole is now placed from the point near the supraorbital notch located on this skull, as the right’s already was, instead of from the fitted model’s left landmark. The upper front corner of the left clinoidectomy’s opening moves by up to 4 mm, towards the midline and upwards, and volumes on the left bone pieces’ cards change.' },
   { date: '2026-12-27', section: 'dissection', kind: 'correction', prs: [102],
     text: 'Dissection module: the left pterional keyhole is now placed from the frontozygomatic suture’s upper end located on this skull, as the right’s already was, instead of from the fitted model’s left landmark; it now lies about 7 mm above the suture (it was about 12 mm). The burr holes are not drawn, so the opening looks the same and only the figures on the left craniotomy’s card change.' },
   { date: '2026-12-25', section: 'skullbase', kind: 'correction', prs: [101],
