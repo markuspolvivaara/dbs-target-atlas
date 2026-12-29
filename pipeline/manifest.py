@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import brainstem_positions as BP  # noqa: E402
 import config as C  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
@@ -135,6 +136,35 @@ def wm_shell_item(t: C.WmShell, r: dict) -> dict:
     }
 
 
+# the tracts moved in the brainstem (build.py moved_wm, brainstem_positions.py): what the card says of it, from which atlases
+WM_MOVED_NOTE = {
+    "wm_ml": (" Moved in the brainstem (pipeline/brainstem_positions.py): the atlas's course down to z = {top:g} mm, then led, by z = "
+              "{target:g} mm in full, to where NextBrain and Rushmore 2020 have the lemniscus, each streamline keeping its place in the bundle, "
+              "with a point every 1 mm (every 0.5 mm below z = -46 mm). "
+              "The atlas's streamlines end near z = -50 mm or higher ({short} above z = {near:g} mm, the highest at {highest}). Below its "
+              "own end each one's course is drawn, not tracked, down to z = {hi:g} to {lo:g} mm.",
+              ["casamitjana2025", "iglesias2023nextbrain", "rushmore2020"]),
+    "wm_cst": (" Its last centimetre is drawn together into the pyramid of the brainstem section's model (pipeline/brainstem_positions.py): "
+               "from z = {top:g} mm, in full by z = {target:g} mm, each point keeping its height. Above that it is the atlas's.", []),
+}
+WM_MOVED_NOTE["wm_cbt"] = WM_MOVED_NOTE["wm_cst"]
+
+
+def wm_moved(tid: str, r: dict) -> tuple[str, dict]:
+    """What a tract moved in the brainstem adds to its derivation and its manifest entry (nothing for the others)."""
+    if tid not in BP.WM_MOVED:
+        return "", {}
+    text, cites = WM_MOVED_NOTE[tid]
+    top, target = (BP.MOTOR_TOP, BP.MOTOR_TARGET) if BP.WM_MOVED[tid] == "motor" else (BP.Z_TOP, BP.Z_TARGET)
+    lo, hi = min(r[s]["lowerEndZMm"][0] for s in "LR"), max(r[s]["lowerEndZMm"][1] for s in "LR")
+    own = dataset_block("hcp1065")
+    ends = {s: r[s]["lowerEnds"] for s in "LR"}
+    short = " and ".join(f"{ends[s]['atlasShort']} of {r[s]['streamlines']} on the {side}" for s, side in (("L", "left"), ("R", "right")))
+    highest = " and ".join(f"{ends[s]['atlasZMm'][1]:g}" for s in "LR")
+    return text.format(top=top, target=target, lo=lo, hi=hi, short=short, near=BP.ATLAS_END_Z, highest=highest), {
+        "citation": own["citation"] + [CITES[c]["citation"] for c in cites], "citationUrls": own["citationUrls"] + [CITES[c]["url"] for c in cites]}
+
+
 def write_wm_manifest(rep: dict) -> dict:
     """wm-manifest.json: the white-matter section's tracts (HCP-1065's streamlines; the acoustic radiation a shell from
     the Pandora atlas), kept apart from the DBS assets. A shell stands where the withdrawn tract of its id stood."""
@@ -147,12 +177,13 @@ def write_wm_manifest(rep: dict) -> dict:
             continue
         f = f"assets/wm/{t.id}.glb"
         r = rep[t.id]
+        note, extra = wm_moved(t.id, r)
         items.append({
             "id": t.id, "name": t.name, "aliases": [t.abbr], "type": "tract", "role": "tract", "file": f,
-            "bytes": size(f), "colour": colour(t.colour), "dataset": "hcp1065", **dataset_block("hcp1065"),
+            "bytes": size(f), "colour": colour(t.colour), "dataset": "hcp1065", **dataset_block("hcp1065"), **extra,
             "derivation": ("Streamlines of the commissural file cut at x = 0 so each hemisphere can be shown alone. " if "midline" in t.files else "")
                           + f"Up to {C.WM_BUDGET} streamlines per hemisphere (fixed seed, the same number on both sides, so on-screen "
-                          f"density says nothing about tract size or asymmetry), resampled to {C.STREAMLINE_STEP_MM:g} mm.",
+                          f"density says nothing about tract size or asymmetry), resampled to {C.STREAMLINE_STEP_MM:g} mm." + note,
             "hcp": "confirmed", "category": t.group, "tier": t.tier,
             "streamlines": {s: r[s]["streamlines"] for s in ("L", "R")},
             "sourceStreamlines": {s: r[s]["sourceStreamlines"] for s in ("L", "R")},
@@ -277,13 +308,17 @@ def brainstem_attribution() -> list[str]:
         return []
     ds = json.loads(p.read_text())["datasets"]
     za, aan, hcp = ds["zanatomy"], ds["aan"], ds["hcp842"]
+    placed = [ds["nextbrain"], ds["rushmore2020"]]      # what the moved structures' places were read from
     return [
         "## Brainstem section (Z-Anatomy fitted into MNI space; Harvard Ascending Arousal Network atlas 2.0; HCP-YA tractography atlas)",
         "",
         "The meshes in `public/assets/brainstem/` and the files `bs-manifest.json`, `bs-zones.json` and `bs-definitions.json`",
         "are **not** GPL-licensed. The arousal network nuclei (`bs_aan_*.glb`) are derived from the Harvard Ascending Arousal",
         f"Network atlas 2.0 ({aan['licence']}); four tracts (`bs_t_*.glb`) from the HCP-YA tractography atlas ({hcp['licence']});",
-        f"everything else from Z-Anatomy, itself based on BodyParts3D ({za['licence']}).",
+        f"everything else from Z-Anatomy, itself based on BodyParts3D ({za['licence']}), except one new shape",
+        "(`bs_n_spinal_trigeminal.glb`) and the vestibular nuclei (`bs_n_vestibular.glb`), made from NextBrain's labels and laid",
+        "into the Z-Anatomy model. Tracts, nuclei and nerve courses in the pons and medulla were moved to places read from",
+        f"NextBrain ({placed[0]['licence']}) and Rushmore 2020 ({placed[1]['licence']}).",
         "The section also shows the white-matter section's tracts and the DBS section's deep nuclei, under their licences above.",
         "",
         f"- Source: {za['url']}",
@@ -298,14 +333,22 @@ def brainstem_attribution() -> list[str]:
         f"- Note: {hcp['note']}",
         *[f"- Attribution: {a}" for a in hcp["attribution"]],
         *[f"- Cite: {c}" for c in hcp["citation"]],
+        *[line for d in placed for line in (f"- Source: {d['url']}", f"- Note: {d['note']}", *(f"- Attribution: {a}" for a in d["attribution"]),
+                                            *(f"- Cite: {c}" for c in d["citation"]))],
         "- Changes made: the brainstem, its surface features, ventricles, cranial nerve nuclei, cranial nerves III-XII and the",
         "  arteries around it exported from the Z-Anatomy Blender file (pipeline/brainstem_export.py) and fitted into MNI space",
         "  onto the ICBM 2009b T2 template (pipeline/brainstem_fit.py); nerves and arteries rebuilt as tubes and kept near the",
         "  brainstem; safe entry zones drawn by rule on the fitted surface; the AAN labels' surfaces taken after resampling to",
-        "  0.5 mm; of the HCP-YA atlas, the volumes of four tracts (the medial longitudinal fasciculus, the central tegmental",
-        "  tract, the spinothalamic tract and the lateral lemniscus, both sides) turned into surfaces after resampling to 0.5 mm",
-        "  and light smoothing, drawn where the atlas has them; midline structures cut at x = 0; files converted to compressed",
-        "  glTF; definitions shortened to their lead section.",
+        "  0.5 mm; of the HCP-YA atlas, the streamlines of four tracts (the medial longitudinal fasciculus, the central tegmental",
+        "  tract, the spinothalamic tract and the lateral lemniscus, both sides), moved by half a voxel, those shorter than 10 mm",
+        "  left out, the rest resampled to 1 mm; midline structures cut at x = 0; files converted to compressed glTF;",
+        "  definitions shortened to their lead section.",
+        "- Changes made to positions (pipeline/brainstem_positions.py, pipeline/sources/brainstem-positions.json): below z = -13 mm",
+        "  the four tracts led to where the two anatomical atlases have them; the abducens, salivatory and cochlear nuclei",
+        "  moved; the facial, ambiguus, solitary and vestibular nuclei drawn anew; the courses of the cranial nerves V to XI",
+        "  inside the brainstem laid anew; the model's motor and sensory roots of the trigeminal nerve left out; the spinal",
+        "  trigeminal tract and nucleus added. From NextBrain: places and shapes read from its labels, its midline put on x = 0.",
+        "  From Rushmore 2020 (changes made): distances measured on its plates and turned into tables.",
         "",
     ]
 
@@ -518,7 +561,10 @@ def write_attribution(m: dict, wm: dict) -> None:
         "- Changes made: the streamlines' points moved by half a voxel (the files give them from the first voxel's",
         "  centre), streamlines subsampled and resampled, the tracts stored as one file across the midline (the corpus",
         "  callosum, the anterior commissure, the superior and middle cerebellar peduncles) cut at the midline, files",
-        "  converted to compressed glTF.",
+        "  converted to compressed glTF. In the brainstem three tracts were moved (pipeline/brainstem_positions.py): the medial",
+        "  lemniscus, below z = -13 mm, to where two anatomical atlases have it (NextBrain, CC0 1.0; Rushmore 2020, CC BY",
+        "  4.0, distances measured on its plates; both cited under the brainstem section) and on down to the lower medulla;",
+        "  the last centimetre of the corticospinal and corticobulbar tracts into the pyramid.",
         "- HCP acknowledgement (required, as above):",
         "",
         "> " + HCP_ACK,

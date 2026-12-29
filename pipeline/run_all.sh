@@ -16,6 +16,9 @@ if [ -z "${BLENDER:-}" ]; then
 fi
 [ -n "$BLENDER" ] || { echo "Blender not found: set BLENDER=/path/to/blender" >&2; exit 1; }
 "$PY" -I pipeline/fetch_sources.py
+# (the medial lemniscus is laid into the brainstem section's fitted model, so that model is exported first)
+"$BLENDER" --factory-startup -b -noaudio \
+    pipeline/data/raw/zanatomy/Z-Anatomy/Startup.blend --python pipeline/brainstem_export.py
 "$PY" -I -W ignore pipeline/build.py
 "$PY" -I -W ignore pipeline/wm_measure.py       # what the white-matter cards say of the atlas bundles, from the atlas's files
 node pipeline/compress.mjs

@@ -5,9 +5,10 @@ import bsZones from '../data/generated/bs-zones.json';
 import manifestJson from '../data/generated/manifest.json';
 import wmManifestJson from '../data/generated/wm-manifest.json';
 import { BsManifestSchema, ManifestSchema, WmManifestSchema, type ManifestStructure } from '../data/schema';
-import { AAN_GENERAL, AAN_TRANSMITTER, HCP_ATLAS, NERVE_COMPONENTS, NOT_DRAWN, NUCLEI_LEVEL, NUCLEI_NOT_MODELLED, SEZ_GENERAL, SHARED_NUCLEI, TRACT_TEXT, ZONES } from './content';
+import { WM_DRAWN } from '../tracts/drawn';
+import { AAN_GENERAL, AAN_TRANSMITTER, DRAWN, HCP_ATLAS, NERVE_COMPONENTS, NOT_DRAWN, NUCLEI_LEVEL, NUCLEI_NOT_MODELLED, NUCLEUS_SUMMARY, SEZ_GENERAL, SHARED_NUCLEI, TRACT_TEXT, ZONES } from './content';
 import { BS_REFERENCES } from './references';
-import { BsReferenceSchema, ClaimSchema, ZoneContentSchema, type Claim } from './schema';
+import { BsReferenceSchema, ClaimSchema, NoteSchema, ZoneContentSchema, type Claim, type Note } from './schema';
 
 /**
  * Brainstem section data. Its own structures (pipeline/brainstem_build.py) are in MNI space like the DBS and
@@ -37,8 +38,13 @@ export const OWN_TRACTS = BS_MANIFEST.structures.filter((s) => s.category === 't
 export const TRACT_FIT = BS_MANIFEST.fit.tracts;
 /** every cranial nerve a nucleus or nerve belongs to: a nucleus may serve several */
 export const nervesOf = (s: ManifestStructure): number[] => s.cranialNerves ?? (s.cranialNerve ? [s.cranialNerve] : []);
-/** the model's nuclei of a cranial nerve, those it shares with other nerves among them */
+/** the nuclei drawn of a cranial nerve, those it shares with other nerves among them */
 export const nucleiOf = (cn: number): ManifestStructure[] => BS_MANIFEST.structures.filter((s) => s.category === 'cnNucleus' && nervesOf(s).includes(cn));
+
+/** how a structure is drawn, where that is not simply as the source model or the tractography atlas has it */
+export const notesOf = (id: string): Note[] => (DRAWN[id] ? [DRAWN[id]] : WM_DRAWN[id] ?? []);
+/** what a card says of the atlas a structure's place was read from: the reference for each dataset of `placedFrom` */
+export const PLACED_REF = { nextbrain: 'casamitjana2025', rushmore2020: 'rushmore2020' } as const;
 
 const V3 = z.tuple([z.number(), z.number(), z.number()]);
 const ZoneGeomSchema = z.object({
@@ -75,9 +81,9 @@ export const BS_DEFINITION_EDITS: Record<string, { replace?: [string, string][];
   'Facial nerve (VII)': { replace: [['The facial nerve (the labyrinthine segment) is', 'The facial nerve is']],
     why: '“(the labyrinthine segment)” removed after “The facial nerve”: that is one of the three segments of the nerve’s bony canal, not the nerve.' },
   'Superior salivatory nucleus': { replace: [[' They are located in the pontine tegmentum in the brainstem.', ' They are located in the brainstem.']],
-    why: '“in the pontine tegmentum” removed: it holds for the superior nucleus only, and the model draws the inferior one in the medulla.' },
+    why: '“in the pontine tegmentum” removed: it holds for the superior nucleus only; the inferior one is drawn where the pons meets the medulla.' },
   'Inferior salivatory nucleus': { replace: [[' They are located in the pontine tegmentum in the brainstem.', ' They are located in the brainstem.']],
-    why: '“in the pontine tegmentum” removed: it holds for the superior nucleus only, and the model draws the inferior one in the medulla.' },
+    why: '“in the pontine tegmentum” removed: it holds for the superior nucleus only; the inferior one is drawn where the pons meets the medulla.' },
 };
 /** Wikipedia-derived definitions shipped in Z-Anatomy (CC BY-SA 3.0), by structure name, with BS_DEFINITION_EDITS applied. */
 export const DEFINITIONS: Record<string, { text: string; url: string | null; edited?: string }> = Object.fromEntries(
@@ -127,10 +133,14 @@ export function crossCheckBs(): string[] {
   for (const s of BS_MANIFEST.structures.filter((x) => x.category === 'aan')) if (!AAN_TRANSMITTER[s.abbr ?? '']) errs.push(`${s.id}: no transmitter claim`);
   for (const [cn, cl] of Object.entries(NERVE_COMPONENTS)) ref(`nerve ${cn}`, cl);
   for (const s of BS_MANIFEST.structures.filter((x) => x.category === 'nerve')) if (!NERVE_COMPONENTS[s.cranialNerve ?? 0]) errs.push(`${s.id}: no components`);
-  // a nerve has nuclei in the model, or sourced text saying which it has that the model lacks: never neither, never both
+  // a nerve has its nuclei drawn and no text of missing ones; or none drawn and a sourced text that says so; or some
+  // of them, and a sourced text that names exactly those and counts more
   for (const s of BS_MANIFEST.structures.filter((x) => x.category === 'nerve')) {
     const cn = s.cranialNerve ?? 0;
-    if ((nucleiOf(cn).length > 0) === !!NUCLEI_NOT_MODELLED[cn]) errs.push(`${s.id}: nuclei in the model ${nucleiOf(cn).length}, 'not modelled' text ${!!NUCLEI_NOT_MODELLED[cn]}`);
+    const have = nucleiOf(cn).map((x) => x.id).sort();
+    const t = NUCLEI_NOT_MODELLED[cn];
+    if (!t && !have.length) errs.push(`${s.id}: no nucleus drawn, and no text that says so`);
+    if (t && (t.drawn.length >= t.total || [...t.drawn].sort().join() !== have.join())) errs.push(`${s.id}: nuclei drawn ${have.join(', ') || 'none'}; its text says ${t.drawn.join(', ') || 'none'} of ${t.total}`);
   }
   for (const [cn, t] of Object.entries(NUCLEI_NOT_MODELLED)) t.claims.forEach((cl) => ref(`nuclei of nerve ${cn}`, cl));
   // a nucleus that serves several nerves says, from a source, what each has in it
@@ -139,9 +149,27 @@ export function crossCheckBs(): string[] {
     if (s.cranialNerves && !s.cranialNerves.includes(s.cranialNerve ?? 0)) errs.push(`${s.id}: listed under a nerve it does not serve`);
   }
   for (const [id, cl] of Object.entries(SHARED_NUCLEI)) cl.forEach((x) => ref(`shared nucleus ${id}`, x));
-  // a nucleus moved in the source model says, from a source, at what level it lies
-  for (const s of BS_MANIFEST.structures) if (!!s.movedMm !== !!NUCLEI_LEVEL[s.id]) errs.push(`${s.id}: moved ${s.movedMm ?? 0} mm, level text ${!!NUCLEI_LEVEL[s.id]}`);
-  for (const [id, cl] of Object.entries(NUCLEI_LEVEL)) ref(`moved nucleus ${id}`, cl);
+  // a nucleus moved says so from a source: at what level it lies (moved in the source model), or how it is drawn (moved
+  // or drawn anew after the fit); one of the two, never both; a nucleus the model lacks says what it is
+  for (const s of BS_MANIFEST.structures.filter((x) => x.category === 'cnNucleus')) {
+    const texts = Number(!!NUCLEI_LEVEL[s.id]) + Number(!!DRAWN[s.id]?.refIds.length);
+    if (texts !== (s.movedMm ? 1 : 0)) errs.push(`${s.id}: moved ${s.movedMm ?? 0} mm, sourced texts on it ${texts}`);
+    if ((s.dataset !== 'zanatomy' && !s.movedMm) !== !!NUCLEUS_SUMMARY[s.id]) errs.push(`${s.id}: not from the model, text on what it is ${!!NUCLEUS_SUMMARY[s.id]}`);
+  }
+  for (const [id, cl] of Object.entries(NUCLEI_LEVEL)) { ref(`moved nucleus ${id}`, cl); if (!BS.get(id)?.movedMm) errs.push(`level text ${id}: no moved nucleus`); }
+  for (const [id, cl] of Object.entries(NUCLEUS_SUMMARY)) cl.forEach((x) => ref(`nucleus ${id}`, x));
+  // a structure whose place was read from an atlas says so, and cites that atlas (one of them where it has two); each
+  // note belongs to a structure drawn here
+  for (const s of BS_MANIFEST.structures) {
+    if (s.placedFrom && !s.placedFrom.some((d) => DRAWN[s.id]?.refIds.includes(PLACED_REF[d]))) errs.push(`${s.id}: placed from ${s.placedFrom.join(', ')}, and no note cites it`);
+  }
+  for (const id of [...Object.keys(DRAWN), ...Object.keys(WM_DRAWN)]) {
+    if (!BS.has(id)) errs.push(`note ${id}: no structure`);
+    for (const x of notesOf(id)) {
+      NoteSchema.parse(x);
+      x.refIds.forEach((r) => { used.add(r); if (!BS_REF.has(r)) errs.push(`note ${id}: unknown refId '${r}'`); });
+    }
+  }
   // the HCP-YA tracts: each has its text and its measured fit
   HCP_ATLAS.forEach((cl) => ref('HCP-YA atlas', cl));
   for (const id of OWN_TRACTS) {

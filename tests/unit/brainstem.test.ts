@@ -1,11 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { BS, BS_MANIFEST, BS_REF, BS_REFS, crossCheckBs, kindOf, MEASURED, nervesOf, nucleiOf, ofKind, OWN_TRACTS, TRACT_FIT, ZONE_GEOM, ZONE_TEXT } from '../../src/brainstem';
-import { HCP_ATLAS, NOT_DRAWN, NUCLEI_NOT_MODELLED, SHARED_NUCLEI, TRACT_TEXT } from '../../src/brainstem/content';
+import { BS, BS_MANIFEST, BS_REF, BS_REFS, crossCheckBs, kindOf, MEASURED, nervesOf, notesOf, nucleiOf, ofKind, OWN_TRACTS, TRACT_FIT, ZONE_GEOM, ZONE_TEXT } from '../../src/brainstem';
+import { DRAWN, HCP_ATLAS, NOT_DRAWN, NUCLEI_LEVEL, NUCLEI_NOT_MODELLED, NUCLEUS_SUMMARY, SHARED_NUCLEI, TRACT_TEXT } from '../../src/brainstem/content';
 import { BS_GROUPS } from '../../src/brainstem/groups';
+import { WM_DRAWN } from '../../src/tracts/drawn';
+import { WM } from '../../src/tracts';
+import { BsReferenceSchema } from '../../src/brainstem/schema';
 import { bsPlan, bsScene, liesInside } from '../../src/brainstem/scene';
 import { decodeBs, defaultBsState, encodeBs } from '../../src/brainstem/state';
 import { SECTIONS } from '../../src/brand';
-import { nodeMeans } from './glb';
+import { lineCrossings, meshSoup, nodeMeans } from './glb';
+
+/** where the nerves leave the brainstem (bs-zones.json, MNI mm), as before the courses inside it were laid anew (December 2026) */
+const EXITS = {
+  oculomotorExitL: [-5.9, -16.0, -19.1], oculomotorExitR: [5.9, -16.0, -19.1], trochlearExitL: [-5.1, -37.3, -25.3], trochlearExitR: [5.1, -37.3, -25.3],
+  trigeminalEntryL: [-12.3, -15.8, -29.7], trigeminalEntryR: [12.3, -15.8, -29.7], facialExitL: [-13.3, -35.1, -45.5], facialExitR: [13.3, -35.1, -45.5],
+  hypoglossalRootletsL: 6, hypoglossalRootletsR: 6,
+};
 
 describe('brainstem data', () => {
   it('content, references and generated files agree', () => {
@@ -37,7 +47,7 @@ describe('brainstem data', () => {
     for (const a of f.arteriesInSolids) expect(a.deepestMm, `${a.artery} ${a.side}`).toBeLessThanOrEqual(a.artery === 'Posterior cerebral artery' ? 0.1 : 1.25);
     expect(f.arteriesInSolids.filter((a) => a.routed).map((a) => a.artery)).toEqual(['Posterior cerebral artery', 'Posterior cerebral artery']);
     // the fitted model is kept symmetric (the AAN atlas is MNI-native, its own midline at x = 0.5)
-    for (const s of BS_MANIFEST.structures.filter((x) => x.dataset === 'zanatomy')) {
+    for (const s of BS_MANIFEST.structures.filter((x) => x.dataset === 'zanatomy' || x.dataset === 'nextbrain')) {
       const c = s.centroid!;
       if (s.id === 'bs_a_basilar_artery') continue; // one midline vessel, drawn with the right side
       expect(c.L[0] + c.R[0], s.id).toBeCloseTo(0, 0);
@@ -48,8 +58,8 @@ describe('brainstem data', () => {
     const nerves = BS_MANIFEST.structures.filter((s) => s.category === 'nerve');
     expect(new Set(nerves.map((s) => s.cranialNerve))).toEqual(new Set([3, 4, 5, 6, 7, 8, 9, 10, 11, 12]));
     // Z-Anatomy models every motor and parasympathetic nucleus and the vestibular and cochlear nuclei, but not the
-    // trigeminal nuclei
-    for (const n of nerves.filter((x) => x.cranialNerve !== 5)) expect(BS_MANIFEST.structures.some((s) => s.category === 'cnNucleus' && s.cranialNerve === n.cranialNerve), n.name).toBe(true);
+    // trigeminal nuclei, of which the spinal one is drawn from NextBrain
+    for (const n of nerves) expect(BS_MANIFEST.structures.some((s) => s.category === 'cnNucleus' && s.cranialNerve === n.cranialNerve), n.name).toBe(true);
     expect(ofKind('aan').length).toBe(10);
     expect(ofKind('sez').length).toBe(15);
     expect(new Set(ofKind('sez').map((id) => BS.get(id)!.bsRegion))).toEqual(new Set(['midbrain', 'pons', 'floor', 'medulla']));
@@ -83,8 +93,14 @@ describe('brainstem data', () => {
     }
     expect(NOT_DRAWN.length).toBeGreaterThan(0);
   });
-  it('every reference has a PubMed id and a DOI link', () => {
-    for (const r of BS_REFS) {
+  it('every reference has a PubMed id and a DOI link; the one web page says when it was read', () => {
+    expect(BS_REFS.filter((r) => r.webReadOn).map((r) => r.id)).toEqual(['uthealthlab9']);
+    // (the schema holds both to it: a paper without a PubMed id, or a web page with one, is refused)
+    const paper = BS_REF.get('rushmore2020')!, web = BS_REF.get('uthealthlab9')!;
+    expect(BsReferenceSchema.safeParse({ ...paper, pmid: undefined }).success).toBe(false);
+    expect(BsReferenceSchema.safeParse({ ...paper, url: 'https://example.org/' }).success).toBe(false);
+    expect(BsReferenceSchema.safeParse({ ...web, webReadOn: undefined }).success).toBe(false);
+    for (const r of BS_REFS.filter((x) => !x.webReadOn)) {
       expect(r.pmid, r.id).toMatch(/^\d+$/);
       expect(r.url, r.id).toMatch(/^https:\/\/doi\.org\//);
     }
@@ -97,28 +113,36 @@ describe('brainstem data', () => {
     // the others still serve the one nerve they are listed under
     for (const s of BS_MANIFEST.structures.filter((x) => x.category === 'cnNucleus' && !SHARED_NUCLEI[x.id])) expect(nervesOf(s), s.id).toEqual([s.cranialNerve]);
     const ids = (cn: number) => nucleiOf(cn).map((s) => s.id).sort();
-    expect(ids(7)).toEqual(['bs_n_facial', 'bs_n_solitary', 'bs_n_sup_salivatory']);
-    expect(ids(9)).toEqual(['bs_n_ambiguus', 'bs_n_inf_salivatory', 'bs_n_solitary']);
-    expect(ids(10)).toEqual(['bs_n_ambiguus', 'bs_n_dorsal_vagal', 'bs_n_solitary']);
+    expect(nervesOf(BS.get('bs_n_spinal_trigeminal')!)).toEqual([5, 7, 9, 10]);
+    expect(ids(7)).toEqual(['bs_n_facial', 'bs_n_solitary', 'bs_n_spinal_trigeminal', 'bs_n_sup_salivatory']);
+    expect(ids(9)).toEqual(['bs_n_ambiguus', 'bs_n_inf_salivatory', 'bs_n_solitary', 'bs_n_spinal_trigeminal']);
+    expect(ids(10)).toEqual(['bs_n_ambiguus', 'bs_n_dorsal_vagal', 'bs_n_solitary', 'bs_n_spinal_trigeminal']);
     expect(ids(11)).toEqual(['bs_n_accessory', 'bs_n_ambiguus']);
     // what each nerve has in the nucleus, each sentence from a source read in full
+    // (a sentence for each nerve, or, for the spinal trigeminal nucleus, one for the four with a source for each)
+    const called: Record<number, RegExp> = { 5: /trigeminal \(/i, 7: /\bfacial\b/i, 9: /glossopharyngeal/i, 10: /vagus/i, 11: /accessory nerve/i };
+    expect(Object.keys(SHARED_NUCLEI).sort()).toEqual(['bs_n_ambiguus', 'bs_n_solitary', 'bs_n_spinal_trigeminal']);
     for (const [id, claims] of Object.entries(SHARED_NUCLEI)) {
-      expect(claims.length, id).toBe(3);
+      expect(claims.length, id).toBe(id === 'bs_n_spinal_trigeminal' ? 1 : 3);
+      expect(new Set(claims.flatMap((x) => x.refIds)).size, id).toBeGreaterThanOrEqual(3);
+      for (const cn of nervesOf(BS.get(id)!)) expect(claims.map((x) => x.text).join(' '), `${id} ${cn}`).toMatch(called[cn]);
       for (const cl of claims) for (const r of cl.refIds) expect(BS_REF.get(r)?.pmcid, `${id}: ${r}`).toMatch(/^PMC\d+$/);
     }
     expect(SHARED_NUCLEI.bs_n_ambiguus.map((c) => c.text).join(' ')).toMatch(/stylopharyngeus[\s\S]*cranial part/);
     expect(SHARED_NUCLEI.bs_n_solitary[0].text).toMatch(/chorda tympani/);
+    expect(SHARED_NUCLEI.bs_n_spinal_trigeminal[0].text).toBe('Nerves that use it: trigeminal (pain and temperature), facial, glossopharyngeal (its general sensation), vagus.');
   });
-  it('the trigeminal nerve says its four nuclei are not modelled, with what the sources say of each', () => {
-    expect(nucleiOf(5)).toEqual([]);
+  it('the trigeminal nerve lists the one of its four nuclei drawn, says that the others are not, and what the sources say of each', () => {
+    expect(nucleiOf(5).map((s) => s.id)).toEqual(['bs_n_spinal_trigeminal']);
     expect(Object.keys(NUCLEI_NOT_MODELLED)).toEqual(['5']);
     const t = NUCLEI_NOT_MODELLED[5];
-    expect(t.lead).toMatch(/^Not modelled/);
+    expect([t.total, t.drawn]).toEqual([4, ['bs_n_spinal_trigeminal']]);
+    expect(DRAWN.bs_cn_trigeminal_nerve.text).toMatch(/^Of the four trigeminal nuclei only the spinal one is drawn\./);
     const text = t.claims.map((c) => c.text).join(' ');
     for (const name of ['Principal sensory nucleus', 'Motor nucleus', 'Mesencephalic nucleus', 'Spinal nucleus']) expect(text, name).toContain(name);
     for (const cl of t.claims) for (const r of cl.refIds) expect(BS_REF.get(r)?.pmcid, r).toMatch(/^PMC\d+$/);
   });
-  it('four tracts of the HCP-YA atlas are drawn as its streamlines where the atlas has them, each measured against this template', () => {
+  it('four tracts of the HCP-YA atlas are drawn as its streamlines, moved in the pons, each measured against this template', () => {
     expect(OWN_TRACTS).toEqual(['bs_t_mlf', 'bs_t_ctt', 'bs_t_stt', 'bs_t_ll']);
     expect(BS_MANIFEST.datasets.hcp842.licence).toMatch(/^CC BY-SA 4\.0/);
     expect(BS_MANIFEST.datasets.hcp842.url).toBe('https://brain.labsolver.org/hcp_trk_atlas.html');
@@ -128,7 +152,8 @@ describe('brainstem data', () => {
       // streamlines, as the white-matter section's tracts are
       expect([s.type, s.role, s.category, s.dataset], id).toEqual(['tract', 'tract', 'tract', 'hcp842']);
       expect(kindOf(id), id).toBe('tract');
-      expect(s.derivation, id).toMatch(/without a shift[\s\S]*near z = -50 mm/);
+      expect(s.derivation, id).toMatch(/Down to z = -13 mm they are drawn where the atlas has them[\s\S]*without a shift[\s\S]*Below that they are led, by z = -34 mm in full[\s\S]*near z = -50 mm/);
+      expect(notesOf(id), id).toHaveLength(1);
       expect(t.claims.length, id).toBeGreaterThan(1);
       for (const cl of [...t.claims, ...t.measures]) for (const r of cl.refIds) expect(BS_REF.get(r)?.pmcid, `${id}: ${r}`).toMatch(/^PMC\d+$/);
       for (const side of ['L', 'R'] as const) {
@@ -140,14 +165,38 @@ describe('brainstem data', () => {
         expect(f.streamlines, where).toBeGreaterThanOrEqual(9);
         expect(f.streamlines, where).toBeLessThanOrEqual(f.sourceStreamlines);
         expect(f.lengthMm[0], where).toBeGreaterThanOrEqual(10);
-        // the atlas's lower edge (the spinothalamic tract's streamlines run 2 mm on); up to the top of the midbrain or just past it
-        expect(f.zMm[0], where).toBeLessThanOrEqual(-50);
-        expect(f.zMm[0], where).toBeGreaterThan(-53.5);
+        // in the atlas they end at its lower edge (the spinothalamic tract's streamlines run 2 mm on)
+        expect(f.asAtlas.zMm[0], where).toBeLessThanOrEqual(-50);
+        expect(f.asAtlas.zMm[0], where).toBeGreaterThan(-53.5);
+        // as drawn: there too, but for the spinothalamic tract (on through the medulla to z -62 to -65) and the lateral
+        // lemniscus (cut at z -42.5 to -45.5, where the plates last outline it); the range of the lower ends
+        const [low, high] = f.moved.lowerEndZMm;
+        expect(f.zMm[0], where).toBe(low);
+        if (id === 'bs_t_stt') expect([low, high], where).toEqual([-65, -62]);
+        // (18 of the 43 on the right end at z -28.5 to -30.6, as in the atlas: above the cut)
+        else if (id === 'bs_t_ll') expect([low, high], where).toEqual([-45.5, side === 'L' ? -42.5 : -28.5]);
+        else { expect(f.zMm[0], where).toBe(f.asAtlas.zMm[0]); expect(high, where).toBeLessThanOrEqual(-50); }
+        // every lower end accounted for: cut, where the atlas has it, or drawn on
+        const e = f.lowerEnds;
+        expect((e.cut?.streamlines ?? 0) + (e.own?.streamlines ?? 0) + (e.drawnOn?.streamlines ?? 0), where).toBe(f.streamlines);
+        if (id === 'bs_t_ll') {
+          expect([e.cut, e.own, e.drawnOn], where).toEqual(side === 'L' ? [{ streamlines: 54, zMm: [-45.5, -42.5] }, undefined, undefined]
+            : [{ streamlines: 25, zMm: [-45.5, -42.5] }, { streamlines: 18, zMm: [-30.6, -28.5] }, undefined]);
+        } else expect((id === 'bs_t_stt' ? e.drawnOn : e.own)?.streamlines, where).toBe(f.streamlines);
+        // their upper ends are the atlas's: up to the top of the midbrain or just past it
+        expect(f.zMm[1], where).toBe(f.asAtlas.zMm[1]);
         expect(f.zMm[1], where).toBeGreaterThan(-10);
         expect(f.zMm[1], where).toBeLessThan(5);
-        // drawn without a shift from another ICBM-152 space: most of their length lies inside the fitted brainstem, none
-        // of it far outside, little of it in the model's ventricle (the bounds are what the build measured, with room)
+        // where they are moved in full they lie inside the brainstem and clear of the ventricle, every point
+        expect(f.moved.belowZMm, where).toBe(-34);
+        expect(f.moved.points, where).toBeGreaterThan(100);
+        expect(f.moved.outsideMaxMm, where).toBeLessThan(0);
+        expect(f.moved.ventricleNearestMm, where).toBeGreaterThan(0.5);
+        // above that the atlas's course, from another ICBM-152 space: most of their length lies inside the fitted
+        // brainstem, none of it far outside, little of it in the model's ventricle (the bounds are what the build measured,
+        // with room), and no less of it inside than the atlas's course had
         expect(f.insideShare, where).toBeGreaterThan(0.5);
+        expect(f.insideShare, where).toBeGreaterThan(f.asAtlas.insideShare - 0.01);
         expect(f.outsideMaxMm, where).toBeLessThan(5);
         expect(f.inVentricleShare, where).toBeLessThan(0.1);
         expect(f.fluidShare, where).toBeLessThan(0.55);
@@ -167,11 +216,61 @@ describe('brainstem data', () => {
     const x = (id: string) => BS.get(id)!.centroid!.R[0];
     expect(x('bs_t_mlf')).toBeLessThan(x('bs_t_ctt'));
     expect(x('bs_t_ctt')).toBeLessThan(x('bs_t_ll'));
-    expect(x('bs_t_mlf')).toBeLessThan(5);
+    expect(x('bs_t_mlf')).toBeLessThan(2);
     // and behind the medial lemniscus's level in the tegmentum: dorsal to the pons's centre
     expect(BS.get('bs_t_mlf')!.centroid!.R[1]).toBeLessThan(BS.get('bs_pons')!.centroid!.R[1]);
     // Li 2021's distances are the published ones
     expect(TRACT_TEXT.bs_t_mlf.measures[0].text).toMatch(/0\.50 mm \(left\) and 0\.48 mm \(right\) from the median sulcus and 1\.41 mm and 1\.51 mm from the floor/);
+  });
+  // December 2026: put where two anatomical atlases have them (pipeline/brainstem_positions.py)
+  it('the card of a moved tract says where its streamlines end, the short ones too', async () => {
+    const ll = BS.get('bs_t_ll')!.derivation, stt = BS.get('bs_t_stt')!.derivation;
+    expect(ll).toContain('are cut at z = -42.5 to -45.5 mm, where Rushmore 2020\'s plates last outline the tract: all 54 on the left and 25 of the 43 on the right. The other 18 on the right end at z = -28.5 to -30.6 mm, as in the atlas.');
+    const s = TRACT_FIT.bs_t_stt;
+    expect(stt).toContain(`${s.L.lowerEnds.atlasShort} of its ${s.L.streamlines} streamlines on the left and ${s.R.lowerEnds.atlasShort} of its ${s.R.streamlines} streamlines on the right end above z = -49 mm: below its own end each streamline's course is drawn, not tracked`);
+    // (the owner's sentence on the two cards names those lines too)
+    for (const text of [DRAWN.bs_t_stt.text, WM_DRAWN.wm_ml[0].text]) expect(text).toContain('Below z −50 mm, and for some lines from higher up, its course is drawn, not tracked.');
+    // counted in the shipped file: the lines crossing a plane above the short ones' ends (on the right one of the 43 starts
+    // below it, at z -28.9) and one between those ends and the cut
+    const at = await lineCrossings(BS.get('bs_t_ll')!.file, [-28.02, -36.02]);
+    expect([at.L.map((x) => x.length), at.R.map((x) => x.length)]).toEqual([[54, 54], [42, 25]]);
+  });
+  it('the posterolateral sulcus says on which side of it the spinal trigeminal shape is drawn, apart from the sourced anatomy', () => {
+    const said = 'In this model the spinal trigeminal shape is drawn just inside this groove, not outside it; its depth in the medulla is approximate.';
+    expect(ZONE_GEOM.get('sez_posterolateral_sulcus')!.construction.endsWith(said)).toBe(true);
+    expect(ZONE_TEXT.get('sez_posterolateral_sulcus')!.borders[0].text).toMatch(/spinal trigeminal tract and nucleus laterally/);
+    expect(JSON.stringify(ZONE_TEXT.get('sez_posterolateral_sulcus'))).not.toContain('In this model');
+  });
+  it('what was moved or drawn anew says so on its card, from its source', () => {
+    const moved = BS_MANIFEST.structures.filter((s) => s.category === 'cnNucleus' && s.movedMm).map((s) => s.id);
+    expect(moved).toHaveLength(12);
+    // three moved in the source model (the audit's D-028), nine after the fit; the one new nucleus says what it is
+    expect(moved.filter((id) => NUCLEI_LEVEL[id])).toEqual(['bs_n_oculomotor', 'bs_n_edinger_westphal', 'bs_n_trochlear']);
+    expect(moved.filter((id) => DRAWN[id])).toHaveLength(9);
+    expect(Object.keys(NUCLEUS_SUMMARY)).toEqual(['bs_n_spinal_trigeminal']);
+    for (const id of moved.filter((x) => DRAWN[x])) expect(DRAWN[id].refIds.length, id).toBeGreaterThan(0);
+    // the atlas a text names is among its references
+    for (const [id, x] of [...Object.entries(DRAWN), ...Object.entries(WM_DRAWN).flatMap(([k, v]) => v.map((y) => [k, y] as const)), ...Object.entries(NUCLEUS_SUMMARY).flatMap(([k, v]) => v.map((y) => [k, y] as const))]) {
+      for (const r of BS_REFS) if ([r.shortLabel, r.calledToo].some((name) => name && x.text.includes(name))) expect(x.refIds, `${id}: ${r.id}`).toContain(r.id);
+    }
+    // the white-matter section's tracts carry the same text on their own cards
+    for (const [id, notes] of Object.entries(WM_DRAWN)) {
+      expect(WM.topics.find((t) => t.id === id)!.drawn, id).toEqual(notes);
+      expect(notesOf(id), id).toEqual(notes);
+    }
+    // the vestibular nuclei's size as the text gives it
+    expect(BS.get('bs_n_vestibular')!.derivation).toContain('136.4 mm³ a side');
+  });
+  it('nerves V to XI keep everything outside the brainstem, and leave it where they did', () => {
+    const f = BS_MANIFEST.fit.nerves;
+    expect(Object.keys(f)).toEqual(['trigeminal', 'abducens', 'facial', 'vestibulocochlear', 'glossopharyngeal', 'vagus', 'accessory'].map((n) => `bs_cn_${n}_nerve`));
+    for (const [id, sides] of Object.entries(f)) for (const [side, n] of Object.entries(sides)) {
+      // byte for byte, as the build compared them
+      expect(n.outsideVerticesKept, `${id} ${side}`).toBe(n.outsideVertices);
+      expect(n.outsideTrianglesKept, `${id} ${side}`).toBe(n.outsideTriangles);
+      expect(n.newOutsideMm, `${id} ${side}`).toBe(0);
+    }
+    expect(MEASURED).toMatchObject(EXITS);
   });
   it('is listed as a section, after the skull base', () => {
     const ids = SECTIONS.map((s) => s.id);
@@ -233,7 +332,49 @@ describe('brainstem scene and URL state', () => {
 });
 
 describe('shipped brainstem GLBs', () => {
-  it.each(['bs_pons', 'bs_n_hypoglossal', 'bs_aan_lc', 'sez_peritrigeminal', 'bs_cn_trigeminal_nerve', 'bs_t_mlf', 'bs_t_ctt', 'bs_t_stt', 'bs_t_ll'].map((id) => [id, BS.get(id)!]))('%s decodes, on the right sides', async (_id, s) => {
+  const across = (P: Float64Array, sign: number) => {
+    const out: [number, number, number][] = [];
+    for (let i = 0; i < P.length; i += 3) if (P[i] * sign > 0) out.push([Math.abs(P[i]), P[i + 1], P[i + 2]]);
+    return out;
+  };
+  const range = (v: number[]) => [Math.min(...v), Math.max(...v)];
+  it('in the lower pons and at the top of the medulla the medial lemniscus lies wholly inside the spinothalamic tract, on both sides', async () => {
+    // (until December 2026 it lay outside it: 7.5 against 5.6 mm from the midline at z -42 on the left)
+    const zs = [-42.02, -48.02];
+    const [ml, stt] = await Promise.all(['wm_ml', 'bs_t_stt'].map((id) => lineCrossings(BS.get(id)!.file, zs)));
+    for (const side of ['L', 'R']) zs.forEach((z, k) => {
+      expect(ml[side][k].length, `${side} ${z}`).toBeGreaterThanOrEqual(300);
+      expect(stt[side][k].length, `${side} ${z}`).toBeGreaterThanOrEqual(190);
+      expect(Math.max(...ml[side][k].map((p) => Math.abs(p[0]))), `${side} ${z}`).toBeLessThan(Math.min(...stt[side][k].map((p) => Math.abs(p[0]))) - 0.5);
+    });
+  });
+  it('the corticobulbar and corticospinal tracts keep clear of the medial lemniscus down to their ends', async () => {
+    const zs = Array.from({ length: 31 }, (_, i) => -24.02 - i);
+    const [ml, cst, cbt] = await Promise.all(['wm_ml', 'wm_cst', 'wm_cbt'].map((id) => lineCrossings(BS.get(id)!.file, zs)));
+    for (const side of ['L', 'R']) for (const [name, t] of [['cst', cst], ['cbt', cbt]] as const) zs.forEach((z, k) => {
+      let near = Infinity;
+      for (const a of ml[side][k]) for (const b of t[side][k]) near = Math.min(near, Math.hypot(a[0] - b[0], a[1] - b[1]));
+      expect(near, `${name} ${side} ${z}`).toBeGreaterThan(0.35);
+    });
+  });
+  it('the vestibular nuclei lie outside the abducens nucleus, and the facial nerve runs round its back', async () => {
+    const [vi, vest, nerve] = await Promise.all(['bs_n_abducens', 'bs_n_vestibular', 'bs_cn_facial_nerve'].map(async (id) => (await meshSoup(BS.get(id)!.file)).P));
+    for (const sign of [-1, 1]) {
+      const n6 = across(vi, sign), x6 = range(n6.map((p) => p[0])), y6 = range(n6.map((p) => p[1])), z6 = range(n6.map((p) => p[2]));
+      const at = (P: Float64Array) => across(P, sign).filter((p) => p[2] > z6[0] && p[2] < z6[1]);
+      const v = at(vest);
+      expect(v.length, `${sign}`).toBeGreaterThan(50);
+      expect(Math.min(...v.map((p) => p[0])), `${sign}`).toBeGreaterThan(x6[1] + 0.5);
+      // the nerve passes behind the nucleus (further back than all of it), from its inner side to its outer
+      const behind = at(nerve).filter((p) => p[1] < y6[0]).map((p) => p[0]);
+      expect(behind.length, `${sign}`).toBeGreaterThan(5);
+      const n7 = at(nerve).map((p) => p[0]);
+      expect(Math.min(...n7), `${sign}`).toBeLessThan(x6[0]);
+      expect(Math.max(...n7), `${sign}`).toBeGreaterThan(x6[1]);
+      expect(behind.some((x) => x > x6[0] && x < x6[1]), `${sign}`).toBe(true);
+    }
+  });
+  it.each(['bs_pons', 'bs_n_spinal_trigeminal', 'bs_n_vestibular', 'bs_n_hypoglossal', 'bs_aan_lc', 'sez_peritrigeminal', 'bs_cn_trigeminal_nerve', 'bs_t_mlf', 'bs_t_ctt', 'bs_t_stt', 'bs_t_ll'].map((id) => [id, BS.get(id)!]))('%s decodes, on the right sides', async (_id, s) => {
     const means = await nodeMeans(s.file);
     for (const side of ['L', 'R'] as const) {
       expect(means[side], side).toBeDefined();

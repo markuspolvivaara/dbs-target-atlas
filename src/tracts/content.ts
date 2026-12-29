@@ -1,3 +1,4 @@
+import { WM_DRAWN } from './drawn';
 import type { Claim, TractGroup, TractTopicInput } from './schema';
 
 /**
@@ -273,6 +274,7 @@ export const TOPICS: TractTopicInput[] = [
   },
   {
     id: 'wm_cst', name: 'Corticospinal tract', abbr: 'CST', aliases: ['pyramidal tract'], type: 'projection', tier: 'core', parcels: ['m1'],
+    drawn: WM_DRAWN.wm_cst,
     summary: 'The principal pathway for voluntary movement, fanning from the motor cortex through the internal capsule to the spinal cord.',
     course: [
       c('Fans out from the precentral (motor) cortex along the cortical surface; its lateral fanning parts cross with the horizontally passing fibres of the corpus callosum (a crossing configuration, not a passage through it) and are missed by traditional low-angular-resolution tractography.', 'yeh2018'),
@@ -297,6 +299,7 @@ export const TOPICS: TractTopicInput[] = [
   },
   {
     id: 'wm_cbt', name: 'Corticobulbar tract', abbr: 'CBT', aliases: [], type: 'projection', tier: 'core', parcels: ['m1'],
+    drawn: WM_DRAWN.wm_cbt,
     summary: 'Motor projection fanning from the precentral cortex alongside the CST; relevant to facial motor function and swallowing.',
     course: [
       c('Like the CST, fans out from the precentral (motor) cortex along the cortical surface.', 'yeh2018'),
@@ -706,6 +709,7 @@ export const TOPICS: TractTopicInput[] = [
   },
   {
     id: 'wm_ml', name: 'Medial lemniscus', abbr: 'ML', aliases: [], type: 'projection', tier: 'fossa',
+    drawn: WM_DRAWN.wm_ml,
     summary: 'Major ascending sensory pathway through the brainstem tegmentum.',
     course: [
       c('At the pons it lies in the tegmentum, around the middle to medial third between the midline and the lateral border; the spinothalamic tract lies posterolateral to it.', 'jang2013'),
@@ -721,10 +725,11 @@ export const TOPICS: TractTopicInput[] = [
       c('Brainstem surgical approaches (supracollicular, infracollicular, lateral mesencephalic, perioculomotor, peritrigeminal, anterolateral medullary and retro-olivary) have been mapped against the medial lemniscus and the other brainstem pathways in a tractography atlas.', 'meola2016'),
     ],
     atlas: [],
-    measured: ['Every streamline of the atlas bundle runs on past the thalamus to the cortex around the central sulcus (precentral and postcentral gyri, paracentral lobule), about 138 mm from the medulla: it includes the thalamocortical continuation of the lemniscal pathway.'],
+    measured: ['Every streamline of the atlas bundle runs on past the thalamus to the cortex around the central sulcus (precentral and postcentral gyri, paracentral lobule), about 138 mm from the medulla (154 mm as drawn here, on through the medulla): it includes the thalamocortical continuation of the lemniscal pathway.'],
   },
   {
     id: 'wm_rst', name: 'Reticulospinal tract', abbr: 'RST', aliases: ['corticoreticulospinal pathway'], type: 'projection', tier: 'fossa',
+    drawn: WM_DRAWN.wm_rst,
     summary: 'Descending motor command system from the pontomedullary reticular formation for posture and locomotion.',
     course: [
       c('Arises from the pontomedullary reticular formation, whose command neurons connect monosynaptically with spinal interneurons and motoneurons.', 'brownstone2018'),

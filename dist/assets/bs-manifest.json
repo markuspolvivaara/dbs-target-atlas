@@ -1,6 +1,6 @@
 {
  "space": "MNI ICBM 2009b nonlinear asymmetric, RAS millimetres",
- "generatedBy": "pipeline/brainstem_export.py (Blender) + pipeline/brainstem_fit.py + pipeline/brainstem_build.py + pipeline/compress.mjs",
+ "generatedBy": "pipeline/brainstem_export.py (Blender) + pipeline/brainstem_fit.py + pipeline/brainstem_build.py (with pipeline/brainstem_positions.py) + pipeline/compress.mjs",
  "structures": [
   {
    "id": "bs_midbrain",
@@ -588,7 +588,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_abducens.glb",
-   "bytes": 10788,
+   "bytes": 10752,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -599,30 +599,41 @@
    "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
    "citation": [
     "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613.",
-    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033."
+    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033.",
+    "Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.",
+    "Iglesias Gonzalez E, Casamitjana A, Atzeni A, Billot B, Thomas D, Blackburn E, et al. Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 \"BUNGEE-TOOLS\") [dataset]. University College London; 2023. doi:10.5522/04/24243835.v1.",
+    "Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040."
    ],
    "citationUrls": [
     "https://doi.org/10.1093/nar/gkn613",
-    "https://doi.org/10.1016/j.neuroimage.2010.07.033"
+    "https://doi.org/10.1016/j.neuroimage.2010.07.033",
+    "https://doi.org/10.1038/s41586-025-09708-2",
+    "https://doi.org/10.5522/04/24243835.v1",
+    "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
+   "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate. Moved 3.1 mm after the fit (its middle), to where NextBrain and Rushmore 2020 have it (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -1.53,
-     -38.9,
-     -41.29
+     -3.0,
+     -41.2,
+     -39.9
     ],
     "R": [
-     1.53,
-     -38.9,
-     -41.29
+     3.0,
+     -41.2,
+     -39.9
     ]
    },
    "category": "cnNucleus",
    "cranialNerve": 6,
    "fitted": true,
-   "layer": "nuclei"
+   "layer": "nuclei",
+   "movedMm": 3.1,
+   "placedFrom": [
+    "nextbrain",
+    "rushmore2020"
+   ]
   },
   {
    "id": "bs_n_facial",
@@ -630,7 +641,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_facial.glb",
-   "bytes": 10804,
+   "bytes": 6044,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -641,30 +652,41 @@
    "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
    "citation": [
     "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613.",
-    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033."
+    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033.",
+    "Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.",
+    "Iglesias Gonzalez E, Casamitjana A, Atzeni A, Billot B, Thomas D, Blackburn E, et al. Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 \"BUNGEE-TOOLS\") [dataset]. University College London; 2023. doi:10.5522/04/24243835.v1.",
+    "Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040."
    ],
    "citationUrls": [
     "https://doi.org/10.1093/nar/gkn613",
-    "https://doi.org/10.1016/j.neuroimage.2010.07.033"
+    "https://doi.org/10.1016/j.neuroimage.2010.07.033",
+    "https://doi.org/10.1038/s41586-025-09708-2",
+    "https://doi.org/10.5522/04/24243835.v1",
+    "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
+   "derivation": "Drawn anew in place of the Z-Anatomy model's nucleus, its middle 5.7 mm from that one's: a column 1.8 mm thick through places from NextBrain and Rushmore 2020, which differ on its height; the thickness is illustrative; approximate (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -4.28,
-     -32.7,
-     -43.99
+     -5.29,
+     -38.34,
+     -43.5
     ],
     "R": [
-     4.28,
-     -32.7,
-     -43.99
+     5.29,
+     -38.34,
+     -43.5
     ]
    },
    "category": "cnNucleus",
    "cranialNerve": 7,
    "fitted": true,
-   "layer": "nuclei"
+   "layer": "nuclei",
+   "movedMm": 5.7,
+   "placedFrom": [
+    "nextbrain",
+    "rushmore2020"
+   ]
   },
   {
    "id": "bs_n_sup_salivatory",
@@ -672,7 +694,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_sup_salivatory.glb",
-   "bytes": 10828,
+   "bytes": 10800,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -690,23 +712,24 @@
     "https://doi.org/10.1016/j.neuroimage.2010.07.033"
    ],
    "refIds": [],
-   "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
+   "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate. Moved 7 mm after the fit (its middle), to where a textbook describes it, beside the upper end of the facial nucleus; no atlas used here shows it: illustrative (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -5.71,
-     -34.06,
-     -45.61
+     -4.35,
+     -39.5,
+     -41.35
     ],
     "R": [
-     5.71,
-     -34.06,
-     -45.61
+     4.35,
+     -39.5,
+     -41.35
     ]
    },
    "category": "cnNucleus",
    "cranialNerve": 7,
    "fitted": true,
-   "layer": "nuclei"
+   "layer": "nuclei",
+   "movedMm": 7.0
   },
   {
    "id": "bs_n_cochlear_ant",
@@ -714,7 +737,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_cochlear_ant.glb",
-   "bytes": 5020,
+   "bytes": 5016,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -725,30 +748,41 @@
    "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
    "citation": [
     "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613.",
-    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033."
+    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033.",
+    "Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.",
+    "Iglesias Gonzalez E, Casamitjana A, Atzeni A, Billot B, Thomas D, Blackburn E, et al. Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 \"BUNGEE-TOOLS\") [dataset]. University College London; 2023. doi:10.5522/04/24243835.v1.",
+    "Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040."
    ],
    "citationUrls": [
     "https://doi.org/10.1093/nar/gkn613",
-    "https://doi.org/10.1016/j.neuroimage.2010.07.033"
+    "https://doi.org/10.1016/j.neuroimage.2010.07.033",
+    "https://doi.org/10.1038/s41586-025-09708-2",
+    "https://doi.org/10.5522/04/24243835.v1",
+    "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
+   "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate. Moved 6.4 mm after the fit (its middle), to where it fits under the surface outside the inferior cerebellar peduncle, near NextBrain's and Rushmore 2020's: approximate (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -6.52,
-     -32.62,
-     -44.22
+     -9.8,
+     -37.79,
+     -46.21
     ],
     "R": [
-     6.52,
-     -32.62,
-     -44.22
+     9.8,
+     -37.79,
+     -46.21
     ]
    },
    "category": "cnNucleus",
    "cranialNerve": 8,
    "fitted": true,
-   "layer": "nuclei"
+   "layer": "nuclei",
+   "movedMm": 6.4,
+   "placedFrom": [
+    "nextbrain",
+    "rushmore2020"
+   ]
   },
   {
    "id": "bs_n_cochlear_post",
@@ -756,7 +790,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_cochlear_post.glb",
-   "bytes": 12620,
+   "bytes": 12596,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -767,30 +801,41 @@
    "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
    "citation": [
     "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613.",
-    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033."
+    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033.",
+    "Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.",
+    "Iglesias Gonzalez E, Casamitjana A, Atzeni A, Billot B, Thomas D, Blackburn E, et al. Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 \"BUNGEE-TOOLS\") [dataset]. University College London; 2023. doi:10.5522/04/24243835.v1.",
+    "Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040."
    ],
    "citationUrls": [
     "https://doi.org/10.1093/nar/gkn613",
-    "https://doi.org/10.1016/j.neuroimage.2010.07.033"
+    "https://doi.org/10.1016/j.neuroimage.2010.07.033",
+    "https://doi.org/10.1038/s41586-025-09708-2",
+    "https://doi.org/10.5522/04/24243835.v1",
+    "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
+   "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate. Moved 4.6 mm after the fit (its middle), to where it fits under the surface outside the inferior cerebellar peduncle, near NextBrain's and Rushmore 2020's: approximate (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -8.99,
-     -38.14,
-     -46.88
+     -11.23,
+     -42.1,
+     -47.2
     ],
     "R": [
-     8.99,
-     -38.14,
-     -46.88
+     11.23,
+     -42.1,
+     -47.2
     ]
    },
    "category": "cnNucleus",
    "cranialNerve": 8,
    "fitted": true,
-   "layer": "nuclei"
+   "layer": "nuclei",
+   "movedMm": 4.6,
+   "placedFrom": [
+    "nextbrain",
+    "rushmore2020"
+   ]
   },
   {
    "id": "bs_n_vestibular",
@@ -798,41 +843,42 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_vestibular.glb",
-   "bytes": 17532,
+   "bytes": 23180,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
     "dark": "#F28A50"
    },
-   "dataset": "zanatomy",
-   "source": "Z-Anatomy (based on BodyParts3D), fitted into MNI space",
-   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "dataset": "nextbrain",
+   "source": "NextBrain, a probabilistic histological atlas of the human brain (Casamitjana 2025)",
+   "licence": "CC0 1.0 (the atlas files, UCL Research Data Repository)",
    "citation": [
-    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613.",
-    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033."
+    "Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.",
+    "Iglesias Gonzalez E, Casamitjana A, Atzeni A, Billot B, Thomas D, Blackburn E, et al. Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 \"BUNGEE-TOOLS\") [dataset]. University College London; 2023. doi:10.5522/04/24243835.v1."
    ],
    "citationUrls": [
-    "https://doi.org/10.1093/nar/gkn613",
-    "https://doi.org/10.1016/j.neuroimage.2010.07.033"
+    "https://doi.org/10.1038/s41586-025-09708-2",
+    "https://doi.org/10.5522/04/24243835.v1"
    ],
    "refIds": [],
-   "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
+   "derivation": "Drawn anew in place of the Z-Anatomy model's nucleus, its middle 15.5 mm from that one's: one shape from the four vestibular nuclei of NextBrain, laid under this model's floor at the depth it has there and levelled to 136.4 mm³ a side, the Paxinos atlas's figure as given by Singh 2020; approximate (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -4.44,
-     -33.04,
-     -33.91
+     -5.59,
+     -43.37,
+     -45.39
     ],
     "R": [
-     4.44,
-     -33.04,
-     -33.91
+     5.59,
+     -43.37,
+     -45.39
     ]
    },
    "category": "cnNucleus",
    "cranialNerve": 8,
    "fitted": true,
-   "layer": "nuclei"
+   "layer": "nuclei",
+   "movedMm": 15.5
   },
   {
    "id": "bs_n_inf_salivatory",
@@ -840,7 +886,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_inf_salivatory.glb",
-   "bytes": 10836,
+   "bytes": 10832,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -858,23 +904,24 @@
     "https://doi.org/10.1016/j.neuroimage.2010.07.033"
    ],
    "refIds": [],
-   "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
+   "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate. Moved 6.4 mm after the fit (its middle), to where a textbook describes it, just above the solitary nucleus; no atlas used here shows it: illustrative (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -5.56,
-     -34.31,
-     -47.5
+     -4.3,
+     -40.3,
+     -45.7
     ],
     "R": [
-     5.56,
-     -34.31,
-     -47.5
+     4.3,
+     -40.3,
+     -45.7
     ]
    },
    "category": "cnNucleus",
    "cranialNerve": 9,
    "fitted": true,
-   "layer": "nuclei"
+   "layer": "nuclei",
+   "movedMm": 6.4
   },
   {
    "id": "bs_n_ambiguus",
@@ -882,7 +929,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_ambiguus.glb",
-   "bytes": 10372,
+   "bytes": 9784,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -893,34 +940,40 @@
    "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
    "citation": [
     "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613.",
-    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033."
+    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033.",
+    "Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040."
    ],
    "citationUrls": [
     "https://doi.org/10.1093/nar/gkn613",
-    "https://doi.org/10.1016/j.neuroimage.2010.07.033"
+    "https://doi.org/10.1016/j.neuroimage.2010.07.033",
+    "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
+   "derivation": "Drawn anew in place of the Z-Anatomy model's nucleus, its middle 2.3 mm from that one's: a column 1 mm thick through distances measured on Rushmore 2020's plates; the thickness is illustrative; approximate (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -3.03,
-     -38.38,
-     -53.02
+     -3.76,
+     -40.38,
+     -53.75
     ],
     "R": [
-     3.03,
-     -38.38,
-     -53.02
+     3.76,
+     -40.38,
+     -53.75
     ]
    },
    "category": "cnNucleus",
    "cranialNerve": 10,
    "fitted": true,
    "layer": "nuclei",
+   "movedMm": 2.3,
    "cranialNerves": [
     9,
     10,
     11
+   ],
+   "placedFrom": [
+    "rushmore2020"
    ]
   },
   {
@@ -971,7 +1024,7 @@
    "aliases": [],
    "type": "nucleus",
    "file": "assets/brainstem/bs_n_solitary.glb",
-   "bytes": 14844,
+   "bytes": 9332,
    "colour": {
     "token": "bsNucleus",
     "light": "#C2410C",
@@ -982,34 +1035,45 @@
    "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
    "citation": [
     "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613.",
-    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033."
+    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033.",
+    "Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.",
+    "Iglesias Gonzalez E, Casamitjana A, Atzeni A, Billot B, Thomas D, Blackburn E, et al. Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 \"BUNGEE-TOOLS\") [dataset]. University College London; 2023. doi:10.5522/04/24243835.v1.",
+    "Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040."
    ],
    "citationUrls": [
     "https://doi.org/10.1093/nar/gkn613",
-    "https://doi.org/10.1016/j.neuroimage.2010.07.033"
+    "https://doi.org/10.1016/j.neuroimage.2010.07.033",
+    "https://doi.org/10.1038/s41586-025-09708-2",
+    "https://doi.org/10.5522/04/24243835.v1",
+    "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space with the brainstem: approximate.",
+   "derivation": "Drawn anew in place of the Z-Anatomy model's nucleus, its middle 2.8 mm from that one's: a column 1.2 mm thick through places from Rushmore 2020 and NextBrain; the thickness is illustrative; approximate (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -1.88,
-     -41.56,
-     -54.83
+     -3.12,
+     -43.86,
+     -53.25
     ],
     "R": [
-     1.88,
-     -41.56,
-     -54.83
+     3.12,
+     -43.86,
+     -53.25
     ]
    },
    "category": "cnNucleus",
    "cranialNerve": 10,
    "fitted": true,
    "layer": "nuclei",
+   "movedMm": 2.8,
    "cranialNerves": [
     7,
     9,
     10
+   ],
+   "placedFrom": [
+    "nextbrain",
+    "rushmore2020"
    ]
   },
   {
@@ -1094,6 +1158,53 @@
    "category": "cnNucleus",
    "cranialNerve": 12,
    "fitted": true,
+   "layer": "nuclei"
+  },
+  {
+   "id": "bs_n_spinal_trigeminal",
+   "name": "Spinal trigeminal tract and nucleus",
+   "aliases": [],
+   "type": "nucleus",
+   "file": "assets/brainstem/bs_n_spinal_trigeminal.glb",
+   "bytes": 22796,
+   "colour": {
+    "token": "bsNucleus",
+    "light": "#C2410C",
+    "dark": "#F28A50"
+   },
+   "dataset": "nextbrain",
+   "source": "NextBrain, a probabilistic histological atlas of the human brain (Casamitjana 2025)",
+   "licence": "CC0 1.0 (the atlas files, UCL Research Data Repository)",
+   "citation": [
+    "Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.",
+    "Iglesias Gonzalez E, Casamitjana A, Atzeni A, Billot B, Thomas D, Blackburn E, et al. Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 \"BUNGEE-TOOLS\") [dataset]. University College London; 2023. doi:10.5522/04/24243835.v1."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1038/s41586-025-09708-2",
+    "https://doi.org/10.5522/04/24243835.v1"
+   ],
+   "refIds": [],
+   "derivation": "One shape for the tract and the nucleus together, as a stack of ellipses: from NextBrain's labels of both down to z = -54 mm, below that by rule under the side surface of the fitted medulla, so its depth there is approximate. Kept 0.3 mm inside the surface and clear of the fourth ventricle, the olive, the facial nerve and the spinothalamic tract; built on the left and mirrored (brainstem_positions.py).",
+   "centroid": {
+    "L": [
+     -6.45,
+     -42.91,
+     -52.64
+    ],
+    "R": [
+     6.45,
+     -42.91,
+     -52.64
+    ]
+   },
+   "category": "cnNucleus",
+   "cranialNerve": 5,
+   "cranialNerves": [
+    5,
+    7,
+    9,
+    10
+   ],
    "layer": "nuclei"
   },
   {
@@ -1534,7 +1645,7 @@
    ],
    "type": "tract",
    "file": "assets/brainstem/bs_t_mlf.glb",
-   "bytes": 9176,
+   "bytes": 9036,
    "colour": {
     "token": "bsMlf",
     "light": "#131386",
@@ -1546,25 +1657,27 @@
    "citation": [
     "Yeh FC. HCP842 population-averaged tractography atlas (Yeh 2018): streamline files [dataset]. brain.labsolver.org/hcp_trk_atlas.html; files of 18 July 2023, retrieved 18 November 2026.",
     "Yeh FC. HCP-YA Tractography Atlas (NIFTI Files) [dataset]. Zenodo; 2018. doi:10.5281/zenodo.3627772.",
-    "Yeh FC, Panesar S, Fernandes D, Meola A, Yoshino M, Fernandez-Miranda JC, et al. Population-averaged atlas of the macroscale human structural connectome and its network topology. NeuroImage. 2018;178:57-68. doi:10.1016/j.neuroimage.2018.05.027."
+    "Yeh FC, Panesar S, Fernandes D, Meola A, Yoshino M, Fernandez-Miranda JC, et al. Population-averaged atlas of the macroscale human structural connectome and its network topology. NeuroImage. 2018;178:57-68. doi:10.1016/j.neuroimage.2018.05.027.",
+    "Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040."
    ],
    "citationUrls": [
     "https://brain.labsolver.org/hcp_trk_atlas.html",
     "https://doi.org/10.5281/zenodo.3627772",
-    "https://doi.org/10.1016/j.neuroimage.2018.05.027"
+    "https://doi.org/10.1016/j.neuroimage.2018.05.027",
+    "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "The streamlines of the atlas's bundle for this tract (10 on the left, 9 on the right: all but those shorter than 10 mm), resampled to 1 mm. Drawn where the atlas has them, in its own ICBM-152 space, without a shift onto this section's ICBM 2009b template. They end where the atlas's grid does, near z = -50 mm, so the tract is not drawn through the medulla. On-screen density is the atlas's count of streamlines, not a measure of the tract's size.",
+   "derivation": "The streamlines of the atlas's bundle for this tract (10 on the left, 9 on the right: all but those shorter than 10 mm), resampled to 1 mm. Down to z = -13 mm they are drawn where the atlas has them, in its own ICBM-152 space, without a shift onto this section's ICBM 2009b template. Below that they are led, by z = -34 mm in full, to where Rushmore 2020 has the tract, each keeping its place in the bundle (brainstem_positions.py). They end where the atlas's grid does, near z = -50 mm, so the tract is not drawn through the medulla. On-screen density is the atlas's count of streamlines, not a measure of the tract's size.",
    "centroid": {
     "L": [
-     -2.11,
-     -33.5,
-     -25.95
+     -1.22,
+     -33.51,
+     -28.06
     ],
     "R": [
-     2.49,
-     -33.65,
-     -25.28
+     1.36,
+     -33.06,
+     -27.17
     ]
    },
    "category": "tract",
@@ -1577,7 +1690,10 @@
    "sourceStreamlines": {
     "L": 10,
     "R": 11
-   }
+   },
+   "placedFrom": [
+    "rushmore2020"
+   ]
   },
   {
    "id": "bs_t_ctt",
@@ -1587,7 +1703,7 @@
    ],
    "type": "tract",
    "file": "assets/brainstem/bs_t_ctt.glb",
-   "bytes": 15788,
+   "bytes": 15300,
    "colour": {
     "token": "bsCtt",
     "light": "#E12B86",
@@ -1599,25 +1715,31 @@
    "citation": [
     "Yeh FC. HCP842 population-averaged tractography atlas (Yeh 2018): streamline files [dataset]. brain.labsolver.org/hcp_trk_atlas.html; files of 18 July 2023, retrieved 18 November 2026.",
     "Yeh FC. HCP-YA Tractography Atlas (NIFTI Files) [dataset]. Zenodo; 2018. doi:10.5281/zenodo.3627772.",
-    "Yeh FC, Panesar S, Fernandes D, Meola A, Yoshino M, Fernandez-Miranda JC, et al. Population-averaged atlas of the macroscale human structural connectome and its network topology. NeuroImage. 2018;178:57-68. doi:10.1016/j.neuroimage.2018.05.027."
+    "Yeh FC, Panesar S, Fernandes D, Meola A, Yoshino M, Fernandez-Miranda JC, et al. Population-averaged atlas of the macroscale human structural connectome and its network topology. NeuroImage. 2018;178:57-68. doi:10.1016/j.neuroimage.2018.05.027.",
+    "Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.",
+    "Iglesias Gonzalez E, Casamitjana A, Atzeni A, Billot B, Thomas D, Blackburn E, et al. Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 \"BUNGEE-TOOLS\") [dataset]. University College London; 2023. doi:10.5522/04/24243835.v1.",
+    "Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040."
    ],
    "citationUrls": [
     "https://brain.labsolver.org/hcp_trk_atlas.html",
     "https://doi.org/10.5281/zenodo.3627772",
-    "https://doi.org/10.1016/j.neuroimage.2018.05.027"
+    "https://doi.org/10.1016/j.neuroimage.2018.05.027",
+    "https://doi.org/10.1038/s41586-025-09708-2",
+    "https://doi.org/10.5522/04/24243835.v1",
+    "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "The streamlines of the atlas's bundle for this tract (15 on the left, 21 on the right: all but those shorter than 10 mm), resampled to 1 mm. Drawn where the atlas has them, in its own ICBM-152 space, without a shift onto this section's ICBM 2009b template. They end where the atlas's grid does, near z = -50 mm, so the tract is not drawn through the medulla. On-screen density is the atlas's count of streamlines, not a measure of the tract's size.",
+   "derivation": "The streamlines of the atlas's bundle for this tract (15 on the left, 21 on the right: all but those shorter than 10 mm), resampled to 1 mm. Down to z = -13 mm they are drawn where the atlas has them, in its own ICBM-152 space, without a shift onto this section's ICBM 2009b template. Below that they are led, by z = -34 mm in full, to where NextBrain and Rushmore 2020 have the tract, each keeping its place in the bundle (brainstem_positions.py). They end where the atlas's grid does, near z = -50 mm, so the tract is not drawn through the medulla. On-screen density is the atlas's count of streamlines, not a measure of the tract's size.",
    "centroid": {
     "L": [
-     -3.26,
-     -33.03,
-     -25.14
+     -3.42,
+     -31.3,
+     -27.39
     ],
     "R": [
-     4.29,
-     -33.07,
-     -25.5
+     4.11,
+     -31.61,
+     -27.72
     ]
    },
    "category": "tract",
@@ -1630,7 +1752,11 @@
    "sourceStreamlines": {
     "L": 15,
     "R": 21
-   }
+   },
+   "placedFrom": [
+    "nextbrain",
+    "rushmore2020"
+   ]
   },
   {
    "id": "bs_t_stt",
@@ -1640,7 +1766,7 @@
    ],
    "type": "tract",
    "file": "assets/brainstem/bs_t_stt.glb",
-   "bytes": 159312,
+   "bytes": 223744,
    "colour": {
     "token": "bsStt",
     "light": "#422428",
@@ -1652,25 +1778,31 @@
    "citation": [
     "Yeh FC. HCP842 population-averaged tractography atlas (Yeh 2018): streamline files [dataset]. brain.labsolver.org/hcp_trk_atlas.html; files of 18 July 2023, retrieved 18 November 2026.",
     "Yeh FC. HCP-YA Tractography Atlas (NIFTI Files) [dataset]. Zenodo; 2018. doi:10.5281/zenodo.3627772.",
-    "Yeh FC, Panesar S, Fernandes D, Meola A, Yoshino M, Fernandez-Miranda JC, et al. Population-averaged atlas of the macroscale human structural connectome and its network topology. NeuroImage. 2018;178:57-68. doi:10.1016/j.neuroimage.2018.05.027."
+    "Yeh FC, Panesar S, Fernandes D, Meola A, Yoshino M, Fernandez-Miranda JC, et al. Population-averaged atlas of the macroscale human structural connectome and its network topology. NeuroImage. 2018;178:57-68. doi:10.1016/j.neuroimage.2018.05.027.",
+    "Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.",
+    "Iglesias Gonzalez E, Casamitjana A, Atzeni A, Billot B, Thomas D, Blackburn E, et al. Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 \"BUNGEE-TOOLS\") [dataset]. University College London; 2023. doi:10.5522/04/24243835.v1.",
+    "Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040."
    ],
    "citationUrls": [
     "https://brain.labsolver.org/hcp_trk_atlas.html",
     "https://doi.org/10.5281/zenodo.3627772",
-    "https://doi.org/10.1016/j.neuroimage.2018.05.027"
+    "https://doi.org/10.1016/j.neuroimage.2018.05.027",
+    "https://doi.org/10.1038/s41586-025-09708-2",
+    "https://doi.org/10.5522/04/24243835.v1",
+    "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "The streamlines of the atlas's bundle for this tract (195 on the left, 199 on the right: all but those shorter than 10 mm), resampled to 1 mm. Drawn where the atlas has them, in its own ICBM-152 space, without a shift onto this section's ICBM 2009b template. They end where the atlas's grid does, near z = -50 mm, so the tract is not drawn through the medulla. On-screen density is the atlas's count of streamlines, not a measure of the tract's size.",
+   "derivation": "The streamlines of the atlas's bundle for this tract (195 on the left, 199 on the right: all but those shorter than 10 mm), resampled to 1 mm. Down to z = -13 mm they are drawn where the atlas has them, in its own ICBM-152 space, without a shift onto this section's ICBM 2009b template. Below that they are led, by z = -34 mm in full, to where NextBrain has the tract; in the medulla they are laid by rule under the side surface, behind the olive: approximate, each keeping its place in the bundle (brainstem_positions.py). The atlas's grid ends near z = -50 mm, and 19 of its 195 streamlines on the left and 20 of its 199 streamlines on the right end above z = -49 mm: below its own end each streamline's course is drawn, not tracked, down to z = -62 to -65 mm. On-screen density is the atlas's count of streamlines, not a measure of the tract's size.",
    "centroid": {
     "L": [
-     -8.73,
-     -32.29,
-     -23.57
+     -8.64,
+     -34.28,
+     -34.68
     ],
     "R": [
-     9.63,
-     -32.26,
-     -23.75
+     8.84,
+     -34.31,
+     -34.93
     ]
    },
    "category": "tract",
@@ -1683,7 +1815,11 @@
    "sourceStreamlines": {
     "L": 195,
     "R": 199
-   }
+   },
+   "placedFrom": [
+    "nextbrain",
+    "rushmore2020"
+   ]
   },
   {
    "id": "bs_t_ll",
@@ -1693,7 +1829,7 @@
    ],
    "type": "tract",
    "file": "assets/brainstem/bs_t_ll.glb",
-   "bytes": 29324,
+   "bytes": 24756,
    "colour": {
     "token": "bsLl",
     "light": "#FF1A3C",
@@ -1705,25 +1841,31 @@
    "citation": [
     "Yeh FC. HCP842 population-averaged tractography atlas (Yeh 2018): streamline files [dataset]. brain.labsolver.org/hcp_trk_atlas.html; files of 18 July 2023, retrieved 18 November 2026.",
     "Yeh FC. HCP-YA Tractography Atlas (NIFTI Files) [dataset]. Zenodo; 2018. doi:10.5281/zenodo.3627772.",
-    "Yeh FC, Panesar S, Fernandes D, Meola A, Yoshino M, Fernandez-Miranda JC, et al. Population-averaged atlas of the macroscale human structural connectome and its network topology. NeuroImage. 2018;178:57-68. doi:10.1016/j.neuroimage.2018.05.027."
+    "Yeh FC, Panesar S, Fernandes D, Meola A, Yoshino M, Fernandez-Miranda JC, et al. Population-averaged atlas of the macroscale human structural connectome and its network topology. NeuroImage. 2018;178:57-68. doi:10.1016/j.neuroimage.2018.05.027.",
+    "Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.",
+    "Iglesias Gonzalez E, Casamitjana A, Atzeni A, Billot B, Thomas D, Blackburn E, et al. Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 \"BUNGEE-TOOLS\") [dataset]. University College London; 2023. doi:10.5522/04/24243835.v1.",
+    "Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040."
    ],
    "citationUrls": [
     "https://brain.labsolver.org/hcp_trk_atlas.html",
     "https://doi.org/10.5281/zenodo.3627772",
-    "https://doi.org/10.1016/j.neuroimage.2018.05.027"
+    "https://doi.org/10.1016/j.neuroimage.2018.05.027",
+    "https://doi.org/10.1038/s41586-025-09708-2",
+    "https://doi.org/10.5522/04/24243835.v1",
+    "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "The streamlines of the atlas's bundle for this tract (54 on the left, 43 on the right: all but those shorter than 10 mm), resampled to 1 mm. Drawn where the atlas has them, in its own ICBM-152 space, without a shift onto this section's ICBM 2009b template. They end where the atlas's grid does, near z = -50 mm, so the tract is not drawn through the medulla. On-screen density is the atlas's count of streamlines, not a measure of the tract's size.",
+   "derivation": "The streamlines of the atlas's bundle for this tract (54 on the left, 43 on the right: all but those shorter than 10 mm), resampled to 1 mm. Down to z = -13 mm they are drawn where the atlas has them, in its own ICBM-152 space, without a shift onto this section's ICBM 2009b template. Below that they are led, by z = -34 mm in full, to where NextBrain and Rushmore 2020 have the tract, each keeping its place in the bundle (brainstem_positions.py). Those that run on to the atlas's grid's end, near z = -50 mm, are cut at z = -42.5 to -45.5 mm, where Rushmore 2020's plates last outline the tract: all 54 on the left and 25 of the 43 on the right. The other 18 on the right end at z = -28.5 to -30.6 mm, as in the atlas. On-screen density is the atlas's count of streamlines, not a measure of the tract's size.",
    "centroid": {
     "L": [
-     -8.82,
-     -38.62,
-     -28.99
+     -7.92,
+     -35.11,
+     -25.91
     ],
     "R": [
-     9.53,
-     -37.25,
-     -26.02
+     8.59,
+     -34.58,
+     -23.39
     ]
    },
    "category": "tract",
@@ -1736,7 +1878,11 @@
    "sourceStreamlines": {
     "L": 76,
     "R": 44
-   }
+   },
+   "placedFrom": [
+    "nextbrain",
+    "rushmore2020"
+   ]
   },
   {
    "id": "bs_cn_oculomotor_nerve",
@@ -1826,7 +1972,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_trigeminal_nerve.glb",
-   "bytes": 41628,
+   "bytes": 9860,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -1844,17 +1990,17 @@
     "https://doi.org/10.1016/j.neuroimage.2010.07.033"
    ],
    "refIds": [],
-   "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
+   "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is laid anew: its inner end led to the spinal trigeminal nucleus; the model's motor and sensory roots, bodies inside the pons and medulla that lie too far forward, are left out; approximate. Outside the brainstem it is unchanged (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -7.37,
-     -32.32,
-     -37.62
+     -15.41,
+     -20.35,
+     -35.25
     ],
     "R": [
-     7.37,
-     -32.32,
-     -37.62
+     15.41,
+     -20.35,
+     -35.25
     ]
    },
    "category": "nerve",
@@ -1867,7 +2013,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_abducens_nerve.glb",
-   "bytes": 9612,
+   "bytes": 11780,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -1878,29 +2024,34 @@
    "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
    "citation": [
     "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613.",
-    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033."
+    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033.",
+    "Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040."
    ],
    "citationUrls": [
     "https://doi.org/10.1093/nar/gkn613",
-    "https://doi.org/10.1016/j.neuroimage.2010.07.033"
+    "https://doi.org/10.1016/j.neuroimage.2010.07.033",
+    "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
+   "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is laid anew: a smooth line from the moved nucleus to the exit, near the root on Rushmore 2020's plates; approximate. Outside the brainstem it is unchanged (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -8.66,
-     -15.32,
-     -41.75
+     -7.35,
+     -19.93,
+     -42.46
     ],
     "R": [
-     8.66,
-     -15.32,
-     -41.75
+     7.35,
+     -19.93,
+     -42.46
     ]
    },
    "category": "nerve",
    "cranialNerve": 6,
-   "fitted": true
+   "fitted": true,
+   "placedFrom": [
+    "rushmore2020"
+   ]
   },
   {
    "id": "bs_cn_facial_nerve",
@@ -1908,7 +2059,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_facial_nerve.glb",
-   "bytes": 10176,
+   "bytes": 12228,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -1919,29 +2070,39 @@
    "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
    "citation": [
     "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613.",
-    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033."
+    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033.",
+    "Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.",
+    "Iglesias Gonzalez E, Casamitjana A, Atzeni A, Billot B, Thomas D, Blackburn E, et al. Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 \"BUNGEE-TOOLS\") [dataset]. University College London; 2023. doi:10.5522/04/24243835.v1.",
+    "Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040."
    ],
    "citationUrls": [
     "https://doi.org/10.1093/nar/gkn613",
-    "https://doi.org/10.1016/j.neuroimage.2010.07.033"
+    "https://doi.org/10.1016/j.neuroimage.2010.07.033",
+    "https://doi.org/10.1038/s41586-025-09708-2",
+    "https://doi.org/10.5522/04/24243835.v1",
+    "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
+   "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is laid anew: from the nucleus back towards the floor, round the back of the abducens nucleus and out to the exit, a smooth line through places read from NextBrain and Rushmore 2020; approximate. Outside the brainstem it is unchanged (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -13.83,
-     -32.11,
-     -43.96
+     -13.51,
+     -33.94,
+     -42.75
     ],
     "R": [
-     13.83,
-     -32.11,
-     -43.96
+     13.51,
+     -33.94,
+     -42.75
     ]
    },
    "category": "nerve",
    "cranialNerve": 7,
-   "fitted": true
+   "fitted": true,
+   "placedFrom": [
+    "nextbrain",
+    "rushmore2020"
+   ]
   },
   {
    "id": "bs_cn_vestibulocochlear_nerve",
@@ -1949,7 +2110,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_vestibulocochlear_nerve.glb",
-   "bytes": 7368,
+   "bytes": 8072,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -1967,17 +2128,17 @@
     "https://doi.org/10.1016/j.neuroimage.2010.07.033"
    ],
    "refIds": [],
-   "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
+   "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is laid anew: its two inner branches led to the moved cochlear nuclei; approximate. Outside the brainstem it is unchanged (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -14.34,
-     -33.67,
-     -45.41
+     -15.47,
+     -35.06,
+     -45.74
     ],
     "R": [
-     14.34,
-     -33.67,
-     -45.41
+     15.47,
+     -35.06,
+     -45.74
     ]
    },
    "category": "nerve",
@@ -1990,7 +2151,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_glossopharyngeal_nerve.glb",
-   "bytes": 16100,
+   "bytes": 17992,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -2008,17 +2169,17 @@
     "https://doi.org/10.1016/j.neuroimage.2010.07.033"
    ],
    "refIds": [],
-   "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
+   "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is laid anew: the inner ends of its rootlets led to the moved nuclei; approximate. Outside the brainstem it is unchanged (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -11.74,
-     -40.55,
-     -53.6
+     -11.84,
+     -41.18,
+     -53.51
     ],
     "R": [
-     11.74,
-     -40.55,
-     -53.6
+     11.84,
+     -41.18,
+     -53.51
     ]
    },
    "category": "nerve",
@@ -2031,7 +2192,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_vagus_nerve.glb",
-   "bytes": 15868,
+   "bytes": 15976,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -2049,16 +2210,16 @@
     "https://doi.org/10.1016/j.neuroimage.2010.07.033"
    ],
    "refIds": [],
-   "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
+   "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is laid anew: the inner ends of its rootlets led to the moved nucleus ambiguus; approximate. Outside the brainstem it is unchanged (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -10.18,
-     -38.68,
+     -10.35,
+     -39.03,
      -52.19
     ],
     "R": [
-     10.18,
-     -38.68,
+     10.35,
+     -39.03,
      -52.19
     ]
    },
@@ -2072,7 +2233,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_accessory_nerve.glb",
-   "bytes": 13880,
+   "bytes": 13916,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -2090,16 +2251,16 @@
     "https://doi.org/10.1016/j.neuroimage.2010.07.033"
    ],
    "refIds": [],
-   "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
+   "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is laid anew: the inner end of its cranial rootlet led to the moved nucleus ambiguus; approximate. Outside the brainstem it is unchanged (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -12.28,
-     -43.43,
+     -12.32,
+     -43.53,
      -62.51
     ],
     "R": [
-     12.28,
-     -43.43,
+     12.32,
+     -43.53,
      -62.51
     ]
    },
@@ -3040,7 +3201,7 @@
     "https://doi.org/10.1016/j.neuroimage.2010.07.033"
    ],
    "refIds": [],
-   "derivation": "The groove between the cuneate fasciculus and the spinal trigeminal tract, midway between the model's cuneate and trigeminal tubercles, from below the obex to the lower end of its medulla.",
+   "derivation": "The groove between the cuneate fasciculus and the spinal trigeminal tract, midway between the model's cuneate and trigeminal tubercles, from below the obex to the lower end of its medulla. In this model the spinal trigeminal shape is drawn just inside this groove, not outside it; its depth in the medulla is approximate.",
    "centroid": {
     "L": [
      -8.01,
@@ -3130,46 +3291,132 @@
    "bs_t_mlf": {
     "L": {
      "streamlines": 10,
-     "sourceStreamlines": 10,
-     "points": 553,
+     "points": 552,
      "zMm": [
       -50.4,
       -7.4
      ],
      "lengthMm": [
-      51.5,
-      53.0,
-      57.5
+      51.4,
+      52.9,
+      57.3
      ],
-     "atBrainstemLevels": 553,
+     "atBrainstemLevels": 552,
      "insideShare": 0.975,
      "outsideOver1mmShare": 0.005,
      "outsideMaxMm": 1.6,
-     "inVentricleShare": 0.002,
-     "fluidShare": 0.0,
+     "inVentricleShare": 0.0,
+     "fluidShare": 0.033,
+     "sourceStreamlines": 10,
+     "moved": {
+      "belowZMm": -34,
+      "points": 171,
+      "outsideMaxMm": -0.49,
+      "ventricleNearestMm": 0.62,
+      "lowerEndZMm": [
+       -50.4,
+       -50.1
+      ]
+     },
+     "lowerEnds": {
+      "own": {
+       "streamlines": 10,
+       "zMm": [
+        -50.4,
+        -50.1
+       ]
+      },
+      "atlasZMm": [
+       -50.4,
+       -50.1
+      ],
+      "atlasShort": 0
+     },
+     "asAtlas": {
+      "streamlines": 10,
+      "points": 553,
+      "zMm": [
+       -50.4,
+       -7.4
+      ],
+      "lengthMm": [
+       51.5,
+       53.0,
+       57.5
+      ],
+      "atBrainstemLevels": 553,
+      "insideShare": 0.975,
+      "outsideOver1mmShare": 0.005,
+      "outsideMaxMm": 1.6,
+      "inVentricleShare": 0.002,
+      "fluidShare": 0.0
+     },
      "inOwnVolumeShare": 1.0,
      "cornerReadShare": 0.676,
      "belowGridShare": 0.0
     },
     "R": {
      "streamlines": 9,
-     "sourceStreamlines": 11,
-     "points": 525,
+     "points": 518,
      "zMm": [
       -50.4,
       -7.4
      ],
      "lengthMm": [
       54.5,
-      56.5,
-      60.0
+      55.8,
+      58.6
      ],
-     "atBrainstemLevels": 525,
-     "insideShare": 0.943,
-     "outsideOver1mmShare": 0.013,
+     "atBrainstemLevels": 518,
+     "insideShare": 0.977,
+     "outsideOver1mmShare": 0.004,
      "outsideMaxMm": 1.5,
-     "inVentricleShare": 0.046,
-     "fluidShare": 0.103,
+     "inVentricleShare": 0.002,
+     "fluidShare": 0.042,
+     "sourceStreamlines": 11,
+     "moved": {
+      "belowZMm": -34,
+      "points": 156,
+      "outsideMaxMm": -0.57,
+      "ventricleNearestMm": 0.59,
+      "lowerEndZMm": [
+       -50.4,
+       -50.1
+      ]
+     },
+     "lowerEnds": {
+      "own": {
+       "streamlines": 9,
+       "zMm": [
+        -50.4,
+        -50.1
+       ]
+      },
+      "atlasZMm": [
+       -50.4,
+       -50.1
+      ],
+      "atlasShort": 0
+     },
+     "asAtlas": {
+      "streamlines": 9,
+      "points": 525,
+      "zMm": [
+       -50.4,
+       -7.4
+      ],
+      "lengthMm": [
+       54.5,
+       56.5,
+       60.0
+      ],
+      "atBrainstemLevels": 525,
+      "insideShare": 0.943,
+      "outsideOver1mmShare": 0.013,
+      "outsideMaxMm": 1.5,
+      "inVentricleShare": 0.046,
+      "fluidShare": 0.103
+     },
      "inOwnVolumeShare": 1.0,
      "cornerReadShare": 0.671,
      "belowGridShare": 0.0
@@ -3178,46 +3425,132 @@
    "bs_t_ctt": {
     "L": {
      "streamlines": 15,
-     "sourceStreamlines": 15,
-     "points": 881,
+     "points": 854,
      "zMm": [
       -50.4,
       -5.4
      ],
      "lengthMm": [
-      55.4,
-      56.9,
-      59.4
+      53.7,
+      55.0,
+      57.8
      ],
-     "atBrainstemLevels": 860,
-     "insideShare": 0.928,
+     "atBrainstemLevels": 833,
+     "insideShare": 0.929,
      "outsideOver1mmShare": 0.036,
      "outsideMaxMm": 2.5,
-     "inVentricleShare": 0.006,
-     "fluidShare": 0.024,
+     "inVentricleShare": 0.0,
+     "fluidShare": 0.0,
+     "sourceStreamlines": 15,
+     "moved": {
+      "belowZMm": -34,
+      "points": 255,
+      "outsideMaxMm": -3.86,
+      "ventricleNearestMm": 3.97,
+      "lowerEndZMm": [
+       -50.4,
+       -50.0
+      ]
+     },
+     "lowerEnds": {
+      "own": {
+       "streamlines": 15,
+       "zMm": [
+        -50.4,
+        -50.0
+       ]
+      },
+      "atlasZMm": [
+       -50.4,
+       -50.0
+      ],
+      "atlasShort": 0
+     },
+     "asAtlas": {
+      "streamlines": 15,
+      "points": 881,
+      "zMm": [
+       -50.4,
+       -5.4
+      ],
+      "lengthMm": [
+       55.4,
+       56.9,
+       59.4
+      ],
+      "atBrainstemLevels": 860,
+      "insideShare": 0.928,
+      "outsideOver1mmShare": 0.036,
+      "outsideMaxMm": 2.5,
+      "inVentricleShare": 0.006,
+      "fluidShare": 0.024
+     },
      "inOwnVolumeShare": 1.0,
      "cornerReadShare": 0.769,
      "belowGridShare": 0.0
     },
     "R": {
      "streamlines": 21,
-     "sourceStreamlines": 21,
-     "points": 1202,
+     "points": 1167,
      "zMm": [
       -50.5,
       -5.1
      ],
      "lengthMm": [
-      54.5,
-      55.5,
-      57.5
+      53.3,
+      53.7,
+      56.3
      ],
-     "atBrainstemLevels": 1147,
-     "insideShare": 0.947,
-     "outsideOver1mmShare": 0.025,
+     "atBrainstemLevels": 1111,
+     "insideShare": 0.948,
+     "outsideOver1mmShare": 0.026,
      "outsideMaxMm": 2.7,
      "inVentricleShare": 0.0,
      "fluidShare": 0.0,
+     "sourceStreamlines": 21,
+     "moved": {
+      "belowZMm": -34,
+      "points": 357,
+      "outsideMaxMm": -3.84,
+      "ventricleNearestMm": 4.03,
+      "lowerEndZMm": [
+       -50.5,
+       -50.0
+      ]
+     },
+     "lowerEnds": {
+      "own": {
+       "streamlines": 21,
+       "zMm": [
+        -50.5,
+        -50.0
+       ]
+      },
+      "atlasZMm": [
+       -50.5,
+       -50.0
+      ],
+      "atlasShort": 0
+     },
+     "asAtlas": {
+      "streamlines": 21,
+      "points": 1202,
+      "zMm": [
+       -50.5,
+       -5.1
+      ],
+      "lengthMm": [
+       54.5,
+       55.5,
+       57.5
+      ],
+      "atBrainstemLevels": 1147,
+      "insideShare": 0.947,
+      "outsideOver1mmShare": 0.025,
+      "outsideMaxMm": 2.7,
+      "inVentricleShare": 0.0,
+      "fluidShare": 0.0
+     },
      "inOwnVolumeShare": 0.999,
      "cornerReadShare": 0.759,
      "belowGridShare": 0.0
@@ -3226,46 +3559,132 @@
    "bs_t_stt": {
     "L": {
      "streamlines": 195,
-     "sourceStreamlines": 195,
-     "points": 12079,
+     "points": 14742,
      "zMm": [
-      -52.8,
+      -65.0,
       1.4
      ],
      "lengthMm": [
-      53.0,
-      60.0,
-      66.0
+      68.4,
+      74.3,
+      78.7
      ],
-     "atBrainstemLevels": 10080,
-     "insideShare": 0.896,
-     "outsideOver1mmShare": 0.036,
-     "outsideMaxMm": 4.3,
-     "inVentricleShare": 0.001,
-     "fluidShare": 0.019,
+     "atBrainstemLevels": 12745,
+     "insideShare": 0.928,
+     "outsideOver1mmShare": 0.023,
+     "outsideMaxMm": 4.5,
+     "inVentricleShare": 0.0,
+     "fluidShare": 0.006,
+     "sourceStreamlines": 195,
+     "moved": {
+      "belowZMm": -34,
+      "points": 6472,
+      "outsideMaxMm": -0.25,
+      "ventricleNearestMm": 4.31,
+      "lowerEndZMm": [
+       -65.0,
+       -62.0
+      ]
+     },
+     "lowerEnds": {
+      "drawnOn": {
+       "streamlines": 195,
+       "zMm": [
+        -65.0,
+        -62.0
+       ]
+      },
+      "atlasZMm": [
+       -52.8,
+       -42.3
+      ],
+      "atlasShort": 19
+     },
+     "asAtlas": {
+      "streamlines": 195,
+      "points": 12079,
+      "zMm": [
+       -52.8,
+       1.4
+      ],
+      "lengthMm": [
+       53.0,
+       60.0,
+       66.0
+      ],
+      "atBrainstemLevels": 10080,
+      "insideShare": 0.896,
+      "outsideOver1mmShare": 0.036,
+      "outsideMaxMm": 4.3,
+      "inVentricleShare": 0.001,
+      "fluidShare": 0.019
+     },
      "inOwnVolumeShare": 0.999,
      "cornerReadShare": 0.954,
      "belowGridShare": 0.016
     },
     "R": {
      "streamlines": 199,
-     "sourceStreamlines": 199,
-     "points": 12169,
+     "points": 14946,
      "zMm": [
-      -52.8,
+      -65.0,
       0.5
      ],
      "lengthMm": [
-      36.5,
-      60.0,
-      66.0
+      67.9,
+      73.5,
+      79.3
      ],
-     "atBrainstemLevels": 10305,
-     "insideShare": 0.818,
-     "outsideOver1mmShare": 0.076,
+     "atBrainstemLevels": 13084,
+     "insideShare": 0.876,
+     "outsideOver1mmShare": 0.044,
      "outsideMaxMm": 4.8,
      "inVentricleShare": 0.0,
-     "fluidShare": 0.13,
+     "fluidShare": 0.056,
+     "sourceStreamlines": 199,
+     "moved": {
+      "belowZMm": -34,
+      "points": 6605,
+      "outsideMaxMm": -0.23,
+      "ventricleNearestMm": 4.31,
+      "lowerEndZMm": [
+       -65.0,
+       -62.0
+      ]
+     },
+     "lowerEnds": {
+      "drawnOn": {
+       "streamlines": 199,
+       "zMm": [
+        -65.0,
+        -62.0
+       ]
+      },
+      "atlasZMm": [
+       -52.8,
+       -28.4
+      ],
+      "atlasShort": 20
+     },
+     "asAtlas": {
+      "streamlines": 199,
+      "points": 12169,
+      "zMm": [
+       -52.8,
+       0.5
+      ],
+      "lengthMm": [
+       36.5,
+       60.0,
+       66.0
+      ],
+      "atBrainstemLevels": 10305,
+      "insideShare": 0.818,
+      "outsideOver1mmShare": 0.076,
+      "outsideMaxMm": 4.8,
+      "inVentricleShare": 0.0,
+      "fluidShare": 0.13
+     },
      "inOwnVolumeShare": 1.0,
      "cornerReadShare": 0.948,
      "belowGridShare": 0.015
@@ -3274,46 +3693,139 @@
    "bs_t_ll": {
     "L": {
      "streamlines": 54,
-     "sourceStreamlines": 76,
-     "points": 2546,
+     "points": 2085,
      "zMm": [
-      -50.5,
+      -45.5,
       -5.8
      ],
      "lengthMm": [
-      42.5,
-      45.2,
-      50.4
+      33.5,
+      36.8,
+      41.7
      ],
-     "atBrainstemLevels": 2537,
-     "insideShare": 0.75,
-     "outsideOver1mmShare": 0.072,
-     "outsideMaxMm": 2.1,
+     "atBrainstemLevels": 2076,
+     "insideShare": 0.746,
+     "outsideOver1mmShare": 0.044,
+     "outsideMaxMm": 1.6,
      "inVentricleShare": 0.0,
-     "fluidShare": 0.218,
+     "fluidShare": 0.053,
+     "sourceStreamlines": 76,
+     "moved": {
+      "belowZMm": -34,
+      "points": 591,
+      "outsideMaxMm": -4.34,
+      "ventricleNearestMm": 5.94,
+      "lowerEndZMm": [
+       -45.5,
+       -42.5
+      ]
+     },
+     "lowerEnds": {
+      "cut": {
+       "streamlines": 54,
+       "zMm": [
+        -45.5,
+        -42.5
+       ]
+      },
+      "atlasZMm": [
+       -50.5,
+       -50.0
+      ],
+      "atlasShort": 0
+     },
+     "asAtlas": {
+      "streamlines": 54,
+      "points": 2546,
+      "zMm": [
+       -50.5,
+       -5.8
+      ],
+      "lengthMm": [
+       42.5,
+       45.2,
+       50.4
+      ],
+      "atBrainstemLevels": 2537,
+      "insideShare": 0.75,
+      "outsideOver1mmShare": 0.072,
+      "outsideMaxMm": 2.1,
+      "inVentricleShare": 0.0,
+      "fluidShare": 0.218
+     },
      "inOwnVolumeShare": 1.0,
      "cornerReadShare": 0.824,
      "belowGridShare": 0.0
     },
     "R": {
      "streamlines": 43,
-     "sourceStreamlines": 44,
-     "points": 1636,
+     "points": 1400,
      "zMm": [
-      -50.5,
+      -45.5,
       -5.3
      ],
      "lengthMm": [
-      22.0,
-      42.0,
-      49.9
+      14.7,
+      34.1,
+      43.0
      ],
-     "atBrainstemLevels": 1620,
-     "insideShare": 0.582,
-     "outsideOver1mmShare": 0.223,
-     "outsideMaxMm": 2.9,
+     "atBrainstemLevels": 1384,
+     "insideShare": 0.605,
+     "outsideOver1mmShare": 0.184,
+     "outsideMaxMm": 2.1,
      "inVentricleShare": 0.0,
-     "fluidShare": 0.469,
+     "fluidShare": 0.346,
+     "sourceStreamlines": 44,
+     "moved": {
+      "belowZMm": -34,
+      "points": 275,
+      "outsideMaxMm": -4.36,
+      "ventricleNearestMm": 6.11,
+      "lowerEndZMm": [
+       -45.5,
+       -28.5
+      ]
+     },
+     "lowerEnds": {
+      "cut": {
+       "streamlines": 25,
+       "zMm": [
+        -45.5,
+        -42.5
+       ]
+      },
+      "own": {
+       "streamlines": 18,
+       "zMm": [
+        -30.6,
+        -28.5
+       ]
+      },
+      "atlasZMm": [
+       -50.5,
+       -28.5
+      ],
+      "atlasShort": 18
+     },
+     "asAtlas": {
+      "streamlines": 43,
+      "points": 1636,
+      "zMm": [
+       -50.5,
+       -5.3
+      ],
+      "lengthMm": [
+       22.0,
+       42.0,
+       49.9
+      ],
+      "atBrainstemLevels": 1620,
+      "insideShare": 0.582,
+      "outsideOver1mmShare": 0.223,
+      "outsideMaxMm": 2.9,
+      "inVentricleShare": 0.0,
+      "fluidShare": 0.469
+     },
      "inOwnVolumeShare": 1.0,
      "cornerReadShare": 0.807,
      "belowGridShare": 0.0
@@ -3425,14 +3937,142 @@
     "inside": 0,
     "deepestMm": -0.94
    }
-  ]
+  ],
+  "nerves": {
+   "bs_cn_trigeminal_nerve": {
+    "L": {
+     "outsideVertices": 199,
+     "outsideVerticesKept": 199,
+     "outsideTriangles": 367,
+     "outsideTrianglesKept": 367,
+     "newVertices": 97,
+     "newOutsideMm": 0.0
+    },
+    "R": {
+     "outsideVertices": 199,
+     "outsideVerticesKept": 199,
+     "outsideTriangles": 366,
+     "outsideTrianglesKept": 366,
+     "newVertices": 97,
+     "newOutsideMm": 0.0
+    }
+   },
+   "bs_cn_abducens_nerve": {
+    "L": {
+     "outsideVertices": 367,
+     "outsideVerticesKept": 367,
+     "outsideTriangles": 714,
+     "outsideTrianglesKept": 714,
+     "newVertices": 211,
+     "newOutsideMm": 0.0
+    },
+    "R": {
+     "outsideVertices": 367,
+     "outsideVerticesKept": 367,
+     "outsideTriangles": 714,
+     "outsideTrianglesKept": 714,
+     "newVertices": 211,
+     "newOutsideMm": 0.0
+    }
+   },
+   "bs_cn_facial_nerve": {
+    "L": {
+     "outsideVertices": 215,
+     "outsideVerticesKept": 215,
+     "outsideTriangles": 409,
+     "outsideTrianglesKept": 409,
+     "newVertices": 315,
+     "newOutsideMm": 0.0
+    },
+    "R": {
+     "outsideVertices": 215,
+     "outsideVerticesKept": 215,
+     "outsideTriangles": 409,
+     "outsideTrianglesKept": 409,
+     "newVertices": 315,
+     "newOutsideMm": 0.0
+    }
+   },
+   "bs_cn_vestibulocochlear_nerve": {
+    "L": {
+     "outsideVertices": 152,
+     "outsideVerticesKept": 152,
+     "outsideTriangles": 281,
+     "outsideTrianglesKept": 281,
+     "newVertices": 135,
+     "newOutsideMm": 0.0
+    },
+    "R": {
+     "outsideVertices": 152,
+     "outsideVerticesKept": 152,
+     "outsideTriangles": 282,
+     "outsideTrianglesKept": 282,
+     "newVertices": 135,
+     "newOutsideMm": 0.0
+    }
+   },
+   "bs_cn_glossopharyngeal_nerve": {
+    "L": {
+     "outsideVertices": 434,
+     "outsideVerticesKept": 434,
+     "outsideTriangles": 763,
+     "outsideTrianglesKept": 763,
+     "newVertices": 329,
+     "newOutsideMm": 0.0
+    },
+    "R": {
+     "outsideVertices": 434,
+     "outsideVerticesKept": 434,
+     "outsideTriangles": 763,
+     "outsideTrianglesKept": 763,
+     "newVertices": 329,
+     "newOutsideMm": 0.0
+    }
+   },
+   "bs_cn_vagus_nerve": {
+    "L": {
+     "outsideVertices": 385,
+     "outsideVerticesKept": 385,
+     "outsideTriangles": 678,
+     "outsideTrianglesKept": 678,
+     "newVertices": 317,
+     "newOutsideMm": 0.0
+    },
+    "R": {
+     "outsideVertices": 385,
+     "outsideVerticesKept": 385,
+     "outsideTriangles": 679,
+     "outsideTrianglesKept": 679,
+     "newVertices": 317,
+     "newOutsideMm": 0.0
+    }
+   },
+   "bs_cn_accessory_nerve": {
+    "L": {
+     "outsideVertices": 498,
+     "outsideVerticesKept": 498,
+     "outsideTriangles": 914,
+     "outsideTrianglesKept": 914,
+     "newVertices": 85,
+     "newOutsideMm": 0.0
+    },
+    "R": {
+     "outsideVertices": 498,
+     "outsideVerticesKept": 498,
+     "outsideTriangles": 914,
+     "outsideTrianglesKept": 914,
+     "newVertices": 85,
+     "newOutsideMm": 0.0
+    }
+   }
+  }
  },
  "datasets": {
   "zanatomy": {
    "name": "Z-Anatomy (based on BodyParts3D), fitted into MNI space",
    "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
    "url": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
-   "note": "One adult model (BodyParts3D), fitted onto the ICBM 2009b template's brainstem: a similarity transform, then a smooth deformation, to the boundary between brainstem tissue and fluid on the T2 template. The surface follows the template closely; nerves, arteries and the nuclei inside are carried along, so their positions are approximate (the model's nuclei are simple shapes).",
+   "note": "One adult model (BodyParts3D), fitted onto the ICBM 2009b template's brainstem: a similarity transform, then a smooth deformation, to the boundary between brainstem tissue and fluid on the T2 template. The surface follows the template closely; nerves, arteries and the nuclei inside are carried along, so their positions are approximate (the model's nuclei are simple shapes). In the pons and medulla some nuclei and the inner courses of cranial nerves V to XI were then put where two anatomical atlases have them.",
    "attribution": [
     "BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan",
     "Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0",
@@ -3468,7 +4108,7 @@
    "name": "HCP-YA tractography atlas (Yeh 2018)",
    "licence": "CC BY-SA 4.0 (brain.labsolver.org/hcp_trk_atlas.html; the volumes: Zenodo record 10.5281/zenodo.3627772); derived from Human Connectome Project data, so also subject to the WU-Minn HCP Open Access Data Use Terms",
    "url": "https://brain.labsolver.org/hcp_trk_atlas.html",
-   "note": "The atlas's streamlines of each tract and side, from tractography on the averaged diffusion MRI of 842 Human Connectome Project participants, labelled by neuroanatomists. Space: ICBM-152 as FSL's fractional anisotropy template has it (Yeh 2018), not the ICBM 2009b template this section is drawn on; the streamlines are drawn where the atlas has them, without a shift, and each tract's card states how they sit in the fitted brainstem and on the T2 template. The atlas's grid ends at z = -50.5 mm, about where this model's pons meets its medulla, and its streamlines end there (the spinothalamic tract's about 2 mm lower), so no tract of the atlas is drawn through the medulla. The streamline files were checked against the atlas's volumes of the same tracts (NIfTI files, Zenodo).",
+   "note": "The atlas's streamlines of each tract and side, from tractography on the averaged diffusion MRI of 842 Human Connectome Project participants, labelled by neuroanatomists. Space: ICBM-152 as FSL's fractional anisotropy template has it (Yeh 2018), not the ICBM 2009b template this section is drawn on; the streamlines are drawn where the atlas has them down to z = -13 mm; below that they are led, by z = -34 mm in full, to where two anatomical atlases have the tracts (NextBrain and Rushmore 2020), and each tract's card states how they sit in the fitted brainstem and on the T2 template. The atlas's grid ends at z = -50.5 mm, about where this model's pons meets its medulla; of the four only the spinothalamic tract is drawn on through the medulla, by rule. The streamline files were checked against the atlas's volumes of the same tracts (NIfTI files, Zenodo).",
    "attribution": [
     "Yeh FC (2018). HCP-YA (HCP842) tractography atlas: streamline files, brain.labsolver.org/hcp_trk_atlas.html. CC BY-SA 4.0",
     "Yeh FC (2018). HCP-YA Tractography Atlas (NIFTI Files). Zenodo. CC BY-SA 4.0"
@@ -3483,13 +4123,45 @@
     "https://doi.org/10.5281/zenodo.3627772",
     "https://doi.org/10.1016/j.neuroimage.2018.05.027"
    ]
+  },
+  "nextbrain": {
+   "name": "NextBrain, a probabilistic histological atlas of the human brain (Casamitjana 2025)",
+   "licence": "CC0 1.0 (the atlas files, UCL Research Data Repository)",
+   "url": "https://doi.org/10.5522/04/24243835.v1",
+   "note": "Made from the histology of five human hemispheres, anchored on the MNI template; the file of hard labels was used, one side. Read from it, level by level: the places of tracts and nuclei of the pons and medulla, and the shape of the vestibular nuclei and of the upper part of the spinal trigeminal tract and nucleus. Its own midline was put on x = 0; the shapes were laid into this section's fitted brainstem and mirrored to the right side.",
+   "attribution": [
+    "Casamitjana A et al. (2025). NextBrain, a probabilistic histological atlas of the human brain. Files: Iglesias Gonzalez E et al. (2023), UCL Research Data Repository. CC0 1.0"
+   ],
+   "citation": [
+    "Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.",
+    "Iglesias Gonzalez E, Casamitjana A, Atzeni A, Billot B, Thomas D, Blackburn E, et al. Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 \"BUNGEE-TOOLS\") [dataset]. University College London; 2023. doi:10.5522/04/24243835.v1."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.1038/s41586-025-09708-2",
+    "https://doi.org/10.5522/04/24243835.v1"
+   ]
+  },
+  "rushmore2020": {
+   "name": "3D exploration of the brainstem in 50-micron resolution MRI (Rushmore 2020)",
+   "licence": "CC BY 4.0",
+   "url": "https://doi.org/10.3389/fnana.2020.00040",
+   "note": "One ex vivo human brainstem on MRI, with labelled plates. Distances from the midline and from the floor of the fourth ventricle were measured on the plates and used to place tracts, nuclei and nerve courses in the pons and medulla. No picture of it is shown.",
+   "attribution": [
+    "Rushmore RJ et al. (2020). 3D Exploration of the Brainstem in 50-Micron Resolution MRI. Front Neuroanat 14:40. CC BY 4.0"
+   ],
+   "citation": [
+    "Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040."
+   ],
+   "citationUrls": [
+    "https://doi.org/10.3389/fnana.2020.00040"
+   ]
   }
  },
  "dataset": {
   "name": "Z-Anatomy (based on BodyParts3D), fitted into MNI space",
   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
   "url": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
-  "note": "One adult model (BodyParts3D), fitted onto the ICBM 2009b template's brainstem: a similarity transform, then a smooth deformation, to the boundary between brainstem tissue and fluid on the T2 template. The surface follows the template closely; nerves, arteries and the nuclei inside are carried along, so their positions are approximate (the model's nuclei are simple shapes).",
+  "note": "One adult model (BodyParts3D), fitted onto the ICBM 2009b template's brainstem: a similarity transform, then a smooth deformation, to the boundary between brainstem tissue and fluid on the T2 template. The surface follows the template closely; nerves, arteries and the nuclei inside are carried along, so their positions are approximate (the model's nuclei are simple shapes). In the pons and medulla some nuclei and the inner courses of cranial nerves V to XI were then put where two anatomical atlases have them.",
   "attribution": [
    "BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan",
    "Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0",

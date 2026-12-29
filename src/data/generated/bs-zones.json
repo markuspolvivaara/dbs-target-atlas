@@ -271,7 +271,7 @@
    "name": "Posterolateral sulcus",
    "region": "medulla",
    "kind": "line",
-   "construction": "The groove between the cuneate fasciculus and the spinal trigeminal tract, midway between the model's cuneate and trigeminal tubercles, from below the obex to the lower end of its medulla.",
+   "construction": "The groove between the cuneate fasciculus and the spinal trigeminal tract, midway between the model's cuneate and trigeminal tubercles, from below the obex to the lower end of its medulla. In this model the spinal trigeminal shape is drawn just inside this groove, not outside it; its depth in the medulla is approximate.",
    "anchor": {
     "L": [
      -7.86,
@@ -336,9 +336,9 @@
    "rostralMarginZ": -37.4,
    "caudalMarginZ": -42.3
   },
-  "abducensNucleusZL": -41.3,
+  "abducensNucleusZL": -39.9,
   "hypoglossalTrigoneTopZL": -48.3,
-  "abducensNucleusZR": -41.3,
+  "abducensNucleusZR": -39.9,
   "hypoglossalTrigoneTopZR": -48.3,
   "hypoglossalRootletsL": 6,
   "hypoglossalRootletsR": 6,

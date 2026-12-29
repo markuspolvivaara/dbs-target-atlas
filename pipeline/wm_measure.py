@@ -8,6 +8,9 @@ Every streamline is read through build.read_trk_gz, so with its half voxel. Meas
     commissure lie (the nearest Destrieux label of the template's pial surface, within END_REACH_MM), and their lengths;
   - the fornix against the Neudorfer 2020 fornix label of the DBS section (validate.py holds it to a tolerance).
 
+Three tracts are drawn moved in the brainstem (build.py moved_wm): `drawn` gives, of the streamlines drawn, their median
+length, that of the same streamlines as the atlas has them, and where their lower ends lie (from build.py's report).
+
 Writes src/data/generated/wm-measured.json. The cards' sentences (src/tracts/content.ts, `measured`) are written out
 by hand; tests/unit/tracts.test.ts holds every figure in them, and the regions they name, to this file, so after a
 rebuild that moves a figure the test says which sentence to change.
@@ -27,6 +30,7 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import brainstem_positions as BP  # noqa: E402
 import build as B  # noqa: E402
 from cortex_build import read_annot  # noqa: E402
 
@@ -141,6 +145,13 @@ def fornix_offset(side: str, hemi: str) -> tuple[float, list[int]]:
     return med(np.zeros(3)), [int(v) for v in best]
 
 
+def drawn() -> dict:
+    """The tracts moved in the brainstem, as drawn: per side, from build.py's report of its last run."""
+    rep = json.loads((ROOT / "data" / "build" / "report.json").read_text())
+    return {tid: {s: {"lengthMedianMm": rep[tid][s]["drawnLengthMedianMm"], "atlasLengthMedianMm": rep[tid][s]["atlasLengthMedianMm"],
+                      "lowerEndZMm": rep[tid][s]["lowerEndZMm"]} for s in "LR"} for tid in BP.WM_MOVED}
+
+
 def main() -> int:
     cx = Cortex()
     fx = {}
@@ -148,7 +159,7 @@ def main() -> int:
         med, shift = fornix_offset(side, hemi)
         fx[side] = {"medianMm": round(med, 1), "bestShiftMm": shift}   # one decimal: as the card prints it
     out = {"generatedBy": "pipeline/wm_measure.py", "endReachMm": END_REACH_MM, "loopForwardMm": LOOP_FORWARD_MM,
-           "opticRadiation": optic_radiation(cx), "ends": ends(cx), "anteriorCommissure": anterior_commissure(cx),
+           "opticRadiation": optic_radiation(cx), "ends": ends(cx), "drawn": drawn(), "anteriorCommissure": anterior_commissure(cx),
            "fornix": fx}
     (GENERATED / "wm-measured.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out, indent=1))

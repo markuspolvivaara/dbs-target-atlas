@@ -15,6 +15,8 @@ Checks
   own-volume    white-matter section: the points of every streamline file lie in the
                 atlas's own volume of the tract (catches a wrong reading of the files'
                 coordinates: half a voxel is too little for the T1 to show)
+  moved         white-matter section: the three tracts moved in the brainstem are the
+                atlas's above the height where the move begins, and end where it says
 
 Exit code 1 if any check fails. Writes pipeline/data/build/validation.json.
 """
@@ -32,6 +34,7 @@ import scipy.io as sio
 from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import brainstem_positions as BP  # noqa: E402
 import build as build_mod  # noqa: E402
 import config as C  # noqa: E402
 from wm_measure import fornix_offset  # noqa: E402
@@ -188,6 +191,24 @@ def main() -> int:
             continue
         check("alignment", base >= wm_ref and best <= base * 1.05,
               f"wm {t.id}: mean T1 along tract {base:.0f} (head p75 {wm_ref:.0f}); best 2 mm shift {best:.0f}")
+
+    # the tracts moved in the brainstem (build.py moved_wm) against the same streamlines as the atlas has them (wm-atlas/):
+    # above the height where the move begins point for point the atlas's; their lower ends where the tables put them
+    for tid, kind in BP.WM_MOVED.items():
+        top = BP.MOTOR_TOP if kind == "motor" else BP.Z_TOP
+        a, b = (build_mod.glb_lines(BUILD / d / f"{tid}.glb") for d in ("wm-atlas", "wm"))
+        for side in ("L", "R"):
+            # (a streamline drawn may run the other way round: compared from its upper end)
+            up = lambda sl: sl if sl[0, 2] > sl[-1, 2] else sl[::-1]  # noqa: E731
+            same = all(np.array_equal(*(q[:np.argmax(np.r_[q[:, 2] <= top, True])] for q in (up(x), up(y)))) for x, y in zip(a[side], b[side]))
+            check("moved", len(a[side]) == len(b[side]) and same, f"wm {tid}/{side}: the atlas's above z {top:g} mm ({len(b[side])} streamlines)")
+            ends_a, ends_b = (np.array([sl[:, 2].min() for sl in q[side]]) for q in (a, b))
+            if kind == "motor":
+                check("moved", np.array_equal(ends_a, ends_b), f"wm {tid}/{side}: every streamline as low as the atlas has it")
+            else:
+                t = BP.P["tracts"][kind]
+                off = float(np.abs(ends_b - t["lowerEndZ"]).max())
+                check("moved", off <= t["lowerEndSpreadMm"] + 0.01, f"wm {tid}/{side}: lower ends within {off:.2f} mm of z {t['lowerEndZ']} (max {t['lowerEndSpreadMm']})")
 
     # the tracts drawn as shells (wm_shell.py): on the right side, the two sides alike, one piece, the two atlases in one
     # space, and the acoustic radiation from the medial geniculate body to Heschl's gyrus

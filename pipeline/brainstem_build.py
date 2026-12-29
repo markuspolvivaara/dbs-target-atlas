@@ -10,6 +10,9 @@ Inputs
   pipeline/data/raw/aan/                      Harvard Ascending Arousal Network atlas 2.0 (CC0)
   pipeline/data/raw/hcp842/tracks/            four tracts of the HCP-YA tractography atlas (Yeh 2018): its streamline
                                               files (CC BY-SA 4.0; fetch_sources.py), checked against HCP_TRK_MD5
+  pipeline/sources/brainstem-positions.json   the tables the moved tracts, nuclei and nerve courses are drawn from
+  pipeline/data/build/wm-atlas/wm_cst.glb     the corticospinal tract as the HCP-1065 atlas has it (build.py wm): an
+                                              independent check of the fit
   pipeline/data/raw/hcp842/                   the same tracts' volumes (NIfTI files, Zenodo 10.5281/zenodo.3627772,
                                               checked against HCP_MD5): what the streamline files are checked against
 Writes
@@ -26,16 +29,23 @@ What comes from where
   - The medial longitudinal fasciculus, the central tegmental tract, the spinothalamic tract and the lateral
     lemniscus (the audit's D-008, November 2026): the streamlines of the HCP-YA tractography atlas (ICBM-152 space as
     FSL's FA template has it), drawn as the white-matter section draws its tracts. Neither Z-Anatomy nor the HCP-1065
-    atlas has them. They are drawn where the atlas has them, without a shift: tract_fit measures each against the
-    fitted brainstem and the T2 template, and the cards state what it found. The atlas's grid ends at z = -50.5 mm,
-    and its streamlines with it (the spinothalamic tract's run 2 mm on). The streamline files give their points from
+    atlas has them. Above z = -13 mm they are drawn where the atlas has them; below that they are led to where
+    anatomical atlases have the tracts (brainstem_positions.py). tract_fit measures each, as the atlas has it and as
+    drawn, against the fitted brainstem and the T2 template, and the cards state what it found. The atlas's grid ends
+    at z = -50.5 mm, and its streamlines with it (the spinothalamic tract's run 2 mm on). The streamline files give their points from
     the centre of the grid's first voxel, not from its corner as the TrackVis format has it: hcp_streamlines moves
     them by half a voxel and checks them against the atlas's own volumes of the same tracts.
+  - The positions put right in December 2026 (brainstem_positions.py, its numbers in sources/brainstem-positions.json):
+    the four tracts above in the pons and medulla; the abducens, facial, vestibular, cochlear, salivatory, ambiguus and
+    solitary nuclei; the courses of nerves V to XI inside the brainstem; and one new shape, the spinal trigeminal tract
+    and nucleus. From two anatomical atlases, NextBrain (Casamitjana 2025, CC0) and Rushmore 2020 (CC BY 4.0), and by
+    rule where they are silent.
   - Safe entry zones: drawn by rule on the fitted surface from the published definitions (src/brainstem/content.ts
     carries the claims and their sources); each zone's construction is stated in bs-zones.json.
 """
 from __future__ import annotations
 
+import functools
 import gzip
 import hashlib
 import io
@@ -56,6 +66,7 @@ from brainstem_fit import EXPORT, PARTS, Fitted, vertex_normals  # noqa: E402
 from build import isosurface, resample  # noqa: E402
 from glb import LINES, TRIANGLES, write_glb  # noqa: E402
 from skullbase_build import TUBE_MIN_RADIUS_MM, definition, mesh_split, tube  # noqa: E402
+import brainstem_positions as BP  # noqa: E402
 import vessel_route as VR  # noqa: E402
 
 REPO = ROOT.parent
@@ -86,7 +97,8 @@ DATASETS = {
                  "note": "One adult model (BodyParts3D), fitted onto the ICBM 2009b template's brainstem: a similarity transform, "
                          "then a smooth deformation, to the boundary between brainstem tissue and fluid on the T2 template. The "
                          "surface follows the template closely; nerves, arteries and the nuclei inside are carried along, so their "
-                         "positions are approximate (the model's nuclei are simple shapes)."},
+                         "positions are approximate (the model's nuclei are simple shapes). In the pons and medulla some nuclei "
+                         "and the inner courses of cranial nerves V to XI were then put where two anatomical atlases have them."},
     "aan": {"name": AAN["name"], "licence": AAN["licence"], "url": "https://doi.org/10.5061/dryad.zw3r228d2",
             "attribution": ["Edlow BL, Kinney HC (2023). Harvard Ascending Arousal Network Atlas - Version 2.0. Dryad. CC0 1.0"],
             "cite": AAN["cite"],
@@ -98,12 +110,34 @@ DATASETS = {
                "note": "The atlas's streamlines of each tract and side, from tractography on the averaged diffusion MRI of 842 "
                        "Human Connectome Project participants, labelled by neuroanatomists. Space: ICBM-152 as FSL's "
                        "fractional anisotropy template has it (Yeh 2018), not the ICBM 2009b template this section is drawn on; "
-                       "the streamlines are drawn where the atlas has them, without a shift, and each tract's card states how "
-                       "they sit in the fitted brainstem and on the T2 template. The atlas's grid ends at z = -50.5 mm, about "
-                       "where this model's pons meets its medulla, and its streamlines end there (the spinothalamic tract's "
-                       "about 2 mm lower), so no tract of the atlas is drawn through the medulla. The streamline files were "
+                       "the streamlines are drawn where the atlas has them down to z = -13 mm; below that they are led, by "
+                       "z = -34 mm in full, to where two anatomical atlases have the tracts (NextBrain and Rushmore 2020), and "
+                       "each tract's card states how they sit in the fitted brainstem and on the T2 template. The atlas's grid "
+                       "ends at z = -50.5 mm, about where this model's pons meets its medulla; of the four only the "
+                       "spinothalamic tract is drawn on through the medulla, by rule. The streamline files were "
                        "checked against the atlas's volumes of the same tracts (NIfTI files, Zenodo)."},
+    "nextbrain": {"name": "NextBrain, a probabilistic histological atlas of the human brain (Casamitjana 2025)",
+                  "licence": "CC0 1.0 (the atlas files, UCL Research Data Repository)",
+                  "url": "https://doi.org/10.5522/04/24243835.v1",
+                  "attribution": ["Casamitjana A et al. (2025). NextBrain, a probabilistic histological atlas of the human brain. Files: "
+                                  "Iglesias Gonzalez E et al. (2023), UCL Research Data Repository. CC0 1.0"],
+                  "cite": ["casamitjana2025", "iglesias2023nextbrain"],
+                  "note": "Made from the histology of five human hemispheres, anchored on the MNI template; the file of hard labels was used, one "
+                          "side. Read from it, level by level: the places of tracts and nuclei of the pons and medulla, and the "
+                          "shape of the vestibular nuclei and of the upper part of the spinal trigeminal tract and nucleus. Its "
+                          "own midline was put on x = 0; the shapes were laid into this section's fitted brainstem and mirrored "
+                          "to the right side."},
+    "rushmore2020": {"name": "3D exploration of the brainstem in 50-micron resolution MRI (Rushmore 2020)",
+                     "licence": "CC BY 4.0", "url": "https://doi.org/10.3389/fnana.2020.00040",
+                     "attribution": ["Rushmore RJ et al. (2020). 3D Exploration of the Brainstem in 50-Micron Resolution MRI. Front Neuroanat 14:40. CC BY 4.0"],
+                     "cite": ["rushmore2020"],
+                     "note": "One ex vivo human brainstem on MRI, with labelled plates. Distances from the midline and from the "
+                             "floor of the fourth ventricle were measured on the plates and used to place tracts, nuclei and "
+                             "nerve courses in the pons and medulla. No picture of it is shown."},
 }
+
+GENERATED_BY = ("pipeline/brainstem_export.py (Blender) + pipeline/brainstem_fit.py + pipeline/brainstem_build.py (with "
+                "pipeline/brainstem_positions.py) + pipeline/compress.mjs")
 
 # ---------------------------------------------------------------- what is built
 SURFACE = {"Midbrain": "bs_midbrain", "Pons": "bs_pons", "Medulla oblongata": "bs_medulla"}
@@ -140,9 +174,45 @@ RAISED_NOTE = (" Moved {mm:g} mm up along the model's aqueduct before the fit, w
                "nerves: Z-Anatomy draws them one collicular level low (the oculomotor nucleus at the inferior colliculus, the "
                "trochlear nucleus where the aqueduct ends); so moved, the oculomotor nucleus's centre is level with the superior "
                "colliculus's (brainstem_build.py nuclei_rise).")
+# The nuclei put where two anatomical atlases have them (December 2026; brainstem_positions.py, BP.NUCLEI), and how the
+# card says so: what was done, by how much the middle moved ({mm}), from what
+MOVED_NOTE = " Moved {mm:g} mm after the fit (its middle), to where {where} (brainstem_positions.py)."
+REDRAWN_NOTE = "Drawn anew in place of the Z-Anatomy model's nucleus, its middle {mm:g} mm from that one's: {where}; approximate (brainstem_positions.py)."
+NB_RUSH, NB, RUSH = ["nextbrain", "rushmore2020"], ["nextbrain"], ["rushmore2020"]
+MOVED_NUCLEI = {   # id -> (moved or drawn anew, from what, the datasets)
+    "bs_n_abducens": (MOVED_NOTE, "NextBrain and Rushmore 2020 have it", NB_RUSH),
+    "bs_n_facial": (REDRAWN_NOTE, "a column 1.8 mm thick through places from NextBrain and Rushmore 2020, which differ on its height; "
+                                  "the thickness is illustrative", NB_RUSH),
+    "bs_n_sup_salivatory": (MOVED_NOTE, "a textbook describes it, beside the upper end of the facial nucleus; no atlas used here shows it: illustrative", []),
+    "bs_n_inf_salivatory": (MOVED_NOTE, "a textbook describes it, just above the solitary nucleus; no atlas used here shows it: illustrative", []),
+    "bs_n_cochlear_ant": (MOVED_NOTE, "it fits under the surface outside the inferior cerebellar peduncle, near NextBrain's and Rushmore 2020's: approximate", NB_RUSH),
+    "bs_n_cochlear_post": (MOVED_NOTE, "it fits under the surface outside the inferior cerebellar peduncle, near NextBrain's and Rushmore 2020's: approximate", NB_RUSH),
+    "bs_n_vestibular": (REDRAWN_NOTE, "one shape from the four vestibular nuclei of NextBrain, laid under this model's floor at the depth it has "
+                                      "there and levelled to 136.4 mm³ a side, the Paxinos atlas's figure as given by Singh 2020", NB),
+    "bs_n_ambiguus": (REDRAWN_NOTE, "a column 1 mm thick through distances measured on Rushmore 2020's plates; the thickness is illustrative", RUSH),
+    "bs_n_solitary": (REDRAWN_NOTE, "a column 1.2 mm thick through places from Rushmore 2020 and NextBrain; the thickness is illustrative", NB_RUSH),
+}
+VESTIBULAR = "bs_n_vestibular"                    # drawn anew, and its shape too is NextBrain's (its dataset), not only its place
+SPINAL_TRIGEMINAL = "bs_n_spinal_trigeminal"      # the one new nucleus: the model has none for the fifth nerve
+SPINAL_TRIGEMINAL_DERIVATION = (
+    "One shape for the tract and the nucleus together, as a stack of ellipses: from NextBrain's labels of both down to z = -54 mm, "
+    "below that by rule under the side surface of the fitted medulla, so its depth there is approximate. Kept 0.3 mm inside the "
+    "surface and clear of the fourth ventricle, the olive, the facial nerve and the spinothalamic tract; built on the left and "
+    "mirrored (brainstem_positions.py).")
+# the nerves whose course inside the brainstem is laid anew (BP.NERVES), and what the card says of it
+NERVE_NOTE = {
+    "trigeminal": "its inner end led to the spinal trigeminal nucleus; the model's motor and sensory roots, bodies inside the pons and medulla that lie too far forward, are left out",
+    "abducens": "a smooth line from the moved nucleus to the exit, near the root on Rushmore 2020's plates",
+    "facial": "from the nucleus back towards the floor, round the back of the abducens nucleus and out to the exit, a smooth line through places read from NextBrain and Rushmore 2020",
+    "vestibulocochlear": "its two inner branches led to the moved cochlear nuclei",
+    "glossopharyngeal": "the inner ends of its rootlets led to the moved nuclei",
+    "vagus": "the inner ends of its rootlets led to the moved nucleus ambiguus",
+    "accessory": "the inner end of its cranial rootlet led to the moved nucleus ambiguus",
+}
+NERVE_FROM = {"abducens": RUSH, "facial": NB_RUSH}
 # nuclei that serve more than one cranial nerve (the audit's D-008): every nerve, in order. The sources are with the
 # claims in src/brainstem/content.ts (SHARED_NUCLEI); `cranialNerve` above stays the one the list is sorted by
-SHARED_NUCLEI = {"bs_n_ambiguus": [9, 10, 11], "bs_n_solitary": [7, 9, 10]}
+SHARED_NUCLEI = {"bs_n_ambiguus": [9, 10, 11], "bs_n_solitary": [7, 9, 10], SPINAL_TRIGEMINAL: [5, 7, 9, 10]}
 # tracts of the HCP-YA tractography atlas: (id, name, abbreviation, the volume files' stem, colour token); the streamline
 # files are named by the abbreviation
 HCP_TRACTS = [
@@ -170,7 +240,6 @@ HCP_MD5 = {
 NERVES = {"Oculomotor nerve (III)": 3, "Trochlear nerve (IV)": 4, "Trigeminal nerve (V)": 5, "Abducens nerve (VI)": 6,
           "Facial nerve (VII)": 7, "Vestibulocochlear nerve (VIII)": 8, "Glossopharyngeal nerve (IX)": 9, "Vagus nerve (X)": 10,
           "Accessory nerve (XI)": 11, "Hypoglossal nerve (XII)": 12}
-TRIGEMINAL_ROOTS = ["Motor root of trigeminal nerve", "Sensory root of trigeminal nerve"]
 ARTERIES = ["Basilar artery", "Vertebral artery", "Posterior cerebral artery", "Superior cerebellar artery",
             "Anterior inferior cerebellar artery", "Posterior inferior cerebellar artery", "Posterior communicating artery"]
 NERVE_REACH_MM = 20.0     # nerves are kept to this far outside the brainstem (their cisternal course)
@@ -187,6 +256,7 @@ ARTERY_IN_MM = {"Posterior cerebral artery": 0.1}   # the build check: no tube v
                           # PATH_MM, and a ring's corner on a bend can still read a few hundredths in), ...
 ARTERY_IN_OTHER_MM = 1.25  # ... of any other artery deeper than this (December 2026, unrouted: the anterior inferior
                           # cerebellar artery 1.04 mm into the pons, the superior cerebellar 0.72; the PCA was 1.67 in the crus)
+NERVE_NEW_OUT_MM = 0.02   # the build check: no new vertex of a nerve's inner course further outside it than this (the grid's reading)
 # AAN 2.0 labels (README): midline nuclei, then the paired ones (left 73xx, right 74xx)
 AAN_MIDLINE = {7201: ("Dorsal raphe", "DR"), 7202: ("Median raphe", "MnR"), 7203: ("Periaqueductal grey", "PAG"),
                7204: ("Ventral tegmental area", "VTA")}
@@ -689,7 +759,10 @@ def structure(sid: str, name: str, mtype: str, token: str, nodes: list[dict], de
     cent = {n["name"]: np.asarray(n["positions"]).mean(0).round(2).tolist() for n in nodes}
     for sd in ("L", "R"):
         cent.setdefault(sd, cent.get("R" if sd == "L" else "L"))
-    cits, urls = cite(DATASETS[dataset]["cite"])
+    placed = extra.pop("placed_from", [])      # the datasets its place was taken from, besides its own
+    cits, urls = cite([k for d in [dataset, *placed] for k in DATASETS[d]["cite"]])
+    if placed:
+        extra["placedFrom"] = placed
     return {"id": sid, "name": name, "aliases": extra.pop("aliases", []), "type": mtype,
             "file": f"assets/{KIND}/{sid}.glb", "bytes": 0, "colour": colour(token), "dataset": dataset,
             "source": DATASETS[dataset]["name"], "licence": DATASETS[dataset]["licence"],
@@ -705,9 +778,35 @@ def dataset_infos() -> dict:
 
 # ---------------------------------------------------------------- tracts of the HCP-YA atlas
 HCP_DERIVATION = ("The streamlines of the atlas's bundle for this tract ({L} on the left, {R} on the right: all but those "
-                  "shorter than 10 mm), resampled to 1 mm. Drawn where the atlas has them, in its own ICBM-152 space, without a shift onto this section's ICBM "
-                  "2009b template. They end where the atlas's grid does, near z = -50 mm, so the tract is not drawn through "
-                  "the medulla. On-screen density is the atlas's count of streamlines, not a measure of the tract's size.")
+                  "shorter than 10 mm), resampled to 1 mm. Down to z = -13 mm they are drawn where the atlas has them, in its own "
+                  "ICBM-152 space, without a shift onto this section's ICBM 2009b template. Below that they are led, by z = -34 mm in "
+                  "full, to where {where}, each keeping its place in the bundle (brainstem_positions.py). {end} On-screen "
+                  "density is the atlas's count of streamlines, not a measure of the tract's size.")
+HCP_ENDS = "They end where the atlas's grid does, near z = -50 mm, so the tract is not drawn through the medulla."
+HCP_PLACED = {   # id -> (where, how it ends, the datasets its place is from)
+    "bs_t_mlf": ("Rushmore 2020 has the tract", HCP_ENDS, RUSH),
+    "bs_t_ctt": ("NextBrain and Rushmore 2020 have the tract", HCP_ENDS, NB_RUSH),
+    "bs_t_stt": ("NextBrain has the tract; in the medulla they are laid by rule under the side surface, behind the olive: approximate",
+                 "The atlas's grid ends near z = -50 mm, and {short} end above z = {near:g} mm: below its own end each streamline's course is "
+                 "drawn, not tracked, down to z = -62 to -65 mm.", NB_RUSH),
+    "bs_t_ll": ("NextBrain and Rushmore 2020 have the tract", "Those that run on to the atlas's grid's end, near z = -50 mm, are cut at "
+                "z = -42.5 to -45.5 mm, where Rushmore 2020's plates last outline the tract: {cut}. {own}", NB_RUSH),
+}
+
+
+def ends_said(sides: dict) -> dict[str, str | float]:
+    """What a moved tract's lower ends (BP.lower_ends, both sides) give its derivation: how many of the atlas's
+    streamlines stop short of its lower edge, how many are cut, and those that end where the atlas has them."""
+    short, cut, own = [], [], []
+    for sd, side in (("L", "left"), ("R", "right")):
+        e, n = sides[sd]["lowerEnds"], sides[sd]["streamlines"]
+        short.append(f"{e['atlasShort']} of its {n} streamlines on the {side}")
+        c = e.get("cut", {"streamlines": 0})["streamlines"]
+        cut.append(f"all {n} on the {side}" if c == n else f"{c} of the {n} on the {side}")
+        if "own" in e:
+            lo, hi = e["own"]["zMm"]
+            own.append(f"The other {e['own']['streamlines']} on the {side} end at z = {hi:g} to {lo:g} mm, as in the atlas.")
+    return {"near": BP.ATLAS_END_Z, "short": " and ".join(short), "cut": " and ".join(cut), "own": " ".join(own)}
 
 
 def hcp_volume(stem: str, sd: str) -> tuple[np.ndarray, np.ndarray]:
@@ -751,30 +850,20 @@ def hcp_streamlines(abbr: str, sd: str, grid: tuple[int, ...]) -> tuple[list[np.
     return keep, len(sls), half
 
 
-def tract_fit(lines: list[np.ndarray], held: int, half: np.ndarray, mask: np.ndarray, aff: np.ndarray, surf: Surface, csf: Surface, t2) -> dict:
-    """How one side of an HCP-YA tract sits on this section's template. The atlas is in ICBM-152 space as FSL's FA
-    template has it, this section on ICBM 2009b, and the streamlines are drawn without a shift, so this is measured
-    and shown on the tract's card rather than assumed. Of the drawn streamlines' points (one per HCP_STEP_MM, so a
-    share of points is a share of length): how many lie at the fitted brainstem's levels (below its upper end; the
-    tracts run on into the diencephalon), the share of those inside the fitted brainstem, the share more than 1 mm
-    outside it and the farthest (mm), the share inside the model's fourth ventricle or aqueduct; and, against the T2
-    template itself (independent of the fit), the share of all points that are fluid there. Also the streamlines'
-    number (drawn, and held by the file), their extent along z and their lengths (the shortest, the median and the
-    longest), and the check of the file's coordinates: the share of the points inside the atlas's grid that lie in
-    the atlas's own volume of the tract, the same share had the points been read from the voxel's corner (without
-    hcp_streamlines' half voxel), and the share below the grid."""
+def tract_sits(lines: list[np.ndarray], surf: Surface, csf: Surface, t2) -> dict:
+    """How streamlines (a point per HCP_STEP_MM, so a share of points is a share of length) sit on this section's
+    template: their number, extent along z and lengths (the shortest, the median and the longest); how many points lie
+    at the fitted brainstem's levels (below its upper end; the tracts run on into the diencephalon), the share of those
+    inside the fitted brainstem, the share more than 1 mm outside it and the farthest (mm), the share inside the model's
+    fourth ventricle or aqueduct; and, against the T2 template itself (independent of the fit), the share of all points
+    that are fluid there."""
     from brainstem_fit import FLUID_LEVEL
     P = np.vstack(lines)
     length = np.array([np.linalg.norm(np.diff(sl, axis=0), axis=1).sum() for sl in lines])
     at = P[P[:, 2] <= surf.V[:, 2].max()]
     out = surf.outside_mm(at)
-    def own(Q: np.ndarray) -> tuple[np.ndarray, float]:
-        ijk = np.rint(nib.affines.apply_affine(np.linalg.inv(aff), Q)).astype(int)
-        ok = np.all((ijk >= 0) & (ijk < mask.shape), axis=1)
-        return ijk, float(mask[tuple(ijk[ok].T)].mean())
-    ijk, in_own = own(P)
     return {
-        "streamlines": int(len(lines)), "sourceStreamlines": int(held), "points": int(len(P)),
+        "streamlines": int(len(lines)), "points": int(len(P)),
         "zMm": [round(float(P[:, 2].min()), 1), round(float(P[:, 2].max()), 1)],
         "lengthMm": [round(float(length.min()), 1), round(float(np.median(length)), 1), round(float(length.max()), 1)],
         "atBrainstemLevels": int(len(at)),
@@ -782,6 +871,37 @@ def tract_fit(lines: list[np.ndarray], held: int, half: np.ndarray, mask: np.nda
         "outsideOver1mmShare": round(float((out > 1).mean()), 3), "outsideMaxMm": round(float(out.max()), 1),
         "inVentricleShare": round(float(csf.inside(at).mean()), 3),
         "fluidShare": round(float((t2(P) >= FLUID_LEVEL).mean()), 3),
+    }
+
+
+def tract_fit(lines: list[np.ndarray], drawn: list[np.ndarray], held: int, half: np.ndarray, mask: np.ndarray, aff: np.ndarray,
+              surf: Surface, csf: Surface, t2, solids: "BP.Solids") -> dict:
+    """How one side of an HCP-YA tract sits on this section's template (tract_sits): as drawn, and under "asAtlas" as the
+    atlas has it, in ICBM-152 space as FSL's FA template has it, before brainstem_positions.py moved it. Of the drawn
+    streamlines also their lower ends against the atlas's ("lowerEnds": BP.lower_ends) and what lies where the move is complete ("moved": below BP.Z_TARGET, on the 0.25 mm grid the move is
+    made on, how far outside the brainstem the outermost point lies (mm, negative: inside it), the distance of the
+    nearest point from the ventricle, the lowest and highest lower end). And the check of the file's coordinates, on
+    the atlas's own streamlines: how many the file holds, the share of the points inside the atlas's grid that lie in
+    the atlas's own volume of the tract, the same share had the points been read from the voxel's corner (without
+    hcp_streamlines' half voxel), and the share below the grid."""
+    P = np.vstack(lines)
+
+    def own(Q: np.ndarray) -> tuple[np.ndarray, float]:
+        ijk = np.rint(nib.affines.apply_affine(np.linalg.inv(aff), Q)).astype(int)
+        ok = np.all((ijk >= 0) & (ijk < mask.shape), axis=1)
+        return ijk, float(mask[tuple(ijk[ok].T)].mean())
+    ijk, in_own = own(P)
+    even = [resample(sl, HCP_STEP_MM) for sl in drawn]
+    low = np.vstack(even)
+    low = low[low[:, 2] < BP.Z_TARGET]
+    ends = [float(sl[:, 2].min()) for sl in drawn]
+    return {
+        **tract_sits(even, surf, csf, t2), "sourceStreamlines": int(held),
+        "moved": {"belowZMm": BP.Z_TARGET, "points": int(len(low)), "outsideMaxMm": round(float(solids.outside_mm(low).max()), 2),
+                  "ventricleNearestMm": round(float(BP.sample(solids.ventricle, low).min()), 2),
+                  "lowerEndZMm": [round(min(ends), 1), round(max(ends), 1)]},
+        "lowerEnds": BP.lower_ends(lines, drawn),
+        "asAtlas": tract_sits(lines, surf, csf, t2),
         "inOwnVolumeShare": round(in_own, 3), "cornerReadShare": round(own(P - half)[1], 3),
         "belowGridShare": round(float((ijk[:, 2] < 0).mean()), 3),
     }
@@ -806,9 +926,10 @@ def tract_surface(parts: dict[str, tuple[np.ndarray, np.ndarray]], crus: dict[st
     return Surface({**parts, **crus})
 
 
-def hcp_tracts(surf: Surface, csf_meshes: dict[str, tuple[np.ndarray, np.ndarray]]) -> tuple[list[dict], dict]:
-    """The four tracts of the HCP-YA atlas: each side's streamlines (written to the build folder as line segments),
-    their manifest entries, and how each side sits on this template (tract_fit)."""
+def hcp_tracts(surf: Surface, csf_meshes: dict[str, tuple[np.ndarray, np.ndarray]], solids: "BP.Solids") -> tuple[list[dict], dict]:
+    """The four tracts of the HCP-YA atlas: each side's streamlines, moved below the midbrain to where anatomical atlases
+    have the tracts (BP.move_tract; written to the build folder as line segments), their manifest entries, and how each
+    side sits on this template (tract_fit)."""
     t2 = template_t2()
     csf = Surface(csf_meshes)
     items, report = [], {}
@@ -820,11 +941,14 @@ def hcp_tracts(surf: Surface, csf_meshes: dict[str, tuple[np.ndarray, np.ndarray
             lines = [resample(sl, HCP_STEP_MM) for sl in raw]
             if (np.vstack(lines)[:, 0].mean() < 0) != (sd == "L"):
                 raise SystemExit(f"{abbr}_{sd}: on the other side of the midline")
-            nodes.append(line_node(sd, lines, held))
-            sides[sd] = tract_fit(lines, held, half, mask, aff, surf, csf, t2)
+            drawn = BP.move_tract(sid, lines, sd, solids)
+            nodes.append(line_node(sd, drawn, held))
+            sides[sd] = tract_fit(lines, drawn, held, half, mask, aff, surf, csf, t2, solids)
         report[sid] = sides
         n = {sd: sides[sd]["streamlines"] for sd in sides}
-        items.append(structure(sid, name, "tract", token, nodes, HCP_DERIVATION.format(**n), dataset="hcp842", category="tract", abbr=abbr,
+        where, end, placed = HCP_PLACED[sid]
+        items.append(structure(sid, name, "tract", token, nodes, HCP_DERIVATION.format(**n, where=where, end=end.format(**ends_said(sides))), dataset="hcp842",
+                               placed_from=placed, category="tract", abbr=abbr,
                                aliases=[abbr], role="tract", streamlines=n, sourceStreamlines={sd: sides[sd]["sourceStreamlines"] for sd in sides}))
     return items, report
 
@@ -886,7 +1010,8 @@ def nuclei_rise(ex: dict) -> np.ndarray:
 
 
 def cn_nucleus(ex: dict, F, base: str, sid: str, cn: int) -> tuple[dict, dict]:
-    """A cranial nerve nucleus's item (its file written) and its fitted vertices by mesh name."""
+    """A cranial nerve nucleus's item (its file written) and its vertices as drawn, by mesh name: the model's, fitted, or
+    for those of BP.NUCLEI the one moved or drawn anew (the left built, the right its mirror image)."""
     rise = nuclei_rise(ex) if base in RAISED_NUCLEI else None
     nodes, fitted = [], {}
     for sd, suf in (("L", ".l"), ("R", ".r")):
@@ -899,10 +1024,116 @@ def cn_nucleus(ex: dict, F, base: str, sid: str, cn: int) -> tuple[dict, dict]:
         nodes.append(node(sd, v, t))
     shared = {"cranialNerves": SHARED_NUCLEI[sid]} if sid in SHARED_NUCLEI else {}
     note = RAISED_NOTE.format(mm=round(float(np.linalg.norm(rise)), 1)) if rise is not None else ""
-    return structure(sid, base, "nucleus", "bsNucleus", nodes,
-                     "The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space "
-                     "with the brainstem: approximate." + note, category="cnNucleus", cranialNerve=cn, fitted=True, layer="nuclei",
-                     **({"movedMm": round(float(np.linalg.norm(rise)), 1)} if rise is not None else {}), **shared), fitted
+    derivation = ("The Z-Anatomy model's nucleus (a simple shape standing for its position and extent), fitted into MNI space "
+                  "with the brainstem: approximate." + note)
+    moved, placed, dataset = (float(np.linalg.norm(rise)) if rise is not None else None), [], "zanatomy"
+    if sid in BP.NUCLEI:
+        (v, t), moved = BP.nucleus(sid, (fitted[base + ".l"], np.array(ex["meshes"][base + ".l"]["tris"])))
+        fitted = {base + ".l": v, base + ".r": v * BP.MIRROR}
+        nodes = both_sides(v, t)
+        text, where, placed = MOVED_NUCLEI[sid]
+        said = text.format(mm=round(moved, 1), where=where)
+        derivation = said if text is REDRAWN_NOTE else derivation + said      # (nothing of the model's shape is left in one drawn anew)
+        if sid == VESTIBULAR:
+            dataset, placed = placed[0], placed[1:]      # the shape itself is made from the atlas's labels
+    return structure(sid, base, "nucleus", "bsNucleus", nodes, derivation, dataset=dataset, category="cnNucleus", cranialNerve=cn,
+                     fitted=True, layer="nuclei", placed_from=placed, **({"movedMm": round(moved, 1)} if moved is not None else {}), **shared), fitted
+
+
+def both_sides(v: np.ndarray, t: np.ndarray) -> list[dict]:
+    """A left mesh and its mirror image."""
+    return [node("L", v, t), node("R", v * BP.MIRROR, t[:, ::-1])]
+
+
+def spinal_trigeminal(facial_nerve: dict, solids: "BP.Solids") -> dict:
+    """The spinal trigeminal tract and nucleus's item (BP.spinal_trigeminal), clear of the facial nerve as drawn (its
+    left node)."""
+    v, t = BP.spinal_trigeminal(solids, (facial_nerve["positions"], facial_nerve["indices"]))
+    return structure(SPINAL_TRIGEMINAL, "Spinal trigeminal tract and nucleus", "nucleus", "bsNucleus", both_sides(v, t),
+                     SPINAL_TRIGEMINAL_DERIVATION, dataset="nextbrain", category="cnNucleus", cranialNerve=5,
+                     cranialNerves=SHARED_NUCLEI[SPINAL_TRIGEMINAL], layer="nuclei")
+
+
+# ---------------------------------------------------------------- nerves and arteries: tubes
+def fitted_runs(ex: dict, F, surf: Surface, names: list[str], reach: float) -> dict[str, list[np.ndarray]]:
+    """The fitted centre lines (x, y, z, radius) of the model's lines of these names, by side, kept to `reach` mm outside
+    the brainstem: the contiguous pieces within it."""
+    per: dict[str, list[np.ndarray]] = {"L": [], "R": []}
+    for n in names:
+        ln = ex["lines"].get(n)
+        if ln is None:
+            continue
+        for r in ln["runs"]:
+            r = np.array(r, float)
+            p = F(r[:, :3])
+            d, _ = surf.nearest(p)
+            keep = surf.inside(p) | (d <= reach)
+            rad = r[:, 3] * F.s
+            # contiguous pieces within reach
+            start = None
+            for i in range(len(p) + 1):
+                if i < len(p) and keep[i]:
+                    start = i if start is None else start
+                elif start is not None:
+                    if i - start >= 2:
+                        piece = np.c_[p[start:i], rad[start:i]]
+                        side = "L" if piece[:, 0].mean() < 0 else "R"
+                        per[side].append(piece)
+                    start = None
+    return per
+
+
+def tube_nodes(per: dict[str, list[np.ndarray]]) -> list[dict]:
+    """Each side's runs as tubes in one node; `tubes`: where each lies in it (its first vertex, rings and corners a ring:
+    skullbase_build.tube writes the rings, then the two end caps)."""
+    out = []
+    for sd, runs in per.items():
+        vs, ns, ts, tubes, off = [], [], [], [], 0
+        for r in runs:
+            v_, n_, t_ = tube(r)
+            if not len(t_):
+                continue
+            sides = (len(v_) - 2 - len(t_) // 2) // 2      # (rings x sides + 2 x (sides + 1) vertices, 2 x rings x sides triangles)
+            vs.append(v_); ns.append(n_); ts.append(t_ + off)
+            tubes.append((off, len(t_) // (2 * sides), sides))
+            off += len(v_)
+        if ts:
+            out.append({"name": sd, "positions": np.vstack(vs), "normals": np.vstack(ns), "indices": np.vstack(ts), "mode": TRIANGLES, "tubes": tubes})
+    return out
+
+
+def nerve_item(base: str, cn: int, per: dict[str, list[np.ndarray]], solids: "BP.Solids") -> tuple[dict, dict, dict]:
+    """A cranial nerve's item (its file written), its nodes by side, and for the nerves of BP.NERVES, whose course inside
+    the brainstem is laid anew, what became of the model's tubes (nerve_kept)."""
+    nodes, kept, short = tube_nodes(per), {}, base.lower().split(" nerve")[0]
+    note = "Its course inside the brainstem is the model's: approximate."
+    if short in BP.NERVES:
+        model, nodes = nodes, BP.move_nerve(short, nodes, solids)
+        kept = {a["name"]: nerve_kept(a, b, solids) for a, b in zip(model, nodes)}
+        note = (f"Its course inside the brainstem is laid anew: {NERVE_NOTE[short]}; approximate. Outside the brainstem it is "
+                "unchanged (brainstem_positions.py).")
+    item = structure("bs_cn_" + re.sub(r"[^a-z]+", "_", base.lower().split(" (")[0]).strip("_"), base, "tube", "sbNerve", nodes,
+                     "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least "
+                     f"{TUBE_MIN_RADIUS_MM} mm), fitted into MNI space with the brainstem; kept to {NERVE_REACH_MM:.0f} mm outside the "
+                     "brainstem. " + note, category="nerve", cranialNerve=cn, fitted=True, placed_from=NERVE_FROM.get(short, []))
+    return item, {n["name"]: n for n in nodes}, kept
+
+
+def nerve_kept(model: dict, nd: dict, solids: "BP.Solids") -> dict:
+    """A nerve's node with its inner course laid anew against the model's tubes: how many of the model's vertices and
+    triangles lie outside the brainstem (BP.Solids.outside_mm), how many of those are in the new node with the very same numbers
+    (position and normal), and how many vertices are new and the farthest any lies outside the brainstem (mm)."""
+    def rows(n: dict) -> list[bytes]:
+        return [r.tobytes() for r in np.c_[n["positions"], n["normals"]]]
+    a, b = rows(model), rows(nd)
+    out = solids.outside_mm(model["positions"]) > 0
+    have, had = set(b), set(a)
+    faces = {tuple(sorted((b[i], b[j], b[k]))) for i, j, k in nd["indices"]}
+    outer = model["indices"][out[model["indices"]].all(1)]
+    new = np.array([r not in had for r in b])
+    return {"outsideVertices": int(out.sum()), "outsideVerticesKept": sum(a[i] in have for i in np.nonzero(out)[0]),
+            "outsideTriangles": int(len(outer)), "outsideTrianglesKept": sum(tuple(sorted((a[i], a[j], a[k]))) in faces for i, j, k in outer),
+            "newVertices": int(new.sum()), "newOutsideMm": round(max(0.0, float(solids.outside_mm(nd["positions"][new]).max())), 2)}
 
 
 def nuclei_only() -> int:
@@ -992,7 +1223,7 @@ def tracts_only() -> int:
     for suf in (".l", ".r"):
         v, t = fitted("Base of peduncle" + suf)
         crus["Base of peduncle" + suf] = (v, orient(v, t))
-    tract_items, tract_report = hcp_tracts(tract_surface(parts, crus), {b: fitted(b) for b in CSF})
+    tract_items, tract_report = hcp_tracts(tract_surface(parts, crus), {b: fitted(b) for b in CSF}, BP.Solids(fitted))
     p = GEN / "bs-manifest.json"
     m = json.loads(p.read_text())
     rest = [it for it in m["structures"] if it["dataset"] != "hcp842"]
@@ -1009,9 +1240,69 @@ def tracts_only() -> int:
     return 0
 
 
+def positions_only() -> int:
+    """Redo what brainstem_positions.py moves (its nuclei, nerves V to XI, the HCP-YA tracts, the spinal trigeminal shape)
+    in the manifest as built, leaving every other structure and file as it is: what a full build would write for them (a
+    full build rewrites the other tracts' and the arousal network's files with small differences of order).
+
+      pipeline/.venv/bin/python -I -W ignore pipeline/brainstem_build.py positions
+      node pipeline/compress.mjs brainstem <the files it names>
+      pipeline/.venv/bin/python -I -W ignore pipeline/brainstem_build.py finalize
+    """
+    ex = json.loads(EXPORT.read_text())
+    F = Fitted(ex)
+    BUILD.mkdir(parents=True, exist_ok=True)
+
+    @functools.cache                     # (the warp of a mesh takes seconds, and several steps ask for the same ones)
+    def fitted(name: str) -> tuple[np.ndarray, np.ndarray]:
+        v = F(ex["meshes"][name]["verts"])
+        return v, orient(v, np.array(ex["meshes"][name]["tris"]))
+    parts = {base + suf: fitted(base + suf) for base in SURFACE for suf in (".l", ".r")}
+    crus = {"Base of peduncle" + suf: fitted("Base of peduncle" + suf) for suf in (".l", ".r")}
+    surf, solids = Surface(parts), BP.Solids(fitted)
+    built, drawn = [], {}
+    for base, sid, cn in CN_NUCLEI:
+        if sid in BP.NUCLEI:
+            it, v = cn_nucleus(ex, F, base, sid, cn)
+            built.append(it)
+            drawn.update(v)
+    tract_items, tract_report = hcp_tracts(tract_surface(parts, crus), {b: fitted(b) for b in CSF}, solids)
+    built += tract_items
+    nerves, facial = {}, None
+    for base, cn in NERVES.items():
+        if base.lower().split(" nerve")[0] not in BP.NERVES:
+            continue
+        it, nodes, kept = nerve_item(base, cn, fitted_runs(ex, F, surf, [base + ".l", base + ".r"], NERVE_REACH_MM), solids)
+        built.append(it)
+        nerves[it["id"]] = kept
+        facial = nodes["L"] if cn == 7 else facial
+    new = spinal_trigeminal(facial, solids)
+    p, pz = GEN / "bs-manifest.json", GEN / "bs-zones.json"
+    m, z = json.loads(p.read_text()), json.loads(pz.read_text())
+    by_id = {it["id"]: it for it in built}
+    rest = [by_id.pop(it["id"], it) for it in m["structures"] if it["id"] != SPINAL_TRIGEMINAL]
+    if by_id:
+        raise SystemExit(f"positions: not in the manifest: {sorted(by_id)}")
+    rest.insert(1 + max(i for i, it in enumerate(rest) if it.get("category") == "cnNucleus"), new)
+    m["structures"] = rest
+    m["fit"]["tracts"] = tract_report
+    m["fit"]["nerves"] = nerves
+    m["fit"].update(tract_check(surf))
+    m["datasets"], m["generatedBy"] = dataset_infos(), GENERATED_BY
+    m["dataset"] = m["datasets"]["zanatomy"]
+    for sd in ("L", "R"):
+        z["measured"][f"abducensNucleusZ{sd}"] = round(float(drawn[f"Nucleus of abducens nerve.{sd.lower()}"].mean(0)[2]), 1)
+    p.write_text(json.dumps(m, indent=1, ensure_ascii=False))
+    pz.write_text(json.dumps(z, indent=1, ensure_ascii=False))
+    (BUILD / "tracts-report.json").write_text(json.dumps(tract_report, indent=1))
+    print(f"brainstem: {len(built) + 1} structures put where the atlases have them; to compress: "
+          + " ".join(sorted(it["id"] + ".glb" for it in [*built, new])))
+    return 0
+
+
 def cst_only() -> int:
-    """Take tract_check again (the white-matter section's corticospinal tract inside the fitted pons and medulla) after
-    that section's tracts were rebuilt, leaving every structure and file as it is.
+    """Take tract_check again (the atlas's corticospinal tract inside the fitted pons and medulla) after the
+    white-matter section's tracts were rebuilt, leaving every structure and file as it is.
 
       pipeline/.venv/bin/python -I -W ignore pipeline/build.py wm
       pipeline/.venv/bin/python -I -W ignore pipeline/brainstem_build.py cst
@@ -1044,7 +1335,6 @@ def main() -> int:
     BUILD.mkdir(parents=True, exist_ok=True)
     for old in BUILD.glob("*.glb"):
         old.unlink()
-    za_cit, za_urls = cite(ZA["cite"])
     items: list[dict] = []
     fitted_meshes: dict[str, np.ndarray] = {}
 
@@ -1077,6 +1367,8 @@ def main() -> int:
         t, n = orient_tube(v, t) if base == "Aqueduct of midbrain" else (t, None)
         add(sid, base, "soft", "bsCsf", split_nodes(v, t, n),
             "Cut at the midline (x = 0) into left and right halves. " + fit_note, category="csf", fitted=True, layer="cortex")
+    # what the moved structures are kept clear of
+    solids = BP.Solids(lambda n: (fitted_meshes[n], np.array(ex["meshes"][n]["tris"])))
     # cranial nerve nuclei
     for base, sid, cn in CN_NUCLEI:
         it, fitted = cn_nucleus(ex, F, base, sid, cn)
@@ -1087,66 +1379,14 @@ def main() -> int:
         add(*args, **kw)
     # four tracts of the HCP-YA tractography atlas
     crus = {"Base of peduncle" + suf: mesh_of("Base of peduncle" + suf) for suf in (".l", ".r")}
-    tract_items, tract_report = hcp_tracts(tract_surface(parts, crus), {b: (fitted_meshes[b], np.array(ex["meshes"][b]["tris"])) for b in CSF})
+    tract_items, tract_report = hcp_tracts(tract_surface(parts, crus), {b: (fitted_meshes[b], np.array(ex["meshes"][b]["tris"])) for b in CSF}, solids)
     items += tract_items
 
     # nerves and arteries: tubes around the fitted centre lines, kept near the brainstem
-    def fitted_runs(names: list[str], reach: float) -> dict[str, list[np.ndarray]]:
-        per: dict[str, list[np.ndarray]] = {"L": [], "R": []}
-        for n in names:
-            ln = ex["lines"].get(n)
-            if ln is None:
-                continue
-            for r in ln["runs"]:
-                r = np.array(r, float)
-                p = F(r[:, :3])
-                d, _ = surf.nearest(p)
-                keep = surf.inside(p) | (d <= reach)
-                rad = r[:, 3] * F.s
-                # contiguous pieces within reach
-                start = None
-                for i in range(len(p) + 1):
-                    if i < len(p) and keep[i]:
-                        start = i if start is None else start
-                    elif start is not None:
-                        if i - start >= 2:
-                            piece = np.c_[p[start:i], rad[start:i]]
-                            side = "L" if piece[:, 0].mean() < 0 else "R"
-                            per[side].append(piece)
-                        start = None
-        return per
-
-    def tube_nodes(per: dict[str, list[np.ndarray]]) -> list[dict]:
-        out = []
-        for sd, runs in per.items():
-            vs, ns, ts, off = [], [], [], 0
-            for r in runs:
-                v_, n_, t_ = tube(r)
-                if not len(t_):
-                    continue
-                vs.append(v_); ns.append(n_); ts.append(t_ + off)
-                off += len(v_)
-            if ts:
-                out.append({"name": sd, "positions": np.vstack(vs), "normals": np.vstack(ns), "indices": np.vstack(ts), "mode": TRIANGLES})
-        return out
-
     nerve_exits: dict[str, dict[str, list[np.ndarray]]] = {}
+    nerve_nodes, nerve_report = {}, {}
     for base, cn in NERVES.items():
-        per = fitted_runs([base + ".l", base + ".r"], NERVE_REACH_MM)
-        nodes = tube_nodes(per)
-        if base == "Trigeminal nerve (V)":   # the roots are meshes in the model
-            for sd, suf in (("L", ".l"), ("R", ".r")):
-                rv, rt = [], []
-                off = 0
-                for root in TRIGEMINAL_ROOTS:
-                    v, t = mesh_of(root + suf)
-                    rv.append(v); rt.append(t + off); off += len(v)
-                v, t = np.vstack(rv), np.vstack(rt)
-                nd = next(n for n in nodes if n["name"] == sd)
-                k = len(nd["positions"])
-                nd["positions"] = np.vstack([nd["positions"], v])
-                nd["normals"] = np.vstack([nd["normals"], tri_normals(v, t)])
-                nd["indices"] = np.vstack([nd["indices"], t + k])
+        per = fitted_runs(ex, F, surf, [base + ".l", base + ".r"], NERVE_REACH_MM)
         # rootlets (hypoglossal) are short before they join: a shorter stretch outside counts
         # rootlets (hypoglossal) are short before they join, and the trochlear nerve hugs the midbrain: a shorter
         # stretch outside counts for them
@@ -1156,16 +1396,20 @@ def main() -> int:
             # crossing: it leaves the back of the brainstem, so take where it runs furthest back
             nerve_exits[base] = {sd: [np.vstack([r[:, :3] for r in per[sd]])[np.argmin(np.vstack([r[:, :3] for r in per[sd]])[:, 1])]]
                                  for sd in ("L", "R")}
-        add("bs_cn_" + re.sub(r"[^a-z]+", "_", base.lower().split(" (")[0]).strip("_"), base, "tube", "sbNerve", nodes,
-            "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least "
-            f"{TUBE_MIN_RADIUS_MM} mm), fitted into MNI space with the brainstem; kept to {NERVE_REACH_MM:.0f} mm outside the "
-            "brainstem. Its course inside the brainstem is the model's: approximate.", category="nerve", cranialNerve=cn, fitted=True)
+        it, nodes, kept = nerve_item(base, cn, per, solids)
+        items.append(it)
+        nerve_nodes[base] = nodes
+        if kept:
+            nerve_report[it["id"]] = kept
+    # the spinal trigeminal tract and nucleus, clear of the facial nerve as drawn: listed after the model's nuclei
+    items.insert(1 + max(i for i, it in enumerate(items) if it.get("category") == "cnNucleus"),
+                 spinal_trigeminal(nerve_nodes["Facial nerve (VII)"]["L"], solids))
     # the brainstem's solids (the six halves and the crus): the routed arteries are kept out of them, every artery checked
     field = SolidField([m for n, m in {**parts, **crus}.items() if n.rsplit(".", 1)[0] in SOLIDS])
     artery_check: list[dict] = []
     for base in ARTERIES:
         names = [base] if base == "Basilar artery" else [base + ".l", base + ".r"]
-        per = fitted_runs(names, ARTERY_REACH_MM)
+        per = fitted_runs(ex, F, surf, names, ARTERY_REACH_MM)
         if base == "Basilar artery":   # one midline vessel: drawn with the right side
             per = {"R": per["L"] + per["R"], "L": []}
         if base in ROUTED_ARTERIES:
@@ -1187,6 +1431,7 @@ def main() -> int:
     drawn = list(parts.values()) + [(fitted_meshes[b + suf], np.array(ex["meshes"][b + suf]["tris"])) for b in FEATURES for suf in (".l", ".r")]
     report.update(wall_check(surf, (fitted_meshes["Fourth ventricle"], orient(fitted_meshes["Fourth ventricle"], np.array(ex["meshes"]["Fourth ventricle"]["tris"]))), drawn))
     report["tracts"] = tract_report
+    report["nerves"] = nerve_report
     report["arteriesInSolids"] = artery_check
 
     # definitions (Z-Anatomy's Wikipedia texts) for the structures shown
@@ -1196,15 +1441,13 @@ def main() -> int:
         d = definition(raw)
         if d and n in names:
             defs[n] = d
-    za = DATASETS["zanatomy"]
     manifest = {
         "space": "MNI ICBM 2009b nonlinear asymmetric, RAS millimetres",
-        "generatedBy": "pipeline/brainstem_export.py (Blender) + pipeline/brainstem_fit.py + pipeline/brainstem_build.py + pipeline/compress.mjs",
+        "generatedBy": GENERATED_BY,
         "structures": items,
         "fit": report,
         "datasets": dataset_infos(),
-        "dataset": {"name": za["name"], "licence": za["licence"], "url": za["url"], "note": za["note"], "attribution": za["attribution"],
-                    "citation": za_cit, "citationUrls": za_urls},
+        "dataset": dataset_infos()["zanatomy"],
     }
     GEN.mkdir(parents=True, exist_ok=True)
     (GEN / "bs-manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
@@ -1217,13 +1460,15 @@ def main() -> int:
 
 
 # ---------------------------------------------------------------- an independent check of the fit
-CST_GLB = ROOT / "data" / "build" / "wm" / "wm_cst.glb"   # the white-matter section's corticospinal tract (build.py)
+# the corticospinal tract as the HCP-1065 atlas has it (build.py wm), not the white-matter section's file: that one's last
+# centimetre is drawn into this model's own pyramid (brainstem_positions.py), which would make the check circular
+CST_GLB = ROOT / "data" / "build" / "wm-atlas" / "wm_cst.glb"
 CST_LEVELS = (-55.0, -30.0)                               # MNI z: from the pyramids up through the basis pontis
 
 
 def tract_check(surf: Surface) -> dict:
-    """Share of the HCP-1065 corticospinal tract's points (MNI-native, built independently) that lie inside the fitted
-    pons and medulla between CST_LEVELS. Above them the tract runs in the crus, a separate mesh in the model."""
+    """Share of the HCP-1065 corticospinal tract's points (MNI-native, as the atlas has them, so built independently)
+    that lie inside the fitted pons and medulla between CST_LEVELS. Above them the tract runs in the crus, a separate mesh in the model."""
     import struct
     if not CST_GLB.exists():
         return {}
@@ -1630,7 +1875,8 @@ def safe_entry_zones(ex, F, surf: Surface, fm: dict[str, np.ndarray], nerve_exit
          "cuneate tubercles, from below the obex to the lower end of its medulla."),
         ("sez_posterolateral_sulcus", "Posterolateral sulcus", (abs(cu[0]) + abs(tg[0])) / 2,
          "The groove between the cuneate fasciculus and the spinal trigeminal tract, midway between the model's cuneate and "
-         "trigeminal tubercles, from below the obex to the lower end of its medulla."),
+         "trigeminal tubercles, from below the obex to the lower end of its medulla. In this model the spinal trigeminal shape "
+         "is drawn just inside this groove, not outside it; its depth in the medulla is approximate."),
     ):
         per = {}
         for sd, sg in sides.items():
@@ -1746,7 +1992,7 @@ def validate() -> int:
                   f"(at most {sc.get('farFromFloorMaxMm')} mm), {sc.get('facingForwardShare')} facing forwards")
     ids = {it["id"] for it in m["structures"]}
     check(all(x["id"] in ids for x in z["zones"]), "every zone has a structure")
-    # the HCP-YA tracts: each drawn on both sides, measured, and where the atlas has it (these bounds are what the
+    # the HCP-YA tracts: each drawn on both sides, measured, and read where the atlas has it (these bounds are what the
     # build measured in November 2026, with room: a change of space or of file would break them)
     by_id = {it["id"]: it for it in m["structures"]}
     for sid, name, _, _, _ in HCP_TRACTS:
@@ -1757,14 +2003,53 @@ def validate() -> int:
             if f is None:
                 continue
             check(by_id[sid]["type"] == "tract" and by_id[sid]["streamlines"][sd] == f["streamlines"] >= 5, f"{sid} {sd}: {f['streamlines']} streamlines")
-            check(-53.5 <= f["zMm"][0] <= -50.0 and -10 <= f["zMm"][1] <= 5, f"{sid} {sd}: z from {f['zMm'][0]} to {f['zMm'][1]} mm")
-            check(f["insideShare"] >= 0.5, f"{sid} {sd}: {f['insideShare']} of its points inside the fitted brainstem")
-            check(f["outsideMaxMm"] <= 5.0, f"{sid} {sd}: {f['outsideMaxMm']} mm outside the fitted brainstem")
-            check(f["inVentricleShare"] <= 0.1, f"{sid} {sd}: {f['inVentricleShare']} of its points in the model's ventricle or aqueduct")
-            check(f["fluidShare"] <= 0.55, f"{sid} {sd}: {f['fluidShare']} of its points fluid on the T2 template")
+            for what, a in (("as the atlas has it", f["asAtlas"]), ("as drawn", f)):
+                if what == "as the atlas has it":
+                    check(-53.5 <= a["zMm"][0] <= -50.0, f"{sid} {sd} {what}: lower end at z {a['zMm'][0]} mm")
+                check(-10 <= a["zMm"][1] <= 5, f"{sid} {sd} {what}: upper end at z {a['zMm'][1]} mm")
+                check(a["insideShare"] >= 0.5, f"{sid} {sd} {what}: {a['insideShare']} of its points inside the fitted brainstem")
+                check(a["outsideMaxMm"] <= 5.0, f"{sid} {sd} {what}: {a['outsideMaxMm']} mm outside the fitted brainstem")
+                check(a["inVentricleShare"] <= 0.1, f"{sid} {sd} {what}: {a['inVentricleShare']} of its points in the model's ventricle or aqueduct")
+                check(a["fluidShare"] <= 0.55, f"{sid} {sd} {what}: {a['fluidShare']} of its points fluid on the T2 template")
+            # moved (brainstem_positions.py): every streamline drawn, its top left where the atlas has it, wholly inside the
+            # brainstem and out of the ventricle where the move is complete, its lower end where the tables put it
+            check(f["streamlines"] == f["asAtlas"]["streamlines"] and abs(f["zMm"][1] - f["asAtlas"]["zMm"][1]) <= 0.1, f"{sid} {sd}: moved at its upper end")
+            check(f["moved"]["points"] > 0 and f["moved"]["outsideMaxMm"] < 0 < f["moved"]["ventricleNearestMm"],
+                  f"{sid} {sd}: below z {f['moved']['belowZMm']} its outermost point {f['moved']['outsideMaxMm']} mm outside the brainstem, the nearest {f['moved']['ventricleNearestMm']} mm from the ventricle")
+            t = BP.P["tracts"][BP.HCP_YA_MOVED[sid]]
+            lo, hi = f["moved"]["lowerEndZMm"]
+            if "lowerEndZ" in t:
+                check(abs(lo - t["lowerEndZ"]) <= t["lowerEndSpreadMm"] + 0.05 and abs(hi - t["lowerEndZ"]) <= t["lowerEndSpreadMm"] + 0.05,
+                      f"{sid} {sd}: lower ends at z {lo} to {hi} mm, not {t['lowerEndZ']} +- {t['lowerEndSpreadMm']}")
+            elif "cutZ" in t:
+                check(abs(lo - t["cutZ"]) <= t["lowerEndSpreadMm"] + 0.05, f"{sid} {sd}: lowest end at z {lo} mm, not cut at {t['cutZ']} +- {t['lowerEndSpreadMm']}")
+                # every streamline ends at the cut or, where the atlas's own ends above it, there
+                e = f["lowerEnds"]
+                cut, own = (e.get(k, {"streamlines": 0, "zMm": [t["cutZ"]] * 2}) for k in ("cut", "own"))
+                check(cut["streamlines"] + own["streamlines"] == f["streamlines"] and "drawnOn" not in e,
+                      f"{sid} {sd}: {cut['streamlines']} cut and {own['streamlines']} ending as in the atlas, of {f['streamlines']}")
+                check(all(abs(z - t["cutZ"]) <= t["lowerEndSpreadMm"] + 0.05 for z in cut["zMm"]), f"{sid} {sd}: cut at z {cut['zMm']}, not {t['cutZ']} +- {t['lowerEndSpreadMm']}")
+                check(own["zMm"][0] >= t["cutZ"] - t["lowerEndSpreadMm"], f"{sid} {sd}: ends as in the atlas at z {own['zMm']}, below the cut")
+                print(f"  {sid} {sd}: {cut['streamlines']} streamlines cut at z {cut['zMm']}, {own['streamlines']} end as in the atlas" + (f" at z {own['zMm']}" if own["streamlines"] else ""))
+            else:
+                check(-53.5 <= lo <= -50.0, f"{sid} {sd}: lowest end at z {lo} mm")
             # the streamline file read in the atlas's own coordinates: its points lie in the atlas's volume of the tract
             check(f["inOwnVolumeShare"] >= 0.99, f"{sid} {sd}: {f['inOwnVolumeShare']} of its points in the atlas's own volume of the tract")
             check(f["belowGridShare"] <= 0.03, f"{sid} {sd}: {f['belowGridShare']} of its points below the atlas's grid")
+    # the nuclei moved or drawn anew are the ones the data file lists, and say from what
+    for sid in BP.NUCLEI:
+        check(by_id.get(sid, {}).get("movedMm", 0) > 0, f"{sid}: not marked as moved")
+        it = by_id.get(sid, {})
+        check(([it.get("dataset")] if it.get("dataset") != "zanatomy" else []) + it.get("placedFrom", []) == MOVED_NUCLEI[sid][2],
+              f"{sid}: from {it.get('dataset')}, placed from {it.get('placedFrom')}")
+    # nerves V to XI: outside the brainstem every vertex and triangle as the model has it, what is new inside them
+    check(set(fit.get("nerves", {})) == {f"bs_cn_{n}_nerve" for n in BP.NERVES}, f"the nerves laid anew inside the brainstem: {sorted(fit.get('nerves', {}))}")
+    for sid, sides in fit.get("nerves", {}).items():
+        for sd in ("L", "R"):
+            k = sides.get(sd, {})
+            check(k.get("outsideVertices", 0) > 0 and k["outsideVertices"] == k["outsideVerticesKept"] and k["outsideTriangles"] == k["outsideTrianglesKept"],
+                  f"{sid} {sd}: changed outside the brainstem: {k}")
+            check(k.get("newVertices", 0) > 0 and k["newOutsideMm"] <= NERVE_NEW_OUT_MM, f"{sid} {sd}: its new course up to {k.get('newOutsideMm')} mm outside the brainstem")
     # the arteries against the brainstem's solids (SolidField: midbrain, crus, pons, medulla): a routed artery's tube
     # wholly outside them, any other no deeper than ARTERY_IN_OTHER_MM (before December 2026 the posterior cerebral
     # artery ran 1.67 mm into the crus where it rounds the peduncle)
@@ -1809,6 +2094,8 @@ if __name__ == "__main__":
         sys.exit(nuclei_only())
     if sys.argv[1:] == ["aan"]:
         sys.exit(aan_only())
+    if sys.argv[1:] == ["positions"]:
+        sys.exit(positions_only())
     if sys.argv[1:] == ["cst"]:
         sys.exit(cst_only())
     sys.exit(main())

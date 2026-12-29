@@ -221,6 +221,62 @@
    }
   }
  },
+ "drawn": {
+  "wm_ml": {
+   "L": {
+    "lengthMedianMm": 154.0,
+    "atlasLengthMedianMm": 137.3,
+    "lowerEndZMm": [
+     -65.0,
+     -62.0
+    ]
+   },
+   "R": {
+    "lengthMedianMm": 154.0,
+    "atlasLengthMedianMm": 136.8,
+    "lowerEndZMm": [
+     -65.0,
+     -62.0
+    ]
+   }
+  },
+  "wm_cst": {
+   "L": {
+    "lengthMedianMm": 133.7,
+    "atlasLengthMedianMm": 133.8,
+    "lowerEndZMm": [
+     -53.3,
+     -48.8
+    ]
+   },
+   "R": {
+    "lengthMedianMm": 131.9,
+    "atlasLengthMedianMm": 132.4,
+    "lowerEndZMm": [
+     -53.5,
+     -49.1
+    ]
+   }
+  },
+  "wm_cbt": {
+   "L": {
+    "lengthMedianMm": 124.0,
+    "atlasLengthMedianMm": 124.8,
+    "lowerEndZMm": [
+     -52.8,
+     -48.4
+    ]
+   },
+   "R": {
+    "lengthMedianMm": 124.1,
+    "atlasLengthMedianMm": 125.4,
+    "lowerEndZMm": [
+     -53.0,
+     -50.0
+    ]
+   }
+  }
+ },
  "anteriorCommissure": {
   "streamlines": 10302,
   "lengthMedianMm": 274,

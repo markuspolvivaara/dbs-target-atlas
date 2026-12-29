@@ -1,4 +1,4 @@
-import type { Claim, ZoneContentInput } from './schema';
+import type { Claim, Note, ZoneContentInput } from './schema';
 
 /**
  * Brainstem section content (October 2026). Every sentence paraphrases its source: the open-access full texts of
@@ -12,6 +12,10 @@ import type { Claim, ZoneContentInput } from './schema';
  * Turnbull 2025 (PMC12838919), Kaya 2023 (PMC9921240), Henssen 2019a (PMC6373363), Henssen 2019b (PMC6643160),
  * García Santos 2018 (PMC6108977), Stephani 2011 (PMC3097350), Li 2021 (PMC8596984), Donatelli 2023 (PMC10651583),
  * Sitek 2019 (PMC6707786), Kim 2020 (its Korean text) and Yeh 2018 (the author manuscript, PMC6921501).
+ *
+ * December 2026: tracts, nuclei and nerve courses in the pons and medulla put where two anatomical atlases have them
+ * (pipeline/brainstem_positions.py). What the cards say of it (DRAWN, NUCLEUS_SUMMARY) is the owner's wording of
+ * 29 December 2026, word for word.
  */
 
 const c = (text: string, ...refIds: string[]): Claim => ({ text, refIds });
@@ -241,12 +245,15 @@ export const NERVE_COMPONENTS: Record<number, Claim> = {
 };
 
 /**
- * Nuclei a nerve has that the model does not: said on the nerve's card in place of a list of nuclei. The Z-Anatomy
- * model this section is built from has no trigeminal nucleus (all 7,184 of its objects were listed), so none is drawn.
+ * Nuclei a nerve has that are not all drawn: `total` in life, `drawn` the ids of those that are, and what the sources say
+ * of them all, on the nerve's card beside the list of those drawn. The Z-Anatomy model this section is built from has
+ * no trigeminal nucleus (all 7,184 of its objects were listed); of the four, the spinal one is drawn from NextBrain
+ * (December 2026). A nerve whose nuclei are all drawn has no entry here (index.ts holds the two together).
  */
-export const NUCLEI_NOT_MODELLED: Record<number, { lead: string; claims: Claim[] }> = {
+export const NUCLEI_NOT_MODELLED: Record<number, { total: number; drawn: string[]; lead: string; claims: Claim[] }> = {
   5: {
-    lead: 'Not modelled: the model this section is built from has no trigeminal nucleus, so none is drawn. What the sources say of the four:',
+    total: 4, drawn: ['bs_n_spinal_trigeminal'],
+    lead: 'What the sources say of the four:',
     claims: [
       c('The trigeminal nuclei are unusually long for a brainstem nucleus: the only one that runs from the caudal medulla through the pons, where its largest part lies, to the midbrain. Caudally it reaches the cervical cord, where it is arguably contiguous with the substantia gelatinosa of the dorsal horn.', 'turnbull2025'),
       c('Principal sensory nucleus: in the mid-pons, the largest part of the complex. It receives discriminative sensation, light touch and pressure from the face, and some proprioception of the jaw’s position.', 'turnbull2025'),
@@ -274,12 +281,54 @@ export const SHARED_NUCLEI: Record<string, Claim[]> = {
     c('Glossopharyngeal nerve: besides taste, the afferents of the carotid sinus end in it.', 'garciasantos2018'),
     c('Vagus nerve: one of its four nuclei in the medulla, with the nucleus ambiguus, the spinal trigeminal nucleus and the dorsal motor nucleus.', 'henssen2019vagus'),
   ],
+  // (one sentence for its four nerves, a source for each: Turnbull 2025 the trigeminal, García Santos 2018 the
+  // glossopharyngeal, Henssen 2019b the facial and the vagus nerve: afferents of the trigeminal, vagus, facial and
+  // glossopharyngeal nerves contribute to the spinal tract and its nucleus, "Central connections of the TSN")
+  bs_n_spinal_trigeminal: [
+    c('Nerves that use it: trigeminal (pain and temperature), facial, glossopharyngeal (its general sensation), vagus.', 'turnbull2025', 'garciasantos2018', 'henssen2019vagus'),
+  ],
+};
+
+/** What a nucleus is, where no definition is shipped for it (the one new nucleus): the first lines of its card. */
+export const NUCLEUS_SUMMARY: Record<string, Claim[]> = {
+  bs_n_spinal_trigeminal: [
+    c('A long column in the side of the medulla that brings pain and temperature from the face. It is continuous below with the dorsal horn of the cord.', 'turnbull2025'),
+    c('How it is drawn: one shape for the tract and the nucleus together, from NextBrain down to the middle of the olive, below that by rule under the side surface. Its depth in the medulla is approximate.', 'casamitjana2025'),
+  ],
+};
+
+const n = (text: string, ...refIds: string[]): Note => ({ text, refIds });
+
+/**
+ * How a structure put in another place than the source model or the tractography atlas has it is drawn, by structure id
+ * (December 2026; pipeline/brainstem_positions.py). A nucleus moved or drawn anew, and every structure whose place was
+ * read from an atlas (the manifest's `movedMm` and `placedFrom`), has one with its source (index.ts). The white-matter
+ * section's tracts have theirs in src/tracts/drawn.ts.
+ */
+export const DRAWN: Record<string, Note> = {
+  bs_t_stt: n('Below the midbrain this bundle has been moved to the outer end of the medial lemniscus in the pons (NextBrain). In the medulla its place, behind the olive, is approximate. Below z −50 mm, and for some lines from higher up, its course is drawn, not tracked.', 'casamitjana2025'),
+  bs_t_mlf: n('In the pons this bundle has been moved to where an anatomical atlas has it (Rushmore 2020); the tractography atlas has it too far from the midline.', 'rushmore2020'),
+  bs_t_ctt: n('In the pons this bundle has been moved to where two anatomical atlases have it (NextBrain, Rushmore 2020); the tractography atlas has it too far back.', 'casamitjana2025', 'rushmore2020'),
+  bs_t_ll: n('In the pons this bundle has been moved to where two anatomical atlases have it (NextBrain, Rushmore 2020); the tractography atlas has it too far back.', 'casamitjana2025', 'rushmore2020'),
+  bs_n_vestibular: n('Redrawn. The source model (Z-Anatomy) has them about 11 mm too high and 8 to 9 mm in front of the floor of the fourth ventricle. This shape is built from the four vestibular nuclei of the NextBrain atlas and laid under this model’s floor, outside the abducens nucleus. Its size, 136 mm³ a side, is the Paxinos atlas’s figure as given by Singh 2020. The four nuclei are not separated.', 'casamitjana2025', 'singh2020'),
+  bs_n_abducens: n('Moved about 3 mm back, outwards and up, to where NextBrain and Rushmore 2020 have it: under the facial colliculus.', 'casamitjana2025', 'rushmore2020'),
+  // TODO(verify): no open text was found that says the fascicles pass through the lemniscus. It is read off the atlas plates.
+  bs_cn_abducens_nerve: n('Inside the pons its course is drawn as a smooth line from the nucleus to the exit, through the medial lemniscus and the edge of the corticospinal tract. Approximate.', 'rushmore2020'),
+  bs_n_facial: n('Redrawn about 5.5 mm further back than in the source model, in the tegmentum of the lower pons (NextBrain, Rushmore 2020). The two atlases differ on its height; its thickness is illustrative.', 'casamitjana2025', 'rushmore2020'),
+  bs_cn_facial_nerve: n('Inside the pons its course is redrawn: from the nucleus back towards the floor, round the back of the abducens nucleus (the inner genu), then forwards and outwards to the exit. A smooth line through a few places read from two atlases: approximate.', 'casamitjana2025', 'rushmore2020'),
+  bs_cn_trigeminal_nerve: n('Of the four trigeminal nuclei only the spinal one is drawn. The source model’s motor root and sensory root, bodies inside the brainstem that lie too far forward in the pons, have been left out.'),
+  bs_n_ambiguus: n('Redrawn about 1 mm further out and longer than in the source model, at the distances measured on the plates of Rushmore 2020. Its thickness is illustrative.', 'rushmore2020'),
+  bs_n_solitary: n('Redrawn about 1 mm further out and nearer the floor than in the source model, after NextBrain and Rushmore 2020. Its thickness is illustrative.', 'casamitjana2025', 'rushmore2020'),
+  bs_n_sup_salivatory: n('Moved with their neighbours. No atlas used here shows them; the place follows a textbook description (UTHealth Neuroanatomy Online) and is illustrative.', 'uthealthlab9'),
+  bs_n_inf_salivatory: n('Moved with their neighbours. No atlas used here shows them; the place follows a textbook description (UTHealth Neuroanatomy Online) and is illustrative.', 'uthealthlab9'),
+  bs_n_cochlear_ant: n('Moved outwards with their neighbours to the outside of the inferior cerebellar peduncle; place approximate.', 'casamitjana2025', 'rushmore2020'),
+  bs_n_cochlear_post: n('Moved outwards with their neighbours to the outside of the inferior cerebellar peduncle; place approximate.', 'casamitjana2025', 'rushmore2020'),
 };
 
 /**
  * Nuclei moved in the source model before the fit (the manifest's `movedMm`, pipeline/brainstem_build.py
  * RAISED_NUCLEI; the site audit's D-028): the level each lies at, from a source. How far and why is the pipeline's
- * note on the card.
+ * note on the card. (Those moved or drawn anew after the fit are in DRAWN.)
  */
 export const NUCLEI_LEVEL: Record<string, Claim> = {
   bs_n_oculomotor: c('The oculomotor nuclear complex lies at the level of the superior colliculus, in the medial tegmentum in front of the periaqueductal grey.', 'ruchalski2012'),

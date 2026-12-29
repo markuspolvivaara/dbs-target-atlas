@@ -71,7 +71,10 @@ What is covered by which terms
    points moved by half a voxel (the files give them from the first voxel's centre),
    streamlines subsampled and resampled, the tracts stored as one file across the
    midline (the corpus callosum, the anterior commissure, the superior and middle
-   cerebellar peduncles) cut at the midline, files converted to compressed glTF.
+   cerebellar peduncles) cut at the midline, files converted to compressed glTF. In
+   the brainstem three tracts were moved: the medial lemniscus to where two
+   anatomical atlases have it (section 11) and on down to the lower medulla, the last
+   centimetre of the corticospinal and corticobulbar tracts into the pyramid.
    The atlas is
    built from Human Connectome Project data, so the HCP terms and acknowledgement in
    section 5 apply to these files as well.
@@ -156,7 +159,12 @@ What is covered by which terms
    (Yeh FC, 2018, brain.labsolver.org/hcp_trk_atlas.html; Yeh FC et al., NeuroImage
    2018;178:57-68; checked against the atlas's NIFTI files, Zenodo,
    doi:10.5281/zenodo.3627772), under CC BY-SA 4.0; the atlas is built from Human Connectome Project data, so the HCP
-   terms and acknowledgement in section 5 apply to these files as well. Everything
+   terms and acknowledgement in section 5 apply to these files as well. The vestibular
+   nuclei (bs_n_vestibular.glb) and the spinal trigeminal tract and nucleus
+   (bs_n_spinal_trigeminal.glb) are made from the labels of the NextBrain atlas
+   (Casamitjana A et al., Nature 2025;648:678-685, doi:10.1038/s41586-025-09708-2;
+   files: Iglesias Gonzalez E et al., 2023, University College London,
+   doi:10.5522/04/24243835.v1), dedicated to the public domain (CC0 1.0). Everything
    else is derived from Z-Anatomy (as in section 7) and is
    distributed under CC BY-SA 4.0 (Z-Anatomy), CC BY-SA 2.1 Japan (BodyParts3D) and
    CC BY-SA 3.0 (Wikipedia definitions); these files are not GPL-licensed. Changes
@@ -164,8 +172,14 @@ What is covered by which terms
    Z-Anatomy Blender file and fitted into MNI space onto the ICBM 2009b T2 template
    (a similarity transform and a smooth deformation); nerves and arteries rebuilt as
    tubes; safe entry zones drawn by rule on the fitted surface; the AAN labels'
-   surfaces taken after resampling; the four tract volumes turned into surfaces
-   after resampling and light smoothing; converted to compressed glTF. The section also
+   surfaces taken after resampling; the four tracts' streamlines moved by half a
+   voxel, those shorter than 10 mm left out, the rest resampled to 1 mm; tracts, nuclei
+   and the courses of cranial nerves V to XI in the pons and medulla put where two
+   anatomical atlases have them: NextBrain, and Rushmore RJ et al., 3D exploration of
+   the brainstem in 50-micron resolution MRI, Front Neuroanat 2020;14:40,
+   doi:10.3389/fnana.2020.00040, under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/; changes made: distances measured on
+   its plates and turned into tables); converted to compressed glTF. The section also
    shows the white-matter section's tracts (section 6) and the DBS section's deep
    nuclei (section 2) from their own files, under their own terms.
 
