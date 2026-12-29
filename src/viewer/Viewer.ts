@@ -1620,6 +1620,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
       // click into an opening goes to what lies beyond it); faded bone, seen through, after what it encloses
       if (it.kind === 'mesh' && it.faded) return it.meta.type === 'bone' ? 3.2 : 3;
       if (it.look === 'ghost') return 3.5;
+      // (one drawn over the tracts is seen before the shells round it, though it lies inside them: ScenePlan.veil)
+      if (this.plan?.veil?.has(it.meta.id)) return 2.5;
       // a see-through shell or context (the temporal bone round the ossicles, the brainstem round its nuclei) is looked
       // through, not at: whatever is drawn solid along the ray comes first, the shell itself only where nothing is
       const m = it.kind === 'mesh' ? it.mats.solid : null;

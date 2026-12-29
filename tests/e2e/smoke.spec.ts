@@ -964,6 +964,16 @@ const drawnLines = (page: Page, id: string) => page.evaluate((x) => {
   return { L: it.nodes.L.visible, R: it.nodes.R.visible, opacity: it.mat.opacity, width: it.mat.linewidth };
 }, id);
 
+/** Points of the 3D view where the pointer is on a lesion, with 1 where a click there means the lesion too, else 0. */
+const onLesion = (page: Page, id: string) => page.evaluate((x0) => {
+  type V = { renderer: { domElement: HTMLElement }; pick(x: number, y: number, lines: boolean): { id: string } | null };
+  const v = (window as unknown as { __atlas: { viewer: V } }).__atlas.viewer, r = v.renderer.domElement.getBoundingClientRect(), out: number[][] = [];
+  for (let y = r.top + 10; y < r.bottom; y += 20) for (let x = r.left + 10; x < r.right; x += 20) {
+    if (document.elementFromPoint(x, y) === v.renderer.domElement && v.pick(x, y, false)?.id === x0) out.push([x, y, v.pick(x, y, true)?.id === x0 ? 1 : 0]);
+  }
+  return out;
+}, id);
+
 test('brainstem syndromes: a lesion on its side, a table whose rows light their structures, all in the link', async ({ page }) => {
   const g = guard(page);
   await page.goto('./brainstem/#/atlas?g=tracts');
@@ -1012,14 +1022,7 @@ test('brainstem syndromes: a lesion on its side, a table whose rows light their 
   await expect(card.locator('tr[data-row="eye"] .syn-row')).toHaveAttribute('aria-pressed', 'false');
   expect(new URL(page.url()).hash).not.toContain('row=');
   // where the pointer says "Lesion", a click selects nothing: no tract under it, spared or cut
-  const points = await page.evaluate(() => {
-    type V = { renderer: { domElement: HTMLElement }; pick(x: number, y: number, lines: boolean): { id: string } | null };
-    const v = (window as unknown as { __atlas: { viewer: V } }).__atlas.viewer, r = v.renderer.domElement.getBoundingClientRect(), out: number[][] = [];
-    for (let y = r.top + 10; y < r.bottom; y += 20) for (let x = r.left + 10; x < r.right; x += 20) {
-      if (document.elementFromPoint(x, y) === v.renderer.domElement && v.pick(x, y, false)?.id === 'bs_lesion_weber') out.push([x, y, v.pick(x, y, true)?.id === 'bs_lesion_weber' ? 1 : 0]);
-    }
-    return out;
-  });
+  const points = await onLesion(page, 'bs_lesion_weber');
   expect(points.length).toBeGreaterThan(20);
   expect(points.filter((p) => !p[2])).toEqual([]);
   const mid = points[Math.floor(points.length / 2)];
@@ -1060,6 +1063,10 @@ test('brainstem syndromes: a lesion on its side, a table whose rows light their 
   expect(new URL(page.url()).hash).not.toContain('ls=');
   const both = await drawnLines(page, 'wm_cst');
   expect([both.L, both.R]).toEqual([true, true]);
+  // (this lesion lies inside the pons's see-through surface, which must not come before it)
+  const pons = await onLesion(page, 'bs_lesion_locked_in');
+  expect(pons.length).toBeGreaterThan(50);
+  expect(pons.filter((p) => !p[2])).toEqual([]);
   // a sign with nothing drawn fades nothing
   await card.locator('tr[data-row="gaze"] .syn-what').hover();
   await page.waitForTimeout(200);
