@@ -323,7 +323,7 @@ def stages(S: A.Skull, aid: str, loc: dict) -> dict:
         clin = clin | (ndimage.binary_dilation(clin, iterations=k, mask=air | clin) & air & ~(flap | ridge | roof))
         return {"stages": [("craniotomy", flap), ("ridge", ridge), ("roof", roof), ("clinoid", clin)],
                 "parts": {"strut": strut, "body": body & ~strut, "shippedClinoid": pt["clinoid"]},
-                "soft": pt["softMm"], "guard": pt["guard"],
+                "soft": pt["softMm"], "guard": pt["guard"], "protect": pt.get("protect"),
                 "info": {"canal": {"lengthMm": cn["lengthMm"], "from": S.own(cn["C"][0]).round(2).tolist(), "to": S.own(cn["C"][-1]).round(2).tolist(),
                                    "nerveRadiusMm": round(cn["r"], 2), **rinfo}, "strut": sinfo, **burr_holes(S, pt),
                          # (the parts of the ridge's search drilled and dropped: the build's report only)
@@ -518,6 +518,8 @@ def masks(only: list[str] | None = None) -> int:
                 res[f"{aid}|{side}|part|{sid}"] = m
             if st.get("guard") is not None:
                 res[f"{aid}|{side}|guard"] = st["guard"]
+            if st.get("protect") is not None:
+                res[f"{aid}|{side}|protect"] = st["protect"]
             for sid, m in st.get("air", {}).items():
                 res[f"{aid}|{side}|air|{sid}"] = m
             info["approaches"].setdefault(aid, {})[side] = {"soft": st["soft"], "info": st["info"],
@@ -643,6 +645,9 @@ def meshes(only: list[str] | None = None) -> int:
             cutb = set(S.bone_names(cut_all))
             touched = cutb | S.near_bones(cut_all, cutb)
             keep = S.whole_bones(cut_all, cutb) if soft else None
+            protect = MK.get(f"{aid}|{side}|protect")
+            if protect is not None and keep is not None:
+                keep = keep | protect      # (the smoothing takes nothing of the leaf over the hollow behind the rim: pterional())
             bones = S.cut_bones(cut_all, only=touched, soft_mm=soft, guard=guard, keep=keep, air=air_all)
             by_base: dict[str, dict] = {}
             for n, b in bones.items():
@@ -661,9 +666,9 @@ def meshes(only: list[str] | None = None) -> int:
                 cut = any(SB.split_pair(c)[0] == base for c in cutb)
                 items.append(entry(src, id=cid, name=base, type="bone", file=f"assets/{KIND}/{cid}.glb", category="bone",
                                    replaces=SB.slug(base), centroid={"L": cent[side], "R": cent[side]},
-                                   derivation=(f"This CT's {base.lower()} with the bone of the {SIDE_WORD[side]} {aid_name(aid)} removed, every stage "
+                                   derivation=(f"This model's {base.lower()} with the bone of the {SIDE_WORD[side]} {aid_name(aid)} removed, every stage "
                                                "of it, for the dissection module (pipeline/skullbase_v3_dissection.py)." if cut else
-                                               f"This CT's {base.lower()}, which the {SIDE_WORD[side]} {aid_name(aid)} does not cut, remeshed within a few "
+                                               f"This model's {base.lower()}, which the {SIDE_WORD[side]} {aid_name(aid)} does not cut, remeshed within a few "
                                                "millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_dissection.py).")
                                               + V3.brow_note(base)))
                 copies.append(cid)

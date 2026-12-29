@@ -125,7 +125,9 @@ PATCH_MM = 2.0              # ... blended in with a Gaussian this wide
 BLEND_MM = 6.0              # the CT gives way to the model over this, inside the edge
 PAD_MM = 6.0                # the grid is extended this far beyond the fitted model
 DRAWN_BROW = True           # the model's brow brought out to the CT's bone at the defacing's cut (skullbase_v3_brow.py);
-                            # False: left where the fits put it, behind a ledge of the CT's bone over both orbits
+                            # False: left where the fits put it, behind a ledge of the CT's bone over both orbits. The
+                            # skull and the cards follow this switch; the methods page's sentences on the brow do not
+                            # (src/ui/skullbase-pages.ts): change them by hand with it
 SHELL_MM = 1.0              # a bone mesh that is not closed is drawn as a shell this thick
 FACES = 720_000             # the whole skull's surface after decimation (v2: 640,000 for the cranial bones in the scan)
 SINUSES = ("Sinus of frontal bone", "Sinus of sphenoid bone")

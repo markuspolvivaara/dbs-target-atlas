@@ -44,7 +44,7 @@
      38.37
     ]
    },
-   "derivation": "This CT's frontal bone with the bone of the right extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py). The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.",
+   "derivation": "This model's frontal bone with the bone of the right extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py). The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -89,7 +89,7 @@
      59.26
     ]
    },
-   "derivation": "This CT's parietal bone with the bone of the right extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's parietal bone with the bone of the right extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -134,7 +134,7 @@
      -5.6
     ]
    },
-   "derivation": "This CT's sphenoid bone with the bone of the right extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's sphenoid bone with the bone of the right extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -179,7 +179,7 @@
      -20.05
     ]
    },
-   "derivation": "This CT's temporal bone with the bone of the right extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's temporal bone with the bone of the right extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -224,7 +224,7 @@
      -4.95
     ]
    },
-   "derivation": "This CT's zygomatic bone, which the right extradural anterior clinoidectomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's zygomatic bone, which the right extradural anterior clinoidectomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -565,7 +565,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 79292,
+   "bytes": 79328,
    "refIds": [],
    "id": "dx_clinoidectomy_l__ethmoid_bone",
    "name": "Ethmoid bone",
@@ -585,7 +585,7 @@
      -4.87
     ]
    },
-   "derivation": "This CT's ethmoid bone, which the left extradural anterior clinoidectomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's ethmoid bone, which the left extradural anterior clinoidectomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -610,7 +610,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 273668,
+   "bytes": 273200,
    "refIds": [],
    "id": "dx_clinoidectomy_l__frontal_bone",
    "name": "Frontal bone",
@@ -620,17 +620,17 @@
    "replaces": "sb_frontal_bone",
    "centroid": {
     "L": [
-     -23.44,
-     35.1,
-     38.97
+     -23.43,
+     35.11,
+     38.99
     ],
     "R": [
-     -23.44,
-     35.1,
-     38.97
+     -23.43,
+     35.11,
+     38.99
     ]
    },
-   "derivation": "This CT's frontal bone with the bone of the left extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py). The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.",
+   "derivation": "This model's frontal bone with the bone of the left extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py). The brow is the model’s, not this person’s, and the hollow behind it is not a frontal sinus.",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -655,7 +655,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 223448,
+   "bytes": 223296,
    "refIds": [],
    "id": "dx_clinoidectomy_l__parietal_bone",
    "name": "Parietal bone",
@@ -665,17 +665,17 @@
    "replaces": "sb_parietal_bone",
    "centroid": {
     "L": [
-     -38.16,
-     -47.63,
-     58.62
+     -38.15,
+     -47.65,
+     58.63
     ],
     "R": [
-     -38.16,
-     -47.63,
-     58.62
+     -38.15,
+     -47.65,
+     58.63
     ]
    },
-   "derivation": "This CT's parietal bone with the bone of the left extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's parietal bone with the bone of the left extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -700,7 +700,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 188644,
+   "bytes": 188912,
    "refIds": [],
    "id": "dx_clinoidectomy_l__sphenoid_bone",
    "name": "Sphenoid bone",
@@ -710,17 +710,17 @@
    "replaces": "sb_sphenoid_bone",
    "centroid": {
     "L": [
-     -18.13,
+     -18.12,
      8.76,
-     -5.03
+     -5.01
     ],
     "R": [
-     -18.13,
+     -18.12,
      8.76,
-     -5.03
+     -5.01
     ]
    },
-   "derivation": "This CT's sphenoid bone with the bone of the left extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's sphenoid bone with the bone of the left extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -745,7 +745,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 317436,
+   "bytes": 317396,
    "refIds": [],
    "id": "dx_clinoidectomy_l__temporal_bone",
    "name": "Temporal bone",
@@ -756,16 +756,16 @@
    "centroid": {
     "L": [
      -47.05,
-     -22.15,
+     -22.14,
      -16.29
     ],
     "R": [
      -47.05,
-     -22.15,
+     -22.14,
      -16.29
     ]
    },
-   "derivation": "This CT's temporal bone with the bone of the left extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's temporal bone with the bone of the left extradural anterior clinoidectomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -790,7 +790,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 45608,
+   "bytes": 45636,
    "refIds": [],
    "id": "dx_clinoidectomy_l__zygomatic_bone",
    "name": "Zygomatic bone",
@@ -802,15 +802,15 @@
     "L": [
      -41.78,
      26.58,
-     -5.12
+     -5.1
     ],
     "R": [
      -41.78,
      26.58,
-     -5.12
+     -5.1
     ]
    },
-   "derivation": "This CT's zygomatic bone, which the left extradural anterior clinoidectomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's zygomatic bone, which the left extradural anterior clinoidectomy does not cut, remeshed within a few millimetres of the cut so that it meets the cut bone on one surface (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -835,7 +835,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 243560,
+   "bytes": 243344,
    "refIds": [],
    "id": "dx_clinoidectomy_l__craniotomy",
    "name": "Pterional craniotomy",
@@ -844,18 +844,18 @@
    "category": "bone",
    "centroid": {
     "L": [
-     -50.49,
-     14.26,
-     34.0
+     -50.47,
+     14.27,
+     34.04
     ],
     "R": [
-     -50.49,
-     14.26,
-     34.0
+     -50.47,
+     14.27,
+     34.04
     ]
    },
    "schematic": true,
-   "derivation": "Pterional craniotomy, left side, drawn by rule on this CT's bone: 14.6 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side the keyhole moved 7 mm and the temporal hole moved 3 mm onto the flap by rule from where the sources place them; the keyhole stands on the model’s bone, about 3 mm outside this person’s own), without the drilled ridge.",
+   "derivation": "Pterional craniotomy, left side, drawn by rule on this CT's bone: 14.5 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side the keyhole moved 7 mm and the temporal hole moved 3 mm onto the flap by rule from where the sources place them; the keyhole stands on the model’s bone, about 3 mm outside this person’s own), without the drilled ridge.",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -870,7 +870,7 @@
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
-   "bytes": 243560,
+   "bytes": 243344,
    "refIds": [],
    "id": "dx_clinoidectomy_l__craniotomy__removed",
    "name": "Bone removed",
@@ -879,17 +879,17 @@
    "category": "removed",
    "centroid": {
     "L": [
-     -50.49,
-     14.26,
-     34.0
+     -50.47,
+     14.27,
+     34.04
     ],
     "R": [
-     -50.49,
-     14.26,
-     34.0
+     -50.47,
+     14.27,
+     34.04
     ]
    },
-   "derivation": "Pterional craniotomy (left), the bone this stage of the extradural anterior clinoidectomy removes: 14.6 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side the keyhole moved 7 mm and the temporal hole moved 3 mm onto the flap by rule from where the sources place them; the keyhole stands on the model’s bone, about 3 mm outside this person’s own), without the drilled ridge.",
+   "derivation": "Pterional craniotomy (left), the bone this stage of the extradural anterior clinoidectomy removes: 14.5 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side the keyhole moved 7 mm and the temporal hole moved 3 mm onto the flap by rule from where the sources place them; the keyhole stands on the model’s bone, about 3 mm outside this person’s own), without the drilled ridge.",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -914,7 +914,7 @@
     "https://doi.org/10.1093/nar/gkn613",
     "https://doi.org/10.1148/ryai.230024"
    ],
-   "bytes": 54952,
+   "bytes": 54284,
    "refIds": [],
    "id": "dx_clinoidectomy_l__ridge",
    "name": "Sphenoid ridge (drilled)",
@@ -923,14 +923,14 @@
    "category": "bone",
    "centroid": {
     "L": [
-     -38.66,
-     21.46,
-     21.08
+     -38.57,
+     21.36,
+     21.0
     ],
     "R": [
-     -38.66,
-     21.46,
-     21.08
+     -38.57,
+     21.36,
+     21.0
     ]
    },
    "schematic": true,
@@ -949,7 +949,7 @@
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
-   "bytes": 54952,
+   "bytes": 54284,
    "refIds": [],
    "id": "dx_clinoidectomy_l__ridge__removed",
    "name": "Bone removed",
@@ -958,14 +958,14 @@
    "category": "removed",
    "centroid": {
     "L": [
-     -38.66,
-     21.46,
-     21.08
+     -38.57,
+     21.36,
+     21.0
     ],
     "R": [
-     -38.66,
-     21.46,
-     21.08
+     -38.57,
+     21.36,
+     21.0
     ]
    },
    "derivation": "Sphenoid ridge (drilled) (left), the bone this stage of the extradural anterior clinoidectomy removes: 0.9 ml. The skull base module's drilling of the lateral sphenoid ridge, to two-thirds of the way from the pterion to the anterior clinoid process's tip (Yasargil's modification, Yilmaz 2025).",
@@ -1171,7 +1171,7 @@
      -23.2
     ]
    },
-   "derivation": "This CT's occipital bone with the bone of the right anterior petrosectomy (Kawase) removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's occipital bone with the bone of the right anterior petrosectomy (Kawase) removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-kawase"
   },
   {
@@ -1216,7 +1216,7 @@
      57.23
     ]
    },
-   "derivation": "This CT's parietal bone with the bone of the right anterior petrosectomy (Kawase) removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's parietal bone with the bone of the right anterior petrosectomy (Kawase) removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-kawase"
   },
   {
@@ -1261,7 +1261,7 @@
      -5.27
     ]
    },
-   "derivation": "This CT's sphenoid bone with the bone of the right anterior petrosectomy (Kawase) removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's sphenoid bone with the bone of the right anterior petrosectomy (Kawase) removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-kawase"
   },
   {
@@ -1306,7 +1306,7 @@
      -19.46
     ]
    },
-   "derivation": "This CT's temporal bone with the bone of the right anterior petrosectomy (Kawase) removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's temporal bone with the bone of the right anterior petrosectomy (Kawase) removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-kawase"
   },
   {
@@ -1509,7 +1509,7 @@
      -21.94
     ]
    },
-   "derivation": "This CT's occipital bone with the bone of the left anterior petrosectomy (Kawase) removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's occipital bone with the bone of the left anterior petrosectomy (Kawase) removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-kawase"
   },
   {
@@ -1554,7 +1554,7 @@
      55.51
     ]
    },
-   "derivation": "This CT's parietal bone with the bone of the left anterior petrosectomy (Kawase) removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's parietal bone with the bone of the left anterior petrosectomy (Kawase) removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-kawase"
   },
   {
@@ -1599,7 +1599,7 @@
      -4.63
     ]
    },
-   "derivation": "This CT's sphenoid bone with the bone of the left anterior petrosectomy (Kawase) removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's sphenoid bone with the bone of the left anterior petrosectomy (Kawase) removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-kawase"
   },
   {
@@ -1644,7 +1644,7 @@
      -14.77
     ]
    },
-   "derivation": "This CT's temporal bone with the bone of the left anterior petrosectomy (Kawase) removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's temporal bone with the bone of the left anterior petrosectomy (Kawase) removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-kawase"
   },
   {
@@ -1882,7 +1882,7 @@
      -22.09
     ]
    },
-   "derivation": "This CT's occipital bone with the bone of the left retrosigmoid craniotomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's occipital bone with the bone of the left retrosigmoid craniotomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-retrosigmoid"
   },
   {
@@ -1927,7 +1927,7 @@
      -16.45
     ]
    },
-   "derivation": "This CT's temporal bone with the bone of the left retrosigmoid craniotomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's temporal bone with the bone of the left retrosigmoid craniotomy removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-retrosigmoid"
   },
   {
@@ -2051,7 +2051,7 @@
      -22.34
     ]
    },
-   "derivation": "This CT's occipital bone with the bone of the right far lateral approach removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's occipital bone with the bone of the right far lateral approach removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-farlateral"
   },
   {
@@ -2096,7 +2096,7 @@
      -19.7
     ]
    },
-   "derivation": "This CT's temporal bone with the bone of the right far lateral approach removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's temporal bone with the bone of the right far lateral approach removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-farlateral"
   },
   {
@@ -2344,7 +2344,7 @@
      -21.96
     ]
    },
-   "derivation": "This CT's occipital bone with the bone of the left far lateral approach removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's occipital bone with the bone of the left far lateral approach removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-farlateral"
   },
   {
@@ -2389,7 +2389,7 @@
      -16.48
     ]
    },
-   "derivation": "This CT's temporal bone with the bone of the left far lateral approach removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
+   "derivation": "This model's temporal bone with the bone of the left far lateral approach removed, every stage of it, for the dissection module (pipeline/skullbase_v3_dissection.py).",
    "approach": "dissection-farlateral"
   },
   {
@@ -2760,8 +2760,8 @@
       "name": "Pterional craniotomy",
       "bone": "dx_clinoidectomy_l__craniotomy",
       "measured": {
-       "ml": 14.6,
-       "faceOnMm2": 2861,
+       "ml": 14.5,
+       "faceOnMm2": 2856,
        "toOpticNerveMm": 14.9,
        "toCarotidMm": 30.1,
        "toOculomotorNerveMm": 23.3,
@@ -2831,7 +2831,7 @@
       "bone": "dx_clinoidectomy_l__ridge",
       "measured": {
        "ml": 0.9,
-       "faceOnMm2": 303,
+       "faceOnMm2": 299,
        "toOpticNerveMm": 4.7,
        "toCarotidMm": 13.0,
        "toOculomotorNerveMm": 8.2,

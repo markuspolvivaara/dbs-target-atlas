@@ -944,7 +944,9 @@ def pterional(S: Skull) -> dict:
     # read the soft tissue alone, side_orbit())
     if PROFILE == "v3":
         orbit_ = orbit | real_orbit(S, fr["n"], fr["zygMask"], fr["placed"][1], PT_SOFT_MM)[0]
-        m &= ndimage.distance_transform_edt(~orbit_) * STEP >= HOLE_ORBIT_MM
+        asked = m
+        m = m & (ndimage.distance_transform_edt(~orbit_) * STEP >= HOLE_ORBIT_MM)
+        del orbit_
     # (v3: each burr hole on the flap as drawn (its largest connected part only: flap_part()), within HOLE_REACH_MM of
     # it, with the bone its disc drills HOLE_ORBIT_MM or more from the real orbit; a hole that is not is moved by rule
     # (hole_onto_flap), a hole that is stays. The flap is not cut again: the outline stays the oval through the holes as
@@ -965,6 +967,20 @@ def pterional(S: Skull) -> dict:
         if not np.all(np.isfinite(orbit_mm)):
             raise SystemExit(f"pterional ({S.side}): a burr hole's disc has no bone under it, or there is no orbit: {orbit_mm}")
         del run, beyond, part
+    # (v3: the leaf of bone over the hollow behind the drawn rim. The hollow whole, with its rim that is not blanked
+    # (real_orbit(), rim), and the bone within HOLE_ORBIT_MM of it: neither the flap nor the drilled ridge takes it, and where
+    # that holds either back the smoothed edge takes nothing of it ("protect", Skull.soft's keep). The leaf is two or three
+    # voxels thick: with the margin above alone the smoothing wore it through, and at the hollow's rim the flap itself
+    # reached the hollow, a slit beside the left keyhole up to about 2.4 mm wide (29 December 2026). Taken from the flap
+    # after its burr holes are placed: they are read on the flap as the margin above leaves it, and the leaf is 0.03 ml of it)
+    hollow = leaf = None
+    held = False
+    if PROFILE == "v3":
+        hollow = real_orbit(S, fr["n"], fr["zygMask"], fr["placed"][1], PT_SOFT_MM, rim=True)[0] & ~orbit
+        leaf = (ndimage.distance_transform_edt(~hollow) * STEP < HOLE_ORBIT_MM) & (S.b > 0)
+        held = bool((asked & leaf).any())
+        m &= ~leaf
+        del asked
     frontal, keyhole, root, post = holes
     moved = np.linalg.norm(holes - placed, axis=1)
     acp = S.own_lm("Anterior clinoid process")
@@ -985,18 +1001,23 @@ def pterional(S: Skull) -> dict:
         # basal drilling where the ridge starts: the flap's edge there, the thick base of the sphenoid wing and the residual
         # temporal squama, taken back towards the cavity (a thick wedge, neither on the line nor a ridge between the fossae)
         d |= basal_edge(S, m | d, ridge0, acp, reach)
+        air = S.b <= K.SURFACE_LEVEL
+        if PROFILE == "v3":     # (the hollow behind the drawn rim: neither its wall nor its air is drilled)
+            d &= ~leaf
+            air &= ~hollow
         # (a thin shelf of bone with the cavity or air on both sides: the smoothed cut averages the drilled bone with what
         # lies round it, so the air and cavity next to it count as drilled too, or the smoothing would leave the shelf
         # standing, as v1's cuts do throughout: Skull.soft)
-        return d | (ndimage.binary_dilation(d, iterations=int(np.ceil(2 * PT_SOFT_MM / STEP))) & (S.b <= K.SURFACE_LEVEL))
+        return d | (ndimage.binary_dilation(d, iterations=int(np.ceil(2 * PT_SOFT_MM / STEP))) & air)
     # (v3: only the ridge itself is drilled, not the scraps of the inner table found with it: main_ridge(). The search for
     # the clinoid process below still leaves out all that was found, so its piece neither takes those scraps nor changes)
     ridge_parts = None
     if PROFILE == "v3":
         ridge_only, ridge_parts = main_ridge(S, found)
         # (a dropped scrap seen through the flap's opening goes with the flap: kept, it stands in the opening as a sliver)
-        m |= found & ~ridge_only & in_opening(S, m, n_p)
+        m |= found & ~ridge_only & ~leaf & in_opening(S, m, n_p)
         drill, searched = drilling(ridge_only), drilling(found)
+        held |= bool(((line | ridge_only) & leaf).any())
     else:
         drill = searched = drilling(found)
     # the anterior clinoid process, for the view's clinoidectomy (a switch: a piece of its own, drawn as bone until it is
@@ -1069,6 +1090,8 @@ def pterional(S: Skull) -> dict:
     return {"id": "pterional", "name": "Pterional (frontotemporal) craniotomy", "cut": m | drill, "drill": drill, "clinoid": clinoid,
             "ridge": drill & ~m, **({"ridgeParts": ridge_parts} if ridge_parts else {}),
             "how": how, "softMm": PT_SOFT_MM, "guard": ~free,
+            # (v3, where the hollow's margin held the flap or the ridge back: the leaf of bone over it, which the smoothing keeps)
+            **({"protect": leaf} if PROFILE == "v3" and held else {}),
             "burrHoles": [keyhole.round(1).tolist(), frontal.round(1).tolist(), root.round(1).tolist(), post.round(1).tolist()],
             # (v3: where the sources place them, before any was moved onto the flap, and how far each moved; the same order)
             **({"burrHolesPlaced": [placed[k].round(1).tolist() for k in (1, 0, 2, 3)],
@@ -1574,7 +1597,7 @@ def optic_nerve(S: "Skull") -> np.ndarray:
 
 
 def real_orbit(S: "Skull", n: np.ndarray, zyg: np.ndarray, centre: np.ndarray, soft_mm: float,
-               soft_hu: tuple = ORBIT_SOFT_HU, defaced: bool = True) -> tuple[np.ndarray, dict]:
+               soft_hu: tuple = ORBIT_SOFT_HU, defaced: bool = True, rim: bool = False) -> tuple[np.ndarray, dict]:
     """The orbit the hole rule keeps clear of (v3; the owner's choice, December 2026): its soft tissue on the raw CT (the
     raw-CT check's S1, its intracranial leak cut off). On the box the rule reads round the keyhole as the sources place it
     (centre; the box hole_onto_flap read before the disc: a larger one lets the soft-tissue band run on medially past the
@@ -1587,7 +1610,10 @@ def real_orbit(S: "Skull", n: np.ndarray, zyg: np.ndarray, centre: np.ndarray, s
       - less what can be reached from the cranial cavity within ORBIT_CAVITY_MM crossing no bone (field bone, or the raw
         CT above soft_hu): of what is left, the piece holding most of the first;
       - with defaced, the unreadable voxels the rule can call the orbit, in blocks within two voxels of it, joined (the
-        conservative choice: the HU there is the defacing fill's, not the anatomy's).
+        conservative choice: the HU there is the defacing fill's, not the anatomy's);
+      - with rim as well, the rest of the space not bone that the rule can call the orbit and that is joined to those
+        blocks: a thin rim of readable scan between them and the bone, part of the same hollow as drawn (345 voxels,
+        0.04 ml, on the left).
     Returns the mask on the grid and its numbers."""
     box, a = grid_crop(S, centre, HOLE_SEARCH_MM + HOLE_ORBIT_MM + 4 * soft_mm + 2)
     P, ucols, key, w = view_columns(S, box, a, n)
@@ -1627,8 +1653,14 @@ def real_orbit(S: "Skull", n: np.ndarray, zyg: np.ndarray, centre: np.ndarray, s
     if defaced:
         blocks, _ = ndimage.label(may & unread)
         touch = np.unique(blocks[ndimage.binary_dilation(cut, iterations=2) & (blocks > 0)])
-        out |= np.isin(blocks, touch[touch > 0])
-        del blocks
+        blank = np.isin(blocks, touch[touch > 0])
+        out |= blank
+        if rim:
+            pocket, _ = ndimage.label((may & ~bone & ~cut) | blank)
+            whole = np.unique(pocket[blank])
+            out |= np.isin(pocket, whole[whole > 0])
+            del pocket
+        del blocks, blank
     near_cav = ndimage.distance_transform_edt(~cav) * STEP <= 1.0
     info = {"voxels": int(cut.sum()), "ml": round(float(cut.sum()) * STEP ** 3 / 1000, 2),
             "medianHU": round(float(np.nanmedian(h[cut])), 1), "within1mmOfCavity": int((cut & near_cav).sum()),
