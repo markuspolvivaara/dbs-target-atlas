@@ -25,7 +25,7 @@ export const FOLD_KINDS = {
   'how-located': 'How it was located',
   'how-placed': 'How it was placed',
   'how-sits': 'How it sits on this template (measured)',
-  'drawn-here': 'Drawn here',
+  'drawn-here': 'Drawn here · How it is drawn',
   'as-drawn': 'As drawn',
   'drawn-on-model': 'Drawn on this model',
   'mcrae-line': 'McRae’s line',

@@ -317,7 +317,8 @@ def brainstem_attribution() -> list[str]:
         f"Network atlas 2.0 ({aan['licence']}); four tracts (`bs_t_*.glb`) from the HCP-YA tractography atlas ({hcp['licence']});",
         f"everything else from Z-Anatomy, itself based on BodyParts3D ({za['licence']}), except one new shape",
         "(`bs_n_spinal_trigeminal.glb`) and the vestibular nuclei (`bs_n_vestibular.glb`), made from NextBrain's labels and laid",
-        "into the Z-Anatomy model. Tracts, nuclei and nerve courses in the brainstem were moved to places read from",
+        "into the Z-Anatomy model, and the lesions of four syndromes (`bs_lesion_*.glb`), drawn by rule for this atlas and cut to",
+        "the inside of that model, under its licence. Tracts, nuclei and nerve courses in the brainstem were moved to places read from",
         f"NextBrain ({placed[0]['licence']}) and Rushmore 2020 ({placed[1]['licence']}).",
         "The section also shows the white-matter section's tracts and the DBS section's deep nuclei, under their licences above.",
         "",
@@ -350,6 +351,8 @@ def brainstem_attribution() -> list[str]:
         "  and sensory roots of the trigeminal nerve left out; the spinal trigeminal tract and nucleus added. From NextBrain:",
         "  places and shapes read from its labels, its midline put on x = 0. From Rushmore 2020 (changes made): distances",
         "  measured on its plates and turned into tables.",
+        "- Added (pipeline/brainstem_lesions.py): the lesions of four brainstem syndromes, drawn by rule (not patients' lesions);",
+        "  `bs-lesions.json` says what each takes of the structures the section shows.",
         "",
     ]
 

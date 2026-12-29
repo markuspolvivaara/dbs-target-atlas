@@ -1,6 +1,6 @@
 {
  "space": "MNI ICBM 2009b nonlinear asymmetric, RAS millimetres",
- "generatedBy": "pipeline/brainstem_export.py (Blender) + pipeline/brainstem_fit.py + pipeline/brainstem_build.py (with pipeline/brainstem_positions.py) + pipeline/compress.mjs",
+ "generatedBy": "pipeline/brainstem_export.py (Blender) + pipeline/brainstem_fit.py + pipeline/brainstem_build.py (with pipeline/brainstem_positions.py and pipeline/brainstem_lesions.py) + pipeline/compress.mjs",
  "structures": [
   {
    "id": "bs_midbrain",
@@ -3227,6 +3227,146 @@
    "schematic": true,
    "layer": "targets",
    "bsRegion": "medulla"
+  },
+  {
+   "id": "bs_lesion_weber",
+   "name": "Lesion of Weber’s syndrome",
+   "aliases": [],
+   "type": "nucleus",
+   "file": "assets/brainstem/bs_lesion_weber.glb",
+   "bytes": 25400,
+   "colour": {
+    "token": "bsLesion",
+    "light": "#1A0A29",
+    "dark": "#CC0014"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule for this atlas",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "derivation": "Drawn by rule, not a patient's lesion: an outline in the axial plane with rounded corners, whole at z = -18.4 mm, shrinking to nothing at z = -21.8 and -15 mm, cut 0.2 mm under the fitted brainstem's surface; the right one is the left one's mirror image (pipeline/brainstem_lesions.py).",
+   "centroid": {
+    "L": [
+     -8.32,
+     -15.98,
+     -18.38
+    ],
+    "R": [
+     8.32,
+     -15.98,
+     -18.38
+    ]
+   },
+   "category": "lesion",
+   "layer": "lesion",
+   "schematic": true
+  },
+  {
+   "id": "bs_lesion_benedikt",
+   "name": "Lesion of Benedikt’s syndrome",
+   "aliases": [],
+   "type": "nucleus",
+   "file": "assets/brainstem/bs_lesion_benedikt.glb",
+   "bytes": 25932,
+   "colour": {
+    "token": "bsLesion",
+    "light": "#1A0A29",
+    "dark": "#CC0014"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule for this atlas",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "derivation": "Drawn by rule, not a patient's lesion: 3 ellipsoids melted into one, cut 0.2 mm under the fitted brainstem's surface; the right one is the left one's mirror image (pipeline/brainstem_lesions.py).",
+   "centroid": {
+    "L": [
+     -6.46,
+     -18.59,
+     -14.07
+    ],
+    "R": [
+     6.46,
+     -18.59,
+     -14.07
+    ]
+   },
+   "category": "lesion",
+   "layer": "lesion",
+   "schematic": true
+  },
+  {
+   "id": "bs_lesion_millard_gubler",
+   "name": "Lesion of the Millard–Gubler syndrome",
+   "aliases": [],
+   "type": "nucleus",
+   "file": "assets/brainstem/bs_lesion_millard_gubler.glb",
+   "bytes": 24872,
+   "colour": {
+    "token": "bsLesion",
+    "light": "#1A0A29",
+    "dark": "#CC0014"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule for this atlas",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "derivation": "Drawn by rule, not a patient's lesion: an outline in the axial plane with rounded corners, whole at z = -44.6 mm, shrinking to nothing at z = -50.3 and -38.8 mm, cut 0.2 mm under the fitted brainstem's surface; the right one is the left one's mirror image (pipeline/brainstem_lesions.py).",
+   "centroid": {
+    "L": [
+     -6.45,
+     -26.85,
+     -44.36
+    ],
+    "R": [
+     6.45,
+     -26.85,
+     -44.36
+    ]
+   },
+   "category": "lesion",
+   "layer": "lesion",
+   "schematic": true
+  },
+  {
+   "id": "bs_lesion_locked_in",
+   "name": "Lesion of the locked-in syndrome",
+   "aliases": [],
+   "type": "nucleus",
+   "file": "assets/brainstem/bs_lesion_locked_in.glb",
+   "bytes": 16616,
+   "colour": {
+    "token": "bsLesion",
+    "light": "#1A0A29",
+    "dark": "#CC0014"
+   },
+   "dataset": "rule",
+   "source": "Drawn by rule for this atlas",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "citation": [],
+   "citationUrls": [],
+   "refIds": [],
+   "derivation": "Drawn by rule, not a patient's lesion: an outline in the axial plane with rounded corners, whole at z = -40 mm, shrinking to nothing at z = -47 and -32.6 mm, cut 0.2 mm under the fitted brainstem's surface; one shape across the midline (pipeline/brainstem_lesions.py).",
+   "centroid": {
+    "L": [
+     0.74,
+     -21.84,
+     -39.89
+    ],
+    "R": [
+     0.74,
+     -21.84,
+     -39.89
+    ]
+   },
+   "category": "lesion",
+   "layer": "lesion",
+   "schematic": true
   }
  ],
  "fit": {
@@ -4230,6 +4370,17 @@
    "citationUrls": [
     "https://doi.org/10.3389/fnana.2020.00040"
    ]
+  },
+  "rule": {
+   "name": "Drawn by rule for this atlas",
+   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
+   "url": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
+   "note": "The lesions of four brainstem syndromes: illustrations drawn by rule, not patients' lesions. Each is laid out so that it cuts what the syndrome's card names, then cut to the inside of the fitted brainstem.",
+   "attribution": [
+    "Shapes drawn by rule for the Open Neuroanatomy Atlas, cut to the surface of the fitted Z-Anatomy brainstem - CC-BY-SA 4.0"
+   ],
+   "citation": [],
+   "citationUrls": []
   }
  },
  "dataset": {

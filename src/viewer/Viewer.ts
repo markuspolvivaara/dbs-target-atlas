@@ -6,7 +6,7 @@ import type { CameraPreset, ManifestStructure } from '../data/schema';
 import type { Axis, ExtraLayerKey, Hemi, LayerKey } from '../state';
 import { loadStructure, type LineAsset, type MeshAsset } from './assets';
 import { Lead, contactCentres, trajectoryDir } from './lead';
-import { applyLook, lineMaterial, outlineMaskBit, outlineMaskMaterial, outlineMaterial, rimMaterial, solidMaterial, xrayMaterial, type Look, type MeshMaterials, type OutlineUniforms } from './materials';
+import { applyLook, lineMaterial, LOOK_OPACITY, outlineMaskBit, outlineMaskMaterial, outlineMaterial, rimMaterial, solidMaterial, xrayMaterial, type Look, type MeshMaterials, type OutlineUniforms } from './materials';
 import { onViewPrefs, viewPrefs } from './viewprefs';
 import { geometryOf, RayGridCache, type RayHit } from './endoray';
 import { fastRaycast } from './pickbvh';
@@ -240,6 +240,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   /** the outlines drawn, one set per stencil bit (made when first needed): the masks (a see-through structure's
    * silhouette, a cut solid one's visible back faces) and the halo and ring drawn only outside them */
   private selMasked: { all: THREE.MeshBasicMaterial; back: THREE.MeshBasicMaterial; halo: THREE.MeshBasicMaterial; ring: THREE.MeshBasicMaterial }[] = [];
+  /** the same for a see-through structure over the tracts (ScenePlan.veil) */
+  private veilMasked: typeof this.selMasked = [];
   private selOverlays: THREE.Mesh[] = [];
   /** the x-rays of outlined structures after the first, each in its structure's own colour */
   private selXrays: THREE.MeshBasicMaterial[] = [];
@@ -798,6 +800,18 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     this.renderer.domElement.setAttribute('aria-label', this.describe());
   }
 
+  /** the structures pointed at from the page (setPointed); null: none, [] a sign with nothing drawn */
+  private pointed: string[] | null = null;
+
+  /** Light these structures as a selected one is and fade the rest, whatever the viewer's setting, while the page points at
+   * them (a row of a brainstem syndrome's table); null: as before. What the plan outlines and a see-through shell round the
+   * rest are never faded. Nothing is selected or loaded, and the plan and the camera stay as they are. */
+  setPointed(ids: string[] | null): void {
+    if ((ids?.join() ?? null) === (this.pointed?.join() ?? null)) return;
+    this.pointed = ids ? [...ids] : null;
+    this.restyle();
+  }
+
   /** Outline these mesh structures (the selected one, or a plan's) and show their covered parts through what covers
    * them (children of their meshes sharing their geometry and morph targets, so they follow the shapes and visibility;
    * not pickable). */
@@ -829,7 +843,9 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
       let set: { mask: THREE.MeshBasicMaterial | null; halo: THREE.MeshBasicMaterial; ring: THREE.MeshBasicMaterial } = { mask: null, halo: atRisk ? this.warnMats.halo : this.selMats.halo, ring: this.selMats.ring };
       if (see || this.clipPlanes.length) {
         const i = masked++ % 8, bit = outlineMaskBit(i);
-        const cache = atRisk ? this.warnMasked : this.selMasked;
+        // (over the tracts, which are drawn after what is opaque: its outline must be drawn after them)
+        const over = !atRisk && !!this.plan?.veil?.has(id);
+        const cache = atRisk ? this.warnMasked : over ? this.veilMasked : this.selMasked;
         const sets = (cache[i] ??= {
           all: outlineMaskMaterial(bit, 'all'),
           back: outlineMaskMaterial(bit, 'back'),
@@ -837,6 +853,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
           ring: outlineMaterial(this.selMats.ring.color, this.outlineU, 1, bit),
         });
         if (atRisk) sets.halo.color.copy(warnColour);
+        if (over) { sets.halo.transparent = sets.ring.transparent = true; sets.halo.color.copy(this.selMats.halo.color); sets.ring.color.copy(this.selMats.ring.color); }
         for (const m of Object.values(sets)) m.clippingPlanes = this.clipPlanes;
         set = { mask: see ? sets.all : sets.back, halo: sets.halo, ring: sets.ring };
       }
@@ -908,18 +925,21 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     // viewer's setting asks for it, everything else fades back
     const focus = s.sel && this.cat.byId.has(s.sel) && s.sel !== 'cortex' ? s.sel : null;
     // (with what is drawn as one structure with it: a skull base tumour view's moved copy and its part's other half)
-    const focusSet = new Set(focus ? [focus, ...(p.together?.get(focus) ?? [])] : []);
-    const fade = viewPrefs().fadeOthers;
+    // (what the page points at takes the selection's place while it does: setPointed)
+    const pointed = this.pointed?.length ? this.pointed : null;
+    const focusSet = new Set(pointed ?? (focus ? [focus, ...(p.together?.get(focus) ?? [])] : []));
+    const fade = !!pointed || viewPrefs().fadeOthers;
+    const focusOn = !!pointed || !!focus;
     // a selected tract fades the other tracts back whatever the setting: a tract cannot be outlined or shown through
     // the tracts that cover it, as a mesh is, and tracts are drawn running through one another
-    const fadeTracts = fade || (!!focus && this.cat.byId.get(focus)?.type === 'tract');
+    const fadeTracts = fade || (!pointed && !!focus && this.cat.byId.get(focus)?.type === 'tract');
     for (const it of this.items.values()) {
       if (it.kind === 'mesh' && it.surface) {
         // cortical labels stay opaque: a selection mutes the others instead of fading them
         let look: Look = p.looks.get(it.meta.id) ?? 'muted';
         const focused = focusSet.has(it.meta.id);
         if (focused) look = 'primary';
-        else if (fade && focus && look === 'primary') look = 'muted';
+        else if (fade && focusOn && look === 'primary') look = 'muted';
         if (hidden.has(it.meta.id)) look = 'hidden';
         const layer = s.layers[it.layer] ?? SHOWN;
         const op = (layer.on ? layer.opacity : 0) * (s.opacity?.[it.meta.id] ?? 1);
@@ -961,8 +981,12 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
         if (it.meta.type === 'cortex' && it.meta.id !== 'cortex' && look === 'context') op = Math.min(1, op * 1.6);
         // a tract drawn as a shell (white-matter section) must hold its own among the streamlines round it
         if (it.meta.shell && look === 'context') op = Math.min(1, op * 1.6);
-        it.faded = fade && !!focus && !focused && look !== 'ghost' && look !== 'hidden';
+        it.faded = fade && focusOn && !focused && look !== 'ghost' && look !== 'hidden'
+          && !(pointed && (look === 'shell' || p.outline?.includes(it.meta.id)));
         if (it.faded) op *= 0.3;
+        // (a see-through structure over the tracts, at its own opacity: ScenePlan.veil)
+        const veil = look === 'context' ? p.veil?.get(it.meta.id) : undefined;
+        if (veil !== undefined) op *= veil / LOOK_OPACITY.context;
         // (the structure's own opacity: also on a selected one, which is drawn whole otherwise)
         op *= s.opacity?.[it.meta.id] ?? 1;
         const c = this.colour(it.meta);
@@ -970,6 +994,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
           const m = it.nodes[side];
           if (!m) continue;
           applyLook(m, it.mats, look, op, it.meta.id === 'cortex' ? new THREE.Color(this.palette.cortex ?? '#c4cbd3') : this.ghost, c);
+          if (veil !== undefined) m.renderOrder = 5;
           if (!this.sideVisible(side) && !it.midline) m.visible = false;
           const only = p.onlySide?.get(it.meta.id);
           if (only && only !== side) m.visible = false;
@@ -994,10 +1019,14 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
         const on = !hidden.has(it.meta.id) && !!role && ((layer.on && layer.opacity > 0.001) || focused);
         it.mat.color.set(this.colour(it.meta));
         const response = it.meta.role === 'response';
-        it.mat.opacity = (role === 'border' ? 0.22 : role === 'alt' ? 0.6 : response ? 0.32 : 0.62) * layer.opacity;
+        it.mat.opacity = (role === 'border' ? p.borderOpacity ?? 0.22 : role === 'alt' ? 0.6 : response ? 0.32 : 0.62) * layer.opacity;
         it.mat.linewidth = role === 'border' ? 1 : role === 'alt' ? 1.2 : response ? 1 : 1.4;
         if (focused) { it.mat.opacity = 1; it.mat.linewidth = 3; }
-        else if (focus && fadeTracts) it.mat.opacity *= 0.25;
+        else if (focusOn && fadeTracts) {
+          it.mat.opacity *= 0.25;
+          // (a dense tract at a quarter still covers the sign pointed at: no brighter than the plan's faint ones)
+          if (pointed && p.borderOpacity !== undefined) it.mat.opacity = Math.min(it.mat.opacity, p.borderOpacity * layer.opacity);
+        }
         it.mat.opacity *= s.opacity?.[it.meta.id] ?? 1;
         const dashed = role === 'alt';
         if (it.mat.dashed !== dashed) { it.mat.dashed = dashed; it.mat.needsUpdate = true; }
@@ -1006,12 +1035,13 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
           const l = it.nodes[side];
           if (!l) continue;
           if (dashed && !l.userData.dist) { l.computeLineDistances(); l.userData.dist = true; }
-          l.visible = on && this.sideVisible(side);
+          l.visible = on && this.sideVisible(side) && (p.onlySide?.get(it.meta.id) ?? side) === side;
           l.renderOrder = 4;
         }
       }
     }
-    this.showSelection(focus ? [...focusSet] : (p.outline ?? []).filter((id) => !hidden.has(id)), (p.warn ?? []).filter((id) => !hidden.has(id) && !focusSet.has(id)),
+    const planned = (p.outline ?? []).filter((id) => !hidden.has(id) && !focusSet.has(id));
+    this.showSelection(pointed ? [...pointed.filter((id) => !hidden.has(id)), ...planned] : focus ? [...focusSet] : planned, (p.warn ?? []).filter((id) => !hidden.has(id) && !focusSet.has(id)),
       (p.toRemove ?? []).filter((id) => !hidden.has(id) && !focusSet.has(id)));
     this.markerGroup.visible = s.layers.targets.on;
     for (const m of this.markerGroup.children) {
@@ -1105,15 +1135,16 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
     return out;
   }
 
-  /** The point of a mesh structure, on one side, nearest a place (RAS mm), from its loaded geometry (null before it has
+  /** The point of a mesh structure or tract, on one side, nearest a place (RAS mm), from its loaded geometry (null before it has
    * arrived); kept, as the shapes do not change. */
   private nearestOn(id: string, side: Side, near: readonly number[]): THREE.Vector3 | null {
     const key = `${id}|${side}|${near.join(',')}`;
     const have = this.nearCache.get(key);
     if (have) return have;
     const it = this.items.get(id);
-    const node = it?.kind === 'mesh' ? it.nodes[side] : undefined;
-    const pos = node?.geometry.getAttribute('position');
+    const node = it?.nodes[side];
+    // (a streamline's points: where each of its pieces starts)
+    const pos = node?.geometry.getAttribute(it?.kind === 'lines' ? 'instanceStart' : 'position');
     if (!node || !pos) return null;
     node.updateMatrix();
     const v = new THREE.Vector3(), q = new THREE.Vector3(...near), best = new THREE.Vector3();
@@ -1184,8 +1215,8 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
   /** Screen anchor for a label: a marker's position, or a structure's centroid on a shown side; with `near` (RAS mm), a
    * mesh structure's point nearest that place instead (a long nerve whose centroid lies off its course in the view: the
    * dissection's labels, the review's UI-10), and with `seen` too, its nearest point that the view framed last shows
-   * (nearestSeen; the nearest point if none is seen). */
-  anchorFor(id: string, near?: readonly number[], seen = false): { x: number; y: number } | null {
+   * (nearestSeen; the nearest point if none is seen). `on`: the side to take (left out: the right where it is shown). */
+  anchorFor(id: string, near?: readonly number[], seen = false, on?: Side): { x: number; y: number } | null {
     const w = this.host.clientWidth, h = this.host.clientHeight;
     const proj = (world: THREE.Vector3) => {
       const v = world.project(this.camera);
@@ -1197,7 +1228,7 @@ export class Viewer<S extends ViewState = ViewState, P extends ScenePlan = Scene
       const m = marks.find((x) => x.userData.side === 'R') ?? marks[0];
       return proj(m.getWorldPosition(new THREE.Vector3()));
     }
-    const side: Side = this.sideShown('R') ? 'R' : 'L';
+    const side: Side = on ?? (this.sideShown('R') ? 'R' : 'L');
     if (!this.sideShown(side)) return null;
     const sa = this.surfaceAnchor(id, side);
     if (sa) return proj(this.toWorld(sa.pos));

@@ -19,6 +19,7 @@ Writes
   pipeline/data/build/brainstem/*.glb         uncompressed GLBs (compress.mjs -> public/assets/brainstem/)
   src/data/generated/bs-manifest.json         structures (the section also shows DBS nuclei and HCP-1065 tracts)
   src/data/generated/bs-zones.json            safe entry zones: how each was drawn, with the model's measurements
+  src/data/generated/bs-lesions.json          the syndromes' lesions: size, and what each takes of every structure
   src/data/generated/bs-definitions.json      Wikipedia-derived definitions shipped with Z-Anatomy (CC BY-SA 3.0)
 
 What comes from where
@@ -42,6 +43,8 @@ What comes from where
     rule where they are silent.
   - Safe entry zones: drawn by rule on the fitted surface from the published definitions (src/brainstem/content.ts
     carries the claims and their sources); each zone's construction is stated in bs-zones.json.
+  - The lesions of four brainstem syndromes (brainstem_lesions.py): drawn by rule inside the fitted brainstem, last, and
+    measured against everything else the section shows; the cards are in src/brainstem/syndromes.ts.
 """
 from __future__ import annotations
 
@@ -66,6 +69,8 @@ from brainstem_fit import EXPORT, PARTS, Fitted, vertex_normals  # noqa: E402
 from build import isosurface, resample  # noqa: E402
 from glb import LINES, TRIANGLES, write_glb  # noqa: E402
 from skullbase_build import TUBE_MIN_RADIUS_MM, definition, mesh_split, tube  # noqa: E402
+from meshcheck import is_closed, signed_volume  # noqa: E402
+import brainstem_lesions as BL  # noqa: E402
 import brainstem_positions as BP  # noqa: E402
 import vessel_route as VR  # noqa: E402
 
@@ -136,10 +141,15 @@ DATASETS = {
                      "note": "One ex vivo human brainstem on MRI, with labelled plates. Distances from the midline and from the "
                              "floor of the fourth ventricle were measured on the plates and used to place tracts, nuclei and "
                              "nerve courses in the midbrain, pons and medulla. No picture of it is shown."},
+    "rule": {"name": "Drawn by rule for this atlas", "licence": ZA["licence"], "url": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
+             "attribution": ["Shapes drawn by rule for the Open Neuroanatomy Atlas, cut to the surface of the fitted Z-Anatomy brainstem - CC-BY-SA 4.0"],
+             "cite": [],
+             "note": "The lesions of four brainstem syndromes: illustrations drawn by rule, not patients' lesions. Each is laid out so that "
+                     "it cuts what the syndrome's card names, then cut to the inside of the fitted brainstem."},
 }
 
 GENERATED_BY = ("pipeline/brainstem_export.py (Blender) + pipeline/brainstem_fit.py + pipeline/brainstem_build.py (with "
-                "pipeline/brainstem_positions.py) + pipeline/compress.mjs")
+                "pipeline/brainstem_positions.py and pipeline/brainstem_lesions.py) + pipeline/compress.mjs")
 
 # ---------------------------------------------------------------- what is built
 SURFACE = {"Midbrain": "bs_midbrain", "Pons": "bs_pons", "Medulla oblongata": "bs_medulla"}
@@ -257,6 +267,8 @@ ROUTED_ARTERIES = ("Posterior cerebral artery",)   # moved out of the brainstem'
 SOLIDS = ("Midbrain", "Base of peduncle", "Pons", "Medulla oblongata")   # what the arteries are kept out of and checked against
 SOLID_GRID_MM = 0.25      # the solids' signed distance on this grid (SolidField) ...
 SOLID_MARGIN_MM = 8.0     # ... over their box grown by this
+SEAM_MM = 1.0             # (the lesions) the solids' gaps closed over this, each way ...
+SULCUS_MM = 0.5           # ... but not within this of an artery
 LIFT_CAP_MM = 3.0         # (lift_clear) a centre point moved at most this far in all (vessel_route's net: NET_CAP_MM 1.0), ...
 LIFT_ROUNDS = 200         # ... in at most this many rounds
 ARTERY_IN_MM = {"Posterior cerebral artery": 0.1}   # the build check: no tube vertex of a routed artery inside a solid
@@ -630,9 +642,15 @@ class Surface:
 class SolidField:
     """The brainstem's solids (SOLIDS, both halves: each closed piece filled on its own, the fills OR-ed,
     skullbase_v3_clearance.fill_pieces) as a signed distance on one grid (mm, positive inside): what the arteries are
-    routed round (router) and checked against (depth: trilinear, so a vertex reads between the grid's points)."""
+    routed round (router) and checked against (depth: trilinear, so a vertex reads between the grid's points).
 
-    def __init__(self, meshes: list[tuple[np.ndarray, np.ndarray]], step: float = SOLID_GRID_MM, margin: float = SOLID_MARGIN_MM):
+    `closed` (the syndromes' lesions only): the solids joined over the gaps between them. The midbrain and the base of the
+    peduncle do not touch everywhere, and the halves are cut at the midline: gaps up to SEAM_MM either way are closed
+    (binary closing), the fluid spaces given in closed["fluid"] taken out again, and the surroundings (SULCUS_MM) of the
+    arteries in closed["arteries"] left open, so that a sulcus with its artery in it is not filled."""
+
+    def __init__(self, meshes: list[tuple[np.ndarray, np.ndarray]], step: float = SOLID_GRID_MM, margin: float = SOLID_MARGIN_MM,
+                 closed: dict[str, list[tuple[np.ndarray, np.ndarray]]] | None = None):
         import skullbase_v3_clearance as CL
         allv = np.vstack([v for v, _ in meshes])
         self.lo, self.step = allv.min(0) - margin, step
@@ -640,6 +658,19 @@ class SolidField:
         inside = np.zeros(shape, bool)
         for v, t in meshes:
             inside |= CL.fill_pieces(v, t, self.lo, shape, step)
+        if closed:
+            joined = ndimage.binary_closing(inside, iterations=round(SEAM_MM / step))
+            for v, t in closed["fluid"]:
+                joined &= ~CL.fill_pieces(v, t, self.lo, shape, step)
+            # (the arteries run past the grid: filled with room for the whole of them, on the same points)
+            v = np.vstack([v for v, _ in closed["arteries"]])
+            a = np.maximum(np.ceil((self.lo - v.min(0)) / step).astype(int) + 2, 0)
+            b = np.maximum(np.ceil((v.max(0) - self.lo) / step).astype(int) + 3 - shape, 0)
+            vessels = np.zeros(tuple(a + shape + b), bool)
+            for v, t in closed["arteries"]:
+                vessels |= CL.fill_pieces(v, t, self.lo - a * step, vessels.shape, step)
+            vessels = vessels[tuple(slice(i, i + n) for i, n in zip(a, shape))]
+            inside |= joined & ~ndimage.binary_dilation(vessels, iterations=round(SULCUS_MM / step))
         self.sd = VR.signed_distance(inside, step).astype(np.float32)
 
     def depth(self, P: np.ndarray) -> np.ndarray:
@@ -1447,6 +1478,66 @@ def positions_only() -> int:
     return 0
 
 
+# what the lesions are measured against from the other sections: the ids src/brainstem/index.ts shows from them
+DBS_NUCLEI = ("rn", "snr", "snc", "stn", "thal", "dentate")
+WM_TRACTS = ("wm_cst", "wm_cbt", "wm_ml", "wm_scp", "wm_mcp", "wm_icp", "wm_rst", "wm_drtt")
+
+
+def lesion_items(items: list[dict], bodies: list[tuple[np.ndarray, np.ndarray]], fluid: list[tuple[np.ndarray, np.ndarray]]) -> list[dict]:
+    """The syndromes' lesions (brainstem_lesions.py): their files and manifest entries, and bs-lesions.json: what each takes of
+    every structure in `items` (this section's, from its built files) and of the other sections' shown here (from their
+    shipped files). `bodies`: the brainstem's solids; `fluid`: the fourth ventricle and the aqueduct."""
+    own = {it["id"]: (it["category"], BL.read_own(BUILD / Path(it["file"]).name)) for it in items if it["category"] not in ("surface", "sez")}
+    arteries = [(q["P"], q["I"].reshape(-1, 3)) for c, prims in own.values() if c == "artery" for q in prims]
+    body = SolidField(bodies, closed={"fluid": fluid, "arteries": arteries})
+    targets = [BL.Target(sid, c, prims, body) for sid, (c, prims) in own.items() if c not in BL.LEFT_OUT and sid != BL.PEDUNCLE]
+    ids = [*DBS_NUCLEI, *WM_TRACTS]
+    files = [f"meshes/{i}.glb" for i in DBS_NUCLEI] + [f"wm/{i}.glb" for i in WM_TRACTS]
+    targets += [BL.Target(sid, "context", prims, body) for sid, prims in zip(ids, BL.shipped(files))]
+    out, found = [], {}
+    for lid, rule in BL.RULES.items():
+        mid = bool(rule.get("midline"))
+        v, t = BL.shape_mesh(rule, body)
+        nodes = [node("R", v, t)] if mid else [node("L", v, t), node("R", v * [-1, 1, 1], t[:, ::-1])]
+        out.append(structure(f"bs_lesion_{lid}", BL.NAMES[lid], "nucleus", "bsLesion", nodes, BL.rule_text(lid), dataset="rule",
+                             category="lesion", layer="lesion", schematic=True))
+        takes, other = BL.measure_shape(v, t, mid, targets)
+        tri = v[t]
+        found[lid] = {
+            "id": f"bs_lesion_{lid}", "midline": mid, "vertices": len(v), "triangles": len(t),
+            "volumeMm3": round(float(np.einsum("ij,ij->i", tri[:, 0], np.cross(tri[:, 1], tri[:, 2])).sum() / 6), 1),
+            "loMm": v.min(0).round(1).tolist(), "hiMm": v.max(0).round(1).tolist(), "sizeMm": (v.max(0) - v.min(0)).round(1).tolist(),
+            "underSurfaceMm": round(float(body.depth(v).min()), 2), "otherSideShare": other, "structures": takes}
+        said = {st: [f"{k} {x['share']['L']}/{x['share']['R']}" + (f" {x['strands']}" if "strands" in x else "") for k, x in takes.items() if x["status"] == st] for st in ("taken", "part")}
+        touched = [f"{k} {x['share']['L']}/{x['share']['R']}" for k, x in takes.items() if x["status"] == "spared" and max(x["share"].values()) > 0]
+        print(f"  lesion {lid}: " + json.dumps({k: q for k, q in found[lid].items() if k != "structures"}) + f"\n    taken {said['taken']}\n    in part {said['part']}\n    touched, spared {touched}")
+    (GEN / "bs-lesions.json").write_text(json.dumps({"generatedBy": "pipeline/brainstem_build.py (with pipeline/brainstem_lesions.py)", "lesions": found}, indent=1, ensure_ascii=False))
+    return out
+
+
+def lesions_only() -> int:
+    """Draw and measure the syndromes' lesions again on the section as built, leaving every other structure and file as it
+    is: to run after any change of a tract, a nucleus or a nerve this section shows.
+
+      pipeline/.venv/bin/python -I -W ignore pipeline/brainstem_build.py lesions
+      node pipeline/compress.mjs brainstem bs_lesion_weber.glb bs_lesion_benedikt.glb bs_lesion_millard_gubler.glb bs_lesion_locked_in.glb
+      pipeline/.venv/bin/python -I -W ignore pipeline/brainstem_build.py finalize
+    """
+    ex = json.loads(EXPORT.read_text())
+    F = Fitted(ex)
+
+    def fitted(name: str) -> tuple[np.ndarray, np.ndarray]:
+        v = F(ex["meshes"][name]["verts"])
+        return v, orient(v, np.array(ex["meshes"][name]["tris"]))
+    p = GEN / "bs-manifest.json"
+    m = json.loads(p.read_text())
+    rest = [it for it in m["structures"] if it.get("category") != "lesion"]
+    m["structures"] = rest + lesion_items(rest, [fitted(b + suf) for b in SOLIDS for suf in (".l", ".r")], [fitted(b) for b in CSF])
+    m["datasets"], m["generatedBy"] = dataset_infos(), GENERATED_BY
+    p.write_text(json.dumps(m, indent=1, ensure_ascii=False))
+    return 0
+
+
 def cst_only() -> int:
     """Take tract_check again (the atlas's corticospinal tract inside the fitted pons and medulla) after the
     white-matter section's tracts were rebuilt, leaving every structure and file as it is.
@@ -1569,6 +1660,9 @@ def main() -> int:
             category="artery", fitted=True)
 
     zones, measured, zone_check = safe_entry_zones(ex, F, surf, fitted_meshes, nerve_exits, add)
+    # the syndromes' lesions, last: drawn in the finished section and measured against it
+    items += lesion_items(items, [m for n, m in {**parts, **crus}.items() if n.rsplit(".", 1)[0] in SOLIDS],
+                          [(fitted_meshes[b], np.array(ex["meshes"][b]["tris"])) for b in CSF])
     report = dict(F.report)
     report.update(tract_check(surf))
     drawn = list(parts.values()) + [(fitted_meshes[b + suf], np.array(ex["meshes"][b + suf]["tris"])) for b in FEATURES for suf in (".l", ".r")]
@@ -2251,6 +2345,29 @@ def validate() -> int:
     for sid, cns in SHARED_NUCLEI.items():
         it = by_id.get(sid, {})
         check(it.get("cranialNerves") == cns and it.get("cranialNerve") in cns, f"{sid}: serves {cns}")
+    # the syndromes' lesions: closed shapes wholly under the brainstem's surface, the right one the left one's mirror image,
+    # nothing touched on the other side, and every structure of the section measured but the kinds left out
+    les = json.loads((GEN / "bs-lesions.json").read_text())["lesions"]
+    check(set(les) == set(BL.RULES) and {it["id"] for it in m["structures"] if it.get("category") == "lesion"} == {f"bs_lesion_{k}" for k in BL.RULES},
+          f"the syndromes' lesions: {sorted(les)}")
+    wanted = {it["id"] for it in m["structures"] if it["category"] not in (*BL.LEFT_OUT, "lesion")} - {BL.PEDUNCLE} | {*DBS_NUCLEI, *WM_TRACTS}
+    for lid, x in les.items():
+        w = f"lesion {lid}"
+        check(set(x["structures"]) == wanted, f"{w}: measured against {len(x['structures'])} structures, not the section's {len(wanted)}: {sorted(set(x['structures']) ^ wanted)}")
+        check(x["underSurfaceMm"] > 0, f"{w}: its nearest vertex {x['underSurfaceMm']} mm under the brainstem's surface (negative: outside it)")
+        check(x["otherSideShare"] == 0, f"{w}: takes {x['otherSideShare']} of a structure on the other side")
+        nodes = {q["name"]: q for q in BL.read_own(BUILD / f"bs_lesion_{lid}.glb")}
+        check(set(nodes) == ({"R"} if x["midline"] else {"L", "R"}), f"{w}: its nodes {sorted(nodes)}")
+        for sd, q in nodes.items():
+            t = q["I"].reshape(-1, 3)
+            check(is_closed(t, 0) and signed_volume(q["P"], t) > 0, f"{w} {sd}: closed and wound outwards")
+        if not x["midline"]:
+            check(np.array_equal(nodes["L"]["P"] * [-1, 1, 1], nodes["R"]["P"]), f"{w}: the right one is not the left one's mirror image")
+        for sid, k in x["structures"].items():
+            lo, hi = min(k["share"].values()), max(k["share"].values())
+            cut = "strands" in k and hi > 0 and all(c[0] == c[1] > 0 for c in k["strands"].values())
+            want = "taken" if (cut if "strands" in k else lo >= BL.TAKEN) else "spared" if hi <= BL.SPARED else "part"
+            check(k["status"] == want, f"{w}: {sid} {k}, not {want}")
     print(f"brainstem validation: {n - len(fails)}/{n} checks passed")
     for f in fails:
         print("FAIL", f)
@@ -2284,6 +2401,8 @@ if __name__ == "__main__":
         sys.exit(aan_only())
     if sys.argv[1:] == ["positions"]:
         sys.exit(positions_only())
+    if sys.argv[1:] == ["lesions"]:
+        sys.exit(lesions_only())
     if sys.argv[1:] == ["cst"]:
         sys.exit(cst_only())
     sys.exit(main())

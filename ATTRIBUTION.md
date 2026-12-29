@@ -314,7 +314,8 @@ are **not** GPL-licensed. The arousal network nuclei (`bs_aan_*.glb`) are derive
 Network atlas 2.0 (CC0 1.0); four tracts (`bs_t_*.glb`) from the HCP-YA tractography atlas (CC BY-SA 4.0 (brain.labsolver.org/hcp_trk_atlas.html; the volumes: Zenodo record 10.5281/zenodo.3627772); derived from Human Connectome Project data, so also subject to the WU-Minn HCP Open Access Data Use Terms);
 everything else from Z-Anatomy, itself based on BodyParts3D (CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0), except one new shape
 (`bs_n_spinal_trigeminal.glb`) and the vestibular nuclei (`bs_n_vestibular.glb`), made from NextBrain's labels and laid
-into the Z-Anatomy model. Tracts, nuclei and nerve courses in the brainstem were moved to places read from
+into the Z-Anatomy model, and the lesions of four syndromes (`bs_lesion_*.glb`), drawn by rule for this atlas and cut to
+the inside of that model, under its licence. Tracts, nuclei and nerve courses in the brainstem were moved to places read from
 NextBrain (CC0 1.0 (the atlas files, UCL Research Data Repository)) and Rushmore 2020 (CC BY 4.0).
 The section also shows the white-matter section's tracts and the DBS section's deep nuclei, under their licences above.
 
@@ -361,6 +362,8 @@ The section also shows the white-matter section's tracts and the DBS section's d
   and sensory roots of the trigeminal nerve left out; the spinal trigeminal tract and nucleus added. From NextBrain:
   places and shapes read from its labels, its midline put on x = 0. From Rushmore 2020 (changes made): distances
   measured on its plates and turned into tables.
+- Added (pipeline/brainstem_lesions.py): the lesions of four brainstem syndromes, drawn by rule (not patients' lesions);
+  `bs-lesions.json` says what each takes of the structures the section shows.
 
 ## Ventricles section (TopBrain 2025 CT angiogram, case 011, with the Z-Anatomy ventricles fitted onto it)
 

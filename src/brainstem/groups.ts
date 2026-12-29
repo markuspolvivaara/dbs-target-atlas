@@ -1,5 +1,6 @@
 import type { CameraPreset } from '../data/schema';
 import { BS_MANIFEST, DBS_NUCLEI, ofKind, OWN_TRACTS, TRACTS } from './index';
+import { SYNDROMES, syndromeView, type BsSyndrome } from './syndromes';
 
 /**
  * Views of the brainstem page. Each draws some structures highlighted (`key`) and others faintly for orientation
@@ -8,7 +9,7 @@ import { BS_MANIFEST, DBS_NUCLEI, ofKind, OWN_TRACTS, TRACTS } from './index';
  */
 export interface BsGroup {
   id: string;
-  kind: 'overview' | 'inside' | 'zones';
+  kind: 'overview' | 'inside' | 'zones' | 'syndrome';
   name: string;
   description: string;
   key: string[];
@@ -26,6 +27,17 @@ const CSF = ofKind('csf');
 const NERVES = ofKind('nerve');
 const ARTERIES = ofKind('artery');
 const zonesIn = (r: string) => BS_MANIFEST.structures.filter((s) => s.category === 'sez' && s.bsRegion === r).map((s) => s.id);
+
+/** A syndrome's view: its lesion and the structures of the signs that are lost, with what the card names as spared drawn
+ * faintly. From the front, where a left and a right lesion are seen equally well, framed at the lesion's height. */
+const syndromeGroup = (s: BsSyndrome): BsGroup => {
+  const of = (lost: boolean) => s.rows.filter((r) => (r.state === 'lost') === lost).flatMap((r) => r.ids);
+  const key = [...new Set(of(true))];
+  return {
+    id: syndromeView(s.id), kind: 'syndrome', name: s.name, camera: 'coronal', radius: 28, surface: 'shell', description: s.line.text,
+    key: [s.lesion, ...key], context: [...new Set([...of(false), ...s.spares.flatMap((x) => x.ids)])].filter((id) => !key.includes(id)),
+  };
+};
 
 export const BS_GROUPS: BsGroup[] = [
   {
@@ -78,5 +90,6 @@ export const BS_GROUPS: BsGroup[] = [
     description: 'Entry zones of the medulla: around the olive in front and at the side, and the sulci on its back below the obex.',
     key: zonesIn('medulla'), context: [...NERVES, ...FEATURES, ...ARTERIES],
   },
+  ...SYNDROMES.map(syndromeGroup),
 ];
 export const BS_GROUP = new Map(BS_GROUPS.map((g) => [g.id, g]));

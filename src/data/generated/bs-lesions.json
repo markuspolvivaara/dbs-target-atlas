@@ -1,0 +1,2461 @@
+{
+ "generatedBy": "pipeline/brainstem_build.py (with pipeline/brainstem_lesions.py)",
+ "lesions": {
+  "weber": {
+   "id": "bs_lesion_weber",
+   "midline": false,
+   "vertices": 1202,
+   "triangles": 2400,
+   "volumeMm3": 800.4,
+   "loMm": [
+    -16.0,
+    -23.6,
+    -22.0
+   ],
+   "hiMm": [
+    -1.9,
+    -9.2,
+    -14.8
+   ],
+   "sizeMm": [
+    14.1,
+    14.4,
+    7.2
+   ],
+   "underSurfaceMm": 0.07,
+   "otherSideShare": 0.0,
+   "structures": {
+    "bs_olive": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_pyramid": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_superior_colliculus": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_inferior_colliculus": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_mgb": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_fourth_ventricle": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aqueduct": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_oculomotor": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_edinger_westphal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_trochlear": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_abducens": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_facial": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_sup_salivatory": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_cochlear_ant": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_cochlear_post": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_vestibular": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_inf_salivatory": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_ambiguus": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_dorsal_vagal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_solitary": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_accessory": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_hypoglossal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_spinal_trigeminal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_dr": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_mnr": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_pag": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_vta": {
+     "status": "part",
+     "unit": "volume",
+     "share": {
+      "L": 0.187,
+      "R": 0.183
+     }
+    },
+    "bs_aan_lc": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_ldtg": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_mrt": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_pbc": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_pno": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_ptg": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.006,
+      "R": 0.006
+     }
+    },
+    "bs_t_mlf": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_t_ctt": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_t_stt": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_t_ll": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_cn_oculomotor_nerve": {
+     "status": "taken",
+     "unit": "course",
+     "share": {
+      "L": 0.313,
+      "R": 0.315
+     },
+     "strands": {
+      "L": [
+       3,
+       3
+      ],
+      "R": [
+       3,
+       3
+      ]
+     }
+    },
+    "bs_cn_trochlear_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       1
+      ],
+      "R": [
+       0,
+       1
+      ]
+     }
+    },
+    "bs_cn_trigeminal_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       1
+      ],
+      "R": [
+       0,
+       1
+      ]
+     }
+    },
+    "bs_cn_abducens_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       1
+      ],
+      "R": [
+       0,
+       1
+      ]
+     }
+    },
+    "bs_cn_facial_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       1
+      ],
+      "R": [
+       0,
+       1
+      ]
+     }
+    },
+    "bs_cn_vestibulocochlear_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       0
+      ],
+      "R": [
+       0,
+       0
+      ]
+     }
+    },
+    "bs_cn_glossopharyngeal_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       3
+      ],
+      "R": [
+       0,
+       3
+      ]
+     }
+    },
+    "bs_cn_vagus_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       3
+      ],
+      "R": [
+       0,
+       4
+      ]
+     }
+    },
+    "bs_cn_accessory_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       0
+      ],
+      "R": [
+       0,
+       0
+      ]
+     }
+    },
+    "bs_cn_hypoglossal_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       6
+      ],
+      "R": [
+       0,
+       6
+      ]
+     }
+    },
+    "rn": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "snr": {
+     "status": "part",
+     "unit": "volume",
+     "share": {
+      "L": 0.186,
+      "R": 0.185
+     }
+    },
+    "snc": {
+     "status": "part",
+     "unit": "volume",
+     "share": {
+      "L": 0.231,
+      "R": 0.25
+     }
+    },
+    "stn": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "thal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "dentate": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_cst": {
+     "status": "taken",
+     "unit": "lines",
+     "share": {
+      "L": 0.927,
+      "R": 0.96
+     }
+    },
+    "wm_cbt": {
+     "status": "taken",
+     "unit": "lines",
+     "share": {
+      "L": 1.0,
+      "R": 1.0
+     }
+    },
+    "wm_ml": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_scp": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_mcp": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_icp": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_rst": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.017,
+      "R": 0.0
+     }
+    },
+    "wm_drtt": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    }
+   }
+  },
+  "benedikt": {
+   "id": "bs_lesion_benedikt",
+   "midline": false,
+   "vertices": 1202,
+   "triangles": 2400,
+   "volumeMm3": 1003.1,
+   "loMm": [
+    -14.5,
+    -24.1,
+    -20.9
+   ],
+   "hiMm": [
+    -0.6,
+    -13.1,
+    -7.3
+   ],
+   "sizeMm": [
+    13.9,
+    11.1,
+    13.6
+   ],
+   "underSurfaceMm": 0.1,
+   "otherSideShare": 0.0,
+   "structures": {
+    "bs_olive": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_pyramid": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_superior_colliculus": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_inferior_colliculus": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_mgb": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_fourth_ventricle": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aqueduct": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_oculomotor": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_edinger_westphal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_trochlear": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_abducens": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_facial": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_sup_salivatory": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_cochlear_ant": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_cochlear_post": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_vestibular": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_inf_salivatory": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_ambiguus": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_dorsal_vagal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_solitary": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_accessory": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_hypoglossal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_spinal_trigeminal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_dr": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_mnr": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_pag": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_vta": {
+     "status": "taken",
+     "unit": "volume",
+     "share": {
+      "L": 0.55,
+      "R": 0.535
+     }
+    },
+    "bs_aan_lc": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_ldtg": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_mrt": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_pbc": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_pno": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_ptg": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.04,
+      "R": 0.041
+     }
+    },
+    "bs_t_mlf": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_t_ctt": {
+     "status": "part",
+     "unit": "lines",
+     "share": {
+      "L": 0.267,
+      "R": 0.81
+     }
+    },
+    "bs_t_stt": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.021,
+      "R": 0.02
+     }
+    },
+    "bs_t_ll": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_cn_oculomotor_nerve": {
+     "status": "taken",
+     "unit": "course",
+     "share": {
+      "L": 0.637,
+      "R": 0.64
+     },
+     "strands": {
+      "L": [
+       3,
+       3
+      ],
+      "R": [
+       3,
+       3
+      ]
+     }
+    },
+    "bs_cn_trochlear_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       1
+      ],
+      "R": [
+       0,
+       1
+      ]
+     }
+    },
+    "bs_cn_trigeminal_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       1
+      ],
+      "R": [
+       0,
+       1
+      ]
+     }
+    },
+    "bs_cn_abducens_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       1
+      ],
+      "R": [
+       0,
+       1
+      ]
+     }
+    },
+    "bs_cn_facial_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       1
+      ],
+      "R": [
+       0,
+       1
+      ]
+     }
+    },
+    "bs_cn_vestibulocochlear_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       0
+      ],
+      "R": [
+       0,
+       0
+      ]
+     }
+    },
+    "bs_cn_glossopharyngeal_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       3
+      ],
+      "R": [
+       0,
+       3
+      ]
+     }
+    },
+    "bs_cn_vagus_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       3
+      ],
+      "R": [
+       0,
+       4
+      ]
+     }
+    },
+    "bs_cn_accessory_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       0
+      ],
+      "R": [
+       0,
+       0
+      ]
+     }
+    },
+    "bs_cn_hypoglossal_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       6
+      ],
+      "R": [
+       0,
+       6
+      ]
+     }
+    },
+    "rn": {
+     "status": "taken",
+     "unit": "volume",
+     "share": {
+      "L": 0.519,
+      "R": 0.51
+     }
+    },
+    "snr": {
+     "status": "part",
+     "unit": "volume",
+     "share": {
+      "L": 0.459,
+      "R": 0.463
+     }
+    },
+    "snc": {
+     "status": "taken",
+     "unit": "volume",
+     "share": {
+      "L": 0.79,
+      "R": 0.854
+     }
+    },
+    "stn": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "thal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "dentate": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_cst": {
+     "status": "taken",
+     "unit": "lines",
+     "share": {
+      "L": 0.697,
+      "R": 0.573
+     }
+    },
+    "wm_cbt": {
+     "status": "taken",
+     "unit": "lines",
+     "share": {
+      "L": 0.915,
+      "R": 0.9
+     }
+    },
+    "wm_ml": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.007,
+      "R": 0.017
+     }
+    },
+    "wm_scp": {
+     "status": "part",
+     "unit": "lines",
+     "share": {
+      "L": 0.563,
+      "R": 0.273
+     }
+    },
+    "wm_mcp": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_icp": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_rst": {
+     "status": "taken",
+     "unit": "lines",
+     "share": {
+      "L": 0.57,
+      "R": 0.65
+     }
+    },
+    "wm_drtt": {
+     "status": "taken",
+     "unit": "lines",
+     "share": {
+      "L": 1.0,
+      "R": 0.943
+     }
+    }
+   }
+  },
+  "millard_gubler": {
+   "id": "bs_lesion_millard_gubler",
+   "midline": false,
+   "vertices": 1202,
+   "triangles": 2400,
+   "volumeMm3": 1322.8,
+   "loMm": [
+    -13.0,
+    -36.9,
+    -50.3
+   ],
+   "hiMm": [
+    -0.8,
+    -15.3,
+    -38.6
+   ],
+   "sizeMm": [
+    12.3,
+    21.5,
+    11.7
+   ],
+   "underSurfaceMm": 0.08,
+   "otherSideShare": 0.0,
+   "structures": {
+    "bs_olive": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.001,
+      "R": 0.001
+     }
+    },
+    "bs_pyramid": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_superior_colliculus": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_inferior_colliculus": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_mgb": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_fourth_ventricle": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aqueduct": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_oculomotor": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_edinger_westphal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_trochlear": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_abducens": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_facial": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_sup_salivatory": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_cochlear_ant": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.012,
+      "R": 0.012
+     }
+    },
+    "bs_n_cochlear_post": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_vestibular": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_inf_salivatory": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_ambiguus": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_dorsal_vagal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_solitary": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_accessory": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_hypoglossal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_spinal_trigeminal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_dr": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_mnr": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_pag": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_vta": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_lc": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_ldtg": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_mrt": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_pbc": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_pno": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_ptg": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_t_mlf": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_t_ctt": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_t_stt": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_t_ll": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_cn_oculomotor_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       3
+      ],
+      "R": [
+       0,
+       3
+      ]
+     }
+    },
+    "bs_cn_trochlear_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       1
+      ],
+      "R": [
+       0,
+       1
+      ]
+     }
+    },
+    "bs_cn_trigeminal_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       1
+      ],
+      "R": [
+       0,
+       1
+      ]
+     }
+    },
+    "bs_cn_abducens_nerve": {
+     "status": "taken",
+     "unit": "course",
+     "share": {
+      "L": 0.246,
+      "R": 0.247
+     },
+     "strands": {
+      "L": [
+       1,
+       1
+      ],
+      "R": [
+       1,
+       1
+      ]
+     }
+    },
+    "bs_cn_facial_nerve": {
+     "status": "taken",
+     "unit": "course",
+     "share": {
+      "L": 0.134,
+      "R": 0.134
+     },
+     "strands": {
+      "L": [
+       1,
+       1
+      ],
+      "R": [
+       1,
+       1
+      ]
+     }
+    },
+    "bs_cn_vestibulocochlear_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       0
+      ],
+      "R": [
+       0,
+       0
+      ]
+     }
+    },
+    "bs_cn_glossopharyngeal_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       3
+      ],
+      "R": [
+       0,
+       3
+      ]
+     }
+    },
+    "bs_cn_vagus_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       3
+      ],
+      "R": [
+       0,
+       4
+      ]
+     }
+    },
+    "bs_cn_accessory_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       0
+      ],
+      "R": [
+       0,
+       0
+      ]
+     }
+    },
+    "bs_cn_hypoglossal_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       6
+      ],
+      "R": [
+       0,
+       6
+      ]
+     }
+    },
+    "rn": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "snr": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "snc": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "stn": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "thal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "dentate": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_cst": {
+     "status": "taken",
+     "unit": "lines",
+     "share": {
+      "L": 1.0,
+      "R": 1.0
+     }
+    },
+    "wm_cbt": {
+     "status": "taken",
+     "unit": "lines",
+     "share": {
+      "L": 1.0,
+      "R": 1.0
+     }
+    },
+    "wm_ml": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_scp": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_mcp": {
+     "status": "part",
+     "unit": "lines",
+     "share": {
+      "L": 0.453,
+      "R": 0.783
+     }
+    },
+    "wm_icp": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.033
+     }
+    },
+    "wm_rst": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_drtt": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    }
+   }
+  },
+  "locked_in": {
+   "id": "bs_lesion_locked_in",
+   "midline": true,
+   "vertices": 1602,
+   "triangles": 3200,
+   "volumeMm3": 4336.6,
+   "loMm": [
+    -12.3,
+    -32.5,
+    -47.3
+   ],
+   "hiMm": [
+    12.4,
+    -13.4,
+    -32.3
+   ],
+   "sizeMm": [
+    24.7,
+    19.1,
+    15.0
+   ],
+   "underSurfaceMm": 0.06,
+   "otherSideShare": 0.0,
+   "structures": {
+    "bs_olive": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_pyramid": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_superior_colliculus": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_inferior_colliculus": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_mgb": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_fourth_ventricle": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aqueduct": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_oculomotor": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_edinger_westphal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_trochlear": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_abducens": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_facial": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_sup_salivatory": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_cochlear_ant": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_cochlear_post": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_vestibular": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_inf_salivatory": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_ambiguus": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_dorsal_vagal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_solitary": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_accessory": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_hypoglossal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_n_spinal_trigeminal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_dr": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_mnr": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_pag": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_vta": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_lc": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_ldtg": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_mrt": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_pbc": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_pno": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_aan_ptg": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_t_mlf": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_t_ctt": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_t_stt": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_t_ll": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "bs_cn_oculomotor_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       3
+      ],
+      "R": [
+       0,
+       3
+      ]
+     }
+    },
+    "bs_cn_trochlear_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       1
+      ],
+      "R": [
+       0,
+       1
+      ]
+     }
+    },
+    "bs_cn_trigeminal_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       1
+      ],
+      "R": [
+       0,
+       1
+      ]
+     }
+    },
+    "bs_cn_abducens_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       1
+      ],
+      "R": [
+       0,
+       1
+      ]
+     }
+    },
+    "bs_cn_facial_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       1
+      ],
+      "R": [
+       0,
+       1
+      ]
+     }
+    },
+    "bs_cn_vestibulocochlear_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       0
+      ],
+      "R": [
+       0,
+       0
+      ]
+     }
+    },
+    "bs_cn_glossopharyngeal_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       3
+      ],
+      "R": [
+       0,
+       3
+      ]
+     }
+    },
+    "bs_cn_vagus_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       3
+      ],
+      "R": [
+       0,
+       4
+      ]
+     }
+    },
+    "bs_cn_accessory_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       0
+      ],
+      "R": [
+       0,
+       0
+      ]
+     }
+    },
+    "bs_cn_hypoglossal_nerve": {
+     "status": "spared",
+     "unit": "course",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     },
+     "strands": {
+      "L": [
+       0,
+       6
+      ],
+      "R": [
+       0,
+       6
+      ]
+     }
+    },
+    "rn": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "snr": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "snc": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "stn": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "thal": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "dentate": {
+     "status": "spared",
+     "unit": "volume",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_cst": {
+     "status": "taken",
+     "unit": "lines",
+     "share": {
+      "L": 1.0,
+      "R": 1.0
+     }
+    },
+    "wm_cbt": {
+     "status": "taken",
+     "unit": "lines",
+     "share": {
+      "L": 1.0,
+      "R": 1.0
+     }
+    },
+    "wm_ml": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_scp": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_mcp": {
+     "status": "taken",
+     "unit": "lines",
+     "share": {
+      "L": 0.62,
+      "R": 0.88
+     }
+    },
+    "wm_icp": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_rst": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    },
+    "wm_drtt": {
+     "status": "spared",
+     "unit": "lines",
+     "share": {
+      "L": 0.0,
+      "R": 0.0
+     }
+    }
+   }
+  }
+ }
+}

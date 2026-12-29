@@ -20,6 +20,10 @@ export function refLinksFrom(refs: Map<string, RefLike>, ids: string[], paren = 
   return f;
 }
 
+/** Sentences one after another, each followed by its sources (a syndrome's card). */
+export const claimText = (refs: Map<string, RefLike>, claims: { text: string; refIds: string[] }[]): (string | DocumentFragment)[] =>
+  claims.flatMap((c, i) => [i ? ' ' : '', c.text, ' ', refLinksFrom(refs, c.refIds)]);
+
 /**
  * A text that names its sources itself ("as NextBrain and Rushmore 2020 have it"): the first mention of each, by its
  * short label or else its other name, is made the link; a source the text does not name follows in brackets.

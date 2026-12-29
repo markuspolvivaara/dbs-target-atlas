@@ -171,7 +171,9 @@ What is covered by which terms
    made: brainstem structures, cranial nerves and arteries exported from the
    Z-Anatomy Blender file and fitted into MNI space onto the ICBM 2009b T2 template
    (a similarity transform and a smooth deformation); nerves and arteries rebuilt as
-   tubes; safe entry zones drawn by rule on the fitted surface; the AAN labels'
+   tubes; safe entry zones drawn by rule on the fitted surface; the lesions of four
+   syndromes (bs_lesion_*.glb) drawn by rule for this atlas and cut to the inside of
+   the fitted brainstem; the AAN labels'
    surfaces taken after resampling; the four tracts' streamlines moved by half a
    voxel, those shorter than 10 mm left out, the rest resampled to 1 mm; tracts, nuclei
    and the courses of cranial nerves V to XI in the pons and medulla, and the

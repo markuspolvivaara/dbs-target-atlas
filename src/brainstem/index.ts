@@ -1,5 +1,6 @@
 import { z } from '../zod';
 import bsDefinitions from '../data/generated/bs-definitions.json';
+import bsLesions from '../data/generated/bs-lesions.json';
 import bsManifestJson from '../data/generated/bs-manifest.json';
 import bsZones from '../data/generated/bs-zones.json';
 import manifestJson from '../data/generated/manifest.json';
@@ -9,6 +10,7 @@ import { WM_DRAWN } from '../tracts/drawn';
 import { AAN_GENERAL, AAN_TRANSMITTER, DRAWN, HCP_ATLAS, NERVE_COMPONENTS, NOT_DRAWN, NUCLEI_LEVEL, NUCLEI_NOT_MODELLED, NUCLEUS_SUMMARY, SEZ_GENERAL, SHARED_NUCLEI, TRACT_TEXT, ZONES } from './content';
 import { BS_REFERENCES } from './references';
 import { BsReferenceSchema, ClaimSchema, NoteSchema, ZoneContentSchema, type Claim, type Note } from './schema';
+import { syndromeProblems, SYNDROMES } from './syndromes';
 
 /**
  * Brainstem section data. Its own structures (pipeline/brainstem_build.py) are in MNI space like the DBS and
@@ -58,6 +60,23 @@ const ZF = ZonesFileSchema.parse(bsZones);
 export const ZONE_GEOM = new Map(ZF.zones.map((g) => [g.id, g]));
 export const MEASURED = ZF.measured;
 
+const Share = z.object({ L: z.number().min(0).max(1), R: z.number().min(0).max(1) });
+const Strands = z.tuple([z.number().int(), z.number().int()]);
+/** The syndromes' lesions as built (bs-lesions.json): size (the left one's, or the whole), and what each takes of every
+ * structure of the section but the brainstem's own parts, the entry zones and the arteries, by the side of the lesion. */
+const LesionSchema = z.object({
+  id: z.string(), midline: z.boolean(), volumeMm3: z.number().positive(), loMm: V3, hiMm: V3, sizeMm: V3,
+  structures: z.record(z.string(), z.object({
+    status: z.enum(['taken', 'part', 'spared']),
+    /** what the share is of: a tract's drawn lines, a nucleus's volume, a nerve's course inside the brainstem */
+    unit: z.enum(['lines', 'volume', 'course']), share: Share,
+    /** a nerve's main strands: how many are cut across, of how many */
+    strands: z.object({ L: Strands, R: Strands }).optional(),
+  })),
+});
+export type LesionTake = z.infer<typeof LesionSchema>['structures'][string];
+export const LESIONS = new Map(Object.entries(z.object({ lesions: z.record(z.string(), LesionSchema) }).parse(bsLesions).lesions));
+
 export const BS_REFS = z.array(BsReferenceSchema).parse(BS_REFERENCES);
 export const BS_REF = new Map(BS_REFS.map((r) => [r.id, r]));
 export const ZONE_TEXT = new Map(z.array(ZoneContentSchema).parse(ZONES).map((t) => [t.id, t]));
@@ -97,7 +116,7 @@ export const DEFINITIONS: Record<string, { text: string; url: string | null; edi
     return [[name, { ...d, text, edited: e.why }]];
   }));
 
-export type Kind = 'surface' | 'feature' | 'csf' | 'cnNucleus' | 'aan' | 'nerve' | 'artery' | 'sez' | 'dbs' | 'tract';
+export type Kind = 'lesion' | 'surface' | 'feature' | 'csf' | 'cnNucleus' | 'aan' | 'nerve' | 'artery' | 'sez' | 'dbs' | 'tract';
 export function kindOf(id: string): Kind {
   const m = BS.get(id);
   if (!m) return 'feature';
@@ -105,6 +124,7 @@ export function kindOf(id: string): Kind {
   return (m.category ?? 'feature') as Kind;
 }
 export const KIND_LABEL: Record<Kind, string> = {
+  lesion: 'Lesion (illustration)',
   surface: 'Brainstem', feature: 'Surface feature', csf: 'Fluid space', cnNucleus: 'Cranial nerve nucleus', aan: 'Arousal network nucleus',
   nerve: 'Cranial nerve', artery: 'Artery', sez: 'Safe entry zone', dbs: 'Deep nucleus', tract: 'Tract',
 };
@@ -181,6 +201,17 @@ export function crossCheckBs(): string[] {
     if (!TRACT_FIT[id]) errs.push(`tract ${id}: not measured against the template`);
   }
   for (const id of Object.keys(TRACT_TEXT)) if (!OWN_TRACTS.includes(id)) errs.push(`tract content ${id}: no structure`);
+  // the syndromes: every structure and source known, and each card in agreement with what its lesion cuts
+  for (const s of SYNDROMES) {
+    const w = `syndrome ${s.id}`;
+    [s.line, ...s.what, ...s.often, ...s.cause, ...s.note, ...s.spares.map((x) => x.claim)].forEach((cl) => ref(w, cl));
+    for (const r of s.rows) ref(`${w}, ${r.id}`, { text: r.sign, refIds: r.refIds });
+    for (const x of [s.drawing, ...(s.also ? [s.also] : [])]) x.refIds.forEach((r) => { used.add(r); if (!BS_REF.has(r)) errs.push(`${w}: unknown refId '${r}'`); });
+    for (const id of [s.lesion, ...s.rows.flatMap((r) => r.ids), ...s.spares.flatMap((x) => x.ids), ...(s.also?.ids ?? [])]) if (!BS.has(id)) errs.push(`${w}: no structure ${id}`);
+    const les = LESIONS.get(s.id);
+    if (!les || les.id !== s.lesion || les.midline !== s.midline) { errs.push(`${w}: no lesion measured`); continue; }
+    errs.push(...syndromeProblems(s, les.structures));
+  }
   for (const id of [...DBS_NUCLEI, ...TRACTS]) if (!BS.has(id)) errs.push(`context structure ${id} missing from its manifest`);
   for (const r of BS_REFS) if (!used.has(r.id)) errs.push(`reference ${r.id} is never cited`);
   const ids = BS_REFS.map((r) => r.id);

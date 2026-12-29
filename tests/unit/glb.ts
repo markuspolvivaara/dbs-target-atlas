@@ -273,3 +273,23 @@ export function outlinesAt(P: Float64Array, T: Uint32Array, axis: number, at: nu
   const each = (q: number[][], f: (v: number[]) => number) => [0, 1, 2].map((d) => f(q.map((x) => x[d])));
   return [...by.values()].map((q) => ({ mid: each(q, (v) => v.reduce((a, b) => a + b, 0) / v.length), lo: each(q, (v) => Math.min(...v)), hi: each(q, (v) => Math.max(...v)) }));
 }
+
+/** Each node of a shipped file on its own: its points (mm, in the scene), its indices and how they are drawn (1 lines, 4 triangles). */
+export async function nodeArrays(file: string): Promise<Record<string, { P: Float64Array; I: Uint32Array; mode: number }>> {
+  await MeshoptDecoder.ready;
+  const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+  const doc = await io.readBinary(new Uint8Array(readFileSync(new URL(`../../public/${file}`, import.meta.url))));
+  const out: Record<string, { P: Float64Array; I: Uint32Array; mode: number }> = {};
+  for (const node of doc.getRoot().listNodes()) {
+    const prim = node.getMesh()?.listPrimitives()[0];
+    if (!prim) continue;
+    const m = node.getWorldMatrix(), el: number[] = [], acc = prim.getAttribute('POSITION')!;
+    const P = new Float64Array(3 * acc.getCount());
+    for (let i = 0; i < acc.getCount(); i++) {
+      acc.getElement(i, el);
+      for (let k = 0; k < 3; k++) P[3 * i + k] = m[k] * el[0] + m[4 + k] * el[1] + m[8 + k] * el[2] + m[12 + k];
+    }
+    out[node.getName()] = { P, I: Uint32Array.from(prim.getIndices()!.getArray()!), mode: prim.getMode() };
+  }
+  return out;
+}

@@ -190,8 +190,8 @@ export const ManifestStructureSchema = z.object({
   cranialNerves: z.array(z.number().int().min(1).max(12)).min(2).optional(),
   /** skull-base section: the arterial system an artery is listed under (its trunk's name) */
   system: z.string().optional(),
-  /** layer the structure belongs to when its type alone does not say (spine section) */
-  layer: z.enum(['nuclei', 'tracts', 'cortex', 'targets', 'discs', 'vessels', 'viscera']).optional(),
+  /** layer the structure belongs to when its type alone does not say (spine section; the brainstem syndromes' lesions) */
+  layer: z.enum(['nuclei', 'tracts', 'cortex', 'targets', 'discs', 'vessels', 'viscera', 'lesion']).optional(),
   /** spine section: vertebral level ('L4', 'L4-L5') and region */
   level: z.string().optional(),
   region: z.enum(['cervical', 'thoracic', 'lumbar', 'ccj']).optional(),

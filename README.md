@@ -876,6 +876,20 @@ entry zones for brainstem surgery.
   colliculus and sulcus limitans are placed by the floor proportions measured by Erginoglu et al. 2026. Zones the
   sources name without a definition that can be placed (lateral pontine zone, intercollicular region...) are listed
   as not drawn.
+- **Syndromes** (December 2026): Weber's, Benedikt's, the Millard–Gubler and the locked-in syndrome, each a view with its
+  lesion drawn see-through over what it cuts (`pipeline/brainstem_lesions.py`; texts in `src/brainstem/syndromes.ts`, each
+  sentence with its source). The lesions are illustrations drawn by rule: a rounded outline or a few ellipsoids, smoothed,
+  cut 0.2 mm under the brainstem's surface; the left one is built and mirrored, the locked-in one lies across the midline.
+  The build measures what each finished shape takes of every structure the section shows (`bs-lesions.json`): the share of
+  a tract's drawn lines, of a nucleus's volume, of a nerve's course inside the brainstem, and whether every main strand of
+  a nerve is cut across. Taken is at least half on both sides (or a nerve cut across), spared at most 5 %, in part
+  anything between. `syndromeProblems()` holds the card to that both ways: a sign that is lost names only what is taken (or
+  says "in part"), what is named as spared is spared, and whatever else is cut is named under "How it is drawn"; a unit
+  test counts the shares again from the shipped files. After any change of a tract, nucleus or nerve shown here, run
+  `pipeline/brainstem_build.py lesions`, `compress.mjs brainstem` on the four `bs_lesion_*.glb` and `finalize`: if a
+  structure changes its class, the page and the tests refuse to start.
+  Pointing at a row of the card's table lights its structures (`Viewer.setPointed`), a press pins it (`row=` in the link);
+  the lesion's side is `ls=R` (left is left out).
 - **Cards**: every statement cites its source (`src/brainstem/content.ts`, `references.ts`): open-access full texts
   (Cavalheiro 2015, Rajagopal 2019, Cavalcanti 2026, Erginoglu 2026, Olchanyi 2025, Kim 2020) and abstracts
   (Cavalcanti 2016, Yagmurlu 2014, Yang 2019, Guberinic 2022, Edlow 2024). Nerve cards give each nerve's functional
@@ -891,7 +905,8 @@ entry zones for brainstem surgery.
   the fit, the zones, the tracts and the shared nuclei). `pipeline/brainstem_build.py positions` redoes only what
   `brainstem_positions.py` moves (then `compress.mjs brainstem` on the files it names, and `finalize`);
   `pipeline/brainstem_build.py tracts` redoes only the four
-  HCP-YA tracts and the shared nuclei's lists in the manifest as built, leaving every other file as it is;
+  HCP-YA tracts and the shared nuclei's lists in the manifest as built, leaving every other file as it is (after either,
+  `lesions` too);
   `pipeline/brainstem_build.py aan` likewise the arousal network's nuclei. Those are moved 0.5 mm to the left: every
   label of the AAN 2.0 atlas is mirror-symmetric about x = +0.5 mm, half a voxel off the template's midline, so the
   midline nuclei cut at x = 0 had unequal halves; and a thin label is surfaced with less smoothing so that its surface
