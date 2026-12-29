@@ -281,10 +281,11 @@ export const SHARED_NUCLEI: Record<string, Claim[]> = {
     c('Glossopharyngeal nerve: besides taste, the afferents of the carotid sinus end in it.', 'garciasantos2018'),
     c('Vagus nerve: one of its four nuclei in the medulla, with the nucleus ambiguus, the spinal trigeminal nucleus and the dorsal motor nucleus.', 'henssen2019vagus'),
   ],
-  // (one sentence for its three nerves, a source for each: Turnbull 2025 the trigeminal, García Santos 2018 the
-  // glossopharyngeal, Henssen 2019b the vagus nerve)
+  // (one sentence for its four nerves, a source for each: Turnbull 2025 the trigeminal, García Santos 2018 the
+  // glossopharyngeal, Henssen 2019b the facial and the vagus nerve: afferents of the trigeminal, vagus, facial and
+  // glossopharyngeal nerves contribute to the spinal tract and its nucleus, "Central connections of the TSN")
   bs_n_spinal_trigeminal: [
-    c('Nerves that use it: trigeminal (pain and temperature), glossopharyngeal (its general sensation), vagus.', 'turnbull2025', 'garciasantos2018', 'henssen2019vagus'),
+    c('Nerves that use it: trigeminal (pain and temperature), facial, glossopharyngeal (its general sensation), vagus.', 'turnbull2025', 'garciasantos2018', 'henssen2019vagus'),
   ],
 };
 
@@ -305,7 +306,7 @@ const n = (text: string, ...refIds: string[]): Note => ({ text, refIds });
  * section's tracts have theirs in src/tracts/drawn.ts.
  */
 export const DRAWN: Record<string, Note> = {
-  bs_t_stt: n('Below the midbrain this bundle has been moved to the outer end of the medial lemniscus in the pons (NextBrain). In the medulla its place, behind the olive, is approximate. Below z −50 mm its course is drawn, not tracked.', 'casamitjana2025'),
+  bs_t_stt: n('Below the midbrain this bundle has been moved to the outer end of the medial lemniscus in the pons (NextBrain). In the medulla its place, behind the olive, is approximate. Below z −50 mm, and for some lines from higher up, its course is drawn, not tracked.', 'casamitjana2025'),
   bs_t_mlf: n('In the pons this bundle has been moved to where an anatomical atlas has it (Rushmore 2020); the tractography atlas has it too far from the midline.', 'rushmore2020'),
   bs_t_ctt: n('In the pons this bundle has been moved to where two anatomical atlases have it (NextBrain, Rushmore 2020); the tractography atlas has it too far back.', 'casamitjana2025', 'rushmore2020'),
   bs_t_ll: n('In the pons this bundle has been moved to where two anatomical atlases have it (NextBrain, Rushmore 2020); the tractography atlas has it too far back.', 'casamitjana2025', 'rushmore2020'),

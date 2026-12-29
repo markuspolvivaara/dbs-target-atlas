@@ -799,7 +799,7 @@ entry zones for brainstem surgery.
   nuclei, of which the spinal one is drawn from the NextBrain atlas: the trigeminal nerve's card says so and gives,
   from sources, where the four lie and what each serves), cranial nerves III–XII and the vertebrobasilar arteries next to the brainstem. A nucleus that serves
   several nerves lists them all (`cranialNerves` in the manifest: the nucleus ambiguus IX, X and XI, the nucleus of
-  the solitary tract VII, IX and X, the spinal trigeminal nucleus V, IX and X), with a sourced sentence on what each nerve has in it, and each of those nerves'
+  the solitary tract VII, IX and X, the spinal trigeminal nucleus V, VII, IX and X), with a sourced sentence on what each nerve has in it, and each of those nerves'
   cards lists the nucleus. Fitted into MNI space by
   `pipeline/brainstem_fit.py`: the ICBM 2009b T2 template, averaged with its mirror image, gives the tissue–fluid
   boundary (cisterns, aqueduct, fourth ventricle); the model's brainstem and ventricle walls are matched to it where
