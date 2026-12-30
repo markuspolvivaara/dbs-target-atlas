@@ -37,6 +37,8 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-30', section: 'skullbase', kind: 'correction', prs: [108],
+    text: 'Skull base and dissection: the face, which comes from a generic model, is fitted again and sits further forward and higher, because the block blanked out of the scan no longer pulls it back. The brow is now drawn from the same model and is not this person’s, and the left pterional keyhole (not drawn; its place is on the card) lies about 7 mm from where it was.' },
   { date: '2026-12-30', section: 'brainstem', kind: 'correction', prs: [106],
     text: 'Brainstem: the third nerve no longer runs through the cerebral peduncle; it is redrawn in three strands from its nucleus, leaves the midbrain between the peduncles and then runs between the posterior cerebral and superior cerebellar arteries. The perioculomotor and supratrigeminal entry zones, placed from the old course, are not redrawn yet, and their cards say so.' },
   { date: '2026-12-29', section: 'brainstem', kind: 'correction', prs: [105],
