@@ -3,6 +3,14 @@
 Read this first when continuing on another computer. Before handing back, overwrite this file with a new handoff, then
 commit and push it.
 
+## Ventricles: how far a catheter's length inside runs; two What changed entries (desktop, 2026-12-30)
+- **Branch:** `fix/catheter-texts`, on main with pull request 109 (merged 2026-12-30T18:54:18Z, main d0590f8d). The owner approved both wordings, the push and auto-merge (30 Dec).
+- **Text:** the ventricles' Sources page and the README say that the length inside runs to the ventricle's far wall, even beyond 65 mm. No figure and no 3D file changed.
+- **What changed:** pull request 109's entry (the lower edge) and a second entry for pull request 108 (the catheters measured on the ventricles as drawn: 44 of 48 cards change figures, one path changes side); `[109, '2026-12-30']` in MERGED.
+- **Live since today:** pull requests 106 (third nerve), 107 (four syndromes), 108 (new face), 109 (lower edge).
+- **Runs (this desktop, final tree):** tsc clean; lint 0 errors (952 warnings); vitest 817 passed, 5 skipped; build (dist equals a fresh build); Playwright (CI=1, 2 workers, full) 316 passed, 1 skipped, 0 failed (13.1 min).
+- **Next (design only, pictures to the owner first):** the perioculomotor and supratrigeminal zones and the trochlear nerve, `.claude/brainstem-syndromes/zones-trochlear/`.
+
 ## The pterional opening's lower edge at the middle fossa floor (desktop, 2026-12-30)
 - **Branch:** `feat/v3-lower-edge`, stacked on `feat/v3-face-forward` (the section below), with main merged in. The owner approved every text, the push and auto-merge (30 Dec); the orbitozygomatic's two small windows with the drilling off may wait for a later job.
 - **Rule (version 1, approved by the owner, 29 Dec):** `squama_to_floor()` in `skullbase_v3_approach.py`, called by v3's `pterional()` only, so the pterional, the orbitozygomatic and both clinoidectomies have it. From the temporal burr hole forwards, each line straight in from the side below the opening goes if its bone is a wall (`ST_WALL_MM` or less) and not floor (`keep_floor()`'s test); where the zygomatic arch's root stands out it stops at the root's upper surface. It is part of the drilled piece, not of the flap. It keeps 1.5 mm off the orbit and off the leaf of bone over the hollow behind the brow. No new anatomical limit; its drawing values (closing and opening over 1 mm, the search window) are named in the docstring. v1 is not touched.
