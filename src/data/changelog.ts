@@ -37,6 +37,10 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-30', section: 'skullbase', kind: 'correction', prs: [109],
+    text: 'In the pterional and orbitozygomatic views and the dissection of the anterior clinoidectomy, the drilling step now also takes the side wall below the opening down to the middle fossa floor, as the sources describe, stopping above the root of the zygomatic arch.' },
+  { date: '2026-12-30', section: 'ventricles', kind: 'correction', prs: [108],
+    text: 'Ventricles: the catheter paths are now measured on the ventricles as drawn, not on a half-millimetre grid. With the new face, figures change on 44 of the 48 cards, mostly the length inside the ventricle (by up to 18 mm), and one path now reaches the other side’s ventricle (right Kocher’s point after Park, 10 mm back, perpendicular).' },
   { date: '2026-12-30', section: 'skullbase', kind: 'correction', prs: [108],
     text: 'Skull base and dissection: the face, which comes from a generic model, is fitted again and sits further forward and higher, because the block blanked out of the scan no longer pulls it back. The brow is now drawn from the same model and is not this person’s, and the left pterional keyhole (not drawn; its place is on the card) lies about 7 mm from where it was.' },
   { date: '2026-12-30', section: 'brainstem', kind: 'correction', prs: [106],
