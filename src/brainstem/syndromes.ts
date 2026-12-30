@@ -84,7 +84,7 @@ export const SYNDROMES: BsSyndrome[] = [
         refIds: ['ruchalski2012'] },
     ],
     often: [
-      { text: 'No source read here says how often the syndrome itself occurs. How often weakness does: in a series of forty patients, quoted by Zedde 2022, infarcts of the midbrain alone at the front near the midline gave none, and those further out gave a definite hemiparesis in 30 %.', refIds: ['zedde2022'] },
+      { text: 'How often weakness occurs: in a series of forty patients, quoted by Zedde 2022, infarcts of the midbrain alone at the front near the midline gave none, and those further out gave a definite hemiparesis in 30 %.', refIds: ['zedde2022'] },
     ],
     cause: [
       { text: 'Usually an infarct in the territory of the branches near the midline of the posterior cerebral artery or the basilar artery.', refIds: ['ruchalski2012', 'hassan2022'] },
@@ -92,7 +92,7 @@ export const SYNDROMES: BsSyndrome[] = [
     ],
     spares: [
       { ids: ['rn', 'wm_drtt', 'wm_scp'],
-        claim: { text: 'Red nucleus and the superior cerebellar peduncle’s fibres: no tremor and no ataxia. When the lesion reaches back into them, involuntary movements or ataxia are added (Benedikt’s syndrome, below).', refIds: ['carvalho2020', 'ruchalski2012'] } },
+        claim: { text: 'Red nucleus and the superior cerebellar peduncle’s fibres: no tremor and no ataxia. When the lesion reaches back into them, involuntary movements or ataxia are added (Benedikt’s syndrome).', refIds: ['carvalho2020', 'ruchalski2012'] } },
       { ids: ['bs_n_oculomotor'],
         claim: { text: 'Oculomotor nucleus: the other eye is normal. A lesion of the nucleus itself also weakens the other eye’s superior rectus and makes both lids droop.', refIds: ['carvalho2020'] } },
       { ids: ['wm_ml', 'bs_t_stt'],
@@ -214,7 +214,7 @@ export const SYNDROMES: BsSyndrome[] = [
       { ids: ['bs_n_facial'],
         claim: { text: 'Facial nucleus: it lies behind the lesion. The face is weak in the same way whether the nucleus or the fibres are hit.', refIds: ['carvalho2020'] } },
       { ids: ['bs_t_stt', 'bs_cn_vestibulocochlear_nerve', 'bs_n_cochlear_ant', 'bs_n_cochlear_post', 'bs_n_vestibular'],
-        claim: { text: 'Spinothalamic tract and the nuclei of the eighth nerve, which lie further to the side: pain sense and hearing are kept.', refIds: ['ayele2021'] } },
+        claim: { text: 'Spinothalamic tract and the nuclei of the eighth nerve, which lie further back or to the side: pain sense and hearing are kept.', refIds: ['ayele2021'] } },
       { ids: ['wm_ml'],
         claim: { text: 'Medial lemniscus, just behind the lesion. In some patients the infarct reaches it and feeling is reduced on the opposite side.', refIds: ['ceballos2019'] } },
     ],
