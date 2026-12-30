@@ -42,6 +42,12 @@ export interface ScenePlan {
   /** structures outlined as a selected one is, while nothing is selected (a section's focus, when the viewer's
    * setting leaves the rest unfaded) */
   outline?: string[];
+  /** see-through structures drawn over the tracts, at this opacity instead of their look's, their outline over the tracts
+   * too (by id): a brainstem syndrome's lesion, so that what it cuts is seen through its colour */
+  veil?: Map<string, number>;
+  /** the opacity of the tracts drawn faintly (role 'border'; left out: the viewer's own): lines add up where many lie
+   * over one another, and a dense tract at the viewer's own no longer looks faint */
+  borderOpacity?: number;
   /** structures at risk, in one warning style: outlined in the palette's warning colour and shown through what covers
    * them in it, whether or not something is selected (the skull base dissection's steps) */
   warn?: string[];

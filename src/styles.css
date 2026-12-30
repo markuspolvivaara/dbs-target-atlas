@@ -398,6 +398,36 @@ body[data-page="atlas"] .page { display: none; }
 .syn-labels li { margin: 2px 0; }
 /* a surgical region's tracts in its card and a tract's card: the legend's line swatch, inline */
 .syn-labels .sw, .tract-card h2 .sw { display: inline-block; vertical-align: middle; width: 18px; margin-right: 4px; }
+/* a brainstem syndrome's card (ui/brainstem-syndrome.ts): the side switch, and the table whose rows light their structures */
+.bs-syn-card { container-type: inline-size; }
+.syn-side { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+.syn-side .chips-label { margin: 0; }
+.syn-midline { font-weight: 700; }
+.print-only { display: none; }
+.syn-table { border-collapse: collapse; width: 100%; font-size: 14.5px; margin: 8px 0; }
+.syn-table th, .syn-table td { text-align: left; vertical-align: top; padding: 6px 6px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.syn-table thead th { font-size: 13px; color: var(--muted); font-weight: 600; }
+.syn-table .syn-hint td { font-size: 13px; color: var(--muted); padding: 4px 6px; }
+.syn-table tbody th { font-weight: 400; width: 38%; }
+.syn-table td.syn-where { width: 23%; overflow-wrap: normal; }
+.syn-tr { cursor: pointer; }
+.syn-tr:hover { background: var(--soft); }
+.syn-tr.is-pinned { background: var(--soft); box-shadow: inset 4px 0 0 var(--ink); }
+.syn-row { font: inherit; font-weight: 700; text-align: left; background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; }
+.syn-tr:hover .syn-row, .syn-row[aria-pressed="true"] { text-decoration: underline; }
+.syn-state { display: inline-block; font-size: 12px; font-weight: 700; border: 1px solid var(--ink); border-radius: 6px; padding: 0 5px; }
+.syn-often, .syn-refs, .syn-show { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; }
+.syn-cut-head { font-weight: 700; margin-bottom: 2px; }
+.sb-plain { display: inline-flex; align-items: center; padding: 4px 8px; }
+.legend3d .lg-note { color: var(--muted); font-size: 13px; }
+@container (max-width: 340px) {
+  /* a narrow panel: the side under the sign, the structure under both */
+  .syn-table, .syn-table tbody, .syn-table tr, .syn-table tbody th, .syn-table td { display: block; width: auto !important; }
+  .syn-table thead { display: none; }
+  .syn-table tbody th, .syn-table td.syn-where { border-bottom: 0; padding-bottom: 2px; }
+  .syn-table td.syn-where { padding-top: 0; }
+  .syn-table td.syn-what { padding-top: 0; }
+}
 .fn-areas { list-style: none; padding: 0; margin: 6px 0 10px; display: grid; gap: 6px; }
 .prov { padding-left: 1.1em; font-size: 0.92rem; margin: 4px 0; }
 .prov li { margin: 4px 0; }
@@ -628,6 +658,15 @@ kbd { font: inherit; font-size: 0.9em; border: 1px solid var(--line); border-bot
   /* on paper nothing can be opened: the folded parts of a card are printed, their headings without the chevron */
   .card dd.fold-body[hidden] { display: block !important; content-visibility: visible !important; margin-top: 0; }
   .fold-btn::before { display: none; }
+  /* a brainstem syndrome's card: which side is shown in words, no row broken over two pages, no hint to point */
+  .syn-side > .chips-label, .syn-side .seg, .syn-hint { display: none; }
+  .print-only { display: inline; font-weight: 700; }
+  .syn-tr { break-inside: avoid; page-break-inside: avoid; }
+  /* ... and the card alone, whole: on the screen the panel is one window high, and what lies below it was cut off on paper */
+  .atlas:has(.bs-syn-card) { display: block; height: auto; padding: 0; }
+  .atlas:has(.bs-syn-card) .stage, .pane:has(.bs-syn-card) > :not(.bs-syn-card) { display: none; }
+  .panel:has(.bs-syn-card) { position: static; display: block; height: auto; transform: none; border: 0; box-shadow: none; }
+  .pane:has(.bs-syn-card) { overflow: visible; }
 }
 
 /* ---------------------------------------------------------------- home */

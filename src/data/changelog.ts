@@ -37,6 +37,8 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-30', section: 'brainstem', kind: 'correction', prs: [106],
+    text: 'Brainstem: the third nerve no longer runs through the cerebral peduncle; it is redrawn in three strands from its nucleus, leaves the midbrain between the peduncles and then runs between the posterior cerebral and superior cerebellar arteries. The perioculomotor and supratrigeminal entry zones, placed from the old course, are not redrawn yet, and their cards say so.' },
   { date: '2026-12-29', section: 'brainstem', kind: 'correction', prs: [105],
     text: 'Brainstem: in the pons and medulla the medial lemniscus, four neighbouring tracts, seven cranial nerve nuclei and the courses of nerves V–XI are redrawn after two anatomical atlases (NextBrain, Rushmore 2020), the two salivatory nuclei after a textbook, and the last centimetre of the corticospinal and corticobulbar tracts now lies in the pyramid. The spinal trigeminal tract and nucleus is new, and each card says how its structure is drawn and what is only approximate.' },
   { date: '2026-12-29', section: 'skullbase', kind: 'correction', prs: [104],

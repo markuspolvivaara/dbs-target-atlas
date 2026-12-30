@@ -7,8 +7,10 @@ import { BS_GROUP, BS_GROUPS, type BsGroup } from '../brainstem/groups';
 import { bsScene, liesInside, type BsPlan } from '../brainstem/scene';
 import type { Claim } from '../brainstem/schema';
 import type { BsState } from '../brainstem/state';
+import { syndromeOf } from '../brainstem/syndromes';
 import { SITE_ROOT } from '../brand';
 import { Viewer, type PickInfo } from '../viewer/Viewer';
+import { markPinned, syndromeCard } from './brainstem-syndrome';
 import { announce, h, pointAt } from './h';
 import { legendBox } from './legendbox';
 import type { LegendGroup } from './textview';
@@ -28,10 +30,11 @@ const PRESETS: [CameraPreset, string, string, string][] = [
   ['posteriorOblique', 'Back oblique', '4', 'Obl'], ['axial', 'From above', '5', 'Above'],
 ];
 const LAYERS: [LayerKey, string][] = [['cortex', 'Brainstem surface'], ['nuclei', 'Nuclei'], ['tracts', 'Nerves, arteries and tracts'], ['targets', 'Safe entry zones']];
-const GROUP_ROWS: [BsGroup['kind'], string][] = [['overview', 'Overview'], ['inside', 'Inside the brainstem'], ['zones', 'Safe entry zones']];
+const GROUP_ROWS: [BsGroup['kind'], string][] = [['overview', 'Overview'], ['inside', 'Inside the brainstem'], ['syndrome', 'Syndromes'], ['zones', 'Safe entry zones']];
 const REGION_LABEL = { midbrain: 'Midbrain', pons: 'Ventral pons', floor: 'Floor of the fourth ventricle', medulla: 'Medulla' } as const;
-const LIST_ORDER: Kind[] = ['sez', 'cnNucleus', 'aan', 'nerve', 'dbs', 'tract', 'artery', 'feature', 'csf', 'surface'];
+const LIST_ORDER: Kind[] = ['lesion', 'sez', 'cnNucleus', 'aan', 'nerve', 'dbs', 'tract', 'artery', 'feature', 'csf', 'surface'];
 const LIST_LABEL: Record<Kind, string> = {
+  lesion: 'Lesions',
   sez: 'Safe entry zones', cnNucleus: 'Cranial nerve nuclei', aan: 'Arousal network nuclei', nerve: 'Cranial nerves', dbs: 'Deep nuclei',
   tract: 'Tracts', artery: 'Arteries', feature: 'Surface features', csf: 'Fluid spaces', surface: 'Brainstem',
 };
@@ -76,6 +79,8 @@ export class BrainstemAtlasPage {
   private measure = new MeasureTool(() => this.viewer, { prompt: 'Click or tap two points on any structure or slice.', distance: (mm) => `Distance ${mm} mm (on the template: about 5 to 12 % longer than in an average adult brain)` },
     (m) => this.update((s) => { if (m) s.measured = m; else delete s.measured; }));
   private lastKey = '';
+  /** a syndrome's table: the row pointed at now (the pinned one is in the view's state) */
+  private pointedRow: string | null = null;
 
   constructor(private update: Update) {
     this.stage = h('section', { class: 'stage', 'aria-label': '3D viewer' });
@@ -125,7 +130,8 @@ export class BrainstemAtlasPage {
 
     this.viewer = new Viewer<BsState, BsPlan>(host, {
       hover: (info, x, y) => this.showTip(info, x, y),
-      pick: (info) => { if (info.id && info.kind === 'structure') this.update((s) => { s.sel = info.id; }); },
+      // (a lesion has no card of its own: the syndrome's is in the panel)
+      pick: (info) => { if (info.id && info.kind === 'structure' && kindOf(info.id) !== 'lesion') this.update((s) => { s.sel = info.id; }); },
       readout: (ras) => this.showReadout(ras),
       measure: (pts) => this.measure.picked(pts),
       cameraChanged: (p, t) => this.update((s) => {
@@ -195,21 +201,38 @@ export class BrainstemAtlasPage {
     const prev = this.s;
     this.s = s;
     this.measure.sync(s.measured);
+    if (prev && prev.grp !== s.grp) this.pointedRow = null;
+    this.lightRow();
     this.viewer.apply(s, { animateCamera: opts.camera }).then(() => this.renderLegend()).catch((e: unknown) => viewFailed(this.status, e));
     this.stage.querySelectorAll<HTMLButtonElement>('[data-hemi]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hemi === s.hemi)));
     this.stage.querySelectorAll<HTMLButtonElement>('.toolbar [data-labels]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.labels === s.labels)));
     this.stage.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => b.toggleAttribute('data-active', b.dataset.preset === s.cam.preset));
-    const key = `${s.grp}|${s.sel}|${s.hidden.join(',')}`;
-    if (key !== this.lastKey || !prev) { this.lastKey = key; this.renderOverview(); }
+    const key = `${s.grp}|${s.sel}|${s.hidden.join(',')}|${s.lesionSide}`;
+    if (key !== this.lastKey || !prev) { this.lastKey = key; keepFocus(this.tabs.overview, () => this.renderOverview()); }
+    // (the pinned row is marked in the card as it stands)
+    markPinned(this.panel.querySelector('.bs-syn-card'), s.row);
     this.renderLayers();
     this.renderSlices();
     if (prev && prev.sel !== s.sel && s.sel) this.selectTab('overview', false);
     // the card of what was just selected (or of a link's selection) is brought to the top of the panel
     if (s.sel && prev?.sel !== s.sel) revealCard(this.panel);
+    // (and a syndrome's card, when one is chosen)
+    else if (syndromeOf(s.grp) && prev?.grp !== s.grp) revealCard(this.panel, '.syn-card');
+  }
+
+  /** Light the structures of the sign pointed at, or else of the pinned one. */
+  private lightRow(): void {
+    const syn = syndromeOf(this.s.grp);
+    const row = syn?.rows.find((r) => r.id === (this.pointedRow ?? this.s.row));
+    this.viewer.setPointed(row ? row.ids : null);
   }
 
   private pickGroup(id: string): void {
-    this.update((st) => { st.grp = id; st.cam = { preset: null }; st.hidden = []; delete st.opacity; st.sel = null; }, { camera: true });
+    this.update((st) => {
+      st.grp = id; st.cam = { preset: null }; st.hidden = []; delete st.opacity; st.sel = null; st.row = null;
+      // (a syndrome is drawn on its lesion's side alone, and its signs light nuclei and tracts: neither may be switched off)
+      if (syndromeOf(id)) { st.hemi = 'both'; st.layers.nuclei.on = st.layers.tracts.on = true; }
+    }, { camera: true });
   }
 
   private renderOverview(): void {
@@ -223,6 +246,14 @@ export class BrainstemAtlasPage {
       pane.append(h('p', { class: 'chips-label' }, label),
         chips(BS_GROUPS.filter((x) => x.kind === kind).map((x) => [x.id, x.name]), g.id, (v) => this.pickGroup(v), { label, cls: 'grp-chips' }));
     }
+    const syn = syndromeOf(g.id);
+    if (syn) pane.append(syndromeCard(syn, {
+      side: s.lesionSide, row: s.row,
+      setSide: (v) => this.update((st) => { st.lesionSide = v; st.hemi = 'both'; }),
+      point: (row) => { this.pointedRow = row; this.lightRow(); this.viewer.invalidate(); },
+      pin: (row) => this.update((st) => { st.row = st.row === row ? null : row; }),
+      select: (id) => this.update((st) => { st.sel = id; }),
+    }));
     const hidden = new Set(s.hidden);
     const show = (ids: string[], on: boolean) => this.update((st) => { st.hidden = on ? st.hidden.filter((x) => !ids.includes(x)) : [...new Set([...st.hidden, ...ids])]; });
     const eye = (ids: string[], label: string) => {
@@ -233,7 +264,7 @@ export class BrainstemAtlasPage {
       }, eyeIcon(!off));
     };
     const entry = (id: string) => h('span', { class: `sb-entry${hidden.has(id) ? ' off' : ''}` }, eye([id], nameOf(id)),
-      h('button', {
+      kindOf(id) === 'lesion' ? h('span', { class: 'sb-plain' }, h('span', { class: 'swatch', style: `--c: var(--c-${tokenOf(id)})` }), KIND_LABEL.lesion) : h('button', {
         type: 'button', class: 'chip sb-item', 'aria-pressed': String(s.sel === id), 'data-id': id,
         onclick: () => this.update((st) => { st.sel = st.sel === id ? null : id; }),
       }, h('span', { class: 'swatch', style: `--c: var(--c-${tokenOf(id)})` }), nameOf(id)));
@@ -249,6 +280,8 @@ export class BrainstemAtlasPage {
       h('div', { class: 'chips wrap sb-list' }, ...ids.map(entry)));
     }
     if (s.sel && BS.has(s.sel)) pane.append(this.card(s.sel));
+    // (a syndrome's card stands above its list, and is all there is to say of the view)
+    if (syn) return;
     // a view of the surface can carry structures that lie under it: drawn faintly, seen once the surface is see-through
     const under = g.surface === 'solid' ? g.context.filter(liesInside) : [];
     const groupCard = h('article', { class: 'card' },
@@ -433,6 +466,18 @@ export class BrainstemAtlasPage {
         h('span', { class: `sw ${cls}` , style: `--c: var(--c-${token})` }), h('span', { class: 'lg-text' }, text));
     };
     const surf = [...p.looks].filter(([id, l]) => l !== 'hidden' && kindOf(id) === 'surface').map(([id]) => id);
+    const syn = syndromeOf(this.s.grp);
+    if (syn) {
+      // the lesion, then what it takes, one by one; what is drawn faintly is named on the card
+      const g = BS_GROUP.get(this.s.grp)!;
+      const taken = g.key.filter((id) => id !== syn.lesion);
+      this.legend.append(row('patch lesion', 'bsLesion', KIND_LABEL.lesion, [syn.lesion]));
+      for (const id of taken) this.legend.append(row(kindOf(id) === 'tract' ? 'line' : 'solid', tokenOf(id), nameOf(id), [id]));
+      if (g.context.length) this.legend.append(h('li', { class: 'lg-note' }, 'Faint: spared, named on the card'));
+      this.lgGroups = [{ title: 'Lesion', ids: [syn.lesion] }, { title: 'Taken by the lesion, named in the table', ids: taken }, { title: 'Spared, named on the card', ids: g.context }];
+      this.showAll();
+      return;
+    }
     if (surf.length && this.s.layers.cortex.on) { this.legend.append(row('patch', 'bsSurface', 'Brainstem', surf)); this.lgGroups.push({ title: 'Brainstem', ids: surf }); }
     for (const k of LIST_ORDER) {
       const ids = shown.get(k);
@@ -441,6 +486,11 @@ export class BrainstemAtlasPage {
       this.legend.append(row(k === 'sez' || k === 'feature' || k === 'csf' ? 'patch' : 'solid', tokenOf(ids[0]), `${LIST_LABEL[k]} (${ids.length})`, ids));
       this.lgGroups.push({ title: LIST_LABEL[k], ids });
     }
+    this.showAll();
+  }
+
+  /** the legend's last line while something is hidden */
+  private showAll(): void {
     if (this.s.hidden.length) this.legend.append(h('li', { class: 'lg-actions' }, h('button', { type: 'button', class: 'linklike', onclick: () => this.update((s) => { s.hidden = []; }) }, `Show all (${this.s.hidden.length} hidden)`)));
   }
 
@@ -450,7 +500,19 @@ export class BrainstemAtlasPage {
     const items: LabelItem[] = [];
     const have = new Set<string>();
     const add = (id: string, text: string, ax: number, ay: number, cls: string) => { if (!have.has(id)) { have.add(id); items.push({ id, text, ax, ay, cls }); } };
-    if (mode === 'all') {
+    const syn = this.s && syndromeOf(this.s.grp);
+    if (syn && mode !== 'off') {
+      // a syndrome's structures are named where they pass the lesion: the row's pointed at or pinned, or all it takes
+      const ids = mode === 'all' ? BS_GROUP.get(this.s.grp)!.key.filter((id) => id !== syn.lesion) : [];
+      const lit = syn.rows.find((r) => r.id === (this.pointedRow ?? this.s.row))?.ids ?? [];
+      const side = syn.midline ? 'R' : this.s.lesionSide;
+      const at = BS.get(syn.lesion)!.centroid![side];
+      for (const id of [...lit, ...ids]) {
+        if (this.s.hidden.includes(id)) continue;
+        const a = this.viewer.anchorFor(id, syn.midline ? [Math.abs(at[0]) + 5, at[1], at[2]] : at, false, side);
+        if (a) add(id, nameOf(id), a.x, a.y, 'slabel primary');
+      }
+    } else if (mode === 'all') {
       const g = BS_GROUP.get(this.s.grp);
       const key = new Set(g?.key ?? []);
       for (const p of this.viewer.structureScreen()) if (key.has(p.id) && kindOf(p.id) !== 'surface') add(p.id, nameOf(p.id), p.x, p.y, 'slabel primary');
@@ -466,7 +528,7 @@ export class BrainstemAtlasPage {
     if (!info) { this.tip.hidden = true; return; }
     const r = this.stage.getBoundingClientRect();
     this.tip.hidden = false;
-    this.tip.textContent = nameOf(info.id ?? '') + (info.side && info.kind === 'structure' ? (info.side === 'L' ? ' (left)' : ' (right)') : '');
+    this.tip.textContent = (kindOf(info.id ?? '') === 'lesion' ? KIND_LABEL.lesion : nameOf(info.id ?? '')) + (info.side && info.kind === 'structure' ? (info.side === 'L' ? ' (left)' : ' (right)') : '');
     this.tip.style.transform = `translate(${Math.round(x - r.left + 14)}px, ${Math.round(y - r.top + 14)}px)`;
   }
 
@@ -530,6 +592,8 @@ export class BrainstemAtlasPage {
     if (k === 's' || k === 'S') { this.update((s) => { s.clip.axial.on = !s.clip.axial.on; }); return true; }
     if (k === 'Escape') {
       if (this.measure.on) { this.measure.toggle(); return true; }
+      // (its button may keep the keyboard's focus, which must not keep the released sign lit)
+      if (this.s.row) { this.pointedRow = null; this.update((s) => { s.row = null; }); return true; }
       if (this.s.sel) { this.update((s) => { s.sel = null; }); return true; }
     }
     return false;

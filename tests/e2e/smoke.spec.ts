@@ -901,6 +901,8 @@ test('skull base: structure and landmark cards, cut-away and the URL', async ({ 
 const BS_GROUPS = [
   { id: 'overview', name: 'Brainstem and cranial nerves' }, { id: 'arteries', name: 'Arteries' },
   { id: 'cn_nuclei', name: 'Cranial nerve nuclei' }, { id: 'arousal', name: 'Ascending arousal network' }, { id: 'tracts', name: 'Tracts and deep nuclei' },
+  { id: 'syn_weber', name: 'Weber’s syndrome' }, { id: 'syn_benedikt', name: 'Benedikt’s syndrome' },
+  { id: 'syn_millard_gubler', name: 'Millard–Gubler syndrome' }, { id: 'syn_locked_in', name: 'Locked-in syndrome' },
   { id: 'sez_all', name: 'All safe entry zones' }, { id: 'sez_midbrain', name: 'Midbrain' }, { id: 'sez_pons', name: 'Ventral pons' },
   { id: 'sez_floor', name: 'Floor of the fourth ventricle' }, { id: 'sez_medulla', name: 'Medulla' },
 ];
@@ -952,6 +954,142 @@ test('brainstem: entry zone and nucleus cards with sources, slices and the URL',
   await expect(page.locator('.page:not([hidden]) h1')).toHaveText('Sources');
   await expect(page.locator('.page:not([hidden])')).toContainText('Rajagopal N');
   expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+/** What the viewer draws of a structure's lines now (Viewer.ts items): each side's visibility, the opacity and the width. */
+const drawnLines = (page: Page, id: string) => page.evaluate((x) => {
+  type Line = { nodes: Record<string, { visible: boolean }>; mat: { opacity: number; linewidth: number } };
+  const it = (window as unknown as { __atlas: { viewer: { items: Map<string, Line> } } }).__atlas.viewer.items.get(x)!;
+  return { L: it.nodes.L.visible, R: it.nodes.R.visible, opacity: it.mat.opacity, width: it.mat.linewidth };
+}, id);
+
+/** Points of the 3D view where the pointer is on a lesion, with 1 where a click there means the lesion too, else 0. */
+const onLesion = (page: Page, id: string) => page.evaluate((x0) => {
+  type V = { renderer: { domElement: HTMLElement }; pick(x: number, y: number, lines: boolean): { id: string } | null };
+  const v = (window as unknown as { __atlas: { viewer: V } }).__atlas.viewer, r = v.renderer.domElement.getBoundingClientRect(), out: number[][] = [];
+  for (let y = r.top + 10; y < r.bottom; y += 20) for (let x = r.left + 10; x < r.right; x += 20) {
+    if (document.elementFromPoint(x, y) === v.renderer.domElement && v.pick(x, y, false)?.id === x0) out.push([x, y, v.pick(x, y, true)?.id === x0 ? 1 : 0]);
+  }
+  return out;
+}, id);
+
+test('brainstem syndromes: a lesion on its side, a table whose rows light their structures, all in the link', async ({ page }) => {
+  const g = guard(page);
+  await page.goto('./brainstem/#/atlas?g=tracts');
+  await settle(page);
+  await page.getByRole('button', { name: 'Weber’s syndrome', exact: true }).click();
+  await expect.poll(() => new URL(page.url()).hash).toContain('g=syn_weber');
+  await settle(page);
+  const card = page.locator('.bs-syn-card');
+  await expect(card.locator('h2')).toHaveText('Weber’s syndrome');
+  await expect(card.locator('.schematic-note')).toContainText('not a patient’s lesion');
+  await expect(card.locator('a.src', { hasText: 'Ruchalski 2012' }).first()).toHaveAttribute('href', 'https://doi.org/10.1155/2012/258524');
+  // drawn on the lesion's side only, the side of each sign in words
+  const limbs = card.locator('tr[data-row="limbs"]'), eye = card.locator('tr[data-row="eye"]');
+  await expect(limbs.locator('.syn-where')).toHaveText('opposite (right)');
+  const open = await drawnLines(page, 'wm_cst');
+  expect([open.L, open.R]).toEqual([true, false]);
+  // the mouse on a row: its tract thick, the others faded; off it again as before
+  await limbs.locator('.syn-what').hover();
+  await expect.poll(async () => (await drawnLines(page, 'wm_cst')).width).toBe(3);
+  expect((await drawnLines(page, 'wm_cbt')).opacity).toBeLessThan(open.opacity / 2);
+  await expect(page.locator('.labels')).toContainText('Corticospinal tract');
+  await page.locator('.stage .readout-box').hover();
+  await expect.poll(async () => (await drawnLines(page, 'wm_cst')).width).toBe(open.width);
+  // the keyboard: the row's button in focus does the same, Enter keeps it, a reload too, Escape lets it go
+  await eye.locator('.syn-row').focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(eye.locator('.syn-row')).toBeFocused();
+  await expect.poll(async () => (await drawnLines(page, 'wm_cst')).opacity).toBeLessThan(open.opacity / 2);
+  await page.keyboard.press('Enter');
+  await expect(eye.locator('.syn-row')).toHaveAttribute('aria-pressed', 'true');
+  await expect(eye.locator('.syn-row')).toBeFocused();
+  await expect.poll(() => new URL(page.url()).hash).toContain('row=eye');
+  // Escape releases it although the button keeps the focus; Enter pins it again
+  await page.keyboard.press('Escape');
+  await expect.poll(() => new URL(page.url()).hash).not.toContain('row=');
+  await expect(eye.locator('.syn-row')).toBeFocused();
+  await expect.poll(async () => (await drawnLines(page, 'wm_cst')).opacity).toBe(open.opacity);
+  await page.keyboard.press('Enter');
+  await expect.poll(() => new URL(page.url()).hash).toContain('row=eye');
+  await page.reload();
+  await settle(page);
+  await expect(card.locator('tr[data-row="eye"] .syn-row')).toHaveAttribute('aria-pressed', 'true');
+  expect((await drawnLines(page, 'wm_cst')).opacity).toBeLessThan(open.opacity / 2);
+  await page.keyboard.press('Escape');
+  await expect(card.locator('tr[data-row="eye"] .syn-row')).toHaveAttribute('aria-pressed', 'false');
+  expect(new URL(page.url()).hash).not.toContain('row=');
+  // where the pointer says "Lesion", a click selects nothing: no tract under it, spared or cut
+  const points = await onLesion(page, 'bs_lesion_weber');
+  expect(points.length).toBeGreaterThan(20);
+  expect(points.filter((p) => !p[2])).toEqual([]);
+  const mid = points[Math.floor(points.length / 2)];
+  await page.mouse.move(mid[0], mid[1]);
+  await expect(page.locator('.stage .tip')).toContainText('Lesion (illustration)');
+  await page.mouse.click(mid[0], mid[1]);
+  await page.waitForTimeout(200);
+  expect(new URL(page.url()).hash).not.toContain('sel=');
+  await page.locator('.stage .readout-box').hover();
+  // on paper: the side in words, and the whole card, not the part of it the panel shows
+  await page.emulateMedia({ media: 'print' });
+  await expect(card.getByText('Lesion on the left')).toBeVisible();
+  await expect(card.locator('[data-lesion-side="R"]')).toBeHidden();
+  expect(await page.locator('.panel').evaluate((p) => p.clientHeight - p.querySelector('.bs-syn-card')!.clientHeight)).toBeGreaterThanOrEqual(0);
+  await page.emulateMedia({ media: null });
+  // the other side
+  await card.getByRole('button', { name: 'Right', exact: true }).click();
+  await expect.poll(() => new URL(page.url()).hash).toContain('ls=R');
+  await expect(card.locator('tr[data-row="limbs"] .syn-where')).toHaveText('opposite (left)');
+  await expect.poll(async () => { const d = await drawnLines(page, 'wm_cst'); return [d.L, d.R]; }).toEqual([false, true]);
+  // the legend and the text version name the lesion first, and what it takes
+  await expect(page.locator('.legend3d li').first()).toContainText('Lesion (illustration)');
+  await page.locator('.skip', { hasText: /text version/i }).first().focus();
+  await page.keyboard.press('Enter');
+  const text = page.locator('dialog.textview');
+  await expect(text.locator('h3').first()).toHaveText('Lesion (1)');
+  await expect(text.locator('h3').nth(1)).toHaveText(/^Taken by the lesion, named in the table \(\d+\)$/);
+  await expect(text).toContainText('Lesion of Weber’s syndrome: A rounded lesion in the front of the midbrain');
+  await text.getByRole('button', { name: 'Close' }).click();
+  // how it is drawn: folded, with what the shape cuts
+  await openFold(card, 'How it is drawn');
+  await expect(card.locator('.syn-cut li')).toHaveCount(6);
+  // one lesion across the midline: no side to choose, both sides drawn
+  await page.getByRole('button', { name: 'Locked-in syndrome', exact: true }).click();
+  await settle(page);
+  await expect(card.locator('[data-lesion-side]')).toHaveCount(0);
+  await expect(card).toContainText('One lesion across the midline');
+  expect(new URL(page.url()).hash).not.toContain('ls=');
+  const both = await drawnLines(page, 'wm_cst');
+  expect([both.L, both.R]).toEqual([true, true]);
+  // (this lesion lies inside the pons's see-through surface, which must not come before it)
+  const pons = await onLesion(page, 'bs_lesion_locked_in');
+  expect(pons.length).toBeGreaterThan(50);
+  expect(pons.filter((p) => !p[2])).toEqual([]);
+  // a sign with nothing drawn fades nothing
+  await card.locator('tr[data-row="gaze"] .syn-what').hover();
+  await page.waitForTimeout(200);
+  expect((await drawnLines(page, 'wm_cst')).opacity).toBe(both.opacity);
+  expect(g.external).toEqual([]);
+  expect(g.errors).toEqual([]);
+});
+
+test('brainstem syndromes on a phone: a tap keeps a sign lit, the table fits the sheet @mobile', async ({ page }) => {
+  const g = guard(page);
+  await page.goto('./brainstem/#/atlas?g=syn_benedikt');
+  await settle(page);
+  await page.locator('.sheet-handle').click();
+  const card = page.locator('.bs-syn-card'), row = card.locator('tr[data-row="tremor"]');
+  await row.locator('.syn-row').tap();
+  await expect.poll(() => new URL(page.url()).hash).toContain('row=tremor');
+  await expect(row.locator('.syn-row')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => (await drawnLines(page, 'wm_drtt')).width).toBe(3);
+  await row.locator('.syn-row').tap();
+  await expect(row.locator('.syn-row')).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(async () => (await drawnLines(page, 'wm_drtt')).width).toBeLessThan(3);
+  const wide = await card.evaluate((c) => { const t = c.querySelector('.syn-table')!; return [t.scrollWidth - c.clientWidth, document.documentElement.scrollWidth - window.innerWidth]; });
+  expect(Math.max(...wide)).toBeLessThanOrEqual(0);
   expect(g.errors).toEqual([]);
 });
 
