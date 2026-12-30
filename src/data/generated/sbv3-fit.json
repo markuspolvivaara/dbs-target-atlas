@@ -1723,6 +1723,22 @@
    4.0
   ],
   "faces": 720000,
+  "turned": [
+   "Temporal bone.l",
+   "Inferior nasal concha bone.l",
+   "Lacrimal bone.l",
+   "Nasal bone.l",
+   "Vomer",
+   "Maxilla.l",
+   "Palatine bone.l",
+   "Zygomatic bone.l"
+  ],
+  "scanBone": {
+   "closedMl": 0.902,
+   "atEdgeMl": 1.359,
+   "seedsMl": 0.655,
+   "solidStillNotDrawnMl": 13.76
+  },
   "thinRuleOutOfSinuses": {
    "sinusGrowMm": 1.5,
    "droppedMl": 0.51,
@@ -1732,11 +1748,11 @@
    "tb_maxillary_nerve_v2": {
     "L": {
      "marginMm": 0.5,
-     "insideBefore": 0.321,
-     "carvedMl": 0.014,
-     "keptOffAirVoxels": 10,
+     "insideBefore": 0.236,
+     "carvedMl": 0.012,
+     "keptOffAirVoxels": 0,
      "keptOffCtAirVoxels": 8,
-     "insideAfter": 0.014
+     "insideAfter": 0.0
     },
     "R": {
      "marginMm": 0.5,
@@ -2134,11 +2150,11 @@
   },
   "Facial nerve (VII)": {
    "L": {
-    "share": 0.962,
+    "share": 0.968,
     "deepestMm": 4.0
    },
    "R": {
-    "share": 0.943,
+    "share": 0.952,
     "deepestMm": 3.9
    }
   },
@@ -2164,27 +2180,27 @@
   },
   "Olfactory nerve (I)": {
    "L": {
-    "share": 0.12,
+    "share": 0.128,
     "deepestMm": 0.9
    },
    "R": {
-    "share": 0.12,
+    "share": 0.124,
     "deepestMm": 0.7
    }
   },
   "Optic nerve (II)": {
    "L": {
-    "share": 0.152,
+    "share": 0.123,
     "deepestMm": 1.4
    },
    "R": {
-    "share": 0.165,
-    "deepestMm": 1.8
+    "share": 0.151,
+    "deepestMm": 1.9
    }
   },
   "Oculomotor nerve (III)": {
    "L": {
-    "share": 0.005,
+    "share": 0.006,
     "deepestMm": 0.3
    },
    "R": {
@@ -2194,7 +2210,7 @@
   },
   "Trochlear nerve (IV)": {
    "L": {
-    "share": 0.002,
+    "share": 0.001,
     "deepestMm": 0.3
    },
    "R": {
@@ -2224,8 +2240,8 @@
   },
   "Maxillary nerve (V2)": {
    "L": {
-    "share": 0.014,
-    "deepestMm": 0.3
+    "share": 0.0,
+    "deepestMm": 0.1
    },
    "R": {
     "share": 0.048,
@@ -2254,51 +2270,51 @@
   },
   "Vestibulocochlear nerve (VIII)": {
    "L": {
-    "share": 0.034,
+    "share": 0.035,
     "deepestMm": 0.4
    },
    "R": {
-    "share": 0.034,
+    "share": 0.035,
     "deepestMm": 0.4
    }
   },
   "Glossopharyngeal nerve (IX)": {
    "L": {
-    "share": 0.111,
+    "share": 0.129,
     "deepestMm": 0.7
    },
    "R": {
-    "share": 0.063,
+    "share": 0.075,
     "deepestMm": 0.7
    }
   },
   "Vagus nerve (X)": {
    "L": {
-    "share": 0.157,
+    "share": 0.188,
     "deepestMm": 0.8
    },
    "R": {
-    "share": 0.023,
+    "share": 0.028,
     "deepestMm": 0.6
    }
   },
   "Accessory nerve (XI)": {
    "L": {
-    "share": 0.105,
+    "share": 0.117,
     "deepestMm": 0.8
    },
    "R": {
-    "share": 0.202,
+    "share": 0.232,
     "deepestMm": 0.8
    }
   },
   "Hypoglossal nerve (XII)": {
    "L": {
-    "share": 0.078,
+    "share": 0.107,
     "deepestMm": 0.6
    },
    "R": {
-    "share": 0.042,
+    "share": 0.057,
     "deepestMm": 0.7
    }
   },
@@ -2330,6 +2346,16 @@
    "R": {
     "share": 0.112,
     "deepestMm": 0.8
+   }
+  },
+  "Confluence of sinuses": {
+   "L": {
+    "share": 0.162,
+    "deepestMm": 3.7
+   },
+   "R": {
+    "share": 0.197,
+    "deepestMm": 3.7
    }
   },
   "Transverse sinus": {
@@ -2364,7 +2390,7 @@
   },
   "Anterior ethmoidal artery": {
    "L": {
-    "share": 0.405,
+    "share": 0.248,
     "deepestMm": 1.4
    },
    "R": {
@@ -2524,8 +2550,8 @@
   },
   "Inferior anastomotic vein (of Labb\u00e9)": {
    "L": {
-    "share": 0.091,
-    "deepestMm": 1.5
+    "share": 0.093,
+    "deepestMm": 1.4
    },
    "R": {
     "share": 0.324,
@@ -2560,6 +2586,26 @@
    "R": {
     "share": 0.452,
     "deepestMm": 0.8
+   }
+  },
+  "Optic chiasm": {
+   "L": {
+    "share": 0.0,
+    "deepestMm": 0.0
+   },
+   "R": {
+    "share": 0.0,
+    "deepestMm": 0.0
+   }
+  },
+  "Optic tract": {
+   "R": {
+    "share": 0.0,
+    "deepestMm": 0.0
+   },
+   "L": {
+    "share": 0.0,
+    "deepestMm": 0.0
    }
   }
  },

@@ -37,6 +37,16 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-29', section: 'brainstem', kind: 'correction', prs: [105],
+    text: 'Brainstem: in the pons and medulla the medial lemniscus, four neighbouring tracts, seven cranial nerve nuclei and the courses of nerves V–XI are redrawn after two anatomical atlases (NextBrain, Rushmore 2020), the two salivatory nuclei after a textbook, and the last centimetre of the corticospinal and corticobulbar tracts now lies in the pyramid. The spinal trigeminal tract and nucleus is new, and each card says how its structure is drawn and what is only approximate.' },
+  { date: '2026-12-29', section: 'skullbase', kind: 'correction', prs: [104],
+    text: 'Skull base and dissection: the left pterional flap now takes a pillar of bone that had been left standing in the opening, and drilling the sphenoid ridge no longer leaves a false pocket inside the left forehead. On the right, a small hole into the orbit at the opening’s front edge is closed, and a loose island of bone in the opening is gone.' },
+  { date: '2026-12-29', section: 'skullbase', kind: 'correction', prs: [104],
+    text: 'Skull base: eight bones of the fitted model, seven on the left and the vomer, had been drawn too thick because their surfaces were inside out; they now have their proper shape, most visibly the left cheekbone, the left mastoid and the nose. The scan’s own bone now closes openings this uncovered, and the right mastoid’s open tip; a few openings remain, and some figures, also in the ventricles section, changed a little.' },
+  { date: '2026-12-29', section: 'dissection', kind: 'correction', prs: [103],
+    text: 'Dissection module: the left pterional opening’s frontal burr hole is now placed from the point near the supraorbital notch located on this skull, as the right’s already was, instead of from the fitted model’s left landmark. The upper front corner of the left clinoidectomy’s opening moves by up to 4 mm, towards the midline and upwards, and volumes on the left bone pieces’ cards change.' },
+  { date: '2026-12-27', section: 'dissection', kind: 'correction', prs: [102],
+    text: 'Dissection module: the left pterional keyhole is now placed from the frontozygomatic suture’s upper end located on this skull, as the right’s already was, instead of from the fitted model’s left landmark; it now lies about 7 mm above the suture (it was about 12 mm). The burr holes are not drawn, so the opening looks the same and only the figures on the left craniotomy’s card change.' },
   { date: '2026-12-25', section: 'skullbase', kind: 'correction', prs: [101],
     text: 'Skull base: the CT’s own solid bone is now drawn where the model used to stand in for it, which closes a gap at the left pterion and lateral orbital wall, restores the right lateral orbital rim and rounds out both mastoids (small air-cell pits remain). A thin spike of bone at the orbital apex is gone from the pterional and orbitozygomatic views, and a lacy plate on the left occipital condyle from the dissection module’s far lateral approach.' },
   { date: '2026-12-22', section: 'skullbase', kind: 'correction', prs: [99],

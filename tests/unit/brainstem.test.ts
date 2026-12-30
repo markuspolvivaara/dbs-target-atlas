@@ -127,13 +127,14 @@ describe('brainstem data', () => {
     // the others still serve the one nerve they are listed under
     for (const s of BS_MANIFEST.structures.filter((x) => x.category === 'cnNucleus' && !SHARED_NUCLEI[x.id])) expect(nervesOf(s), s.id).toEqual([s.cranialNerve]);
     const ids = (cn: number) => nucleiOf(cn).map((s) => s.id).sort();
-    expect(ids(7)).toEqual(['bs_n_facial', 'bs_n_solitary', 'bs_n_sup_salivatory']);
+    expect(nervesOf(BS.get('bs_n_spinal_trigeminal')!)).toEqual([5, 7, 9, 10]);
+    expect(ids(7)).toEqual(['bs_n_facial', 'bs_n_solitary', 'bs_n_spinal_trigeminal', 'bs_n_sup_salivatory']);
     expect(ids(9)).toEqual(['bs_n_ambiguus', 'bs_n_inf_salivatory', 'bs_n_solitary', 'bs_n_spinal_trigeminal']);
     expect(ids(10)).toEqual(['bs_n_ambiguus', 'bs_n_dorsal_vagal', 'bs_n_solitary', 'bs_n_spinal_trigeminal']);
     expect(ids(11)).toEqual(['bs_n_accessory', 'bs_n_ambiguus']);
     // what each nerve has in the nucleus, each sentence from a source read in full
-    // (a sentence for each nerve, or, for the spinal trigeminal nucleus, one for the three with a source for each)
-    const called: Record<number, RegExp> = { 5: /trigeminal \(/i, 7: /facial nerve/i, 9: /glossopharyngeal/i, 10: /vagus/i, 11: /accessory nerve/i };
+    // (a sentence for each nerve, or, for the spinal trigeminal nucleus, one for the four with a source for each)
+    const called: Record<number, RegExp> = { 5: /trigeminal \(/i, 7: /\bfacial\b/i, 9: /glossopharyngeal/i, 10: /vagus/i, 11: /accessory nerve/i };
     expect(Object.keys(SHARED_NUCLEI).sort()).toEqual(['bs_n_ambiguus', 'bs_n_solitary', 'bs_n_spinal_trigeminal']);
     for (const [id, claims] of Object.entries(SHARED_NUCLEI)) {
       expect(claims.length, id).toBe(id === 'bs_n_spinal_trigeminal' ? 1 : 3);
@@ -143,6 +144,7 @@ describe('brainstem data', () => {
     }
     expect(SHARED_NUCLEI.bs_n_ambiguus.map((c) => c.text).join(' ')).toMatch(/stylopharyngeus[\s\S]*cranial part/);
     expect(SHARED_NUCLEI.bs_n_solitary[0].text).toMatch(/chorda tympani/);
+    expect(SHARED_NUCLEI.bs_n_spinal_trigeminal[0].text).toBe('Nerves that use it: trigeminal (pain and temperature), facial, glossopharyngeal (its general sensation), vagus.');
   });
   it('the trigeminal nerve lists the one of its four nuclei drawn, says that the others are not, and what the sources say of each', () => {
     expect(nucleiOf(5).map((s) => s.id)).toEqual(['bs_n_spinal_trigeminal']);
@@ -240,10 +242,18 @@ describe('brainstem data', () => {
     expect(ll).toContain('are cut at z = -42.5 to -45.5 mm, where Rushmore 2020\'s plates last outline the tract: all 54 on the left and 25 of the 43 on the right. The other 18 on the right end at z = -28.5 to -30.6 mm, as in the atlas.');
     const s = TRACT_FIT.bs_t_stt;
     expect(stt).toContain(`${s.L.lowerEnds.atlasShort} of its ${s.L.streamlines} streamlines on the left and ${s.R.lowerEnds.atlasShort} of its ${s.R.streamlines} streamlines on the right end above z = -49 mm: below its own end each streamline's course is drawn, not tracked`);
+    // (the owner's sentence on the two cards names those lines too)
+    for (const text of [DRAWN.bs_t_stt.text, WM_DRAWN.wm_ml[0].text]) expect(text).toContain('Below z −50 mm, and for some lines from higher up, its course is drawn, not tracked.');
     // counted in the shipped file: the lines crossing a plane above the short ones' ends (on the right one of the 43 starts
     // below it, at z -28.9) and one between those ends and the cut
     const at = await lineCrossings(BS.get('bs_t_ll')!.file, [-28.02, -36.02]);
     expect([at.L.map((x) => x.length), at.R.map((x) => x.length)]).toEqual([[54, 54], [42, 25]]);
+  });
+  it('the posterolateral sulcus says on which side of it the spinal trigeminal shape is drawn, apart from the sourced anatomy', () => {
+    const said = 'In this model the spinal trigeminal shape is drawn just inside this groove, not outside it; its depth in the medulla is approximate.';
+    expect(ZONE_GEOM.get('sez_posterolateral_sulcus')!.construction.endsWith(said)).toBe(true);
+    expect(ZONE_TEXT.get('sez_posterolateral_sulcus')!.borders[0].text).toMatch(/spinal trigeminal tract and nucleus laterally/);
+    expect(JSON.stringify(ZONE_TEXT.get('sez_posterolateral_sulcus'))).not.toContain('In this model');
   });
   it('what was moved or drawn anew says so on its card, from its source', () => {
     const moved = BS_MANIFEST.structures.filter((s) => s.category === 'cnNucleus' && s.movedMm).map((s) => s.id);

@@ -281,10 +281,11 @@ export const SHARED_NUCLEI: Record<string, Claim[]> = {
     c('Glossopharyngeal nerve: besides taste, the afferents of the carotid sinus end in it.', 'garciasantos2018'),
     c('Vagus nerve: one of its four nuclei in the medulla, with the nucleus ambiguus, the spinal trigeminal nucleus and the dorsal motor nucleus.', 'henssen2019vagus'),
   ],
-  // (one sentence for its three nerves, a source for each: Turnbull 2025 the trigeminal, García Santos 2018 the
-  // glossopharyngeal, Henssen 2019b the vagus nerve)
+  // (one sentence for its four nerves, a source for each: Turnbull 2025 the trigeminal, García Santos 2018 the
+  // glossopharyngeal, Henssen 2019b the facial and the vagus nerve: afferents of the trigeminal, vagus, facial and
+  // glossopharyngeal nerves contribute to the spinal tract and its nucleus, "Central connections of the TSN")
   bs_n_spinal_trigeminal: [
-    c('Nerves that use it: trigeminal (pain and temperature), glossopharyngeal (its general sensation), vagus.', 'turnbull2025', 'garciasantos2018', 'henssen2019vagus'),
+    c('Nerves that use it: trigeminal (pain and temperature), facial, glossopharyngeal (its general sensation), vagus.', 'turnbull2025', 'garciasantos2018', 'henssen2019vagus'),
   ],
 };
 
@@ -311,7 +312,7 @@ export const DRAWN: Record<string, Note> = {
   bs_cn_oculomotor_nerve: n('Its course has been redrawn from the nucleus to the cistern: the source model (Z-Anatomy) takes it through the cerebral peduncle. Here its fibres run forwards in three strands: past the inner side of the red nucleus, through its lowest part (in life most fibres of this group pass beside it) and under it. They leave together in the interpeduncular fossa, at the inner edge of the peduncle. The nerve then runs between the posterior cerebral artery above and the superior cerebellar artery below (Tomala 2026, Hajrović 2026); as drawn here it leaves the midbrain just above the first part of the posterior cerebral artery and first passes down behind it. The distances from the midline follow the plates of Rushmore 2020. Smooth lines by rule: approximate.', 'tomala2026', 'hajrovic2026', 'rushmore2020'),
   sez_perioculomotor: n('Not redrawn yet: this line was placed from the source model’s oculomotor nerve, before the nerve’s course was corrected, and lies inside the cerebral peduncle.'),
   sez_supratrigeminal: n('Not redrawn yet: this line was placed from the source model’s oculomotor nerve; the corrected nerve leaves the midbrain 5 mm nearer the midline.'),
-  bs_t_stt: n('Below the midbrain this bundle has been moved to the outer end of the medial lemniscus in the pons (NextBrain). In the medulla its place, behind the olive, is approximate. Below z −50 mm its course is drawn, not tracked.', 'casamitjana2025'),
+  bs_t_stt: n('Below the midbrain this bundle has been moved to the outer end of the medial lemniscus in the pons (NextBrain). In the medulla its place, behind the olive, is approximate. Below z −50 mm, and for some lines from higher up, its course is drawn, not tracked.', 'casamitjana2025'),
   bs_t_mlf: n('In the pons this bundle has been moved to where an anatomical atlas has it (Rushmore 2020); the tractography atlas has it too far from the midline.', 'rushmore2020'),
   bs_t_ctt: n('In the pons this bundle has been moved to where two anatomical atlases have it (NextBrain, Rushmore 2020); the tractography atlas has it too far back.', 'casamitjana2025', 'rushmore2020'),
   bs_t_ll: n('In the pons this bundle has been moved to where two anatomical atlases have it (NextBrain, Rushmore 2020); the tractography atlas has it too far back.', 'casamitjana2025', 'rushmore2020'),

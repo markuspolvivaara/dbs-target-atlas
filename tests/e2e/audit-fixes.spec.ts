@@ -1346,7 +1346,7 @@ test('brainstem: the HCP-YA tracts, the nuclei shared between nerves and the tri
   await page.locator('.sb-item[data-id="bs_t_stt"]').click();
   await expect(card.locator('h2')).toHaveText('Spinothalamic tract (STT)');
   await expect(card.locator('.schematic-note')).not.toContainText('They stop near');
-  await expect(card.locator('.drawn-here')).toContainText('Below z −50 mm its course is drawn, not tracked.');
+  await expect(card.locator('.drawn-here')).toContainText('Below z −50 mm, and for some lines from higher up, its course is drawn, not tracked.');
   await openFold(card, 'How it sits on this template (measured)');
   await expect(card.locator('.tract-fit')).toContainText('They run from z = −65.0 mm (left) and −65.0 mm (right) up to');
   // a tract of the white-matter section says here too how it is drawn
@@ -1402,7 +1402,7 @@ test('brainstem: the HCP-YA tracts, the nuclei shared between nerves and the tri
   await expect(card.locator('h2')).toHaveText('Glossopharyngeal nerve (IX)');
   await expect(card).toContainText('Nucleus ambiguus (shared with X and XI)');
   await expect(card).toContainText('Nucleus of solitary tract (shared with VII and X)');
-  await expect(card).toContainText('Spinal trigeminal tract and nucleus (shared with V and X)');
+  await expect(card).toContainText('Spinal trigeminal tract and nucleus (shared with V, VII and X)');
   await open(page, './brainstem/#/atlas?g=cn_nuclei&sel=bs_n_solitary');
   await expect(card.locator('.eyebrow')).toHaveText('Cranial nerve nucleus · VII, IX, X');
   await expect(card).toContainText('chorda tympani');
@@ -1420,15 +1420,24 @@ test('brainstem: the HCP-YA tracts, the nuclei shared between nerves and the tri
   expect(await drawn('bs_n_spinal_trigeminal')).toBe(true);
   await expect(page.locator('.sb-item[data-id="bs_n_spinal_trigeminal"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(card.locator('h2')).toHaveText('Spinal trigeminal tract and nucleus');
-  await expect(card.locator('.eyebrow')).toHaveText('Cranial nerve nucleus · V, IX, X');
+  await expect(card.locator('.eyebrow')).toHaveText('Cranial nerve nucleus · V, VII, IX, X');
   await expect(card).toContainText('A long column in the side of the medulla that brings pain and temperature from the face.');
-  await expect(card.locator('dt', { hasText: 'Serves cranial nerves V, IX and X' })).toBeVisible();
-  await expect(card).toContainText('Nerves that use it: trigeminal (pain and temperature), glossopharyngeal (its general sensation), vagus.');
+  await expect(card.locator('dt', { hasText: 'Serves cranial nerves V, VII, IX and X' })).toBeVisible();
+  await expect(card).toContainText('Nerves that use it: trigeminal (pain and temperature), facial, glossopharyngeal (its general sensation), vagus.');
+  // ... the facial nerve among them, whose card lists it
+  await card.locator('button[data-id="bs_cn_facial_nerve"]').click();
+  await settle(page);
+  await expect(card.locator('h2')).toHaveText('Facial nerve (VII)');
+  await expect(card).toContainText('Spinal trigeminal tract and nucleus (shared with V, IX and X)');
+  // the entry zone beside it says on which side of the groove the shape is drawn
+  await open(page, './brainstem/#/atlas?g=sez_medulla&sel=sez_posterolateral_sulcus');
+  await openFold(card, 'How it is drawn here');
+  await expect(card).toContainText('In this model the spinal trigeminal shape is drawn just inside this groove, not outside it; its depth in the medulla is approximate.');
   // the trigeminal nerve: one of its four nuclei is drawn, and the card says what the four are
   await open(page, './brainstem/#/atlas?g=overview&sel=bs_cn_trigeminal_nerve');
   const none = card.locator('.not-modelled');
   await expect(card.locator('.drawn-here')).toContainText('Of the four trigeminal nuclei only the spinal one is drawn.');
-  await expect(card).toContainText('Spinal trigeminal tract and nucleus (shared with IX and X)');
+  await expect(card).toContainText('Spinal trigeminal tract and nucleus (shared with VII, IX and X)');
   for (const name of ['Principal sensory nucleus', 'Motor nucleus', 'Mesencephalic nucleus', 'Spinal nucleus']) await expect(none).toContainText(name);
   await expect(none.locator('a.src', { hasText: 'Turnbull 2025' }).first()).toHaveAttribute('href', 'https://doi.org/10.3390/brainsci16010061');
   // the oculomotor nerve, drawn anew to the cistern: how, from its sources, and where it leaves as drawn
