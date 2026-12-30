@@ -5,6 +5,25 @@ import { VE_REFERENCES } from '../../src/ventricles/references';
 import { VE_GROUPS } from '../../src/ventricles/groups';
 import { catheterMarkers, vePlan } from '../../src/ventricles/scene';
 import { decodeVe, defaultScopeDepth, defaultVeState, encodeVe, ETV_DEFAULT, etvLine, SCOPE_ENTRY_MAX } from '../../src/ventricles/state';
+import { meshSoup } from './glb';
+
+type Wall = { side: string; P: Float64Array; T: Uint32Array };
+/** Where the line from o along d (a unit vector) goes through the walls: how far along, and whose wall it is. */
+function through(o: number[], d: number[], walls: Wall[]): { t: number; side: string }[] {
+  const out: { t: number; side: string }[] = [];
+  const at = new Float64Array(9);
+  for (const { side, P, T } of walls) for (let i = 0; i < T.length; i += 3) {
+    for (let k = 0; k < 3; k++) for (let c = 0; c < 3; c++) at[3 * k + c] = P[3 * T[i + k] + c] - o[c];
+    // (the line passes each of the triangle's edges on the same side)
+    const past = (a: number, b: number) => d[0] * (at[a + 1] * at[b + 2] - at[a + 2] * at[b + 1]) + d[1] * (at[a + 2] * at[b] - at[a] * at[b + 2]) + d[2] * (at[a] * at[b + 1] - at[a + 1] * at[b]);
+    const w = [past(3, 6), past(6, 0), past(0, 3)];
+    if (!(w.every((x) => x > 0) || w.every((x) => x < 0))) continue;
+    const sum = w[0] + w[1] + w[2];
+    const t = [0, 1, 2].reduce((n, k) => n + (w[k] / sum) * (at[3 * k] * d[0] + at[3 * k + 1] * d[1] + at[3 * k + 2] * d[2]), 0);
+    if (t > 0) out.push({ t, side });
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
 
 describe('ventricles section', () => {
   it('content, references and generated files agree', () => {
@@ -80,6 +99,29 @@ describe('ventricles section', () => {
       expect(sg * x('MAM')).toBeGreaterThan(sg * x('CMC'));
     }
     expect(TARGETS.length).toBe(4);
+  });
+  it('every catheter line meets the ventricles as shipped where its card says, on that side and for that long; a line that misses crosses none', async () => {
+    const walls: Wall[] = [];
+    // (the five files are one closed surface; a foramen of Monro counts with its lateral ventricle)
+    for (const [f, lateral] of [['lateral_ventricle', true], ['interventricular_foramen', true], ['third_ventricle', false], ['cerebral_aqueduct', false], ['fourth_ventricle', false]] as const) {
+      for (const s of ['R', 'L']) walls.push({ side: lateral ? s : '', ...await meshSoup(`assets/ventricles/ve_${f}.glb`, s) });
+    }
+    for (const t of TRAJ.trajectories) {
+      const what = `${t.kocher} ${t.side} ${t.offsetMm} ${t.target}`;
+      const n = Math.hypot(...t.direction);
+      const x = through(t.entry, t.direction.map((v) => v / n), walls);
+      expect(x.length % 2, what).toBe(0);
+      const i = x.findIndex((c, k) => k % 2 === 0 && c.side !== '' && c.t <= TRAJ.params.maxDepthMm);
+      expect(i < 0 ? null : x[i].side, what).toBe(t.ventricle);
+      if (i < 0) continue;
+      expect(Math.abs(x[i].t - t.depthMm!), `${what}: depth`).toBeLessThan(0.3);
+      expect(Math.abs(x[i + 1].t - x[i].t - t.insideMm!), `${what}: length inside`).toBeLessThan(0.3);
+    }
+    // three that the walk over a half-millimetre grid took for a touch of the near ventricle, or for a shorter stretch
+    const card = (k: string, s: string, o: number, tg: string) => { const t = trajectoryFor(k, s, o, tg)!; return [t.ventricle, t.depthMm, t.insideMm]; };
+    expect(card('chen', 'L', 0, 'P')).toEqual(['R', 59.1, 10.7]);
+    expect(card('park', 'R', -10, 'P')).toEqual(['L', 60, 10]);
+    expect(card('park', 'L', 0, 'CMC')).toEqual(['L', 49.8, 3.6]);
   });
   it('the views: ventricles highlighted; the ventriculostomy view draws its side’s Kocher’s point; the catheter is in the link', () => {
     for (const g of VE_GROUPS) {

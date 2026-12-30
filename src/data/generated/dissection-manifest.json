@@ -269,7 +269,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Pterional craniotomy, right side, drawn by rule on this CT's bone: 12.6 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side the keyhole moved 6 mm onto the flap by rule from where the sources place it), without the drilled ridge.",
+   "derivation": "Pterional craniotomy, right side, drawn by rule on this model's bone: 12.6 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side the keyhole moved 6 mm onto the flap by rule from where the sources place it), without the drilled ridge.",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -280,7 +280,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -348,7 +348,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Sphenoid ridge and temporal squama (drilled), right side, drawn by rule on this CT's bone: 2.5 ml. The skull base module's drilling of the lateral sphenoid ridge, to two-thirds of the way from the pterion to the anterior clinoid process's tip (Yasargil's modification, Yilmaz 2025). With it, the temporal squama and greater wing left below the opening, down to the middle fossa floor and, behind, to the upper surface of the zygomatic arch’s root (drawn by rule).",
+   "derivation": "Sphenoid ridge and temporal squama (drilled), right side, drawn by rule on this model's bone: 2.5 ml. The skull base module's drilling of the lateral sphenoid ridge, to two-thirds of the way from the pterion to the anterior clinoid process's tip (Yasargil's modification, Yilmaz 2025). With it, the temporal squama and greater wing left below the opening, down to the middle fossa floor and, behind, to the upper surface of the zygomatic arch’s root (drawn by rule).",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -359,7 +359,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -427,7 +427,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Optic canal roof, right side, drawn by rule on this CT's bone: 0.1 ml. The optic canal's roof, the clinoid's anterior root (Mishra 2017; Tayebi Meybodi 2023): along the canal as this CT has it (where rays from the routed optic nerve meet bone on 60 % of sides within 2 mm of it), between the canal's medial and lateral walls, the bone straight above the canal up to where it ends.",
+   "derivation": "Optic canal roof, right side, drawn by rule on this model's bone: 0.1 ml. The optic canal's roof, the clinoid's anterior root (Mishra 2017; Tayebi Meybodi 2023): along the canal as this CT has it (where rays from the routed optic nerve meet bone on 60 % of sides within 2 mm of it), between the canal's medial and lateral walls, the bone straight above the canal up to where it ends.",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -438,7 +438,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -506,7 +506,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Anterior clinoid process and optic strut, right side, drawn by rule on this CT's bone: 0.5 ml. The anterior clinoid process with the optic strut, its posterior root (Mishra 2017; Tayebi Meybodi 2023): the strut as the bone between the optic canal and the superior orbital fissure over the canal's first 4.23 mm (the strut's mean width, Tayebi Meybodi 2023), on rays from the nerve towards the fissure's nerves fanned 45 degrees either side (a drawing choice); the process as the skull base module draws it (the rest of the ridge to the tip found on this CT, and the bone round the tip), and the bone in the convex hull of the two lateral to the optic nerve. Its lateral root, the sphenoid ridge, and its anterior root, the canal's roof, are the earlier stages.",
+   "derivation": "Anterior clinoid process and optic strut, right side, drawn by rule on this model's bone: 0.5 ml. The anterior clinoid process with the optic strut, its posterior root (Mishra 2017; Tayebi Meybodi 2023): the strut as the bone between the optic canal and the superior orbital fissure over the canal's first 4.23 mm (the strut's mean width, Tayebi Meybodi 2023), on rays from the nerve towards the fissure's nerves fanned 45 degrees either side (a drawing choice); the process as the skull base module draws it (the rest of the ridge to the tip found on this CT, and the bone round the tip), and the bone in the convex hull of the two lateral to the optic nerve. Its lateral root, the sphenoid ridge, and its anterior root, the canal's roof, are the earlier stages.",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -517,7 +517,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -855,7 +855,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Pterional craniotomy, left side, drawn by rule on this CT's bone: 14.5 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side the keyhole moved 7 mm and the temporal hole moved 3 mm onto the flap by rule from where the sources place them; the keyhole stands on the model’s bone, about 3 mm outside this person’s own), without the drilled ridge.",
+   "derivation": "Pterional craniotomy, left side, drawn by rule on this model's bone: 14.5 ml. The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, pterional; on this side the keyhole moved 7 mm and the temporal hole moved 3 mm onto the flap by rule from where the sources place them; the keyhole stands on the model’s bone, about 3 mm outside this person’s own), without the drilled ridge.",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -866,7 +866,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -934,7 +934,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Sphenoid ridge and temporal squama (drilled), left side, drawn by rule on this CT's bone: 2.4 ml. The skull base module's drilling of the lateral sphenoid ridge, to two-thirds of the way from the pterion to the anterior clinoid process's tip (Yasargil's modification, Yilmaz 2025). With it, the temporal squama and greater wing left below the opening, down to the middle fossa floor and, behind, to the upper surface of the zygomatic arch’s root (drawn by rule).",
+   "derivation": "Sphenoid ridge and temporal squama (drilled), left side, drawn by rule on this model's bone: 2.4 ml. The skull base module's drilling of the lateral sphenoid ridge, to two-thirds of the way from the pterion to the anterior clinoid process's tip (Yasargil's modification, Yilmaz 2025). With it, the temporal squama and greater wing left below the opening, down to the middle fossa floor and, behind, to the upper surface of the zygomatic arch’s root (drawn by rule).",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -945,7 +945,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -1013,7 +1013,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Optic canal roof, left side, drawn by rule on this CT's bone: 0.1 ml. The optic canal's roof, the clinoid's anterior root (Mishra 2017; Tayebi Meybodi 2023): along the canal as this CT has it (where rays from the routed optic nerve meet bone on 60 % of sides within 2 mm of it), between the canal's medial and lateral walls, the bone straight above the canal up to where it ends.",
+   "derivation": "Optic canal roof, left side, drawn by rule on this model's bone: 0.1 ml. The optic canal's roof, the clinoid's anterior root (Mishra 2017; Tayebi Meybodi 2023): along the canal as this CT has it (where rays from the routed optic nerve meet bone on 60 % of sides within 2 mm of it), between the canal's medial and lateral walls, the bone straight above the canal up to where it ends.",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -1024,7 +1024,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -1092,7 +1092,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Anterior clinoid process and optic strut, left side, drawn by rule on this CT's bone: 0.6 ml. The anterior clinoid process with the optic strut, its posterior root (Mishra 2017; Tayebi Meybodi 2023): the strut as the bone between the optic canal and the superior orbital fissure over the canal's first 4.23 mm (the strut's mean width, Tayebi Meybodi 2023), on rays from the nerve towards the fissure's nerves fanned 45 degrees either side (a drawing choice); the process as the skull base module draws it (the rest of the ridge to the tip found on this CT, and the bone round the tip), and the bone in the convex hull of the two lateral to the optic nerve. Its lateral root, the sphenoid ridge, and its anterior root, the canal's roof, are the earlier stages.",
+   "derivation": "Anterior clinoid process and optic strut, left side, drawn by rule on this model's bone: 0.6 ml. The anterior clinoid process with the optic strut, its posterior root (Mishra 2017; Tayebi Meybodi 2023): the strut as the bone between the optic canal and the superior orbital fissure over the canal's first 4.23 mm (the strut's mean width, Tayebi Meybodi 2023), on rays from the nerve towards the fissure's nerves fanned 45 degrees either side (a drawing choice); the process as the skull base module draws it (the rest of the ridge to the tip found on this CT, and the bone round the tip), and the bone in the convex hull of the two lateral to the optic nerve. Its lateral root, the sphenoid ridge, and its anterior root, the canal's roof, are the earlier stages.",
    "approach": "dissection-clinoidectomy"
   },
   {
@@ -1103,7 +1103,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -1351,7 +1351,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Temporal craniotomy, right side, drawn by rule on this CT's bone: 5.8 ml. The skull base module's temporal flap for the anterior petrosectomy (two thirds in front of the external auditory canal, Flores-Justa 2021), flush with the middle fossa floor.",
+   "derivation": "Temporal craniotomy, right side, drawn by rule on this model's bone: 5.8 ml. The skull base module's temporal flap for the anterior petrosectomy (two thirds in front of the external auditory canal, Flores-Justa 2021), flush with the middle fossa floor.",
    "approach": "dissection-kawase"
   },
   {
@@ -1362,7 +1362,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -1430,7 +1430,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Petrous apex (Kawase rhomboid), right side, drawn by rule on this CT's bone: 2.6 ml. The petrous apex drilled within the rhomboid of this side's petrous apex, the meeting of the greater petrosal nerve with V3, the geniculate ganglion and the arcuate eminence (Signoretti 2025), down to the inferior petrosal sinus, kept off the carotid, the cochlea and labyrinth and the nerves (the skull base module's rule).",
+   "derivation": "Petrous apex (Kawase rhomboid), right side, drawn by rule on this model's bone: 2.6 ml. The petrous apex drilled within the rhomboid of this side's petrous apex, the meeting of the greater petrosal nerve with V3, the geniculate ganglion and the arcuate eminence (Signoretti 2025), down to the inferior petrosal sinus, kept off the carotid, the cochlea and labyrinth and the nerves (the skull base module's rule).",
    "approach": "dissection-kawase"
   },
   {
@@ -1441,7 +1441,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -1689,7 +1689,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Temporal craniotomy, left side, drawn by rule on this CT's bone: 5.9 ml. The skull base module's temporal flap for the anterior petrosectomy (two thirds in front of the external auditory canal, Flores-Justa 2021), flush with the middle fossa floor.",
+   "derivation": "Temporal craniotomy, left side, drawn by rule on this model's bone: 5.9 ml. The skull base module's temporal flap for the anterior petrosectomy (two thirds in front of the external auditory canal, Flores-Justa 2021), flush with the middle fossa floor.",
    "approach": "dissection-kawase"
   },
   {
@@ -1700,7 +1700,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -1768,7 +1768,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Petrous apex (Kawase rhomboid), left side, drawn by rule on this CT's bone: 2.6 ml. The petrous apex drilled within the rhomboid of this side's petrous apex, the meeting of the greater petrosal nerve with V3, the geniculate ganglion and the arcuate eminence (Signoretti 2025), down to the inferior petrosal sinus, kept off the carotid, the cochlea and labyrinth and the nerves (the skull base module's rule).",
+   "derivation": "Petrous apex (Kawase rhomboid), left side, drawn by rule on this model's bone: 2.6 ml. The petrous apex drilled within the rhomboid of this side's petrous apex, the meeting of the greater petrosal nerve with V3, the geniculate ganglion and the arcuate eminence (Signoretti 2025), down to the inferior petrosal sinus, kept off the carotid, the cochlea and labyrinth and the nerves (the skull base module's rule).",
    "approach": "dissection-kawase"
   },
   {
@@ -1779,7 +1779,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -1972,7 +1972,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Retrosigmoid craniotomy, left side, drawn by rule on this CT's bone: 5.0 ml. The skull base module's retrosigmoid flap: its upper edge along this side's transverse sinus, its front edge along the sigmoid sinus (Jian 2021), the sinuses traced through this CT's lumen.",
+   "derivation": "Retrosigmoid craniotomy, left side, drawn by rule on this model's bone: 5.0 ml. The skull base module's retrosigmoid flap: its upper edge along this side's transverse sinus, its front edge along the sigmoid sinus (Jian 2021), the sinuses traced through this CT's lumen.",
    "approach": "dissection-retrosigmoid"
   },
   {
@@ -1983,7 +1983,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -2141,7 +2141,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Retrosigmoid craniotomy, right side, drawn by rule on this CT's bone: 4.4 ml. The retrosigmoid flap (as the retrosigmoid approach's), the far lateral approach's first opening.",
+   "derivation": "Retrosigmoid craniotomy, right side, drawn by rule on this model's bone: 4.4 ml. The retrosigmoid flap (as the retrosigmoid approach's), the far lateral approach's first opening.",
    "approach": "dissection-farlateral"
   },
   {
@@ -2152,7 +2152,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -2220,7 +2220,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Extension to the foramen magnum, right side, drawn by rule on this CT's bone: 5.3 ml. The skull base module's far lateral craniectomy, without the condyle, beyond the retrosigmoid flap: down along the sigmoid sinus's posterior margin and through the foramen magnum's posterior rim (Luzzi 2022: the retrosigmoid opening extended to the lateral rim).",
+   "derivation": "Extension to the foramen magnum, right side, drawn by rule on this model's bone: 5.3 ml. The skull base module's far lateral craniectomy, without the condyle, beyond the retrosigmoid flap: down along the sigmoid sinus's posterior margin and through the foramen magnum's posterior rim (Luzzi 2022: the retrosigmoid opening extended to the lateral rim).",
    "approach": "dissection-farlateral"
   },
   {
@@ -2231,7 +2231,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -2299,7 +2299,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Condylar extension (outline only), right side, drawn by rule on this CT's bone: 0.8 ml. The condylar extension as an outline only, never removed in these steps: the occipital condyle's posterior third (Luzzi 2022), drawn by the skull base module's rule on the condyle as located on this CT.",
+   "derivation": "Condylar extension (outline only), right side, drawn by rule on this model's bone: 0.8 ml. The condylar extension as an outline only, never removed in these steps: the occipital condyle's posterior third (Luzzi 2022), drawn by the skull base module's rule on the condyle as located on this CT.",
    "approach": "dissection-farlateral"
   },
   {
@@ -2434,7 +2434,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Retrosigmoid craniotomy, left side, drawn by rule on this CT's bone: 5.0 ml. The retrosigmoid flap (as the retrosigmoid approach's), the far lateral approach's first opening.",
+   "derivation": "Retrosigmoid craniotomy, left side, drawn by rule on this model's bone: 5.0 ml. The retrosigmoid flap (as the retrosigmoid approach's), the far lateral approach's first opening.",
    "approach": "dissection-farlateral"
   },
   {
@@ -2445,7 +2445,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -2513,7 +2513,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Extension to the foramen magnum, left side, drawn by rule on this CT's bone: 6.1 ml. The skull base module's far lateral craniectomy, without the condyle, beyond the retrosigmoid flap: down along the sigmoid sinus's posterior margin and through the foramen magnum's posterior rim (Luzzi 2022: the retrosigmoid opening extended to the lateral rim).",
+   "derivation": "Extension to the foramen magnum, left side, drawn by rule on this model's bone: 6.1 ml. The skull base module's far lateral craniectomy, without the condyle, beyond the retrosigmoid flap: down along the sigmoid sinus's posterior margin and through the foramen magnum's posterior rim (Luzzi 2022: the retrosigmoid opening extended to the lateral rim).",
    "approach": "dissection-farlateral"
   },
   {
@@ -2524,7 +2524,7 @@
     "dark": "#9ABEF4"
    },
    "dataset": "rule",
-   "source": "Cut out of the CT's bone by rule",
+   "source": "Cut out of this model's bone by rule",
    "licence": "TopBrain data: open use with attribution, non-commercial (commercial use needs the data owner's permission; University Hospital Zurich); Z-Anatomy CC BY-SA 4.0, BodyParts3D CC BY-SA 2.1 Japan; definitions Wikipedia CC BY-SA 3.0",
    "citation": [],
    "citationUrls": [],
@@ -2592,7 +2592,7 @@
     ]
    },
    "schematic": true,
-   "derivation": "Condylar extension (outline only), left side, drawn by rule on this CT's bone: 1.0 ml. The condylar extension as an outline only, never removed in these steps: the occipital condyle's posterior third (Luzzi 2022), drawn by the skull base module's rule on the condyle as located on this CT.",
+   "derivation": "Condylar extension (outline only), left side, drawn by rule on this model's bone: 1.0 ml. The condylar extension as an outline only, never removed in these steps: the occipital condyle's posterior third (Luzzi 2022), drawn by the skull base module's rule on the condyle as located on this CT.",
    "approach": "dissection-farlateral"
   }
  ],

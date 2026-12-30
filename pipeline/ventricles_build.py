@@ -9,6 +9,8 @@ its bone.
                                                         the structures shown by reference, from its manifest again)
   pipeline/.venv/bin/python -I -W ignore pipeline/ventricles_build.py skull        (after a rebuild of Skull base v3's skull,
                                                         before refresh: the points and lines read off it again)
+  pipeline/.venv/bin/python -I -W ignore pipeline/ventricles_build.py catheters    (the stored catheter lines measured again on
+                                                        the drawn ventricles, nothing else)
 
 The CT is Skull base v2's (TopBrain 2025 case 011, a CT angiogram). What comes from where:
   - The ventricles as this CT shows them. In its brain window the ventricular fluid is darker than the brain around
@@ -50,8 +52,10 @@ The CT is Skull base v2's (TopBrain 2025 case 011, a CT angiogram). What comes f
   - The trajectories (Chen 2025): from Kocher's point towards the point on the line between the external acoustic
     meatus level with the ipsilateral medial canthus (IMC), the midpoint between the meatus (MAM), the contralateral
     medial canthus (CMC), or perpendicular to the skull (P). Each is followed MAX_DEPTH_MM from the outer table (Chen:
-    with no fluid by 65 mm the catheter is withdrawn and re-aimed) to the first lateral ventricle (as drawn) it meets:
-    the depth from the outer table, which side, and its course through the ventricle.
+    with no fluid by 65 mm the catheter is withdrawn and re-aimed) to the first lateral ventricle it meets: which side,
+    the depth from the outer table, and how far it then runs inside, to the far wall; if it meets none by then, how close
+    it passes. Measured on the ventricles as drawn: where the line crosses the closed surface the site shows (its meshes as
+    written here; compress.mjs moves their points by a few hundredths of a millimetre).
 
 Writes pipeline/data/build/ventricles/*.glb (compress.mjs -> public/assets/ventricles/) and
 src/data/generated/ve-{manifest,landmarks,trajectories}.json.
@@ -138,7 +142,7 @@ MIDLINE = ("third", "aqueduct", "fourth")   # drawn in left and right halves
 SEPTUM_HALF_MM = 0.5       # the drawn lateral ventricles kept apart within this of the midline (the septum pellucidum) ...
 SEPTUM_SPARE_MM = 2.0      # ... except this near the third ventricle and the foramina
 MAX_DEPTH_MM = 65.0        # each trajectory followed this far: with no fluid by 65 mm the catheter is withdrawn and re-aimed (Chen 2025)
-RAY_STEP_MM = 0.25
+RAY_STEP_MM = 0.25         # the bone along a trajectory, read in steps this long (the ventricles are not: to_ventricle)
 BONE_LEVEL = 0.4           # the bone the model draws (skullbase_nerves.SURFACE_LEVEL)
 
 
@@ -184,9 +188,6 @@ class Grid:
         self.depth = ndimage.distance_transform_edt(inside.reshape(self.shape)) * STEP
         self.aff = np.diag([STEP, STEP, STEP, 1.0])
         self.aff[:3, 3] = GRID_LO
-
-    def ijk(self, P: np.ndarray) -> np.ndarray:
-        return np.rint((np.atleast_2d(P) - GRID_LO) / STEP).astype(int)
 
 
 def fluid(g: Grid) -> np.ndarray:
@@ -576,37 +577,87 @@ def landmarks_only() -> int:
 
 
 # ---------------------------------------------------------------- the trajectories
-def trajectory(entry: np.ndarray, d: np.ndarray, vent: dict[str, np.ndarray], g: Grid, bone_at) -> dict:
-    """Follow the line from the entry on the outer table: the bone crossed, then the first ventricle met (its side, the
-    depth from the outer table, the length inside it), or, if none, how close it passes to the nearest."""
+def bone_crossed(entry: np.ndarray, d: np.ndarray, bone_at) -> float:
+    """The skull's thickness along the line from the entry on the outer table: to where it leaves the bone (mm)."""
     ts = np.arange(0, MAX_DEPTH_MM, RAY_STEP_MM)
-    P = entry + ts[:, None] * d
-    ijk = g.ijk(P)
-    ok = np.all((ijk >= 0) & (ijk < np.array(g.shape)), 1)
-    hit = {}
-    for s, m in vent.items():
-        h_ = np.zeros(len(P), bool)
-        h_[ok] = m[tuple(ijk[ok].T)]
-        hit[s] = h_
-    bone = bone_at(P)
+    bone = bone_at(entry + ts[:, None] * d)
     inner = int(np.argmax(~bone & (ts > 1.0))) if (~bone).any() else 0      # leaves the bone: the inner table
-    first = {s: (int(np.argmax(h_)) if h_.any() else None) for s, h_ in hit.items()}
-    met = [s for s in first if first[s] is not None]
-    out = {"boneMm": round(float(ts[inner]), 1)}
-    if not met:
-        dist = {s: float(cKDTree(GRID_LO + np.argwhere(m) * STEP).query(P)[0].min()) for s, m in vent.items()}
-        s = min(dist, key=dist.get)
-        return {**out, "ventricle": None, "nearestSide": s, "missMm": round(dist[s], 1)}
-    s = min(met, key=lambda k: first[k])
-    i0 = first[s]
-    i1 = i0 + int(np.argmax(~hit[s][i0:])) if (~hit[s][i0:]).any() else len(ts) - 1
-    return {**out, "ventricle": s, "depthMm": round(float(ts[i0]), 1), "insideMm": round(float(ts[i1] - ts[i0]), 1),
-            "entersAt": P[i0].round(1).tolist()}
+    return round(float(ts[inner]), 1)
 
 
-def on_skull(S: A.Skull, midline: float, vent: dict[str, np.ndarray], g: Grid) -> tuple[dict, dict, list, list]:
+# the drawn ventricles' files, and whether a line that enters through the piece has reached a lateral ventricle
+WALL_FILES = {"ve_lateral_ventricle": True, "ve_interventricular_foramen": True, "ve_third_ventricle": False,
+              "ve_cerebral_aqueduct": False, "ve_fourth_ventricle": False}
+
+
+def drawn_walls() -> tuple[np.ndarray, np.ndarray]:
+    """The drawn ventricles' surface as written for the site: its triangles (n, 3, 3) and, for each, the side of the
+    lateral ventricle it belongs to ("R", "L"; its foramen of Monro with it) or "" (the third, the aqueduct, the fourth).
+    Each file is a piece of one closed surface, open at its seams, so all are taken; joined they must close."""
+    from winding_check import read_nodes
+    tri, side = [], []
+    for f, lateral in WALL_FILES.items():
+        for name, P, _, T in read_nodes(BUILD / f"{f}.glb"):
+            tri.append(P[T].astype(float))
+            side += [name if lateral else ""] * len(T)
+    X = np.concatenate(tri)
+    _, v = np.unique(X.reshape(-1, 3), axis=0, return_inverse=True)
+    v = v.reshape(-1, 3)
+    # closed, and every triangle facing out: each edge is run once in each direction
+    e = np.concatenate([v[:, [0, 1]], v[:, [1, 2]], v[:, [2, 0]]])
+    there, back = np.unique(e, axis=0), np.unique(e[:, ::-1], axis=0)
+    if len(there) != len(e) or not np.array_equal(there, back):
+        raise SystemExit("the drawn ventricles' surface is not closed: no line can be measured in it")
+    return X, np.array(side)
+
+
+def segment_distance(p: np.ndarray, q: np.ndarray, X: np.ndarray) -> float:
+    """The shortest way between the segment p-q and the triangles X, which it does not cross: from one of its ends to a
+    triangle, or between it and a triangle's edge."""
+    out = min(float(np.linalg.norm(trimesh.triangles.closest_point(X, np.broadcast_to(e, (len(X), 3))) - e, axis=1).min()) for e in (p, q))
+    u, length = unit(q - p), float(np.linalg.norm(q - p))
+    for i, j in ((0, 1), (1, 2), (2, 0)):
+        a, w = X[:, i], X[:, j] - X[:, i]
+        r, ww, uw = a - p, (w * w).sum(1), w @ u
+        # the edge's point nearest the whole line, kept on the edge; the segment's point nearest that; the edge's again
+        den = np.maximum(ww - uw ** 2, 1e-12)
+        k = np.clip(((r @ u) * uw - (r * w).sum(1)) / den, 0, 1)
+        t = np.clip((r + k[:, None] * w) @ u, 0, length)
+        k = np.clip(((t[:, None] * u - r) * w).sum(1) / np.maximum(ww, 1e-12), 0, 1)
+        out = min(out, float(np.linalg.norm(r + k[:, None] * w - t[:, None] * u, axis=1).min()))
+    return out
+
+
+def to_ventricle(entry, direction, walls: tuple[np.ndarray, np.ndarray]) -> dict:
+    """The line from the entry on the outer table against the ventricles as drawn (drawn_walls): the first lateral
+    ventricle it enters within MAX_DEPTH_MM (its side, the depth from the outer table, the length inside it to the far wall),
+    or, if none, how close it passes to the nearest. No least length: the line is inside or it is not."""
+    X, side = walls
+    e, d = np.asarray(entry, float), unit(direction)
+    e1, e2, r = X[:, 1] - X[:, 0], X[:, 2] - X[:, 0], e - X[:, 0]
+    h, q = np.cross(d, e2), np.cross(r, e1)
+    det = (e1 * h).sum(1)              # positive: the line goes in through this triangle; negative: out
+    f = 1 / np.where(np.abs(det) > 1e-12, det, np.inf)
+    a, b, t = f * (r * h).sum(1), f * (q @ d), f * (e2 * q).sum(1)
+    hit = np.nonzero((f != 0) & (a >= 0) & (b >= 0) & (a + b <= 1) & (t > 0))[0]
+    hit = hit[np.argsort(t[hit])]
+    into = det[hit] > 0
+    if len(hit) % 2 or not (into[::2].all() and not into[1::2].any()):
+        raise SystemExit(f"a line from {e.round(2)} does not go in and out of the ventricles by turns: {t[hit].round(3)}")
+    for i, o in zip(hit[::2], hit[1::2]):
+        if side[i] and t[i] <= MAX_DEPTH_MM:
+            if side[o] != side[i]:     # (in through one ventricle, out through another with no wall between: not met so far)
+                raise SystemExit(f"a line from {e.round(2)} runs from one ventricle into another: its length in the first is not known")
+            return {"ventricle": str(side[i]), "depthMm": round(float(t[i]), 1), "insideMm": round(float(t[o] - t[i]), 1),
+                    "entersAt": (e + t[i] * d).round(1).tolist()}
+    dist = {s: segment_distance(e, e + MAX_DEPTH_MM * d, X[side == s]) for s in ("R", "L")}
+    s = min(dist, key=dist.get)
+    return {"ventricle": None, "nearestSide": s, "missMm": round(dist[s], 1)}
+
+
+def on_skull(S: A.Skull, midline: float) -> tuple[dict, dict, list, list]:
     """What is read off the skull: the coronal suture's points, the ear canals' courses, the trajectories from Kocher's
-    points through the drawn ventricles (vent: each side's, on the grid) and the landmarks."""
+    points through the drawn ventricles (their files in BUILD) and the landmarks."""
     # the skull's landmarks
     bregma = A.bregma(S)
     sut = {f"{s}{int(d)}": suture_point(S, midline + (d if s == "R" else -d)) for s in ("R", "L") for d in (15.0, 25.0, 30.0, 40.0)}
@@ -624,8 +675,7 @@ def on_skull(S: A.Skull, midline: float, vent: dict[str, np.ndarray], g: Grid) -
     eam_l, eam_r = meatus["L"], meatus["R"]
     on_line = lambda xx: eam_r + (xx - eam_r[0]) / (eam_l[0] - eam_r[0]) * (eam_l - eam_r)   # noqa: E731
 
-    def bone_at(P):
-        return S.bone_at(P)
+    walls = drawn_walls()
     rows = []
     for (name, s, off), e in kocher.items():
         sg = 1.0 if s == "R" else -1.0
@@ -638,10 +688,12 @@ def on_skull(S: A.Skull, midline: float, vent: dict[str, np.ndarray], g: Grid) -
                 xt = {"IMC": midline + sg * CANTHUS_MM, "MAM": midline, "CMC": midline - sg * CANTHUS_MM}[tgt]
                 aim = on_line(xt)
                 d = unit(aim - e)
-            r = trajectory(e, d, vent, g, bone_at)
-            rows.append({"kocher": name, "side": s, "offsetMm": off, "target": tgt, "entry": e.round(2).tolist(), "direction": d.round(4).tolist(),
+            line = {"entry": e.round(2).tolist(), "direction": d.round(4).tolist()}
+            rows.append({"kocher": name, "side": s, "offsetMm": off, "target": tgt, **line,
                          **({"aim": aim.round(2).tolist()} if aim is not None else {}),
-                         "angleToNormalDeg": round(float(np.degrees(np.arccos(np.clip(d @ -n, -1, 1)))), 1), **r})
+                         "angleToNormalDeg": round(float(np.degrees(np.arccos(np.clip(d @ -n, -1, 1)))), 1),
+                         # (the ventricles along the line as stored and drawn, so catheters_again() finds the same)
+                         "boneMm": bone_crossed(e, d, S.bone_at), **to_ventricle(**line, walls=walls)})
     for r in rows:
         if r["offsetMm"] == 0:
             print(r["kocher"], r["side"], r["target"], r.get("ventricle"), r.get("depthMm"), r.get("missMm"), flush=True)
@@ -667,21 +719,13 @@ def sousa_lines(S: A.Skull, frame, target: np.ndarray, monro: dict[str, np.ndarr
 
 def skull_again() -> int:
     """After a rebuild of the skull alone: everything this section reads off it, taken again as main() takes it (on_skull,
-    sousa_lines), through the ventricles as last drawn (drawn.npz, ve-etv.json: neither depends on the skull); then the
+    sousa_lines), through the ventricles as last drawn (their meshes, ve-etv.json: neither depends on the skull); then the
     checks. Nothing is fitted or drawn anew. The endoscopic view's lines keep their stored target, foramen, direction and
     angles; only where they leave the skull, and the distances from there, are taken again."""
     from types import SimpleNamespace
     S = A.Skull()
     midline = float(np.median(np.array(S.ex["soft"]["Falx cerebri"]["verts"], float)[:, 0]))
-    g = Grid()
-    c = np.load(BUILD / "drawn.npz")
-    inside, lab, keys = c["inside"], c["lab"], c["keys"].tolist()
-    i0 = np.rint((c["lo"] - GRID_LO) / STEP).astype(int)
-    vent = {}
-    for s in ("R", "L"):
-        vent[s] = np.zeros(g.shape, bool)
-        vent[s][tuple(slice(i, i + n) for i, n in zip(i0, inside.shape))] = inside & np.isin(lab, [keys.index(s), keys.index(f"monro{s}")])
-    sut, canal, rows, landmarks = on_skull(S, midline, vent, g)
+    sut, canal, rows, landmarks = on_skull(S, midline)
     for path in (BUILD / "trajectories.json", GEN / f"{PREFIX}-trajectories.json"):
         t = json.loads(path.read_text())
         t.update(suture={k: v.round(2).tolist() for k, v in sut.items()}, canal=canal, trajectories=rows)
@@ -699,6 +743,21 @@ def skull_again() -> int:
         for s, t in sousa_lines(S, frame, tgt, monro).items():
             was[s].update({k: t[k] for k in ("entry", "depthMm", "depthToMonroMm", "fromMidlineMm", "fromCoronalSutureMm")})
     path.write_text(json.dumps(etv, indent=1))
+    return validate()
+
+
+def catheters_again() -> int:
+    """The stored catheter lines (their entries, directions and skull thickness as they are) measured again on the drawn
+    ventricles (to_ventricle); then the checks."""
+    walls = drawn_walls()
+    rows = json.loads((GEN / f"{PREFIX}-trajectories.json").read_text())["trajectories"]
+    for i, r in enumerate(rows):
+        line = {k: v for k, v in r.items() if k not in ("ventricle", "depthMm", "insideMm", "entersAt", "nearestSide", "missMm")}
+        rows[i] = {**line, **to_ventricle(r["entry"], r["direction"], walls)}
+    for path in (BUILD / "trajectories.json", GEN / f"{PREFIX}-trajectories.json"):
+        t = json.loads(path.read_text())
+        t.update(trajectories=rows)
+        path.write_text(json.dumps(t, indent=1))
     return validate()
 
 
@@ -852,15 +911,10 @@ def main() -> int:
     print("walls", etv["wallsMovedMm"], flush=True)
     hrep["jacobianMinAround"] = round(E.jacobian_min(hfield, np.vstack([V for pcs in deep.values() for _, V, _ in pcs])[::3]), 3)
     tgt_h = etv_tgt + Dm[j_tgt]
-    # what is drawn: its volumes, and (for the trajectories) each side's lateral ventricle with its foramen
+    # what is drawn: its volumes
     vrep["drawnMl"] = {k: round(float((inside & (lab == i)).sum() * STEP ** 3 / 1000), 2) for i, k in enumerate(keys)}
     np.savez_compressed(BUILD / "drawn.npz", inside=inside, lab=lab.astype(np.uint8), lo=lo, keys=np.array(keys),
                         model=np.stack([model[k] for k in ("R", "L", "third", "aqueduct", "fourth")]))
-    vent = {}
-    for s in ("R", "L"):
-        full = np.zeros(g.shape, bool)
-        full[crop] = inside & np.isin(lab, [keys.index(s), keys.index(f"monro{s}")])
-        vent[s] = full
     # checks on the CT: is it darker along the fitted temporal horns and the foramina than in the brain around them?
     z = lo[2] + np.arange(shape[2]) * STEP
     ctv = (mask | third | fourth)[crop]
@@ -879,7 +933,7 @@ def main() -> int:
     vrep["fit"] = fit
     print("drawn", vrep["drawnMl"], "temporal horns", fit["temporalHorn"], "foramina", fit["monroCt"], "aqueduct", fit["aqueductCt"],
           "fourth", fit["fourthCt"], "pieces", ncl, fit["drawnLargestShare"], flush=True)
-    sut, canal, rows, landmarks = on_skull(S, midline, vent, g)
+    sut, canal, rows, landmarks = on_skull(S, midline)
     # the endoscopic third ventriculostomy: its target, the landmarks around it, Sousa 2025's line through each foramen
     mb_pts = np.vstack([V for _, V, _ in deep["ve_mammillary_body"]])
     etv.update(trep)
@@ -1154,4 +1208,5 @@ def validate() -> int:
 
 if __name__ == "__main__":
     sys.exit(finalize() if sys.argv[1:] == ["finalize"] else refresh() if sys.argv[1:] == ["refresh"]
-             else landmarks_only() if sys.argv[1:] == ["landmarks"] else skull_again() if sys.argv[1:] == ["skull"] else main())
+             else landmarks_only() if sys.argv[1:] == ["landmarks"] else skull_again() if sys.argv[1:] == ["skull"]
+             else catheters_again() if sys.argv[1:] == ["catheters"] else main())

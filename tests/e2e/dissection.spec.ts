@@ -597,20 +597,20 @@ test('dissection: Previous and Next across a stage of bone draw what the plan sa
   expect(g.errors).toEqual([]);
 });
 
-test('dissection: a side’s own copy of a cut bone opens its card with how it is drawn, marked as this CT’s own bone; a piece as cut out by rule (MOD-2)', async ({ page }) => {
+test('dissection: a side’s own copy of a cut bone opens its card with how it is drawn, marked as this model’s bone; a piece as cut out by rule (MOD-2)', async ({ page }) => {
   const g = guard(page);
   await page.goto('about:blank');
   await page.goto('./dissection/#/atlas?a=retrosigmoid&st=4&h=L&sel=dx_retrosigmoid_l__occipital_bone');
   await settle(page);
   const card = page.locator('.dx-sel');
   await expect(card.locator('h2')).toHaveText('Occipital bone');
-  // (the owner's wording: a copy is this CT's own bone, never "drawn by rule")
-  await expect(card.locator('.schematic-note')).toHaveText('This CT’s own bone, divided into bones by the fitted model, with the bone this approach removes cut out of it.');
+  // (the owner's wording: a copy is this model's bone, never "drawn by rule")
+  await expect(card.locator('.schematic-note')).toHaveText('This model’s bone (this CT’s where the scan shows it, the fitted model’s elsewhere), divided into bones by the fitted model, with the bone this approach removes cut out of it.');
   await card.locator('.fold-btn', { hasText: 'How it is drawn' }).click();
   await expect(card).toContainText('the left retrosigmoid craniotomy removed');
   expect(page.url()).toMatch(/[?&]sel=dx_retrosigmoid_l__occipital_bone\b/);
   // a stage's piece drawn as bone removed, and the left Kawase rhomboid's outline (drawn by rule)
-  for (const [hash, note] of [['a=retrosigmoid&st=4&h=L&sel=dx_retrosigmoid_l__craniotomy__removed', 'Cut out of this CT’s bone by rule: its extent is illustrative.'],
+  for (const [hash, note] of [['a=retrosigmoid&st=4&h=L&sel=dx_retrosigmoid_l__craniotomy__removed', 'Cut out of this model’s bone by rule: its extent is illustrative.'],
     ['a=kawase&st=3&h=L&sel=dx_kawase_l__guide', 'Drawn by rule, not segmented: its course is illustrative.']]) {
     await page.goto(`./dissection/#/atlas?${hash}`);
     await page.reload();

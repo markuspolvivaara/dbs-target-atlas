@@ -69,7 +69,7 @@ export const dxSideOf = (id: string): 'L' | 'R' | undefined => SIDE_OF.get(id) ?
 
 /**
  * What one of this module's structures is, for the mark on its card (the review's MOD-2): a side's `copy` of a bone its
- * stages cut (this CT's own bone), a `piece` cut out of that bone by rule (a stage's piece, as bone or as bone removed,
+ * stages cut (this model's bone), a `piece` cut out of that bone by rule (a stage's piece, as bone or as bone removed,
  * or a piece only ever outlined), or a `guide` drawn by rule (the left Kawase rhomboid's outline).
  */
 export type DxKind = 'copy' | 'piece' | 'guide';

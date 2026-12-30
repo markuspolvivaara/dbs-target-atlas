@@ -38,11 +38,12 @@ export const FROM_ABOVE_NOTE = 'On this side most of it lies under the bone belo
 /** The mark on a point this module locates on the CT itself (its card says how). */
 export const LOCATED_NOTE = 'Located on this CT by rule: its place is approximate.';
 
-/** The mark on a side's copy of a bone its stages cut: this CT's own bone, not drawn by rule (the review's MOD-2). */
-export const COPY_NOTE = 'This CT’s own bone, divided into bones by the fitted model, with the bone this approach removes cut out of it.';
+/** The mark on a side's copy of a bone its stages cut: this model's bone, not drawn by rule (the review's MOD-2; since the brow
+ * and the face come from a generic model, not all of it is this CT's: the owner's wording, 30 Dec 2026). */
+export const COPY_NOTE = 'This model’s bone (this CT’s where the scan shows it, the fitted model’s elsewhere), divided into bones by the fitted model, with the bone this approach removes cut out of it.';
 
 /** The mark on a piece of bone cut out by rule: a stage's piece, its "bone removed" twin, an outline-only piece. */
-export const PIECE_NOTE = 'Cut out of this CT’s bone by rule: its extent is illustrative.';
+export const PIECE_NOTE = 'Cut out of this model’s bone by rule: its extent is illustrative.';
 
 /** A card's mark for one of this module's own structures, by what it is (a guide keeps the rule-drawn one). */
 const dxNote = (id: string): string => {

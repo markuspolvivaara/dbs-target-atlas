@@ -37,6 +37,14 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-30', section: 'brainstem', kind: 'correction', prs: [106],
+    text: 'Brainstem: the third nerve no longer runs through the cerebral peduncle; it is redrawn in three strands from its nucleus, leaves the midbrain between the peduncles and then runs between the posterior cerebral and superior cerebellar arteries. The perioculomotor and supratrigeminal entry zones, placed from the old course, are not redrawn yet, and their cards say so.' },
+  { date: '2026-12-29', section: 'brainstem', kind: 'correction', prs: [105],
+    text: 'Brainstem: in the pons and medulla the medial lemniscus, four neighbouring tracts, seven cranial nerve nuclei and the courses of nerves V–XI are redrawn after two anatomical atlases (NextBrain, Rushmore 2020), the two salivatory nuclei after a textbook, and the last centimetre of the corticospinal and corticobulbar tracts now lies in the pyramid. The spinal trigeminal tract and nucleus is new, and each card says how its structure is drawn and what is only approximate.' },
+  { date: '2026-12-29', section: 'skullbase', kind: 'correction', prs: [104],
+    text: 'Skull base and dissection: the left pterional flap now takes a pillar of bone that had been left standing in the opening, and drilling the sphenoid ridge no longer leaves a false pocket inside the left forehead. On the right, a small hole into the orbit at the opening’s front edge is closed, and a loose island of bone in the opening is gone.' },
+  { date: '2026-12-29', section: 'skullbase', kind: 'correction', prs: [104],
+    text: 'Skull base: eight bones of the fitted model, seven on the left and the vomer, had been drawn too thick because their surfaces were inside out; they now have their proper shape, most visibly the left cheekbone, the left mastoid and the nose. The scan’s own bone now closes openings this uncovered, and the right mastoid’s open tip; a few openings remain, and some figures, also in the ventricles section, changed a little.' },
   { date: '2026-12-29', section: 'dissection', kind: 'correction', prs: [103],
     text: 'Dissection module: the left pterional opening’s frontal burr hole is now placed from the point near the supraorbital notch located on this skull, as the right’s already was, instead of from the fitted model’s left landmark. The upper front corner of the left clinoidectomy’s opening moves by up to 4 mm, towards the midline and upwards, and volumes on the left bone pieces’ cards change.' },
   { date: '2026-12-27', section: 'dissection', kind: 'correction', prs: [102],
@@ -109,6 +117,8 @@ export const CHANGELOG: ChangeEntry[] = [
     text: 'The percutaneous route of the trigeminal neuralgia views is taken off this model: its trigeminal nerve runs about 12.6 mm above the petrous apex, and no straight line from the apex through the foramen ovale clears the bone. The default model shows the route.' },
   { date: '2026-12-01', section: 'skullbase', kind: 'correction', prs: [61],
     text: 'The default model’s tentorium has its free edge drawn round the midbrain, and the cerebrum and the cerebellum are fitted again on either side of it; no temporal cortex lies below the edge.' },
+  { date: '2026-12-30', section: 'brainstem', kind: 'addition', prs: [107],
+    text: 'Brainstem: four syndromes, Weber’s, Benedikt’s, the Millard–Gubler and the locked-in syndrome, each with a lesion drawn by rule (an illustration, not a patient’s lesion), the structures it takes, and a card with its signs, their side and the sources. Pointing at a sign lights the structure it comes from.' },
   { date: '2026-12-16', section: 'dissection', kind: 'addition', prs: [96],
     text: 'Skull base dissection (Beta): all four approaches are now cut on both sides, each from its own side’s landmarks, and the bone comes away in stages; new points mark structures such as the optic strut, Dorello’s canal and the jugular tubercle.' },
   { date: '2026-12-16', section: 'dissection', kind: 'addition', prs: [93],

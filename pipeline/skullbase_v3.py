@@ -553,8 +553,8 @@ HINDBRAIN_CLEAR_MM = 0.3   # the carried arteries' surfaces kept this far outsid
 # of x = 0, not each on its own side of it. The anterior spinal artery on the medulla's midline. The nasal bones meet on
 # the midline, and at the front this skull's midline is not everywhere x = 0: the CT's own frontal crest, higher up, inside
 # the forehead, lies at x +2.5 to +3.5 (y 40 to 50, z 20 to 38), the fitted nose's middle at +3.25, the hard palate's at
-# -0.3 (29 December 2026). But the CT's nasal septum behind the blanked block, at the height of the nose, lies at x about 0
-# (-0.5 to +0.25; y 28 to 34), so the scan neither proves nor contradicts the nose's place.
+# -0.3 (29 December 2026). But the CT's nasal septum behind the blanked block, at the height of the nose, lies at x about 0,
+# so the scan neither proves nor contradicts the nose's place. (The owner left the nose where it is, 30 December 2026.)
 # TODO(verify): the nose's own place; the scan does not show it (blanked out before release).
 MIDLINE_PAIRS = ("Anterior spinal artery", "Nasal bone")
 COURSE_TURN_MAX_DEG = 100.0   # a smoothed fitted course turns by no more than this over 4 mm (it does not fold back on itself)
@@ -1591,7 +1591,7 @@ def approach_items(items: list, ex2: dict, build: Path | None = None, kind: str 
         write_glb(build / f"{sid}.glb", [{"name": "R", "positions": v, "normals": SB.normals(v, t), "indices": t, "mode": TRIANGLES}], {"id": sid})
         c = v.mean(0).round(2).tolist()
         items.append({"id": sid, "name": "Bone removed", "aliases": [], "type": "soft", "file": f"assets/{kind}/{sid}.glb", "bytes": 0,
-                      "colour": colour("sbRemoved"), "dataset": "rule", "source": "Cut out of the CT's bone by rule" if kind == KIND else f"Cut out of {owner} bone by rule",
+                      "colour": colour("sbRemoved"), "dataset": "rule", "source": "Cut out of this model's bone by rule" if kind == KIND else f"Cut out of {owner} bone by rule",
                       "licence": licence, "citation": [], "citationUrls": [], "refIds": [], "category": "removed",
                       "approach": aid, "layer": "nuclei",
                       "derivation": f"The bone the {ap['name'].lower()} removes: {ap['removedMl']} ml. {ap['how']}", "centroid": {"L": c, "R": c}})

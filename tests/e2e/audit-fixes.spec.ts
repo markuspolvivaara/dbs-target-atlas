@@ -807,7 +807,7 @@ test('phone: the long panel’s jumps work in the sheet @mobile', async ({ page 
 test('phone: the notice folded to one line, the full text a tap away @mobile', async ({ page }) => {
   const g = guard(page);
   const sections: [string, RegExp, RegExp][] = [
-    ['./skullbase/', /^Teaching tool\. Not for surgical planning\.\s*More$/, /registered into it: positions are approximate to a millimetre or two\. Individual anatomy varies\. Not for surgical planning\./],
+    ['./skullbase/', /^Teaching tool\. Not for surgical planning\.\s*More$/, /registered into it, the face and brow from a generic model: positions are approximate, to a millimetre or two where the scan shows them\. Individual anatomy varies\. Not for surgical planning\./],
     ['./spine/', /^Teaching tool\. Illustrative, not for surgical planning\.\s*More$/, /pedicle sizes and vessel positions vary between people/],
     ['./vascular/', /^Teaching tool\. For teaching, not for diagnosis or planning\.\s*More$/, /every aneurysm, malformation and fistula is drawn onto them by rule/],
     ['./', /^Teaching tool\. Not for surgical planning\.\s*More$/, /single-patient CT anatomy/],
@@ -828,7 +828,7 @@ test('phone: the notice folded to one line, the full text a tap away @mobile', a
     await expect(notice.locator('.disc-full')).toBeVisible();
     await expect(notice.locator('.disc-short')).toBeHidden();
     await expect(notice.locator('.disc-full'), url).toContainText(full);
-    // the stage gives the room back when the notice is folded: on the skull base the notice is four lines in full
+    // the stage gives the room back when the notice is folded: on the skull base the notice is five lines in full on a phone 375 px wide
     if (stage && url === './skullbase/') await expect.poll(async () => folded - (await stage.boundingBox())!.height).toBeGreaterThan(25);
     const less = notice.getByRole('button', { name: 'Less' });
     await expect(less).toHaveAttribute('aria-expanded', 'true');
@@ -1304,8 +1304,9 @@ test('skull base: the subtemporal view opens with the temporal lobe lifted; its 
 
 // D-008 (the owner's choices of 17 and 18 November 2026): four tracts the white-matter atlas lacks are drawn from the
 // HCP-YA atlas's streamlines, the medial longitudinal fasciculus also under the floor of the fourth ventricle; a nucleus that
-// serves several nerves says so on its card and on each nerve's; the trigeminal nerve's card says its nuclei are not
-// modelled instead of "the model has none"
+// serves several nerves says so on its card and on each nerve's; the trigeminal nerve's card says which of its four nuclei
+// is drawn and what the sources say of them all. December 2026: tracts, nuclei and nerve courses in the pons and medulla put
+// where two anatomical atlases have them, said on each one's card
 test('brainstem: the HCP-YA tracts, the nuclei shared between nerves and the trigeminal nuclei', async ({ page }) => {
   const g = guard(page);
   const drawn = async (id: string) => Object.values((await drawnSides(page, id)) ?? {}).some(Boolean);
@@ -1327,12 +1328,14 @@ test('brainstem: the HCP-YA tracts, the nuclei shared between nerves and the tri
   await expect(page.locator('.legend3d .sw.line')).toHaveCount(12);
   const opacityOf = (id: string) => page.evaluate((sid) => (window as unknown as { __atlas: { viewer: { items: Map<string, { mat: { opacity: number } }> } } }).__atlas.viewer.items.get(sid)!.mat.opacity, id);
   const unchosen = { ml: await opacityOf('wm_ml'), stt: await opacityOf('bs_t_stt') };
-  await expect(page.locator('.pane:not([hidden]) article.card').first()).toContainText('That atlas ends near z = −50 mm');
+  await expect(page.locator('.pane:not([hidden]) article.card').first()).toContainText('In the pons these four and the medial lemniscus have been moved to where anatomical atlases have them. The HCP-YA atlas ends near z = −50 mm');
   // a tract's card: what it is from sources, the published distances, and how it sits on this template, measured
   await page.locator('.sb-item[data-id="bs_t_mlf"]').click();
   await expect(card.locator('h2')).toHaveText('Medial longitudinal fasciculus (MLF)');
   await expect(card.locator('.eyebrow')).toHaveText('Tract · HCP-YA atlas');
   await expect(card.locator('.schematic-note')).toContainText('They stop near z = −50 mm because the atlas does');
+  await expect(card.locator('.drawn-here')).toHaveText('In the pons this bundle has been moved to where an anatomical atlas has it (Rushmore 2020); the tractography atlas has it too far from the midline.');
+  await expect(card.locator('.drawn-here a.src')).toHaveAttribute('href', 'https://doi.org/10.3389/fnana.2020.00040');
   await expect(card).toContainText('0.50 mm (left) and 0.48 mm (right) from the median sulcus');
   await expect(card.locator('a.src', { hasText: 'Li 2021' }).first()).toHaveAttribute('href', 'https://doi.org/10.1002/hbm.25670');
   await expect(card.locator('a.src', { hasText: 'Yeh 2018' }).first()).toHaveAttribute('href', 'https://doi.org/10.1016/j.neuroimage.2018.05.027');
@@ -1345,7 +1348,18 @@ test('brainstem: the HCP-YA tracts, the nuclei shared between nerves and the tri
   expect(Number(inside?.[1])).toBeGreaterThan(80);
   expect(Number(inside?.[2])).toBeGreaterThan(80);
   expect(fit).toMatch(/Fluid on the T2 template: \d+ % \(left\) and \d+ % \(right\)/);
-  expect(fit).toContain('drawn without a shift');
+  expect(fit).toContain('Down to z = −13 mm the streamlines are drawn without a shift; below that they are moved');
+  // the spinothalamic tract, drawn on through the medulla: not to the atlas's lower edge
+  await page.locator('.sb-item[data-id="bs_t_stt"]').click();
+  await expect(card.locator('h2')).toHaveText('Spinothalamic tract (STT)');
+  await expect(card.locator('.schematic-note')).not.toContainText('They stop near');
+  await expect(card.locator('.drawn-here')).toContainText('Below z −50 mm, and for some lines from higher up, its course is drawn, not tracked.');
+  await openFold(card, 'How it sits on this template (measured)');
+  await expect(card.locator('.tract-fit')).toContainText('They run from z = −65.0 mm (left) and −65.0 mm (right) up to');
+  // a tract of the white-matter section says here too how it is drawn
+  await page.locator('.sb-item[data-id="wm_ml"]').click();
+  await expect(card.locator('h2')).toHaveText('Medial lemniscus');
+  await expect(card.locator('.drawn-here')).toContainText('a sideways band in the lower pons, then an upright band beside the midline between the olives');
   // the lateral lemniscus, from another source
   await page.locator('.sb-item[data-id="bs_t_ll"]').click();
   await expect(card.locator('h2')).toHaveText('Lateral lemniscus (LL)');
@@ -1395,6 +1409,7 @@ test('brainstem: the HCP-YA tracts, the nuclei shared between nerves and the tri
   await expect(card.locator('h2')).toHaveText('Glossopharyngeal nerve (IX)');
   await expect(card).toContainText('Nucleus ambiguus (shared with X and XI)');
   await expect(card).toContainText('Nucleus of solitary tract (shared with VII and X)');
+  await expect(card).toContainText('Spinal trigeminal tract and nucleus (shared with V, VII and X)');
   await open(page, './brainstem/#/atlas?g=cn_nuclei&sel=bs_n_solitary');
   await expect(card.locator('.eyebrow')).toHaveText('Cranial nerve nucleus · VII, IX, X');
   await expect(card).toContainText('chorda tympani');
@@ -1402,23 +1417,68 @@ test('brainstem: the HCP-YA tracts, the nuclei shared between nerves and the tri
   await open(page, './brainstem/#/atlas?g=cn_nuclei&sel=bs_n_hypoglossal');
   await expect(card.locator('.eyebrow')).toHaveText('Cranial nerve nucleus · XII');
   await expect(card).toContainText('Somatic efferent');
-  // the trigeminal nerve: its nuclei are not modelled, and the card says what they are
+  // a nucleus drawn anew says how, with its sources
+  await page.locator('.sb-item[data-id="bs_n_vestibular"]').click();
+  await expect(card.locator('h2')).toHaveText('Vestibular nuclei');
+  await expect(card.locator('.drawn-here')).toContainText('This shape is built from the four vestibular nuclei of the NextBrain atlas');
+  expect(await card.locator('.drawn-here a.src').allTextContents()).toEqual(['NextBrain', 'Singh 2020']);
+  // the new structure: listed, drawn, chosen by its address, with what it is and the nerves that use it
+  await open(page, './brainstem/#/atlas?g=cn_nuclei&sel=bs_n_spinal_trigeminal');
+  expect(await drawn('bs_n_spinal_trigeminal')).toBe(true);
+  await expect(page.locator('.sb-item[data-id="bs_n_spinal_trigeminal"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(card.locator('h2')).toHaveText('Spinal trigeminal tract and nucleus');
+  await expect(card.locator('.eyebrow')).toHaveText('Cranial nerve nucleus · V, VII, IX, X');
+  await expect(card).toContainText('A long column in the side of the medulla that brings pain and temperature from the face.');
+  await expect(card.locator('dt', { hasText: 'Serves cranial nerves V, VII, IX and X' })).toBeVisible();
+  await expect(card).toContainText('Nerves that use it: trigeminal (pain and temperature), facial, glossopharyngeal (its general sensation), vagus.');
+  // ... the facial nerve among them, whose card lists it
+  await card.locator('button[data-id="bs_cn_facial_nerve"]').click();
+  await settle(page);
+  await expect(card.locator('h2')).toHaveText('Facial nerve (VII)');
+  await expect(card).toContainText('Spinal trigeminal tract and nucleus (shared with V, IX and X)');
+  // the entry zone beside it says on which side of the groove the shape is drawn
+  await open(page, './brainstem/#/atlas?g=sez_medulla&sel=sez_posterolateral_sulcus');
+  await openFold(card, 'How it is drawn here');
+  await expect(card).toContainText('In this model the spinal trigeminal shape is drawn just inside this groove, not outside it; its depth in the medulla is approximate.');
+  // the trigeminal nerve: one of its four nuclei is drawn, and the card says what the four are
   await open(page, './brainstem/#/atlas?g=overview&sel=bs_cn_trigeminal_nerve');
   const none = card.locator('.not-modelled');
-  await expect(none).toContainText('Not modelled');
+  await expect(card.locator('.drawn-here')).toContainText('Of the four trigeminal nuclei only the spinal one is drawn.');
+  await expect(card).toContainText('Spinal trigeminal tract and nucleus (shared with VII, IX and X)');
   for (const name of ['Principal sensory nucleus', 'Motor nucleus', 'Mesencephalic nucleus', 'Spinal nucleus']) await expect(none).toContainText(name);
   await expect(none.locator('a.src', { hasText: 'Turnbull 2025' }).first()).toHaveAttribute('href', 'https://doi.org/10.3390/brainsci16010061');
-  await expect(card).not.toContainText('The model has none for this nerve');
+  // the oculomotor nerve, drawn anew to the cistern: how, from its sources, and where it leaves as drawn
+  await open(page, './brainstem/#/atlas?g=overview&sel=bs_cn_oculomotor_nerve');
+  await expect(card.locator('.schematic-note')).toContainText('Drawn anew from its nucleus to the cistern');
+  await expect(card.locator('.drawn-here')).toContainText('as drawn here it leaves the midbrain just above the first part of the posterior cerebral artery and first passes down behind it.');
+  expect(await card.locator('.drawn-here a.src').allTextContents()).toEqual(['Tomala 2026', 'Hajrović 2026', 'Rushmore 2020']);
+  await openFold(card, 'Measured in this model');
+  await expect(card).toContainText('Oculomotor nerve exit (MNI x, y, z): right 2.4, −15.7, −18.4 mm; left −2.4, −15.7, −18.4 mm');
+  // the zone that was placed from the source model's nerve, and stays there, says so and gives where that nerve enters the peduncle
+  await open(page, './brainstem/#/atlas?g=sez_midbrain&sel=sez_perioculomotor');
+  await expect(card.locator('.zone-held')).toHaveText('Not redrawn yet: this line was placed from the source model’s oculomotor nerve, before the nerve’s course was corrected, and lies inside the cerebral peduncle.');
+  await openFold(card, 'Measured in this model');
+  await expect(card).toContainText('Where the source model’s oculomotor nerve enters the cerebral peduncle, which this line was placed from (MNI x, y, z): right 5.9, −16.0, −19.1 mm; left −5.9, −16.0, −19.1 mm');
+  await open(page, './brainstem/#/atlas?g=sez_pons&sel=sez_supratrigeminal');
+  await expect(card.locator('.zone-held')).toContainText('the corrected nerve leaves the midbrain 5 mm nearer the midline.');
   // the atlas is credited with its licence and the HCP terms, and the Sources page gives the measured fit
   await page.goto('./brainstem/#/credits');
   await expect(page.locator('#hcp842')).toContainText('CC BY-SA 4.0');
   await expect(page.locator('#hcp842')).toContainText('WU-Minn HCP Open Access Data Use Terms');
   await expect(page.locator('#hcp842 a[href="https://doi.org/10.5281/zenodo.3627772"]').first()).toBeVisible();
   await expect(page.locator('#hcp842 a[href="https://brain.labsolver.org/hcp_trk_atlas.html"]', { hasText: 'Source page' })).toBeVisible();
+  // the two atlases the places were read from, each with its licence
+  await expect(page.locator('#nextbrain')).toContainText('CC0 1.0');
+  await expect(page.locator('#rushmore2020')).toContainText('CC BY 4.0');
   await page.goto('./brainstem/#/sources');
   await expect(page.locator('#hcp-tracts')).toContainText("The atlas's grid ends at z = -50.5 mm");
   await expect(page.locator('.page:not([hidden])')).toContainText('from the centre of the atlas’s first voxel');
-  await expect(page.locator('.page:not([hidden])')).toContainText('No shift was applied');
+  await expect(page.locator('.page:not([hidden])')).toContainText('Down to z = −13 mm no shift was applied; below that the streamlines were moved');
+  // what is cited: the notes on how something is drawn, where they name their source; how the web page was read
+  await expect(page.locator('.page:not([hidden])')).toContainText('those that name an atlas, a paper or a web page as the source of a place or a figure cite it.');
+  await expect(page.locator('.page:not([hidden])')).toContainText('the one web page (UTHealth Neuroanatomy Online) against that page as read on 29 December 2026');
+  // (a web page among the references has no DOI and no PubMed link)
+  await expect(page.locator('.refs li', { hasText: 'Neuroanatomy Online' }).locator('a')).toHaveText(['Source page']);
   await expect(page.locator('.page:not([hidden])')).toContainText('Sitek KR');
   expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
@@ -1572,6 +1632,8 @@ test('save image: a PNG from every kind of view', async ({ page }) => {
     await page.locator('.tbtn', { hasText: 'Save image' }).click();
     const panel = page.locator('.fig-panel');
     await expect(panel.locator('input[name="fig-licences"][value="short"]'), name).toBeChecked();
+    // (the whole of Save in the window: under a notice of two lines the panel once ran out of it at the bottom)
+    await expect(panel.locator('.fig-save'), name).toBeInViewport({ ratio: 1 });
     const [download] = await Promise.all([page.waitForEvent('download'), panel.locator('.fig-save').click()]);
     const png = (await import('node:fs')).readFileSync(await download.path());
     const canvas = await page.locator('.stage canvas').boundingBox();

@@ -10,6 +10,8 @@ export const WmReferenceSchema = z.object({
   citation: z.string().min(10),
   url: z.string().url(),
   pmid: z.string().regex(/^\d+$/),
+  /** another name a text calls it by (an atlas's own name), linked like its short label */
+  calledToo: z.string().min(1).optional(),
 });
 export type WmReference = z.infer<typeof WmReferenceSchema>;
 
@@ -49,6 +51,8 @@ export const TractTopicSchema = z.object({
   surgery: z.array(ClaimSchema),
   /** about this atlas's version of the tract (yield, asymmetry, what is not shown) */
   atlas: z.array(ClaimSchema),
+  /** how the tract is drawn here where that is not simply as the atlas has it (src/tracts/drawn.ts) */
+  drawn: z.array(z.object({ text: z.string().min(1), refIds: z.array(z.string()) })).default([]),
   /** cortical areas (DBS-section HMAT parcels) highlighted with the tract; named in its cited connections */
   parcels: z.array(Id).default([]),
   /** measurements made by this project's pipeline (no literature claim, so no reference) */

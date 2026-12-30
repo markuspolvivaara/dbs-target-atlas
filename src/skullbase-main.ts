@@ -34,7 +34,7 @@ bootSection({
     ? [['atlas', 'Atlas'], ['grading', 'Grading'], ['sources', 'Sources'], ['credits', 'Credits']]
     : [['atlas', 'Atlas'], ['sources', 'Sources'], ['credits', 'Credits']],
   disclaimer: SB_MODEL === 'v3'
-    ? 'One adult’s CT with another person’s ear (a cadaver specimen) registered into it: positions are approximate to a millimetre or two. Individual anatomy varies. Not for surgical planning.'
+    ? 'One adult’s CT with another person’s ear (a cadaver specimen) registered into it, the face and brow from a generic model: positions are approximate, to a millimetre or two where the scan shows them. Individual anatomy varies. Not for surgical planning.'
     : SB_MODEL === 'ct'
     ? 'One adult’s CT angiogram; nerves and landmarks fitted from a model (approximate). Individual anatomy varies. Not for surgical planning.'
     : 'Single-model anatomy (Z-Anatomy / BodyParts3D, one adult); individual anatomy varies. Not for surgical planning.',

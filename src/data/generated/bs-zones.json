@@ -5,7 +5,7 @@
    "name": "Perioculomotor zone (anterior mesencephalic zone)",
    "region": "midbrain",
    "kind": "line",
-   "construction": "A vertical line 6 mm long on the front of the midbrain, 2 mm lateral to where the model's oculomotor nerve leaves it (both values illustrative) (an incision parallel and lateral to the nerve, medial to the corticospinal fibres of the crus).",
+   "construction": "A vertical line 6 mm long at the front of the midbrain, inside the peduncle for now, 2 mm lateral to where the source model's oculomotor nerve enters the cerebral peduncle (both values illustrative) (an incision parallel and lateral to the nerve, medial to the corticospinal fibres of the crus).",
    "anchor": {
     "L": [
      -7.33,
@@ -81,7 +81,7 @@
    "name": "Supratrigeminal zone (Cavalheiro 2015)",
    "region": "pons",
    "kind": "line",
-   "construction": "A vertical line 4 mm long on the front of the pons, starting just below the pontomesencephalic sulcus (the top of the model's pons there), in the sagittal plane of the oculomotor nerve's exit.",
+   "construction": "A vertical line 4 mm long on the front of the pons, starting just below the pontomesencephalic sulcus (the top of the model's pons there), in the sagittal plane where the source model's oculomotor nerve enters the cerebral peduncle.",
    "anchor": {
     "L": [
      -5.93,
@@ -271,7 +271,7 @@
    "name": "Posterolateral sulcus",
    "region": "medulla",
    "kind": "line",
-   "construction": "The groove between the cuneate fasciculus and the spinal trigeminal tract, midway between the model's cuneate and trigeminal tubercles, from below the obex to the lower end of its medulla.",
+   "construction": "The groove between the cuneate fasciculus and the spinal trigeminal tract, midway between the model's cuneate and trigeminal tubercles, from below the obex to the lower end of its medulla. In this model the spinal trigeminal shape is drawn just inside this groove, not outside it; its depth in the medulla is approximate.",
    "anchor": {
     "L": [
      -7.86,
@@ -288,14 +288,14 @@
  ],
  "measured": {
   "oculomotorExitL": [
-   -5.9,
-   -16.0,
-   -19.1
+   -2.4,
+   -15.7,
+   -18.4
   ],
   "oculomotorExitR": [
-   5.9,
-   -16.0,
-   -19.1
+   2.4,
+   -15.7,
+   -18.4
   ],
   "lmsLengthL": 8.9,
   "lmsLengthR": 8.9,
@@ -336,14 +336,24 @@
    "rostralMarginZ": -37.4,
    "caudalMarginZ": -42.3
   },
-  "abducensNucleusZL": -41.3,
+  "abducensNucleusZL": -39.9,
   "hypoglossalTrigoneTopZL": -48.3,
-  "abducensNucleusZR": -41.3,
+  "abducensNucleusZR": -39.9,
   "hypoglossalTrigoneTopZR": -48.3,
   "hypoglossalRootletsL": 6,
   "hypoglossalRootletsR": 6,
   "obexZ": -58.7,
-  "aqueductOpeningZ": -21.0
+  "aqueductOpeningZ": -21.0,
+  "oculomotorSourceModelEntersPeduncleL": [
+   -5.9,
+   -16.0,
+   -19.1
+  ],
+  "oculomotorSourceModelEntersPeduncleR": [
+   5.9,
+   -16.0,
+   -19.1
+  ]
  },
  "surfaceCheck": {
   "sez_perioculomotor": {

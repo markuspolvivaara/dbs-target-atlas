@@ -495,7 +495,8 @@ export const APPROACHES: ApproachContent[] = [
       c('The facial nerve is preserved by interfascial or subfascial dissection, as in the pterional approach; the temporalis muscle is lifted leaving a cuff at the superior temporal line for reattaching it, and the subperiosteal dissection continues down along the zygomatic arch.', 'yilmaz2025'),
     ]), CLINOIDECTOMY],
     context: [...CONTEXT, ...BEYOND, 'Posterior cerebral artery (P1–P2)', 'Superior cerebellar artery', 'Trochlear nerve (IV)'],
-    notShown: 'The orbital piece’s and the arch’s extents are drawn by rule on this skull (illustrative). The temporalis and masseter muscles, the periorbita and the orbit’s contents, and the facial nerve’s frontal branch are not modelled. ' + NOT_SHOWN,
+    notShown: 'The orbital piece’s and the arch’s extents are drawn by rule on this skull (illustrative). The temporalis and masseter muscles, the periorbita and the orbit’s contents, and the facial nerve’s frontal branch are not modelled. ' + NOT_SHOWN
+      + ' The hollow that the cut opens behind the brow is not a frontal sinus.',
     focus: ['Middle cerebral artery (M2 segment)'],
     morphs: ['open', 'lift', 'ridge', 'clinoid'],
     // (the ridge opens drilled; the anterior clinoidectomy is a switch, off until the reader turns it on)
