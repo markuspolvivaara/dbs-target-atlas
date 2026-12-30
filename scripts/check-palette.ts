@@ -15,6 +15,9 @@ import { WM, WM_MAN } from '../src/tracts';
 import { CTX } from '../src/cortex';
 import { REGION_TRACT, REGIONS } from '../src/cortex/regions';
 import { REGION_TOKEN } from '../src/cortex/scene';
+import { BS } from '../src/brainstem';
+import { bsPlan } from '../src/brainstem/scene';
+import { SYNDROMES, syndromeView } from '../src/brainstem/syndromes';
 
 type RGB = [number, number, number];
 const P = palette as unknown as Record<'light' | 'dark', Record<string, string>>;
@@ -211,6 +214,25 @@ for (const [view, list] of [['skull base v3: ear', ['sbBone', 'sbArtery', 'sbNer
     if (!pairs.has(k)) pairs.set(k, new Set());
     pairs.get(k)!.add(view);
   }
+}
+// the brainstem syndromes: in each view the lesion, what it takes and what is drawn faintly for the card (scene.ts); and the
+// see-through lesion against every colour that can lie under it, a structure selected there among them
+{
+  const meet = (list: string[], view: string, only?: string) => {
+    const l = [...new Set(list)].sort();
+    for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
+      if (only && l[i] !== only && l[j] !== only) continue;
+      const k = `${l[i]}|${l[j]}`;
+      if (!pairs.has(k)) pairs.set(k, new Set());
+      pairs.get(k)!.add(view);
+    }
+  };
+  for (const s of SYNDROMES) {
+    const p = bsPlan(syndromeView(s.id), null);
+    meet([...[...p.looks].filter(([, l]) => l !== 'hidden').map(([id]) => id), ...p.tracts.keys()].map((id) => BS.get(id)!.colour.token), `brainstem: ${s.name}`);
+  }
+  meet(['bsLesion', 'wmCST', 'wmCBT', 'wmDRTT', 'wmSCP', 'wmMCP', 'wmML', 'wmRST', 'bsStt', 'bsCtt', 'bsMlf', 'sbNerve', 'snr', 'snc', 'rn', 'bsSurface',
+    'bsNucleus', 'bsAan'], 'brainstem: under a lesion', 'bsLesion');
 }
 const cvd: string[] = [];
 const close: string[] = [];

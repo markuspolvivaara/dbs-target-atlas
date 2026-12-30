@@ -1,5 +1,6 @@
 import type { CameraPreset } from '../data/schema';
 import { BS_MANIFEST, DBS_NUCLEI, ofKind, OWN_TRACTS, TRACTS } from './index';
+import { SYNDROMES, syndromeView, type BsSyndrome } from './syndromes';
 
 /**
  * Views of the brainstem page. Each draws some structures highlighted (`key`) and others faintly for orientation
@@ -8,7 +9,7 @@ import { BS_MANIFEST, DBS_NUCLEI, ofKind, OWN_TRACTS, TRACTS } from './index';
  */
 export interface BsGroup {
   id: string;
-  kind: 'overview' | 'inside' | 'zones';
+  kind: 'overview' | 'inside' | 'zones' | 'syndrome';
   name: string;
   description: string;
   key: string[];
@@ -27,6 +28,17 @@ const NERVES = ofKind('nerve');
 const ARTERIES = ofKind('artery');
 const zonesIn = (r: string) => BS_MANIFEST.structures.filter((s) => s.category === 'sez' && s.bsRegion === r).map((s) => s.id);
 
+/** A syndrome's view: its lesion and the structures of the signs that are lost, with what the card names as spared drawn
+ * faintly. From the front, where a left and a right lesion are seen equally well, framed at the lesion's height. */
+const syndromeGroup = (s: BsSyndrome): BsGroup => {
+  const of = (lost: boolean) => s.rows.filter((r) => (r.state === 'lost') === lost).flatMap((r) => r.ids);
+  const key = [...new Set(of(true))];
+  return {
+    id: syndromeView(s.id), kind: 'syndrome', name: s.name, camera: 'coronal', radius: 28, surface: 'shell', description: s.line.text,
+    key: [s.lesion, ...key], context: [...new Set([...of(false), ...s.spares.flatMap((x) => x.ids)])].filter((id) => !key.includes(id)),
+  };
+};
+
 export const BS_GROUPS: BsGroup[] = [
   {
     id: 'overview', kind: 'overview', name: 'Brainstem and cranial nerves', camera: 'coronal', radius: 48, surface: 'solid',
@@ -35,7 +47,7 @@ export const BS_GROUPS: BsGroup[] = [
   },
   {
     id: 'cn_nuclei', kind: 'inside', name: 'Cranial nerve nuclei', camera: 'posterior', radius: 45, surface: 'shell',
-    description: 'The nuclei of cranial nerves III–XII inside the see-through brainstem, with the nerves. The nuclei are the model’s simple shapes for their position and extent: approximate.',
+    description: 'The nuclei of cranial nerves III–XII inside the see-through brainstem, with the nerves. The nuclei are simple shapes for their position and extent, most of them the model’s, some moved or drawn anew where atlases have them: approximate.',
     key: [...ofKind('cnNucleus'), ...NERVES], context: CSF,
   },
   {
@@ -45,7 +57,7 @@ export const BS_GROUPS: BsGroup[] = [
   },
   {
     id: 'tracts', kind: 'inside', name: 'Tracts and deep nuclei', camera: 'sagittal', radius: 55, surface: 'ghost',
-    description: 'The long tracts and cerebellar peduncles of the brainstem from the white-matter section (HCP-1065 tractography, drawn as streamlines), with the red nucleus, substantia nigra, subthalamic nucleus and dentate nucleus from the DBS section’s atlases. Four tracts that atlas lacks are drawn from an earlier atlas of the same group (HCP-YA), every streamline it has for them: the medial longitudinal fasciculus, the central tegmental tract, the spinothalamic tract and the lateral lemniscus. That atlas ends near z = −50 mm, about where the pons meets the medulla, so none of the four is drawn through the medulla; each one’s card says how it sits on this template. Choose a tract and the others fade back, so that it can be seen among them.',
+    description: 'The long tracts and cerebellar peduncles of the brainstem from the white-matter section (HCP-1065 tractography, drawn as streamlines), with the red nucleus, substantia nigra, subthalamic nucleus and dentate nucleus from the DBS section’s atlases. Four tracts that atlas lacks are drawn from an earlier atlas of the same group (HCP-YA), every streamline it has for them: the medial longitudinal fasciculus, the central tegmental tract, the spinothalamic tract and the lateral lemniscus. In the pons these four and the medial lemniscus have been moved to where anatomical atlases have them. The HCP-YA atlas ends near z = −50 mm, about where the pons meets the medulla; below that only the medial lemniscus and the spinothalamic tract are drawn on, by rule. Each one’s card says how it is drawn. Choose a tract and the others fade back, so that it can be seen among them.',
     key: [...TRACTS, ...OWN_TRACTS, ...DBS_NUCLEI.filter((x) => x !== 'thal')], context: ['thal'],
   },
   {
@@ -55,7 +67,7 @@ export const BS_GROUPS: BsGroup[] = [
   },
   {
     id: 'sez_all', kind: 'zones', name: 'All safe entry zones', camera: 'sagittal', radius: 48, surface: 'solid',
-    description: 'Every safe entry zone drawn here, on the brainstem’s surface. Choose a part of the brainstem for its zones, or a zone for what the sources say about it.',
+    description: 'Every safe entry zone drawn here, on the brainstem’s surface (the perioculomotor line lies inside the peduncle for now). Choose a part of the brainstem for its zones, or a zone for what the sources say about it.',
     key: ofKind('sez'), context: [...NERVES, ...FEATURES],
   },
   {
@@ -70,7 +82,7 @@ export const BS_GROUPS: BsGroup[] = [
   },
   {
     id: 'sez_floor', kind: 'zones', name: 'Floor of the fourth ventricle', camera: 'posterior', radius: 30, surface: 'solid', region: 'floor',
-    description: 'Entry zones on the floor of the fourth ventricle, around the facial colliculus. The ventricle itself is hidden in this view. Under the floor lie the abducens, facial and hypoglossal nuclei and, beside the midline, the medial longitudinal fasciculus, the medial border of the suprafacial and infrafacial triangles (from the HCP-YA atlas, which ends near z = −50 mm: it is not drawn under the lower, medullary part of the floor). Choose one in this view’s card to see it through the floor; the fasciculus is drawn only then, with the others.',
+    description: 'Entry zones on the floor of the fourth ventricle, around the facial colliculus. The ventricle itself is hidden in this view. Under the floor lie the abducens, facial and hypoglossal nuclei and, beside the midline, the medial longitudinal fasciculus, the medial border of the suprafacial and infrafacial triangles (from the HCP-YA atlas, moved in the pons to where Rushmore 2020 has it; the atlas ends near z = −50 mm, so it is not drawn under the lower, medullary part of the floor). Choose one in this view’s card to see it through the floor; the fasciculus is drawn only then, with the others.',
     key: zonesIn('floor'), context: [...FEATURES, ...ofKind('cnNucleus').filter((id) => /abducens|facial|hypoglossal/.test(id)), 'bs_t_mlf'],
   },
   {
@@ -78,5 +90,6 @@ export const BS_GROUPS: BsGroup[] = [
     description: 'Entry zones of the medulla: around the olive in front and at the side, and the sulci on its back below the obex.',
     key: zonesIn('medulla'), context: [...NERVES, ...FEATURES, ...ARTERIES],
   },
+  ...SYNDROMES.map(syndromeGroup),
 ];
 export const BS_GROUP = new Map(BS_GROUPS.map((g) => [g.id, g]));

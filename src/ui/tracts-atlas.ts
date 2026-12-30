@@ -15,7 +15,7 @@ import { citationPanel } from './citations';
 import { figureControl } from './figure';
 import { tech } from './fold';
 import { structureBar } from './structurebar';
-import { refLinksFrom } from './reflinks';
+import { refLinksFrom, textWithRefs } from './reflinks';
 import { bindSheetDrag, buildSlicesPane, drawGizmo, layoutLabels, syncSlicesPane, type LabelItem, stageStatus, revealCard, viewButtons, scrollHint, watchOverlays, keepFocus, rovingToolbar, viewFailed } from './stage';
 import { MeasureTool } from './measure';
 import { chips, clear, eyeIcon, fmtMm } from './widgets';
@@ -247,6 +247,7 @@ export class TractsAtlasPage {
       h('p', { class: 'lead-text' }, t.summary),
       h('dl', {},
         section('Course', t.course),
+        t.drawn.length ? [h('dt', {}, 'How it is drawn here'), h('dd', { class: 'drawn-here' }, ...t.drawn.map((n) => h('p', {}, textWithRefs(WM_REF, n.text, n.refIds))))] : null,
         section('Connections', t.connections),
         measured,
         section('Function', t.functions),

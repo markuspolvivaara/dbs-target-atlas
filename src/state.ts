@@ -7,8 +7,9 @@ import { decodeCamera, decodeMeasure, encodeMeasure, decodeClip, decodeHidden, d
 export type Page = 'atlas' | 'imaging' | 'coords' | 'refs' | 'credits' | 'settings';
 export type Hemi = 'L' | 'R' | 'both';
 export type LayerKey = 'nuclei' | 'tracts' | 'cortex' | 'targets' | 'electrode';
-/** Extra layers only the spine section has (other sections leave them out; missing = shown). */
-export type ExtraLayerKey = 'discs' | 'vessels' | 'viscera';
+/** Extra layers only the spine section has (other sections leave them out; missing = shown), and the brainstem
+ * syndromes' lesion, which no section's state holds: it has no row in the Layers tab and is always shown. */
+export type ExtraLayerKey = 'discs' | 'vessels' | 'viscera' | 'lesion';
 export type Axis = 'axial' | 'coronal' | 'sagittal';
 export type V3 = [number, number, number];
 /** MRI sequence drawn on the slice planes (ICBM 2009b templates). */

@@ -214,3 +214,85 @@ export async function morphSoup(file: string, target: string): Promise<{ P: Floa
   }
   return { P: Float64Array.from(P), D: Float64Array.from(D), T: Uint32Array.from(T) };
 }
+
+/**
+ * Where a shipped streamline file crosses each of some axial planes: per side (its node), per plane, the crossing points
+ * [x, y] (mm). The file's lines are pairs of points (LINES) or one strip each.
+ */
+export async function lineCrossings(file: string, zs: number[]): Promise<Record<string, [number, number][][]>> {
+  await MeshoptDecoder.ready;
+  const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+  const doc = await io.readBinary(new Uint8Array(readFileSync(new URL(`../../public/${file}`, import.meta.url))));
+  const out: Record<string, [number, number][][]> = {};
+  for (const node of doc.getRoot().listNodes()) {
+    const mesh = node.getMesh();
+    if (!mesh) continue;
+    const m = node.getWorldMatrix(), el: number[] = [];
+    const at: [number, number][][] = zs.map(() => []);
+    for (const prim of mesh.listPrimitives()) {
+      const acc = prim.getAttribute('POSITION')!;
+      const P = Array.from({ length: acc.getCount() }, (_, i) => {
+        acc.getElement(i, el);
+        return [0, 1, 2].map((k) => m[k] * el[0] + m[4 + k] * el[1] + m[8 + k] * el[2] + m[12 + k]);
+      });
+      const mode = prim.getMode();
+      if (mode !== 1 && mode !== 3) throw new Error(`${file}: not lines (mode ${mode})`);
+      const idx = prim.getIndices()?.getArray() ?? P.map((_, i) => i);
+      for (let i = 0; i + 1 < idx.length; i += mode === 1 ? 2 : 1) {
+        const a = P[idx[i]], b = P[idx[i + 1]];
+        zs.forEach((z, k) => {
+          if ((a[2] - z) * (b[2] - z) >= 0) return;
+          const t = (z - a[2]) / (b[2] - a[2]);
+          at[k].push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
+        });
+      }
+    }
+    out[node.getName()] = at;
+  }
+  return out;
+}
+
+/**
+ * The outlines in which a surface (P, T) crosses the plane where coordinate `axis` (0 x, 1 y, 2 z) is `at`: of each, the
+ * middle of its points and their lowest and highest places. A tube crossed once gives one outline.
+ */
+export function outlinesAt(P: Float64Array, T: Uint32Array, axis: number, at: number): { mid: number[]; lo: number[]; hi: number[] }[] {
+  const key = (i: number) => [0, 1, 2].map((d) => P[3 * i + d].toFixed(3)).join();
+  const points = new Map<string, number[]>(), up = new Map<string, string>();
+  const root = (k: string): string => { let r = k; while (up.get(r) !== r) r = up.get(r)!; return r; };
+  for (let t = 0; t < T.length; t += 3) {
+    const cut: string[] = [];
+    for (const [i, j] of [[T[t], T[t + 1]], [T[t + 1], T[t + 2]], [T[t + 2], T[t]]]) {
+      const a = P[3 * i + axis] - at, b = P[3 * j + axis] - at;
+      if (a * b >= 0) continue;
+      const k = [key(i), key(j)].sort().join('|');      // (the edge, shared by two triangles)
+      if (!points.has(k)) { points.set(k, [0, 1, 2].map((d) => P[3 * i + d] + (a / (a - b)) * (P[3 * j + d] - P[3 * i + d]))); up.set(k, k); }
+      cut.push(k);
+    }
+    if (cut.length === 2) up.set(root(cut[0]), root(cut[1]));
+  }
+  const by = new Map<string, number[][]>();
+  for (const [k, q] of points) by.set(root(k), [...(by.get(root(k)) ?? []), q]);
+  const each = (q: number[][], f: (v: number[]) => number) => [0, 1, 2].map((d) => f(q.map((x) => x[d])));
+  return [...by.values()].map((q) => ({ mid: each(q, (v) => v.reduce((a, b) => a + b, 0) / v.length), lo: each(q, (v) => Math.min(...v)), hi: each(q, (v) => Math.max(...v)) }));
+}
+
+/** Each node of a shipped file on its own: its points (mm, in the scene), its indices and how they are drawn (1 lines, 4 triangles). */
+export async function nodeArrays(file: string): Promise<Record<string, { P: Float64Array; I: Uint32Array; mode: number }>> {
+  await MeshoptDecoder.ready;
+  const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+  const doc = await io.readBinary(new Uint8Array(readFileSync(new URL(`../../public/${file}`, import.meta.url))));
+  const out: Record<string, { P: Float64Array; I: Uint32Array; mode: number }> = {};
+  for (const node of doc.getRoot().listNodes()) {
+    const prim = node.getMesh()?.listPrimitives()[0];
+    if (!prim) continue;
+    const m = node.getWorldMatrix(), el: number[] = [], acc = prim.getAttribute('POSITION')!;
+    const P = new Float64Array(3 * acc.getCount());
+    for (let i = 0; i < acc.getCount(); i++) {
+      acc.getElement(i, el);
+      for (let k = 0; k < 3; k++) P[3 * i + k] = m[k] * el[0] + m[4 + k] * el[1] + m[8 + k] * el[2] + m[12 + k];
+    }
+    out[node.getName()] = { P, I: Uint32Array.from(prim.getIndices()!.getArray()!), mode: prim.getMode() };
+  }
+  return out;
+}

@@ -44,7 +44,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: 'brainstem', name: 'Brainstem', path: 'brainstem/', status: 'live',
-    summary: 'The midbrain, pons and medulla in MNI space with cranial nerves III–XII, the cranial nerve and arousal network nuclei, the long tracts, and the published safe entry zones for brainstem surgery, each with its borders, approaches and sources.',
+    summary: 'The midbrain, pons and medulla in MNI space with cranial nerves III–XII, the cranial nerve and arousal network nuclei, the long tracts, four syndromes with the lesion drawn and what it takes, and the published safe entry zones for brainstem surgery, each with its borders, approaches and sources.',
   },
   {
     id: 'ventricles', name: 'Ventricles', path: 'ventricles/', status: 'live',

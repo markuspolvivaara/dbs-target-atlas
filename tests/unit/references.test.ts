@@ -15,6 +15,7 @@ const NO_IDENTIFIER: Record<string, string> = {
   'dbs-additions/fda1997': 'an FDA record', 'dbs-additions/fda2002': 'an FDA record', 'dbs-additions/fda2015pd': 'an FDA record',
   'dbs-additions/fdaabbott': 'an FDA record', 'dbs-additions/fdaboston': 'an FDA record', 'dbs-additions/fda2003hde': 'an FDA record',
   'dbs-additions/fda2025dys': 'an FDA record', 'dbs-additions/fda2018': 'an FDA record', 'dbs-additions/fdarns': 'an FDA record',
+  'brainstem/uthealthlab9': 'a textbook on the web',
   'spine/isncsci2019': 'a classification worksheet', 'spine/aosurgeryref': 'a web reference', 'spine/aosurgeryrefpedicle': 'a web reference',
 };
 
@@ -52,8 +53,8 @@ describe('reference details in every list', () => {
       if (y) expect(yearOf(r.citation), key(r)).toBe(y);
       else noYear.push(key(r));
     }
-    // the labels without a year, by name: a trial and three web pages
-    expect(noYear.sort()).toEqual(['dbs/calgary', 'dbs/nct', 'spine/aosurgeryref', 'spine/aosurgeryrefpedicle']);
+    // the labels without a year, by name: a trial and four web pages
+    expect(noYear.sort()).toEqual(['brainstem/uthealthlab9', 'dbs/calgary', 'dbs/nct', 'spine/aosurgeryref', 'spine/aosurgeryrefpedicle']);
   });
   it('no reference shows its id as its label', () => {
     // (the label falls back to the id where a section's label table has no row: hansen2021 and warrington2020 in the DBS

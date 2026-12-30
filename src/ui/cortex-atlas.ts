@@ -18,7 +18,7 @@ import { citationPanel } from './citations';
 import { figureControl } from './figure';
 import { tech } from './fold';
 import { structureBar } from './structurebar';
-import { refLinksFrom } from './reflinks';
+import { claimText, refLinksFrom } from './reflinks';
 import { bindSheetDrag, buildSlicesPane, syncSlicesPane, drawGizmo, layoutLabels, type LabelItem, stageStatus, revealCard, viewButtons, scrollHint, watchOverlays, keepFocus, rovingToolbar, viewFailed } from './stage';
 import { MeasureTool } from './measure';
 import { chips, clear, eyeIcon, fmtMm } from './widgets';
@@ -389,7 +389,7 @@ export class CortexAtlasPage {
 
   private synCard(sy: Syndrome): HTMLElement {
     const close = h('button', { type: 'button', class: 'close', 'aria-label': 'Close', onclick: () => this.update((s) => { s.syn = null; }) }, '×');
-    const claims = (cs: Claim[]) => cs.map((c, i) => [i ? ' ' : '', c.text, ' ', refLinksFrom(CTX_REFS, c.refIds)]).flat();
+    const claims = (cs: Claim[]) => claimText(CTX_REFS, cs);
     const pick = (to: string) => h('button', { type: 'button', class: 'linklike', onclick: () => this.update((s) => { s.sel = to; }) }, shortName(to));
     const side = sy.side === 'L' ? 'the left hemisphere' : sy.side === 'R' ? 'the right hemisphere' : sy.camera === 'medial' ? 'either hemisphere (the left is shown)' : 'both hemispheres';
     const fns = (sy.fns ?? []).map((x) => ({ f: FUNCTIONS.find((f) => f.id === x.id)!, why: x.why }));

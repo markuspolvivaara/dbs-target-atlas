@@ -47,7 +47,7 @@ export function crossCheckWm(c: WmContent): string[] {
   dup('group', c.groups.map((g) => g.id));
   for (const t of c.topics) {
     if (!tracts.has(t.id)) errs.push(`topic ${t.id}: no tract with this id in wm-manifest.json`);
-    claimsOf(t).forEach((cl) => ref(`topic ${t.id}`, cl));
+    [...claimsOf(t), ...t.drawn].forEach((cl) => ref(`topic ${t.id}`, cl));
   }
   for (const id of tracts) if (!topics.has(id)) errs.push(`tract ${id}: no topic card`);
   for (const g of c.groups) {
