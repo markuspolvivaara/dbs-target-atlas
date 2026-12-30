@@ -327,11 +327,11 @@ describe('brainstem data', () => {
       expect([...insideMask(q, body.P, body.T)], side).toEqual([1, 0]);
       expect([...insideMask(q, crus.P, crus.T)], side).toEqual([0, 1]);
     }
-    // no other zone has such a note; and the distance the card gives (the owner's approved words) is from that place to the exit
-    // as drawn. From exit to exit it is SOURCE_OUT[0] - THIRD_EXIT[0] = 5.0 mm: he is asked whether the card should say that
+    // no other zone has such a note; and the distance the card gives is from exit to exit: out of the peduncle's front in the
+    // source model, between the peduncles as drawn
     expect(ofKind('sez').filter((id) => notesOf(id).length).sort()).toEqual(Object.keys(ZONES_HELD));
-    const off = (EXITS.oculomotorSourceModelEntersPeduncleR[0] - THIRD_EXIT[0]).toFixed(1);
-    expect(DRAWN.sez_supratrigeminal.text).toContain(`${off} mm nearer the midline`);
+    const off = Number((SOURCE_OUT[0] - THIRD_EXIT[0]).toFixed(1));
+    expect(DRAWN.sez_supratrigeminal.text).toContain(`leaves the midbrain ${off} mm nearer the midline`);
   });
   it('is listed as a section, after the skull base', () => {
     const ids = SECTIONS.map((s) => s.id);

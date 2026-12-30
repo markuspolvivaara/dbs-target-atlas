@@ -1787,7 +1787,7 @@ def wall_check(surf: Surface, ventricle: tuple[np.ndarray, np.ndarray], drawn: l
 # them there.
 # TODO: a design of their own.
 ZONES_FROM_SOURCE_NERVE = {
-    "sez_perioculomotor": "A vertical line 6 mm long on the front of the midbrain, 2 mm lateral to where the source model's oculomotor nerve "
+    "sez_perioculomotor": "A vertical line 6 mm long at the front of the midbrain, inside the peduncle for now, 2 mm lateral to where the source model's oculomotor nerve "
                           "enters the cerebral peduncle (both values illustrative) (an incision parallel and lateral to the nerve, medial to the "
                           "corticospinal fibres of the crus).",
     "sez_supratrigeminal": "A vertical line 4 mm long on the front of the pons, starting just below the pontomesencephalic sulcus (the top of the "

@@ -55,7 +55,7 @@ export const BS_GROUPS: BsGroup[] = [
   },
   {
     id: 'sez_all', kind: 'zones', name: 'All safe entry zones', camera: 'sagittal', radius: 48, surface: 'solid',
-    description: 'Every safe entry zone drawn here, on the brainstem’s surface. Choose a part of the brainstem for its zones, or a zone for what the sources say about it.',
+    description: 'Every safe entry zone drawn here, on the brainstem’s surface (the perioculomotor line lies inside the peduncle for now). Choose a part of the brainstem for its zones, or a zone for what the sources say about it.',
     key: ofKind('sez'), context: [...NERVES, ...FEATURES],
   },
   {

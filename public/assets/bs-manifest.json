@@ -2622,7 +2622,7 @@
     "https://doi.org/10.1016/j.neuroimage.2010.07.033"
    ],
    "refIds": [],
-   "derivation": "A vertical line 6 mm long on the front of the midbrain, 2 mm lateral to where the source model's oculomotor nerve enters the cerebral peduncle (both values illustrative) (an incision parallel and lateral to the nerve, medial to the corticospinal fibres of the crus).",
+   "derivation": "A vertical line 6 mm long at the front of the midbrain, inside the peduncle for now, 2 mm lateral to where the source model's oculomotor nerve enters the cerebral peduncle (both values illustrative) (an incision parallel and lateral to the nerve, medial to the corticospinal fibres of the crus).",
    "centroid": {
     "L": [
      -7.51,
