@@ -972,7 +972,7 @@ def pterional(S: Skull) -> dict:
     # that holds either back the smoothed edge takes nothing of it ("protect", Skull.soft's keep). The leaf is two or three
     # voxels thick: with the margin above alone the smoothing wore it through, and at the hollow's rim the flap itself
     # reached the hollow, a slit beside the left keyhole up to about 2.4 mm wide (29 December 2026). Taken from the flap
-    # after its burr holes are placed: they are read on the flap as the margin above leaves it, and the leaf is 0.03 ml of it)
+    # after its burr holes are placed: they are read on the flap as the margin above leaves it, and the leaf is 0.02 ml of it)
     hollow = leaf = None
     held = False
     if PROFILE == "v3":
@@ -1612,8 +1612,8 @@ def real_orbit(S: "Skull", n: np.ndarray, zyg: np.ndarray, centre: np.ndarray, s
       - with defaced, the unreadable voxels the rule can call the orbit, in blocks within two voxels of it, joined (the
         conservative choice: the HU there is the defacing fill's, not the anatomy's);
       - with rim as well, the rest of the space not bone that the rule can call the orbit and that is joined to those
-        blocks: a thin rim of readable scan between them and the bone, part of the same hollow as drawn (345 voxels,
-        0.04 ml, on the left).
+        blocks: on the left a thin rim of readable scan between them and the bone, part of the same hollow as drawn (345
+        voxels, 0.04 ml); on the right 1,998 voxels (0.25 ml), mostly air, with no effect on that side's opening.
     Returns the mask on the grid and its numbers."""
     box, a = grid_crop(S, centre, HOLE_SEARCH_MM + HOLE_ORBIT_MM + 4 * soft_mm + 2)
     P, ucols, key, w = view_columns(S, box, a, n)

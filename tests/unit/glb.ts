@@ -72,8 +72,9 @@ export async function nodeExtentsX(file: string) {
   return out;
 }
 
-/** A shipped file's surface as one triangle soup: every mesh node's positions (mm, in the scene) and triangles. */
-export async function meshSoup(file: string): Promise<{ P: Float64Array; T: Uint32Array }> {
+/** A shipped file's surface as one triangle soup: every mesh node's positions (mm, in the scene) and triangles; of the
+ * nodes of one name only, where `only` gives one. */
+export async function meshSoup(file: string, only?: string): Promise<{ P: Float64Array; T: Uint32Array }> {
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
   const doc = await io.readBinary(new Uint8Array(readFileSync(new URL(`../../public/${file}`, import.meta.url))));
@@ -81,7 +82,7 @@ export async function meshSoup(file: string): Promise<{ P: Float64Array; T: Uint
   const el: number[] = [];
   for (const node of doc.getRoot().listNodes()) {
     const mesh = node.getMesh();
-    if (!mesh) continue;
+    if (!mesh || (only !== undefined && node.getName() !== only)) continue;
     const m = node.getWorldMatrix();
     for (const prim of mesh.listPrimitives()) {
       if (prim.getMode() !== 4) continue;

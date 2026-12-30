@@ -26,7 +26,7 @@ function shippedNotices(): { where: string; text: string }[] {
 describe('the notice folded on a phone', () => {
   it('keeps each section’s last sentence, word for word', () => {
     expect(lastSentence('Atlas-based (MNI 2009b) group anatomy; individual anatomy varies. Not for surgical planning.')).toBe('Not for surgical planning.');
-    expect(lastSentence('One adult’s CT with another person’s ear (a cadaver specimen) registered into it: positions are approximate to a millimetre or two. Individual anatomy varies. Not for surgical planning.'))
+    expect(lastSentence('One adult’s CT with another person’s ear (a cadaver specimen) registered into it, the face and brow from a generic model: positions are approximate, to a millimetre or two where the scan shows them. Individual anatomy varies. Not for surgical planning.'))
       .toBe('Not for surgical planning.');
     expect(lastSentence('One adult CT (VerSe); anatomy, pedicle sizes and vessel positions vary between people and with deformity. Illustrative, not for surgical planning.'))
       .toBe('Illustrative, not for surgical planning.');

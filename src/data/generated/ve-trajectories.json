@@ -209,7 +209,7 @@
    "boneMm": 8.0,
    "ventricle": null,
    "nearestSide": "R",
-   "missMm": 10.5
+   "missMm": 10.3
   },
   {
    "kocher": "chen",
@@ -235,7 +235,7 @@
    "boneMm": 7.5,
    "ventricle": null,
    "nearestSide": "R",
-   "missMm": 3.1
+   "missMm": 3.0
   },
   {
    "kocher": "chen",
@@ -261,7 +261,7 @@
    "boneMm": 7.5,
    "ventricle": "R",
    "depthMm": 53.8,
-   "insideMm": 0.2,
+   "insideMm": 14.5,
    "entersAt": [
     7.3,
     -4.3,
@@ -286,12 +286,12 @@
    "angleToNormalDeg": 0.0,
    "boneMm": 7.5,
    "ventricle": "L",
-   "depthMm": 59.2,
-   "insideMm": 5.5,
+   "depthMm": 58.9,
+   "insideMm": 11.5,
    "entersAt": [
-    0.2,
-    -5.3,
-    42.7
+    0.4,
+    -5.2,
+    43.1
    ]
   },
   {
@@ -318,7 +318,7 @@
    "boneMm": 7.8,
    "ventricle": null,
    "nearestSide": "R",
-   "missMm": 9.7
+   "missMm": 9.6
   },
   {
    "kocher": "chen",
@@ -369,12 +369,12 @@
    "angleToNormalDeg": 5.0,
    "boneMm": 7.2,
    "ventricle": "R",
-   "depthMm": 53.5,
-   "insideMm": 11.2,
+   "depthMm": 53.4,
+   "insideMm": 14.9,
    "entersAt": [
     7.0,
-    1.0,
-    44.6
+    1.1,
+    44.7
    ]
   },
   {
@@ -395,12 +395,12 @@
    "angleToNormalDeg": 0.0,
    "boneMm": 7.2,
    "ventricle": "L",
-   "depthMm": 60.0,
-   "insideMm": 4.8,
+   "depthMm": 59.8,
+   "insideMm": 9.9,
    "entersAt": [
-    0.2,
+    0.3,
     -1.7,
-    40.9
+    41.1
    ]
   },
   {
@@ -427,7 +427,7 @@
    "boneMm": 7.8,
    "ventricle": null,
    "nearestSide": "R",
-   "missMm": 9.3
+   "missMm": 9.2
   },
   {
    "kocher": "chen",
@@ -453,7 +453,7 @@
    "boneMm": 7.5,
    "ventricle": null,
    "nearestSide": "R",
-   "missMm": 2.4
+   "missMm": 2.3
   },
   {
    "kocher": "chen",
@@ -478,12 +478,12 @@
    "angleToNormalDeg": 3.0,
    "boneMm": 7.2,
    "ventricle": "R",
-   "depthMm": 53.8,
-   "insideMm": 11.0,
+   "depthMm": 53.6,
+   "insideMm": 14.3,
    "entersAt": [
     6.4,
     6.2,
-    42.9
+    43.0
    ]
   },
   {
@@ -505,7 +505,7 @@
    "boneMm": 7.2,
    "ventricle": "R",
    "depthMm": 56.8,
-   "insideMm": 5.0,
+   "insideMm": 5.1,
    "entersAt": [
     3.0,
     4.1,
@@ -536,7 +536,7 @@
    "boneMm": 8.8,
    "ventricle": null,
    "nearestSide": "L",
-   "missMm": 12.4
+   "missMm": 12.3
   },
   {
    "kocher": "chen",
@@ -562,7 +562,7 @@
    "boneMm": 8.2,
    "ventricle": null,
    "nearestSide": "L",
-   "missMm": 5.5
+   "missMm": 5.4
   },
   {
    "kocher": "chen",
@@ -587,12 +587,12 @@
    "angleToNormalDeg": 4.9,
    "boneMm": 8.2,
    "ventricle": "L",
-   "depthMm": 51.0,
-   "insideMm": 13.8,
+   "depthMm": 50.7,
+   "insideMm": 16.5,
    "entersAt": [
-    -7.1,
+    -7.2,
     -3.9,
-    46.6
+    46.8
    ]
   },
   {
@@ -613,12 +613,12 @@
    "angleToNormalDeg": 0.0,
    "boneMm": 8.0,
    "ventricle": "L",
-   "depthMm": 54.5,
-   "insideMm": 4.8,
+   "depthMm": 54.3,
+   "insideMm": 5.2,
    "entersAt": [
-    -1.7,
+    -1.8,
     -4.7,
-    45.2
+    45.4
    ]
   },
   {
@@ -645,7 +645,7 @@
    "boneMm": 8.2,
    "ventricle": null,
    "nearestSide": "L",
-   "missMm": 10.1
+   "missMm": 9.9
   },
   {
    "kocher": "chen",
@@ -671,7 +671,7 @@
    "boneMm": 8.0,
    "ventricle": null,
    "nearestSide": "L",
-   "missMm": 3.5
+   "missMm": 3.4
   },
   {
    "kocher": "chen",
@@ -696,12 +696,12 @@
    "angleToNormalDeg": 5.6,
    "boneMm": 7.8,
    "ventricle": "L",
-   "depthMm": 50.5,
-   "insideMm": 0.2,
+   "depthMm": 50.9,
+   "insideMm": 16.7,
    "entersAt": [
-    -6.8,
-    1.7,
-    45.7
+    -6.7,
+    1.6,
+    45.4
    ]
   },
   {
@@ -721,13 +721,13 @@
    ],
    "angleToNormalDeg": 0.0,
    "boneMm": 8.0,
-   "ventricle": "L",
-   "depthMm": 56.8,
-   "insideMm": 0.2,
+   "ventricle": "R",
+   "depthMm": 59.1,
+   "insideMm": 10.7,
    "entersAt": [
-    0.2,
-    -0.8,
-    42.4
+    1.2,
+    -1.5,
+    40.4
    ]
   },
   {
@@ -754,7 +754,7 @@
    "boneMm": 8.2,
    "ventricle": null,
    "nearestSide": "L",
-   "missMm": 6.6
+   "missMm": 6.5
   },
   {
    "kocher": "chen",
@@ -780,7 +780,7 @@
    "boneMm": 7.5,
    "ventricle": null,
    "nearestSide": "L",
-   "missMm": 0.9
+   "missMm": 0.7
   },
   {
    "kocher": "chen",
@@ -805,12 +805,12 @@
    "angleToNormalDeg": 4.6,
    "boneMm": 7.2,
    "ventricle": "L",
-   "depthMm": 52.0,
-   "insideMm": 12.8,
+   "depthMm": 51.8,
+   "insideMm": 15.1,
    "entersAt": [
     -5.7,
-    6.5,
-    42.6
+    6.6,
+    42.7
    ]
   },
   {
@@ -831,12 +831,12 @@
    "angleToNormalDeg": 0.0,
    "boneMm": 7.5,
    "ventricle": "R",
-   "depthMm": 60.2,
-   "insideMm": 4.5,
+   "depthMm": 59.9,
+   "insideMm": 9.6,
    "entersAt": [
-    1.3,
-    2.8,
-    37.4
+    1.1,
+    2.9,
+    37.7
    ]
   },
   {
@@ -863,7 +863,7 @@
    "boneMm": 8.0,
    "ventricle": null,
    "nearestSide": "R",
-   "missMm": 13.5
+   "missMm": 13.4
   },
   {
    "kocher": "park",
@@ -914,12 +914,12 @@
    "angleToNormalDeg": 7.8,
    "boneMm": 7.2,
    "ventricle": "R",
-   "depthMm": 51.8,
-   "insideMm": 13.0,
+   "depthMm": 51.3,
+   "insideMm": 16.0,
    "entersAt": [
-    10.8,
-    -2.3,
-    45.2
+    10.9,
+    -2.2,
+    45.6
    ]
   },
   {
@@ -939,13 +939,13 @@
    ],
    "angleToNormalDeg": 0.0,
    "boneMm": 7.2,
-   "ventricle": "R",
-   "depthMm": 58.0,
-   "insideMm": 0.5,
+   "ventricle": "L",
+   "depthMm": 60.0,
+   "insideMm": 10.0,
    "entersAt": [
-    1.4,
-    -3.9,
-    43.2
+    0.4,
+    -4.3,
+    41.5
    ]
   },
   {
@@ -972,7 +972,7 @@
    "boneMm": 8.0,
    "ventricle": null,
    "nearestSide": "R",
-   "missMm": 12.2
+   "missMm": 12.1
   },
   {
    "kocher": "park",
@@ -998,7 +998,7 @@
    "boneMm": 7.5,
    "ventricle": null,
    "nearestSide": "R",
-   "missMm": 5.1
+   "missMm": 5.0
   },
   {
    "kocher": "park",
@@ -1023,12 +1023,12 @@
    "angleToNormalDeg": 5.6,
    "boneMm": 7.2,
    "ventricle": "R",
-   "depthMm": 49.8,
-   "insideMm": 15.0,
+   "depthMm": 49.9,
+   "insideMm": 18.3,
    "entersAt": [
-    11.0,
+    10.9,
     3.7,
-    45.7
+    45.6
    ]
   },
   {
@@ -1049,12 +1049,12 @@
    "angleToNormalDeg": 0.0,
    "boneMm": 7.2,
    "ventricle": "R",
-   "depthMm": 55.8,
-   "insideMm": 0.2,
+   "depthMm": 56.0,
+   "insideMm": 5.4,
    "entersAt": [
-    3.8,
-    2.8,
-    42.6
+    3.7,
+    2.7,
+    42.4
    ]
   },
   {
@@ -1132,12 +1132,12 @@
    "angleToNormalDeg": 4.5,
    "boneMm": 7.0,
    "ventricle": "R",
-   "depthMm": 50.8,
-   "insideMm": 14.0,
+   "depthMm": 50.5,
+   "insideMm": 16.9,
    "entersAt": [
     9.9,
-    8.7,
-    43.1
+    8.8,
+    43.3
    ]
   },
   {
@@ -1158,12 +1158,12 @@
    "angleToNormalDeg": 0.0,
    "boneMm": 7.0,
    "ventricle": "R",
-   "depthMm": 54.0,
-   "insideMm": 0.2,
+   "depthMm": 54.1,
+   "insideMm": 9.7,
    "entersAt": [
     5.3,
-    6.1,
-    42.5
+    6.0,
+    42.4
    ]
   },
   {
@@ -1190,7 +1190,7 @@
    "boneMm": 8.5,
    "ventricle": null,
    "nearestSide": "L",
-   "missMm": 12.1
+   "missMm": 11.7
   },
   {
    "kocher": "park",
@@ -1216,7 +1216,7 @@
    "boneMm": 8.2,
    "ventricle": null,
    "nearestSide": "L",
-   "missMm": 8.3
+   "missMm": 8.2
   },
   {
    "kocher": "park",
@@ -1242,7 +1242,7 @@
    "boneMm": 8.0,
    "ventricle": null,
    "nearestSide": "L",
-   "missMm": 0.6
+   "missMm": 0.4
   },
   {
    "kocher": "park",
@@ -1262,12 +1262,12 @@
    "angleToNormalDeg": 0.0,
    "boneMm": 8.0,
    "ventricle": "L",
-   "depthMm": 51.8,
-   "insideMm": 10.8,
+   "depthMm": 51.6,
+   "insideMm": 11.0,
    "entersAt": [
-    -4.8,
+    -4.9,
     -5.1,
-    46.7
+    46.8
    ]
   },
   {
@@ -1294,7 +1294,7 @@
    "boneMm": 8.2,
    "ventricle": null,
    "nearestSide": "L",
-   "missMm": 11.9
+   "missMm": 11.8
   },
   {
    "kocher": "park",
@@ -1320,7 +1320,7 @@
    "boneMm": 7.8,
    "ventricle": null,
    "nearestSide": "L",
-   "missMm": 6.1
+   "missMm": 6.0
   },
   {
    "kocher": "park",
@@ -1345,12 +1345,12 @@
    "angleToNormalDeg": 6.4,
    "boneMm": 7.8,
    "ventricle": "L",
-   "depthMm": 50.2,
-   "insideMm": 2.2,
+   "depthMm": 49.8,
+   "insideMm": 3.6,
    "entersAt": [
-    -9.7,
-    2.1,
-    44.2
+    -9.9,
+    2.2,
+    44.6
    ]
   },
   {
@@ -1372,7 +1372,7 @@
    "boneMm": 7.8,
    "ventricle": "L",
    "depthMm": 53.0,
-   "insideMm": 7.8,
+   "insideMm": 7.9,
    "entersAt": [
     -3.4,
     1.2,
@@ -1403,7 +1403,7 @@
    "boneMm": 8.8,
    "ventricle": null,
    "nearestSide": "L",
-   "missMm": 9.2
+   "missMm": 9.1
   },
   {
    "kocher": "park",
@@ -1429,7 +1429,7 @@
    "boneMm": 7.8,
    "ventricle": null,
    "nearestSide": "L",
-   "missMm": 2.8
+   "missMm": 2.7
   },
   {
    "kocher": "park",
@@ -1454,12 +1454,12 @@
    "angleToNormalDeg": 4.8,
    "boneMm": 7.0,
    "ventricle": "L",
-   "depthMm": 46.5,
-   "insideMm": 0.2,
+   "depthMm": 46.9,
+   "insideMm": 18.2,
    "entersAt": [
-    -10.3,
-    8.7,
-    45.7
+    -10.1,
+    8.6,
+    45.3
    ]
   },
   {
@@ -1480,12 +1480,12 @@
    "angleToNormalDeg": 0.0,
    "boneMm": 7.0,
    "ventricle": "L",
-   "depthMm": 55.2,
-   "insideMm": 7.2,
+   "depthMm": 54.6,
+   "insideMm": 7.9,
    "entersAt": [
-    -2.9,
-    5.7,
-    40.1
+    -3.2,
+    6.0,
+    40.6
    ]
   }
  ],

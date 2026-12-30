@@ -96,12 +96,16 @@ export function figureControl(get: () => FigureParts): HTMLElement {
     type: 'button', class: 'tbtn', title: 'Save this view as an image, with its sources and licences', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'fig-panel',
   }, 'Save image') as HTMLButtonElement;
   // (the dialog floats over the page, placed under the button: inside the stage it would be cut by the stage's edge
-  // and drawn under the compass)
+  // and drawn under the compass; where there is no room for it under the button, it stands on the window's lower edge, so
+  // that Save, its last row, is always in the window)
   const wrap = h('div', { class: 'fig-control' }, btn);
   const place = () => {
     const r = btn.getBoundingClientRect();
     const w = panel.offsetWidth;
-    panel.style.top = `${Math.round(r.bottom + 6)}px`;
+    const top = Math.round(r.bottom + 6);
+    const fits = top + panel.offsetHeight <= window.innerHeight - 8;
+    panel.style.top = fits ? `${top}px` : 'auto';
+    panel.style.bottom = fits ? 'auto' : '8px';
     panel.style.left = `${Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)))}px`;
   };
   window.addEventListener('resize', () => { if (!panel.hidden) place(); });

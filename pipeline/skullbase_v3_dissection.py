@@ -689,14 +689,14 @@ def meshes(only: list[str] | None = None) -> int:
                     how = piece_how(aid, sid_, a_info)
                     items.append(entry(src, id=pid, name=name, type="bone", file=f"assets/{KIND}/{pid}.glb", category="bone",
                                        centroid={"L": c, "R": c}, schematic=True,
-                                       derivation=f"{name}, {SIDE_WORD[side]} side, drawn by rule on this CT's bone: {M.ml} ml. {how}"))
+                                       derivation=f"{name}, {SIDE_WORD[side]} side, drawn by rule on this model's bone: {M.ml} ml. {how}"))
                     r = {"id": sid_, "name": name, "bone": pid, "measured": measure_piece(aid, sid_, side, M, ctx),
                          **(stage_holes(a_info, sid_) if kind_ == "stages" else {})}
                     if kind_ == "stages":
                         rid = f"{pid}__removed"
                         items.append(entry(src, id=rid, name="Bone removed", type="soft", file=f"assets/{KIND}/{pid}.glb", category="removed",
                                            colour=V3.colour("sbRemoved"), centroid={"L": c, "R": c}, dataset="rule",
-                                           source="Cut out of the CT's bone by rule", citation=[], citationUrls=[],
+                                           source="Cut out of this model's bone by rule", citation=[], citationUrls=[],
                                            derivation=f"{name} ({SIDE_WORD[side]}), the bone this stage of the {aid_name(aid)} removes: {M.ml} ml. {how}"))
                         r["removed"] = rid
                     rec[kind_].append(r)

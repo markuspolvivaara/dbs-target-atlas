@@ -767,7 +767,7 @@ describe('skull base dissection: the owner’s accepted wording and batch 1’s 
     expect(step('kawase-3').notShown.some((t) => /nerves in it are drawn, stopping a few millimetres short of its fundus/.test(t))).toBe(true);
   });
 
-  it('a card’s mark says what the structure is: a copy of a cut bone is this CT’s own bone, a piece is cut out of it by rule, a guide is drawn by rule (MOD-2)', () => {
+  it('a card’s mark says what the structure is: a copy of a cut bone is this model’s bone, a piece is cut out of it by rule, a guide is drawn by rule (MOD-2)', () => {
     for (const st of DX_FILE.structures) expect(bone.dxKindOf(st.id), st.id).toBeDefined();
     // (the copies are the entries that stand in for a skull base bone; the guide is the left Kawase rhomboid's outline)
     for (const st of DX_FILE.structures) expect(bone.dxKindOf(st.id) === 'copy', st.id).toBe(!!st.replaces);

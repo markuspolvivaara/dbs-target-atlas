@@ -807,7 +807,7 @@ test('phone: the long panel’s jumps work in the sheet @mobile', async ({ page 
 test('phone: the notice folded to one line, the full text a tap away @mobile', async ({ page }) => {
   const g = guard(page);
   const sections: [string, RegExp, RegExp][] = [
-    ['./skullbase/', /^Teaching tool\. Not for surgical planning\.\s*More$/, /registered into it: positions are approximate to a millimetre or two\. Individual anatomy varies\. Not for surgical planning\./],
+    ['./skullbase/', /^Teaching tool\. Not for surgical planning\.\s*More$/, /registered into it, the face and brow from a generic model: positions are approximate, to a millimetre or two where the scan shows them\. Individual anatomy varies\. Not for surgical planning\./],
     ['./spine/', /^Teaching tool\. Illustrative, not for surgical planning\.\s*More$/, /pedicle sizes and vessel positions vary between people/],
     ['./vascular/', /^Teaching tool\. For teaching, not for diagnosis or planning\.\s*More$/, /every aneurysm, malformation and fistula is drawn onto them by rule/],
     ['./', /^Teaching tool\. Not for surgical planning\.\s*More$/, /single-patient CT anatomy/],
@@ -828,7 +828,7 @@ test('phone: the notice folded to one line, the full text a tap away @mobile', a
     await expect(notice.locator('.disc-full')).toBeVisible();
     await expect(notice.locator('.disc-short')).toBeHidden();
     await expect(notice.locator('.disc-full'), url).toContainText(full);
-    // the stage gives the room back when the notice is folded: on the skull base the notice is four lines in full
+    // the stage gives the room back when the notice is folded: on the skull base the notice is five lines in full on a phone 375 px wide
     if (stage && url === './skullbase/') await expect.poll(async () => folded - (await stage.boundingBox())!.height).toBeGreaterThan(25);
     const less = notice.getByRole('button', { name: 'Less' });
     await expect(less).toHaveAttribute('aria-expanded', 'true');
@@ -1565,6 +1565,8 @@ test('save image: a PNG from every kind of view', async ({ page }) => {
     await page.locator('.tbtn', { hasText: 'Save image' }).click();
     const panel = page.locator('.fig-panel');
     await expect(panel.locator('input[name="fig-licences"][value="short"]'), name).toBeChecked();
+    // (the whole of Save in the window: under a notice of two lines the panel once ran out of it at the bottom)
+    await expect(panel.locator('.fig-save'), name).toBeInViewport({ ratio: 1 });
     const [download] = await Promise.all([page.waitForEvent('download'), panel.locator('.fig-save').click()]);
     const png = (await import('node:fs')).readFileSync(await download.path());
     const canvas = await page.locator('.stage canvas').boundingBox();
