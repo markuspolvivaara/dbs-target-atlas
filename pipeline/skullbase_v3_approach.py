@@ -475,11 +475,47 @@ class Skull:
         mask &= self.b > K.SURFACE_LEVEL
         return self.keep_floor(mask) if floor else mask
 
-    def keep_floor(self, mask: np.ndarray) -> np.ndarray:
+    def outside(self) -> np.ndarray:
+        """What lies outside the skull: neither bone nor the cranial cavity, and joined to the grid's border (the orbits
+        and the infratemporal fossae with it). Found once, so ask for it with the whole bone in place."""
+        if not hasattr(self, "_outside"):
+            air, _ = ndimage.label(~(self.b > K.SURFACE_LEVEL) & ~self.cavity)
+            edge = np.unique(np.r_[air[[0, -1]].ravel(), air[:, [0, -1]].ravel(), air[:, :, [0, -1]].ravel()])
+            self._outside = np.isin(air, edge[edge > 0])
+        return self._outside
+
+    def side_wall(self, P: np.ndarray, n: np.ndarray) -> np.ndarray:
+        """Which points of bone are the skull's side wall: their line of sight, followed inwards (against n), comes out in
+        the cranial cavity before it comes out outside the skull (the orbit, the infratemporal fossa)."""
+        out, n = self.outside(), unit(n)
+        wall = np.zeros(len(P), bool)
+        live = np.arange(len(P))
+        for t in np.arange(STEP, 2 * OUT_MM, STEP):
+            if not len(live):
+                break
+            ijk = np.rint(nib.affines.apply_affine(self.inv, P[live] - t * n)).astype(int)
+            ok = ((ijk >= 0) & (ijk < np.array(self.b.shape))).all(1)
+            live, ijk = live[ok], tuple(ijk[ok].T)
+            cav = self.cavity[ijk]
+            wall[live[cav]] = True
+            live = live[~cav & ~out[ijk]]
+        return wall
+
+    def keep_floor(self, mask: np.ndarray, n: np.ndarray | None = None) -> np.ndarray:
         """A flap stops at the cranial floor. Floor is bone whose nearest cranial cavity lies mostly straight above it (within
         FLOOR_NEAR_MM): the orbital roofs and the fossae's floors, not the side walls. A flap keeps it, and in front of or
         beside the cavity (within FLOOR_REACH_MM of floor, where no cavity lies above) it keeps everything below the floor's
-        level there, so a basal edge "drilled flush" leaves the orbital rim and roof whole."""
+        level there, so a basal edge "drilled flush" leaves the orbital rim and roof whole.
+
+        With n (the flap's direction: v3's pterional) the second step is for bone outside the cavity, such as the orbital
+        rim, and leaves the skull's side wall to the flap: bone whose line of sight, followed inwards, comes out in the
+        cranial cavity before it comes out in the orbit or the infratemporal fossa (side_wall()). On this skull that frees
+        nearly all the second step alone had kept: left all 12,842 voxels (1.6 ml), right 2,116 of 2,148 (0.26 ml). On
+        the left a small ledge of the inner wall counts as floor, and the level read off it had kept a pillar of side wall
+        standing in the middle of the opening (December 2026). Yilmaz 2025 joins the burr holes with osteotomies, then
+        lists the residual temporal squama and the sphenoid wing under basal drilling; Sevgi 2026 drills the sphenoid wing
+        until the anterior and middle fossae are nearly one plane. Neither says that this bone belongs to the flap: that is
+        this rule's reading."""
         idx = np.argwhere(mask)
         if not len(idx):
             return mask
@@ -524,7 +560,11 @@ class Skull:
             keys = np.array(list(top.keys()), float)
             dd, j = cKDTree(keys).query(P[:, :2])
             level = np.array(list(top.values()))[j]
-            drop |= ~has_cav & (dd <= FLOOR_REACH_MM) & (P[:, 2] < level + 0.5)
+            low = ~has_cav & (dd <= FLOOR_REACH_MM) & (P[:, 2] < level + 0.5) & ~drop
+            if n is not None:
+                k = np.nonzero(low)[0]
+                low[k[self.side_wall(P[k], n)]] = False
+            drop |= low
         mask[tuple(idx[drop].T)] = False
         return mask
 
@@ -573,11 +613,7 @@ class Skull:
             floor = K.SURFACE_LEVEL + 0.05
             out = guard & ~cut & (self.b > 0)
             g[out] = np.minimum(g[out], np.maximum(0.0, 1.0 - floor / self.b[out]))
-        if not hasattr(self, "_outside"):
-            air, _ = ndimage.label(~bone & ~self.cavity)
-            edge = np.unique(np.r_[air[[0, -1]].ravel(), air[:, [0, -1]].ravel(), air[:, :, [0, -1]].ravel()])
-            self._outside = np.isin(air, edge[edge > 0])
-        near_out = ndimage.binary_dilation(self._outside)
+        near_out = ndimage.binary_dilation(self.outside())
         for _ in range(4):
             open_ = bone & ~(self.b * (1.0 - g) > K.SURFACE_LEVEL) & near_out
             lab, n = ndimage.label(open_, np.ones((3, 3, 3)))
@@ -882,11 +918,15 @@ def pterional(S: Skull) -> dict:
     pter, n_p, zyg, so, placed, outline, zyg_m = (fr[k] for k in ("pter", "n", "zyg", "so", "placed", "outline", "zygMask"))
     # (the flap lies behind the zygomatic bone, which stays: its lines of sight pass through it to the squama and the
     # greater wing behind, and it is not cut)
+    # (v3: the real orbit and what lies outside the skull found first, with the zygomatic bone in place)
+    orbit = side_orbit(S)[0] if PROFILE == "v3" else None
+    if PROFILE == "v3":
+        S.outside()
     b0 = S.b
     S.b = np.where(zyg_m, 0.0, b0).astype(np.float32)
     try:
         whole = S.flap(outline, n_p, smooth=True, floor=False)
-        m = S.keep_floor(whole.copy())
+        m = S.keep_floor(whole.copy(), n_p if PROFILE == "v3" else None)
         # (v3: the run of bone beyond the outline too, as far as a hole on the flap's edge drills: the outline grown by
         # HOLE_DISC_MM + HOLE_REACH_MM, for the disc of hole_onto_flap)
         beyond = S.flap(grown(outline, n_p, HOLE_DISC_MM + HOLE_REACH_MM), n_p, smooth=True, floor=False) if PROFILE == "v3" else None
@@ -896,6 +936,10 @@ def pterional(S: Skull) -> dict:
     m = round_footprint(S, whole, m, n_p, PT_ROUND_MM)
     free = inside_outline(S, whole, n_p, PT_EDGE_MM)
     m = no_slots(S, whole, m, n_p, SLOT_MM) | (m & free)
+    # (v3: the flap keeps HOLE_ORBIT_MM of bone over the orbit, as its burr holes do. Applied here, before the scrap
+    # main_ridge() drops joins the flap further down: that scrap is not tested against the orbit again)
+    if PROFILE == "v3":
+        m &= ndimage.distance_transform_edt(~orbit) * STEP >= HOLE_ORBIT_MM
     # (v3: each burr hole on the flap as drawn (its largest connected part only: flap_part()), within HOLE_REACH_MM of
     # it, with the bone its disc drills HOLE_ORBIT_MM or more from the real orbit; a hole that is not is moved by rule
     # (hole_onto_flap), a hole that is stays. The flap is not cut again: the outline stays the oval through the holes as
@@ -904,7 +948,6 @@ def pterional(S: Skull) -> dict:
     orbit_mm = None
     if PROFILE == "v3":
         run = whole | beyond
-        orbit, _ = side_orbit(S)
         part = flap_part(S, m, PT_SOFT_MM)
         for k in range(len(holes)):
             reach_k = hole_reach(S, m, holes[k], PT_SOFT_MM, part)
@@ -928,23 +971,36 @@ def pterional(S: Skull) -> dict:
     def near_ridge(P):
         t = np.clip(((P - ridge0) @ seg) / (seg @ seg), 0, 1)
         return np.linalg.norm(P - (ridge0 + t[:, None] * seg), axis=1) <= RIDGE_RADIUS_MM
-    drill = S.region(near_ridge, (ridge0 + stop) / 2, np.linalg.norm(seg) / 2 + RIDGE_RADIUS_MM + 1)
+    line = S.region(near_ridge, (ridge0 + stop) / 2, np.linalg.norm(seg) / 2 + RIDGE_RADIUS_MM + 1)
     # (the ridge itself rarely lies on that line, on this CT nor on Z-Anatomy's skull: it is found from the skull too)
-    drill |= ridge_between_fossae(S, whole | drill, n_p, ridge0, acp, reach)
-    # basal drilling where the ridge starts: the flap's edge there, the thick base of the sphenoid wing and the residual
-    # temporal squama, taken back towards the cavity (a thick wedge, neither on the line nor a ridge between the fossae)
-    drill |= basal_edge(S, m | drill, ridge0, acp, reach)
-    # (a thin shelf of bone with the cavity or air on both sides: the smoothed cut averages the drilled bone with what lies
-    # round it, so the air and cavity next to it count as drilled too, or the smoothing would leave the shelf standing,
-    # as v1's cuts do throughout: Skull.soft)
-    drill |= ndimage.binary_dilation(drill, iterations=int(np.ceil(2 * PT_SOFT_MM / STEP))) & (S.b <= K.SURFACE_LEVEL)
+    found = ridge_between_fossae(S, whole | line, n_p, ridge0, acp, reach)
+
+    def drilling(ridge):
+        d = line | ridge
+        # basal drilling where the ridge starts: the flap's edge there, the thick base of the sphenoid wing and the residual
+        # temporal squama, taken back towards the cavity (a thick wedge, neither on the line nor a ridge between the fossae)
+        d |= basal_edge(S, m | d, ridge0, acp, reach)
+        # (a thin shelf of bone with the cavity or air on both sides: the smoothed cut averages the drilled bone with what
+        # lies round it, so the air and cavity next to it count as drilled too, or the smoothing would leave the shelf
+        # standing, as v1's cuts do throughout: Skull.soft)
+        return d | (ndimage.binary_dilation(d, iterations=int(np.ceil(2 * PT_SOFT_MM / STEP))) & (S.b <= K.SURFACE_LEVEL))
+    # (v3: only the ridge itself is drilled, not the scraps of the inner table found with it: main_ridge(). The search for
+    # the clinoid process below still leaves out all that was found, so its piece neither takes those scraps nor changes)
+    ridge_parts = None
+    if PROFILE == "v3":
+        ridge_only, ridge_parts = main_ridge(S, found)
+        # (a dropped scrap seen through the flap's opening goes with the flap: kept, it stands in the opening as a sliver)
+        m |= found & ~ridge_only & in_opening(S, m, n_p)
+        drill, searched = drilling(ridge_only), drilling(found)
+    else:
+        drill = searched = drilling(found)
     # the anterior clinoid process, for the view's clinoidectomy (a switch: a piece of its own, drawn as bone until it is
     # taken): the rest of the ridge between the fossae, from where the drilling stops to the process's tip, and the bone
     # round the tip (on v3 the tip as found on this CT); the air beside it as the drilling's
     tip = clinoid_tip(S, acp)
-    rest = ridge_between_fossae(S, whole | drill, n_p, ridge0, acp, np.linalg.norm(acp - ridge0) + CLINOID_PAST_MM)
-    clinoid = (rest | S.region(lambda P: np.ones(len(P), bool), tip, CLINOID_TIP_MM)) & ~(m | drill)
-    clinoid |= ndimage.binary_dilation(clinoid, iterations=int(np.ceil(2 * PT_SOFT_MM / STEP))) & (S.b <= K.SURFACE_LEVEL) & ~(m | drill)
+    rest = ridge_between_fossae(S, whole | searched, n_p, ridge0, acp, np.linalg.norm(acp - ridge0) + CLINOID_PAST_MM)
+    clinoid = (rest | S.region(lambda P: np.ones(len(P), bool), tip, CLINOID_TIP_MM)) & ~(m | searched)
+    clinoid |= ndimage.binary_dilation(clinoid, iterations=int(np.ceil(2 * PT_SOFT_MM / STEP))) & (S.b <= K.SURFACE_LEVEL) & ~(m | searched)
     # (what the card says of the holes and of the ridge is measured: each hole is put onto the bone's surface after its
     # offsets, and how near the bone removed comes to the clinoid process is read off the removed piece: Removed)
     # (on v3's right the points named are this side's own: right_points(); the card says so)
@@ -1006,7 +1062,7 @@ def pterional(S: Skull) -> dict:
     landmarks = {n_: {"ras": S.own_lm(n_).round(2).tolist(), "how": S.right_points()[n_]["how"],
                       "reflectedWas": S.lm(n_).round(2).tolist()} for n_ in RIGHT_OWN} if own else None
     return {"id": "pterional", "name": "Pterional (frontotemporal) craniotomy", "cut": m | drill, "drill": drill, "clinoid": clinoid,
-            "ridge": drill & ~m,
+            "ridge": drill & ~m, **({"ridgeParts": ridge_parts} if ridge_parts else {}),
             "how": how, "softMm": PT_SOFT_MM, "guard": ~free,
             "burrHoles": [keyhole.round(1).tolist(), frontal.round(1).tolist(), root.round(1).tolist(), post.round(1).tolist()],
             # (v3: where the sources place them, before any was moved onto the flap, and how far each moved; the same order)
@@ -1084,8 +1140,17 @@ def frontozygomatic_top(S: "Skull", side: str) -> np.ndarray:
     return S.surface(m, S.outward(m))
 
 
+NOTCH_HOW = ("Located on this skull by rule: the frontal bone's surface point nearest the supraorbital nerve as the fitted "
+             "model draws it (nearest the nerve's most forward-and-downward point). It lies on the orbital roof's "
+             "under-surface near the notch, a few mm behind the margin.")
+
+
 def supraorbital_notch(S: "Skull", side: str) -> np.ndarray:
-    """The supraorbital notch on one side, located by rule (in the model's frame; right_points())."""
+    """A point near the supraorbital notch on one side, located by rule (in the model's frame: the right's in
+    right_points(), the left's in skullbase_v3_dissection.located_notch()): read off the supraorbital nerve as the fitted
+    model draws it, not a notch seen on the CT (TODO(verify)). Called with the grid in the model's frame only, never under
+    the dissection's reflected frame (on_side), like frontozygomatic_top(): the nerve and the bone meshes it reads are not
+    reflected there."""
     runs = [np.array(r, float)[:, :3] for r in S.ex["lines"][f"Ophthalmic nerve.{side.lower()}"]["runs"]]
     P = max(runs, key=lambda r: r[:, 1].max())
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
@@ -1121,8 +1186,8 @@ def right_points(S: "Skull") -> dict:
         near the notch, a few mm behind the margin (as the fitted model's left label does): the cards say "a point near
         the supraorbital notch".
     The same rules on the left come 4.7 and 4.3 mm from the fitted model's left points (REPORT, December 2026; 5.6 and
-    5.2 mm on the skull as rebuilt on 22 December). The dissection module's left keyhole is placed from the first rule's
-    point on the left too (located_frontozygomatic())."""
+    5.2 mm on the skull as rebuilt on 22 December). The dissection module's left keyhole and left frontal burr hole are
+    placed from these rules' points on the left too (located_frontozygomatic(), located_notch())."""
     out = {}
     v3 = {l["name"]: l for l in json.loads((REPO / "src" / "data" / "generated" / "sbv3-landmarks.json").read_text())
           if l.get("side") == "R"}
@@ -1131,10 +1196,7 @@ def right_points(S: "Skull") -> dict:
                      + (v3[name].get("how") or v3[name].get("placed"))}
     out["Zygomatic process of frontal bone"] = {"ras": frontozygomatic_top(S, "R"), "how": FZ_HOW}
     out["(Supra-orbital notch)"] = {
-        "ras": supraorbital_notch(S, "R"),
-        "how": ("Located on this skull by rule: the frontal bone's surface point nearest the supraorbital nerve as the fitted "
-                "model draws it (nearest the nerve's most forward-and-downward point). It lies on the orbital roof's "
-                "under-surface near the notch, a few mm behind the margin.")}
+        "ras": supraorbital_notch(S, "R"), "how": NOTCH_HOW}
     for name, v in out.items():
         v["reflected"] = S.lm(name)
     return out
@@ -1177,6 +1239,34 @@ def ridge_between_fossae(S: "Skull", opened: np.ndarray, n: np.ndarray, start: n
 
 RIDGE_REACH_MM = 22.0   # the ridge's bone this near the opening's cut ...
 RIDGE_THIN_MM = 8.0     # ... with the cavity this near above and below it
+
+
+def main_ridge(S: "Skull", found: np.ndarray) -> tuple[np.ndarray, dict]:
+    """v3: what ridge_between_fossae() finds for the drilling, less the scraps that are not the ridge: its largest
+    connected part (26 neighbours) and every part that comes within 2 x PT_SOFT_MM of it. The search asks only that bone has
+    the cavity above and below it near the cut, never that it belongs to the ridge, so thin skin of the skull's inner table
+    passes too, in the forehead and in the temporal squama; drilled, it left a false pocket inside the left forehead and
+    worn patches on the squama's inner side (December 2026). The 2 mm is borrowed from the smoothing margin (the same
+    2 x PT_SOFT_MM by which the drilling spreads into the air beside it); it comes from no source, and nothing here measures
+    that the largest part is the ridge: that was looked at, on both sides. Returns the bone kept, and for the build's report
+    the parts: size in voxels, the nearest distance to the largest part between voxel centres (mm), and the middle (the
+    model's frame)."""
+    lab, n = ndimage.label(found, np.ones((3, 3, 3)))
+    if not n:
+        return found, {}
+    size = np.bincount(lab.ravel())
+    size[0] = 0
+    main = int(size.argmax())
+    idx = np.argwhere(found)
+    part = lab[tuple(idx.T)]
+    P = nib.affines.apply_affine(S.a, idx)
+    d = cKDTree(P[part == main]).query(P)[0]
+    parts = [{"voxels": int(size[i]), "fromMainMm": round(float(d[part == i].min()), 2),
+              "at": S.own(P[part == i].mean(0)).round(1).tolist(), "kept": bool(d[part == i].min() <= 2 * PT_SOFT_MM)}
+             for i in np.argsort(-size, kind="stable")[:n]]
+    keep = np.unique(part[d <= 2 * PT_SOFT_MM])
+    return np.isin(lab, keep), {"main": parts[0], "keptBeside": [p for p in parts[1:] if p["kept"]],
+                                "dropped": [p for p in parts if not p["kept"]]}
 
 
 def thin_by_cut(S: "Skull", cut: np.ndarray, kept: np.ndarray | None = None) -> np.ndarray:
@@ -1247,6 +1337,27 @@ def inside_outline(S: "Skull", whole: np.ndarray, n: np.ndarray, mm: float) -> n
     deep = (ndimage.distance_transform_edt(F) * STEP)[tuple(ij.T)] > mm
     out = np.zeros_like(whole)
     out[tuple(iw[deep].T)] = True
+    return out
+
+
+def in_opening(S: "Skull", cut: np.ndarray, n: np.ndarray) -> np.ndarray:
+    """The voxels whose line of sight (n) runs through a flap's opening seen face on: the footprint of its cut."""
+    n = unit(n)
+    e1 = unit(np.cross(n, [0, 0, 1.0]) if abs(n[2]) < 0.9 else np.cross(n, [1.0, 0, 0]))
+    e2 = np.cross(n, e1)
+    P = nib.affines.apply_affine(S.a, np.argwhere(cut))
+    uv = np.rint(np.c_[P @ e1, P @ e2] / STEP).astype(int)
+    lo = uv.min(0) - 3
+    F = np.zeros(tuple(uv.max(0) - lo + 4), bool)
+    F[tuple((uv - lo).T)] = True
+    F = ndimage.binary_closing(F, iterations=2)
+    idx = np.argwhere(S.b > K.SURFACE_LEVEL)
+    Q = nib.affines.apply_affine(S.a, idx)
+    ij = np.rint(np.c_[Q @ e1, Q @ e2] / STEP).astype(int) - lo
+    # (this side of the head only: no deeper than 15 mm beyond the flap's deepest bone)
+    k = np.nonzero(((ij >= 0) & (ij < np.array(F.shape))).all(1) & (Q @ n > (P @ n).min() - 15.0))[0]
+    out = np.zeros(S.b.shape, bool)
+    out[tuple(idx[k[F[tuple(ij[k].T)]]].T)] = True
     return out
 
 
@@ -1958,7 +2069,7 @@ def orbitozygomatic(S: Skull) -> dict:
             "softMm": pt["softMm"], "guard": pt["guard"] & ~orbit & ~zyg, "burrHoles": pt["burrHoles"],
             "measured": {**pt["measured"], **({"thinTakenMl": thin_ml, "thinLeftMl": left_ml} if thin_ml is not None else {})},
             "measure": pt["measure"], "clinoid": clinoid, "ridge": ridge, **({"solid": solid} if solid is not None else {}),
-            **{k: pt[k] for k in ("landmarks", "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm") if k in pt}}
+            **{k: pt[k] for k in ("landmarks", "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm", "ridgeParts") if k in pt}}
 
 
 def far_lateral(S: Skull) -> dict:
@@ -2390,7 +2501,7 @@ def main(only: list[str] | None = None) -> int:
         measured_how(ap, M)
         res[ap["id"]].update({"how": ap["how"], "removedMl": M.ml,
                               **{k: ap[k] for k in ("bregma", "span", "keypoint", "measured", "corners", "guide", "root", "landmarks",
-                                       "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm") if k in ap}})
+                                       "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm", "ridgeParts") if k in ap}})
         print(ap["id"], ": bones", sorted(cutb), "remeshed with them", sorted(touched - cutb), "removed", res[ap["id"]]["removedMl"], "ml")
         # (each approach kept as its JSON text from here: all of them held as lists ran past the desktop's 6 GB cap; the
         # file is written as json.dumps(res) would write it)

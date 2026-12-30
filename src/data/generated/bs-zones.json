@@ -5,7 +5,7 @@
    "name": "Perioculomotor zone (anterior mesencephalic zone)",
    "region": "midbrain",
    "kind": "line",
-   "construction": "A vertical line 6 mm long on the front of the midbrain, 2 mm lateral to where the source model's oculomotor nerve enters the cerebral peduncle (both values illustrative) (an incision parallel and lateral to the nerve, medial to the corticospinal fibres of the crus).",
+   "construction": "A vertical line 6 mm long at the front of the midbrain, inside the peduncle for now, 2 mm lateral to where the source model's oculomotor nerve enters the cerebral peduncle (both values illustrative) (an incision parallel and lateral to the nerve, medial to the corticospinal fibres of the crus).",
    "anchor": {
     "L": [
      -7.33,
@@ -271,7 +271,7 @@
    "name": "Posterolateral sulcus",
    "region": "medulla",
    "kind": "line",
-   "construction": "The groove between the cuneate fasciculus and the spinal trigeminal tract, midway between the model's cuneate and trigeminal tubercles, from below the obex to the lower end of its medulla.",
+   "construction": "The groove between the cuneate fasciculus and the spinal trigeminal tract, midway between the model's cuneate and trigeminal tubercles, from below the obex to the lower end of its medulla. In this model the spinal trigeminal shape is drawn just inside this groove, not outside it; its depth in the medulla is approximate.",
    "anchor": {
     "L": [
      -7.86,

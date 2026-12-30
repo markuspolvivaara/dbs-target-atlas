@@ -78,15 +78,16 @@ CLINOID_SOFT = A.PT_SOFT_MM
 def own_left_landmarks(S: A.Skull, loc: dict) -> dict:
     """The fitted model's landmarks for the left, in the reflected frame: a point the fitted model has on the left (or on
     the midline) as it is, x negated; the two the makers need that it has on the right only, located on this CT; and the
-    frontozygomatic suture's upper end located by the right's rule, in place of the fitted model's left label for the
-    zygomatic process of the frontal bone (located_frontozygomatic())."""
+    frontozygomatic suture's upper end and the point near the supraorbital notch located by the right's rules, in place of
+    the fitted model's left labels for the zygomatic process of the frontal bone and the notch (located_frontozygomatic(),
+    located_notch())."""
     out = {}
     for lm in S.ex["landmarks"]:
         p = np.array(lm["ras"], float)
         if p[0] <= 1.0:
             out.setdefault(lm["name"], p * [-1.0, 1.0, 1.0])
     for name, key in (("Sphenoidal angle of parietal bone", "pterion"), ("Occipital condyle", "condyle"),
-                      (FZ_NAME, "frontozygomatic")):
+                      (FZ_NAME, "frontozygomatic"), (NOTCH_NAME, "supraorbitalNotch")):
         out[name] = np.array(loc[key]["L"]["ras"], float) * [-1.0, 1.0, 1.0]
     return out
 
@@ -325,10 +326,12 @@ def stages(S: A.Skull, aid: str, loc: dict) -> dict:
                 "soft": pt["softMm"], "guard": pt["guard"],
                 "info": {"canal": {"lengthMm": cn["lengthMm"], "from": S.own(cn["C"][0]).round(2).tolist(), "to": S.own(cn["C"][-1]).round(2).tolist(),
                                    "nerveRadiusMm": round(cn["r"], 2), **rinfo}, "strut": sinfo, **burr_holes(S, pt),
-                         # (the left's point located by rule in place of the fitted model's label, recorded as the skull base
-                         # module records the right's own points: its pterional's "landmarks"; in the model's frame)
-                         **({"landmarks": {FZ_NAME: {**loc["frontozygomatic"]["L"],
-                                                     "modelLabelWas": model_left_label(S, FZ_NAME).round(2).tolist()}}}
+                         # (the parts of the ridge's search drilled and dropped: the build's report only)
+                         **({"ridgeParts": pt["ridgeParts"]} if "ridgeParts" in pt else {}),
+                         # (the left's points located by rule in place of the fitted model's labels, recorded as the skull
+                         # base module records the right's own points: its pterional's "landmarks"; in the model's frame)
+                         **({"landmarks": {n_: {**loc[key]["L"], "modelLabelWas": model_left_label(S, n_).round(2).tolist()}
+                                           for n_, key in ((FZ_NAME, "frontozygomatic"), (NOTCH_NAME, "supraorbitalNotch"))}}
                             if S.mirror else {})}, "canal": cn}
     if aid == "kawase":
         kw = A.kawase(S)
@@ -436,6 +439,7 @@ def located_condyle(S: A.Skull, side: str) -> dict:
 
 
 FZ_NAME = "Zygomatic process of frontal bone"
+NOTCH_NAME = "(Supra-orbital notch)"
 
 
 def located_frontozygomatic(S: A.Skull, side: str) -> dict:
@@ -449,12 +453,24 @@ def located_frontozygomatic(S: A.Skull, side: str) -> dict:
     return {"ras": p.round(2).tolist(), "how": A.FZ_HOW}
 
 
+def located_notch(S: A.Skull, side: str) -> dict:
+    """A point near the supraorbital notch, where the pterional's frontal burr hole is placed from: located by the skull
+    base module's rule for the right's own point (skullbase_v3_approach.supraorbital_notch), the same rule on the left (the
+    owner's choice, 27 December 2026: the left's frontal hole had started from the fitted model's left label for the
+    notch). In the model's frame, read before the grid is seen in the reflected frame, as located_frontozygomatic(). It is
+    read off the supraorbital nerve as the fitted model draws it, not a notch seen on the CT."""
+    assert not S.mirror, "located_notch: the grid must be in the model's frame"
+    p = A.supraorbital_notch(S, side)
+    return {"ras": p.round(2).tolist(), "how": A.NOTCH_HOW,
+            "verify": "TODO(verify): read off the fitted model's supraorbital nerve, not a notch seen on this CT."}
+
+
 def located_basic(S: A.Skull) -> dict:
     """The points the left's cuts need (the pterion and the condyle both sides, so the right can be compared with the
-    fitted model's; the frontozygomatic suture's upper end on the left only: the right's is the skull base module's own,
-    skullbase_v3_approach.right_points())."""
+    fitted model's; the frontozygomatic suture's upper end and the point near the supraorbital notch on the left only: the
+    right's are the skull base module's own, skullbase_v3_approach.right_points())."""
     return {"pterion": {s: located_pterion(S, s) for s in SIDES}, "condyle": {s: located_condyle(S, s) for s in SIDES},
-            "frontozygomatic": {"L": located_frontozygomatic(S, "L")}}
+            "frontozygomatic": {"L": located_frontozygomatic(S, "L")}, "supraorbitalNotch": {"L": located_notch(S, "L")}}
 
 
 # ---------------------------------------------------------------------------------------------------------- run
@@ -608,7 +624,7 @@ def meshes(only: list[str] | None = None) -> int:
             for m in airs.values():
                 air_all = m if air_all is None else air_all | m
             # (the burr holes go with the craniotomy step's record: stage_holes)
-            rec = {"stages": [], "outline": [], "info": {k: v for k, v in a_info["info"].items() if k not in ("burrHoles", "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm")}}
+            rec = {"stages": [], "outline": [], "info": {k: v for k, v in a_info["info"].items() if k not in ("burrHoles", "burrHolesPlaced", "burrHolesMovedMm", "burrHolesOrbitMm", "ridgeParts")}}
             pre = f"dx_{aid}_{side.lower()}"
             if (aid, side) in SHARED:
                 # the skull base module's own pieces: its copies of the cut bones, its bone removed

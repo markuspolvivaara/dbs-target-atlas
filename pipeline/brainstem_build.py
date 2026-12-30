@@ -230,7 +230,7 @@ THIRD_NOTE = (
     "voxels on one side; approximate (brainstem_positions.py).")
 # nuclei that serve more than one cranial nerve (the audit's D-008): every nerve, in order. The sources are with the
 # claims in src/brainstem/content.ts (SHARED_NUCLEI); `cranialNerve` above stays the one the list is sorted by
-SHARED_NUCLEI = {"bs_n_ambiguus": [9, 10, 11], "bs_n_solitary": [7, 9, 10], SPINAL_TRIGEMINAL: [5, 9, 10]}
+SHARED_NUCLEI = {"bs_n_ambiguus": [9, 10, 11], "bs_n_solitary": [7, 9, 10], SPINAL_TRIGEMINAL: [5, 7, 9, 10]}
 # tracts of the HCP-YA tractography atlas: (id, name, abbreviation, the volume files' stem, colour token); the streamline
 # files are named by the abbreviation
 HCP_TRACTS = [
@@ -1881,7 +1881,7 @@ def wall_check(surf: Surface, ventricle: tuple[np.ndarray, np.ndarray], drawn: l
 # them there.
 # TODO: a design of their own.
 ZONES_FROM_SOURCE_NERVE = {
-    "sez_perioculomotor": "A vertical line 6 mm long on the front of the midbrain, 2 mm lateral to where the source model's oculomotor nerve "
+    "sez_perioculomotor": "A vertical line 6 mm long at the front of the midbrain, inside the peduncle for now, 2 mm lateral to where the source model's oculomotor nerve "
                           "enters the cerebral peduncle (both values illustrative) (an incision parallel and lateral to the nerve, medial to the "
                           "corticospinal fibres of the crus).",
     "sez_supratrigeminal": "A vertical line 4 mm long on the front of the pons, starting just below the pontomesencephalic sulcus (the top of the "
@@ -2130,7 +2130,8 @@ def safe_entry_zones(ex, F, surf: Surface, fm: dict[str, np.ndarray], nerve_exit
          "cuneate tubercles, from below the obex to the lower end of its medulla."),
         ("sez_posterolateral_sulcus", "Posterolateral sulcus", (abs(cu[0]) + abs(tg[0])) / 2,
          "The groove between the cuneate fasciculus and the spinal trigeminal tract, midway between the model's cuneate and "
-         "trigeminal tubercles, from below the obex to the lower end of its medulla."),
+         "trigeminal tubercles, from below the obex to the lower end of its medulla. In this model the spinal trigeminal shape "
+         "is drawn just inside this groove, not outside it; its depth in the medulla is approximate."),
     ):
         per = {}
         for sd, sg in sides.items():
