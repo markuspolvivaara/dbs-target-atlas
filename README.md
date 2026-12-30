@@ -957,8 +957,9 @@ shape.
   does. From each entry the four freehand trajectories (ipsilateral canthus, midpoint between the meatus,
   contralateral canthus, perpendicular) are followed 65 mm from the outer table (Chen: with no fluid by then the
   catheter is withdrawn and re-aimed) to the first lateral ventricle they meet: side, depth from the outer table,
-  course inside, or how far they miss. This is measured where the line crosses the drawn ventricles' closed surface.
-  The card shows that result beside the published accuracy of the same aim.
+  course inside, or how far they miss. This is measured where the line crosses the drawn ventricles' closed surface;
+  the length inside runs to the ventricle's far wall, even where that lies beyond 65 mm. The card shows that result
+  beside the published accuracy of the same aim.
 - **Around the ventricles** (`pipeline/ventricles_etv.py`): the fornix, septum pellucidum, choroid plexus, thalamus,
   caudate nucleus, stria terminalis, hypothalamus, mammillary bodies, optic chiasm and tracts, the commissures,
   habenula, pineal gland and corpus callosum are the Z-Anatomy model's (exported with its ventricles), carried onto
