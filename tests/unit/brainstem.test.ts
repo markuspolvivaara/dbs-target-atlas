@@ -8,13 +8,27 @@ import { BsReferenceSchema } from '../../src/brainstem/schema';
 import { bsPlan, bsScene, liesInside } from '../../src/brainstem/scene';
 import { decodeBs, defaultBsState, encodeBs } from '../../src/brainstem/state';
 import { SECTIONS } from '../../src/brand';
-import { lineCrossings, meshSoup, nodeMeans } from './glb';
+import { insideMask, lineCrossings, meshSoup, nodeMeans, outlinesAt } from './glb';
 
-/** where the nerves leave the brainstem (bs-zones.json, MNI mm), as before the courses inside it were laid anew (December 2026) */
+/**
+ * Where the nerves leave the brainstem (bs-zones.json, MNI mm), as before the courses inside it were laid anew (December 2026).
+ * The oculomotor nerve's is where the source model's nerve, which two safe entry zones were placed from, enters the cerebral
+ * peduncle; the nerve itself is drawn anew and leaves elsewhere (THIRD_EXIT).
+ */
 const EXITS = {
-  oculomotorExitL: [-5.9, -16.0, -19.1], oculomotorExitR: [5.9, -16.0, -19.1], trochlearExitL: [-5.1, -37.3, -25.3], trochlearExitR: [5.1, -37.3, -25.3],
+  oculomotorSourceModelEntersPeduncleL: [-5.9, -16.0, -19.1], oculomotorSourceModelEntersPeduncleR: [5.9, -16.0, -19.1], trochlearExitL: [-5.1, -37.3, -25.3], trochlearExitR: [5.1, -37.3, -25.3],
   trigeminalEntryL: [-12.3, -15.8, -29.7], trigeminalEntryR: [12.3, -15.8, -29.7], facialExitL: [-13.3, -35.1, -45.5], facialExitR: [13.3, -35.1, -45.5],
   hypoglossalRootletsL: 6, hypoglossalRootletsR: 6,
+};
+/** where the oculomotor nerve leaves the midbrain as drawn (right; the left is its mirror image): on the inner wall of the
+ *  interpeduncular fossa, 1.1 to 2.6 mm from the midline on Rushmore 2020's plates */
+const THIRD_EXIT = [2.4, -15.7, -18.4];
+/** where the source model's oculomotor nerve came out of the front of the cerebral peduncle (right; measured on its fitted centre line) */
+const SOURCE_OUT = [7.4, -12.0, -21.2];
+/** the two zones held where they were when the oculomotor nerve's course was corrected: anchor and extent (right, MNI mm) */
+const ZONES_HELD: Record<string, { anchor: number[]; lo: number[]; hi: number[] }> = {
+  sez_perioculomotor: { anchor: [7.33, -17.05, -19.13], lo: [5.69, -18.72, -22.26], hi: [9.45, -14.44, -16.21] },
+  sez_supratrigeminal: { anchor: [5.93, -12.18, -26.8], lo: [4.9, -12.35, -28.75], hi: [6.94, -11.83, -24.45] },
 };
 
 describe('brainstem data', () => {
@@ -272,6 +286,63 @@ describe('brainstem data', () => {
     }
     expect(MEASURED).toMatchObject(EXITS);
   });
+  it('the oculomotor nerve is drawn anew from its nucleus to the cistern, and leaves between the peduncles', () => {
+    const s = BS.get('bs_cn_oculomotor_nerve')!, f = BS_MANIFEST.fit.thirdNerve;
+    for (const [side, sign] of [['L', -1], ['R', 1]] as const) {
+      const k = f[side];
+      // of the model's nerve, from the ring it joins outwards every vertex (6 rings of 6 and the end cap) and triangle, byte for byte
+      expect([k.keptVertices, k.ofVertices, k.keptTriangles, k.ofTriangles], side).toEqual([43, 43, 66, 66]);
+      expect(k.exitMm, side).toEqual([sign * THIRD_EXIT[0], THIRD_EXIT[1], THIRD_EXIT[2]]);
+      expect(MEASURED[`oculomotorExit${side}`], side).toEqual(k.exitMm);
+      // each strand passes the surface once, the twig to the Edinger-Westphal nucleus never; inside, all of them are under it
+      expect(k.crossings, side).toEqual([1, 1, 1, 0]);
+      expect(k.underSurfaceMm, side).toBeGreaterThan(0.3);
+      // clear of the peduncle and, outside, of the brainstem and the three arteries it passes
+      expect(k.peduncleMm, side).toBeGreaterThan(0.02);
+      expect(k.clearMm, side).toBeGreaterThan(0.02);
+      expect(k.midlineMm, side).toBeGreaterThan(0.3);
+      expect(Object.keys(k.arteriesMm), side).toEqual(['Posterior cerebral artery', 'Superior cerebellar artery', 'Posterior communicating artery']);
+      for (const [a, gap] of Object.entries(k.arteriesMm)) expect(gap, `${side} ${a}`).toBeGreaterThan(0.2);
+    }
+    // its card says what is drawn, from its sources, and its geometry that it is not the model's
+    expect(DRAWN.bs_cn_oculomotor_nerve.refIds).toEqual(['tomala2026', 'hajrovic2026', 'rushmore2020']);
+    expect(DRAWN.bs_cn_oculomotor_nerve.text).toMatch(/^Its course has been redrawn from the nucleus to the cistern: .* in three strands: .*Smooth lines by rule: approximate\.$/);
+    expect(s.placedFrom).toEqual(['nextbrain', 'rushmore2020']);
+    expect(s.derivation).toMatch(/Drawn anew from its nucleus to the cistern[\s\S]*three strands[\s\S]*approximate/);
+    expect(s.derivation).not.toMatch(/Outside the brainstem it is unchanged/);
+  });
+  it('the two zones placed from the source model’s oculomotor nerve are held where they were, and say so', async () => {
+    for (const [id, at] of Object.entries(ZONES_HELD)) {
+      const g = ZONE_GEOM.get(id)!, { P } = await meshSoup(BS.get(id)!.file);
+      expect(g.anchor, id).toEqual({ L: [-at.anchor[0], at.anchor[1], at.anchor[2]], R: at.anchor });
+      for (const sign of [-1, 1]) {
+        const v = Array.from({ length: P.length / 3 }, (_, i) => [P[3 * i] * sign, P[3 * i + 1], P[3 * i + 2]]).filter((p) => p[0] > 0);
+        expect(v.length, id).toBeGreaterThan(10);
+        for (const d of [0, 1, 2]) {
+          expect(Math.abs(Math.min(...v.map((p) => p[d])) - at.lo[d]), `${id} ${sign} ${d}`).toBeLessThan(0.03);
+          expect(Math.abs(Math.max(...v.map((p) => p[d])) - at.hi[d]), `${id} ${sign} ${d}`).toBeLessThan(0.03);
+        }
+      }
+      // how it was placed names the source model's nerve, as its card does, and its geometry note is the same text
+      expect(g.construction, id).toContain('the source model\'s oculomotor nerve enters the cerebral peduncle');
+      expect(BS.get(id)!.derivation, id).toBe(g.construction);
+      expect(notesOf(id).map((x) => x.text).join(' '), id).toMatch(/^Not redrawn yet: this line was placed from the source model’s oculomotor nerve/);
+    }
+    // the place they were placed from is where that nerve goes from the midbrain's own mesh into the peduncle: 1 mm back along it
+    // lies in the one, 1 mm on in the other (it came out of the peduncle's front at SOURCE_OUT, 7.4 mm from the midline)
+    const [body, crus] = await Promise.all(['bs_midbrain', 'bs_crus'].map((id) => meshSoup(BS.get(id)!.file)));
+    for (const [side, sign] of [['L', -1], ['R', 1]] as const) {
+      const p = MEASURED[`oculomotorSourceModelEntersPeduncle${side}`] as number[], to = [sign * SOURCE_OUT[0] - p[0], SOURCE_OUT[1] - p[1], SOURCE_OUT[2] - p[2]];
+      const q = Float64Array.from([-1, 1].flatMap((mm) => p.map((x, d) => x + (mm * to[d]) / Math.hypot(...to))));
+      expect([...insideMask(q, body.P, body.T)], side).toEqual([1, 0]);
+      expect([...insideMask(q, crus.P, crus.T)], side).toEqual([0, 1]);
+    }
+    // no other zone has such a note; and the distance the card gives is from exit to exit: out of the peduncle's front in the
+    // source model, between the peduncles as drawn
+    expect(ofKind('sez').filter((id) => notesOf(id).length).sort()).toEqual(Object.keys(ZONES_HELD));
+    const off = Number((SOURCE_OUT[0] - THIRD_EXIT[0]).toFixed(1));
+    expect(DRAWN.sez_supratrigeminal.text).toContain(`leaves the midbrain ${off} mm nearer the midline`);
+  });
   it('is listed as a section, after the skull base', () => {
     const ids = SECTIONS.map((s) => s.id);
     expect(ids.indexOf('brainstem')).toBe(ids.indexOf('skullbase') + 1);
@@ -372,6 +443,56 @@ describe('shipped brainstem GLBs', () => {
       expect(Math.min(...n7), `${sign}`).toBeLessThan(x6[0]);
       expect(Math.max(...n7), `${sign}`).toBeGreaterThan(x6[1]);
       expect(behind.some((x) => x > x6[0] && x < x6[1]), `${sign}`).toBe(true);
+    }
+  });
+  it('the oculomotor nerve runs in three strands from its nucleus past, through and under the red nucleus, clear of the peduncle and the nigra', async () => {
+    // (until December 2026 its two main strands ran through the peduncle for 5.1 and 3.3 mm)
+    const nerve = await meshSoup(BS.get('bs_cn_oculomotor_nerve')!.file);
+    const at = async (id: string) => { const s = await meshSoup(BS.get(id)!.file); return insideMask(nerve.P, s.P, s.T); };
+    const count = (m: Uint8Array, sign: number) => m.reduce((n, x, i) => n + (x && nerve.P[3 * i] * sign > 0 ? 1 : 0), 0);
+    const [crus, snr, snc, pons, iii, ew, rn, midbrain] = await Promise.all(['bs_crus', 'snr', 'snc', 'bs_pons', 'bs_n_oculomotor', 'bs_n_edinger_westphal', 'rn', 'bs_midbrain'].map(at));
+    for (const sign of [-1, 1]) {
+      expect([crus, snr, snc, pons].map((m) => count(m, sign)), `${sign}`).toEqual([0, 0, 0, 0]);
+      for (const m of [iii, ew, rn]) expect(count(m, sign), `${sign}`).toBeGreaterThan(5);
+      // where the red nucleus is cut across, three strands: past its inner side, through its lowest part, under it
+      const cut = outlinesAt(nerve.P, nerve.T, 1, -21).filter((o) => o.mid[0] * sign > 0).map((o) => ({ x: Math.abs(o.mid[0]), z: o.mid[2] })).sort((a, b) => b.z - a.z);
+      expect(cut, `${sign}`).toHaveLength(3);
+      const [inner, lower] = [cut.reduce((a, b) => (a.x < b.x ? a : b)), cut[2]];
+      const red = await meshSoup(BS.get('rn')!.file);
+      const own = across(red.P, sign);
+      expect(inner.x, `${sign}`).toBeGreaterThan(0.8);
+      expect(inner.x, `${sign}`).toBeLessThan(Math.min(...own.map((p) => p[0])));
+      expect(lower.z, `${sign}`).toBeLessThan(Math.min(...own.map((p) => p[2])));
+      // it leaves the midbrain on the inner wall of the fossa: the rearmost of what lies outside it
+      const out = Array.from({ length: nerve.P.length / 3 }, (_, i) => i).filter((i) => !midbrain[i] && nerve.P[3 * i] * sign > 0);
+      const back = out.reduce((a, b) => (nerve.P[3 * a + 1] < nerve.P[3 * b + 1] ? a : b));
+      const e = [Math.abs(nerve.P[3 * back]), nerve.P[3 * back + 1], nerve.P[3 * back + 2]];
+      expect(Math.hypot(...e.map((q, d) => q - THIRD_EXIT[d])), `${sign}: ${e}`).toBeLessThan(0.6);
+    }
+  });
+  it('the oculomotor nerve leaves just above the first part of the posterior cerebral artery, then runs between it and the superior cerebellar artery', async () => {
+    const [nerve, pca, sca, pcom] = await Promise.all(['bs_cn_oculomotor_nerve', 'bs_a_posterior_cerebral_artery', 'bs_a_superior_cerebellar_artery', 'bs_a_posterior_communicating_artery'].map((id) => meshSoup(BS.get(id)!.file)));
+    // clear of all three: neither lies in the other, and no two vertices are nearer than 0.2 mm
+    for (const [name, a] of [['posterior cerebral', pca], ['superior cerebellar', sca], ['posterior communicating', pcom]] as const) {
+      expect(insideMask(nerve.P, a.P, a.T).reduce((n, x) => n + x, 0) + insideMask(a.P, nerve.P, nerve.T).reduce((n, x) => n + x, 0), name).toBe(0);
+      let near = Infinity;
+      for (let i = 0; i < nerve.P.length; i += 3) for (let j = 0; j < a.P.length; j += 3) near = Math.min(near, Math.hypot(nerve.P[i] - a.P[j], nerve.P[i + 1] - a.P[j + 1], nerve.P[i + 2] - a.P[j + 2]));
+      expect(near, name).toBeGreaterThan(0.2);
+    }
+    const front = (s: { P: Float64Array; T: Uint32Array }, x: number) => outlinesAt(s.P, s.T, 0, x).filter((o) => o.mid[1] > -16);
+    for (const sign of [-1, 1]) {
+      // at its exit, 1.8 mm above the artery's upper edge; there, lower down, the nerve is already behind the artery
+      const above = THIRD_EXIT[2] - Math.max(...front(pca, sign * THIRD_EXIT[0]).map((o) => o.hi[2]));
+      expect(above, `${sign}`).toBeGreaterThan(1.6);
+      expect(above, `${sign}`).toBeLessThan(2.0);
+      for (const o of front(nerve, sign * THIRD_EXIT[0])) expect(o.hi[1], `${sign}`).toBeLessThan(Math.min(...front(pca, sign * THIRD_EXIT[0]).map((q) => q.lo[1])));
+      // further out, wholly below the one and above the other
+      for (const x of [4, 5, 6, 7, 8, 9, 10]) {
+        const n = front(nerve, sign * x), up = front(pca, sign * x), low = front(sca, sign * x);
+        expect([n.length, up.length > 0, low.length > 0], `${sign * x}`).toEqual([1, true, true]);
+        expect(n[0].hi[2], `${sign * x}`).toBeLessThan(Math.min(...up.map((o) => o.lo[2])));
+        expect(n[0].lo[2], `${sign * x}`).toBeGreaterThan(Math.max(...low.map((o) => o.hi[2])));
+      }
     }
   });
   it.each(['bs_pons', 'bs_n_spinal_trigeminal', 'bs_n_vestibular', 'bs_n_hypoglossal', 'bs_aan_lc', 'sez_peritrigeminal', 'bs_cn_trigeminal_nerve', 'bs_t_mlf', 'bs_t_ctt', 'bs_t_stt', 'bs_t_ll'].map((id) => [id, BS.get(id)!]))('%s decodes, on the right sides', async (_id, s) => {

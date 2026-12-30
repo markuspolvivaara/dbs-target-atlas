@@ -68,6 +68,11 @@ export const BS_REFERENCES: BsReference[] = [
     citation: 'Kanbayashi T, Sonoo M. The course of facial corticobulbar tract fibers in the dorsolateral medulla oblongata. BMC Neurol. 2021;21(1):214. doi:10.1186/s12883-021-02247-z.' },
   { id: 'singh2020', pmid: '32038134', pmcid: 'PMC6989551', shortLabel: 'Singh 2020', url: doi('10.3389/fnins.2019.01425'),
     citation: 'Singh K, Indovina I, Augustinack JC, Nestor K, García-Gomar MG, Staab JP, et al. Probabilistic template of the lateral parabrachial nucleus, medial parabrachial nucleus, vestibular nuclei complex, and medullary viscero-sensory-motor nuclei complex in living humans from 7 Tesla MRI. Front Neurosci. 2020;13:1425. doi:10.3389/fnins.2019.01425.' },
+  // (the oculomotor nerve's course, looked up at Europe PMC on 29 December 2026; the statements cited checked against the full texts)
+  { id: 'tomala2026', pmid: '43090882', pmcid: 'PMC13804763', shortLabel: 'Tomala 2026', url: doi('10.3390/jcm15228847'),
+    citation: 'Tomala N, Wideł P, Rosik D, Szczepaniak J, Garbarz M, Królikowska A, et al. Course and branching of the oculomotor nerve: a systematic review and clinical considerations. J Clin Med. 2026;15(22):8847. doi:10.3390/jcm15228847.' },
+  { id: 'hajrovic2026', pmid: '41852579', pmcid: 'PMC12992243', shortLabel: 'Hajrović 2026', url: doi('10.3389/fnana.2026.1758626'),
+    citation: 'Hajrović S, Bexheti E, Dožić A, Bexheti S, Ćetković D, Marić Kujundžić H, et al. Arterial supply of the interpeduncular part of the human oculomotor nerve. Front Neuroanat. 2026;20:1758626. doi:10.3389/fnana.2026.1758626.' },
   // (a textbook on the web: no PubMed record. Its pages 12 and 17: where the two salivatory nuclei lie)
   { id: 'uthealthlab9', webReadOn: '2026-12-29', shortLabel: 'UTHealth Neuroanatomy Online', url: 'https://nba.uth.tmc.edu/neuroanatomy/L9/Lab09p12_index.html',
     citation: 'Neuroanatomy Online: an open access electronic laboratory for the neurosciences. Lab 9, Cranial nerve nuclei and brain stem circulation (pages 12 and 17). Department of Neurobiology and Anatomy, The University of Texas Medical School at Houston. Read 29 December 2026.' },

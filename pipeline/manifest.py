@@ -317,7 +317,7 @@ def brainstem_attribution() -> list[str]:
         f"Network atlas 2.0 ({aan['licence']}); four tracts (`bs_t_*.glb`) from the HCP-YA tractography atlas ({hcp['licence']});",
         f"everything else from Z-Anatomy, itself based on BodyParts3D ({za['licence']}), except one new shape",
         "(`bs_n_spinal_trigeminal.glb`) and the vestibular nuclei (`bs_n_vestibular.glb`), made from NextBrain's labels and laid",
-        "into the Z-Anatomy model. Tracts, nuclei and nerve courses in the pons and medulla were moved to places read from",
+        "into the Z-Anatomy model. Tracts, nuclei and nerve courses in the brainstem were moved to places read from",
         f"NextBrain ({placed[0]['licence']}) and Rushmore 2020 ({placed[1]['licence']}).",
         "The section also shows the white-matter section's tracts and the DBS section's deep nuclei, under their licences above.",
         "",
@@ -346,9 +346,10 @@ def brainstem_attribution() -> list[str]:
         "- Changes made to positions (pipeline/brainstem_positions.py, pipeline/sources/brainstem-positions.json): below z = -13 mm",
         "  the four tracts led to where the two anatomical atlases have them; the abducens, salivatory and cochlear nuclei",
         "  moved; the facial, ambiguus, solitary and vestibular nuclei drawn anew; the courses of the cranial nerves V to XI",
-        "  inside the brainstem laid anew; the model's motor and sensory roots of the trigeminal nerve left out; the spinal",
-        "  trigeminal tract and nucleus added. From NextBrain: places and shapes read from its labels, its midline put on x = 0.",
-        "  From Rushmore 2020 (changes made): distances measured on its plates and turned into tables.",
+        "  inside the brainstem laid anew; the oculomotor nerve drawn anew from its nucleus to the cistern; the model's motor",
+        "  and sensory roots of the trigeminal nerve left out; the spinal trigeminal tract and nucleus added. From NextBrain:",
+        "  places and shapes read from its labels, its midline put on x = 0. From Rushmore 2020 (changes made): distances",
+        "  measured on its plates and turned into tables.",
         "",
     ]
 

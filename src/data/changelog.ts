@@ -37,6 +37,8 @@ export function changeMonths(list: ChangeEntry[]): { key: string; label: string;
 
 export const CHANGELOG: ChangeEntry[] = [
   // ---------------------------------------------------------------- December 2026
+  { date: '2026-12-29', section: 'brainstem', kind: 'correction', prs: [105],
+    text: 'Brainstem: in the pons and medulla the medial lemniscus, four neighbouring tracts, seven cranial nerve nuclei and the courses of nerves V–XI are redrawn after two anatomical atlases (NextBrain, Rushmore 2020), the two salivatory nuclei after a textbook, and the last centimetre of the corticospinal and corticobulbar tracts now lies in the pyramid. The spinal trigeminal tract and nucleus is new, and each card says how its structure is drawn and what is only approximate.' },
   { date: '2026-12-29', section: 'skullbase', kind: 'correction', prs: [104],
     text: 'Skull base and dissection: the left pterional flap now takes a pillar of bone that had been left standing in the opening, and drilling the sphenoid ridge no longer leaves a false pocket inside the left forehead. On the right, a small hole into the orbit at the opening’s front edge is closed, and a loose island of bone in the opening is gone.' },
   { date: '2026-12-29', section: 'skullbase', kind: 'correction', prs: [104],

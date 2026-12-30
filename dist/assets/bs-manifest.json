@@ -1890,7 +1890,7 @@
    "aliases": [],
    "type": "tube",
    "file": "assets/brainstem/bs_cn_oculomotor_nerve.glb",
-   "bytes": 11444,
+   "bytes": 18460,
    "colour": {
     "token": "sbNerve",
     "light": "#B08A00",
@@ -1901,29 +1901,39 @@
    "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
    "citation": [
     "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785. doi:10.1093/nar/gkn613.",
-    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033."
+    "Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. Unbiased average age-appropriate atlases for pediatric studies. NeuroImage. 2011;54(1):313-327. doi:10.1016/j.neuroimage.2010.07.033.",
+    "Casamitjana A, Mancini M, Robinson E, Peter L, Annunziata R, Althonayan J, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature. 2025;648(8094):678–685. doi:10.1038/s41586-025-09708-2.",
+    "Iglesias Gonzalez E, Casamitjana A, Atzeni A, Billot B, Thomas D, Blackburn E, et al. Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 \"BUNGEE-TOOLS\") [dataset]. University College London; 2023. doi:10.5522/04/24243835.v1.",
+    "Rushmore RJ, Wilson-Braun P, Papadimitriou G, Ng I, Rathi Y, Zhang F, et al. 3D exploration of the brainstem in 50-micron resolution MRI. Front Neuroanat. 2020;14:40. doi:10.3389/fnana.2020.00040."
    ],
    "citationUrls": [
     "https://doi.org/10.1093/nar/gkn613",
-    "https://doi.org/10.1016/j.neuroimage.2010.07.033"
+    "https://doi.org/10.1016/j.neuroimage.2010.07.033",
+    "https://doi.org/10.1038/s41586-025-09708-2",
+    "https://doi.org/10.5522/04/24243835.v1",
+    "https://doi.org/10.3389/fnana.2020.00040"
    ],
    "refIds": [],
-   "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Its course inside the brainstem is the model's: approximate.",
+   "derivation": "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least 0.3 mm), fitted into MNI space with the brainstem; kept to 20 mm outside the brainstem. Drawn anew from its nucleus to the cistern, as smooth lines by rule: three strands and a short branch from the Edinger-Westphal nucleus, one exit in the interpeduncular fossa, and a trunk that joins the model's own nerve about 21 mm further on. Distances from the midline: Rushmore 2020's plates, read by eye; the exit's height: NextBrain's label of the nerve's root, a few voxels on one side; approximate (brainstem_positions.py).",
    "centroid": {
     "L": [
-     -4.23,
-     -19.23,
-     -19.48
+     -4.01,
+     -16.89,
+     -17.84
     ],
     "R": [
-     4.23,
-     -19.23,
-     -19.48
+     4.01,
+     -16.89,
+     -17.84
     ]
    },
    "category": "nerve",
    "cranialNerve": 3,
-   "fitted": true
+   "fitted": true,
+   "placedFrom": [
+    "nextbrain",
+    "rushmore2020"
+   ]
   },
   {
    "id": "bs_cn_trochlear_nerve",
@@ -2613,7 +2623,7 @@
     "https://doi.org/10.1016/j.neuroimage.2010.07.033"
    ],
    "refIds": [],
-   "derivation": "A vertical line 6 mm long on the front of the midbrain, 2 mm lateral to where the model's oculomotor nerve leaves it (both values illustrative) (an incision parallel and lateral to the nerve, medial to the corticospinal fibres of the crus).",
+   "derivation": "A vertical line 6 mm long at the front of the midbrain, inside the peduncle for now, 2 mm lateral to where the source model's oculomotor nerve enters the cerebral peduncle (both values illustrative) (an incision parallel and lateral to the nerve, medial to the corticospinal fibres of the crus).",
    "centroid": {
     "L": [
      -7.51,
@@ -2781,7 +2791,7 @@
     "https://doi.org/10.1016/j.neuroimage.2010.07.033"
    ],
    "refIds": [],
-   "derivation": "A vertical line 4 mm long on the front of the pons, starting just below the pontomesencephalic sulcus (the top of the model's pons there), in the sagittal plane of the oculomotor nerve's exit.",
+   "derivation": "A vertical line 4 mm long on the front of the pons, starting just below the pontomesencephalic sulcus (the top of the model's pons there), in the sagittal plane where the source model's oculomotor nerve enters the cerebral peduncle.",
    "centroid": {
     "L": [
      -5.92,
@@ -4065,6 +4075,72 @@
      "newOutsideMm": 0.0
     }
    }
+  },
+  "thirdNerve": {
+   "L": {
+    "keptVertices": 43,
+    "ofVertices": 43,
+    "keptTriangles": 66,
+    "ofTriangles": 66,
+    "exitMm": [
+     -2.4,
+     -15.7,
+     -18.4
+    ],
+    "crossings": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "insideMm": [
+     14.3,
+     13.5,
+     13.4,
+     3.2
+    ],
+    "underSurfaceMm": 0.42,
+    "clearMm": 0.07,
+    "peduncleMm": 0.04,
+    "midlineMm": 0.46,
+    "arteriesMm": {
+     "Posterior cerebral artery": 0.28,
+     "Superior cerebellar artery": 3.86,
+     "Posterior communicating artery": 0.24
+    }
+   },
+   "R": {
+    "keptVertices": 43,
+    "ofVertices": 43,
+    "keptTriangles": 66,
+    "ofTriangles": 66,
+    "exitMm": [
+     2.4,
+     -15.7,
+     -18.4
+    ],
+    "crossings": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "insideMm": [
+     14.3,
+     13.5,
+     13.4,
+     3.2
+    ],
+    "underSurfaceMm": 0.42,
+    "clearMm": 0.07,
+    "peduncleMm": 0.04,
+    "midlineMm": 0.46,
+    "arteriesMm": {
+     "Posterior cerebral artery": 0.28,
+     "Superior cerebellar artery": 3.86,
+     "Posterior communicating artery": 0.24
+    }
+   }
   }
  },
  "datasets": {
@@ -4072,7 +4148,7 @@
    "name": "Z-Anatomy (based on BodyParts3D), fitted into MNI space",
    "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
    "url": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
-   "note": "One adult model (BodyParts3D), fitted onto the ICBM 2009b template's brainstem: a similarity transform, then a smooth deformation, to the boundary between brainstem tissue and fluid on the T2 template. The surface follows the template closely; nerves, arteries and the nuclei inside are carried along, so their positions are approximate (the model's nuclei are simple shapes). In the pons and medulla some nuclei and the inner courses of cranial nerves V to XI were then put where two anatomical atlases have them.",
+   "note": "One adult model (BodyParts3D), fitted onto the ICBM 2009b template's brainstem: a similarity transform, then a smooth deformation, to the boundary between brainstem tissue and fluid on the T2 template. The surface follows the template closely; nerves, arteries and the nuclei inside are carried along, so their positions are approximate (the model's nuclei are simple shapes). In the pons and medulla some nuclei and the inner courses of cranial nerves V to XI were then put where two anatomical atlases have them, and the oculomotor nerve was drawn anew from its nucleus to the cistern.",
    "attribution": [
     "BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan",
     "Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0",
@@ -4128,7 +4204,7 @@
    "name": "NextBrain, a probabilistic histological atlas of the human brain (Casamitjana 2025)",
    "licence": "CC0 1.0 (the atlas files, UCL Research Data Repository)",
    "url": "https://doi.org/10.5522/04/24243835.v1",
-   "note": "Made from the histology of five human hemispheres, anchored on the MNI template; the file of hard labels was used, one side. Read from it, level by level: the places of tracts and nuclei of the pons and medulla, and the shape of the vestibular nuclei and of the upper part of the spinal trigeminal tract and nucleus. Its own midline was put on x = 0; the shapes were laid into this section's fitted brainstem and mirrored to the right side.",
+   "note": "Made from the histology of five human hemispheres, anchored on the MNI template; the file of hard labels was used, one side. Read from it, level by level: the places of tracts and nuclei of the pons and medulla, the height at which the oculomotor nerve leaves the midbrain, and the shape of the vestibular nuclei and of the upper part of the spinal trigeminal tract and nucleus. Its own midline was put on x = 0; the shapes were laid into this section's fitted brainstem and mirrored to the right side.",
    "attribution": [
     "Casamitjana A et al. (2025). NextBrain, a probabilistic histological atlas of the human brain. Files: Iglesias Gonzalez E et al. (2023), UCL Research Data Repository. CC0 1.0"
    ],
@@ -4145,7 +4221,7 @@
    "name": "3D exploration of the brainstem in 50-micron resolution MRI (Rushmore 2020)",
    "licence": "CC BY 4.0",
    "url": "https://doi.org/10.3389/fnana.2020.00040",
-   "note": "One ex vivo human brainstem on MRI, with labelled plates. Distances from the midline and from the floor of the fourth ventricle were measured on the plates and used to place tracts, nuclei and nerve courses in the pons and medulla. No picture of it is shown.",
+   "note": "One ex vivo human brainstem on MRI, with labelled plates. Distances from the midline and from the floor of the fourth ventricle were measured on the plates and used to place tracts, nuclei and nerve courses in the midbrain, pons and medulla. No picture of it is shown.",
    "attribution": [
     "Rushmore RJ et al. (2020). 3D Exploration of the Brainstem in 50-Micron Resolution MRI. Front Neuroanat 14:40. CC BY 4.0"
    ],
@@ -4161,7 +4237,7 @@
   "name": "Z-Anatomy (based on BodyParts3D), fitted into MNI space",
   "licence": "CC BY-SA 4.0 (Z-Anatomy); BodyParts3D CC BY-SA 2.1 Japan; definitions from Wikipedia, CC BY-SA 3.0",
   "url": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
-  "note": "One adult model (BodyParts3D), fitted onto the ICBM 2009b template's brainstem: a similarity transform, then a smooth deformation, to the boundary between brainstem tissue and fluid on the T2 template. The surface follows the template closely; nerves, arteries and the nuclei inside are carried along, so their positions are approximate (the model's nuclei are simple shapes). In the pons and medulla some nuclei and the inner courses of cranial nerves V to XI were then put where two anatomical atlases have them.",
+  "note": "One adult model (BodyParts3D), fitted onto the ICBM 2009b template's brainstem: a similarity transform, then a smooth deformation, to the boundary between brainstem tissue and fluid on the T2 template. The surface follows the template closely; nerves, arteries and the nuclei inside are carried along, so their positions are approximate (the model's nuclei are simple shapes). In the pons and medulla some nuclei and the inner courses of cranial nerves V to XI were then put where two anatomical atlases have them, and the oculomotor nerve was drawn anew from its nucleus to the cistern.",
   "attribution": [
    "BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan",
    "Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0",

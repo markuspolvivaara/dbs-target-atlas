@@ -203,7 +203,7 @@ export const ManifestStructureSchema = z.object({
    *  nuclei of the third and fourth nerves) or after it, or drawn anew there (pipeline/brainstem_positions.py); its card
    *  says why */
   movedMm: z.number().positive().optional(),
-  /** brainstem: the atlases (dataset ids) a structure's place in the pons and medulla was read from */
+  /** brainstem: the atlases (dataset ids) a structure's place in the brainstem was read from */
   placedFrom: z.array(z.enum(['nextbrain', 'rushmore2020'])).min(1).optional(),
   /** skull base v3: the surgical approach this structure belongs to (a cut bone, or the bone removed) */
   approach: z.string().optional(),
@@ -419,6 +419,14 @@ const NerveFitSchema = z.object({
   outsideVertices: z.number().int().positive(), outsideVerticesKept: z.number().int(), outsideTriangles: z.number().int().positive(), outsideTrianglesKept: z.number().int(),
   newVertices: z.number().int().positive(), newOutsideMm: z.number().min(0),
 });
+/** The oculomotor nerve drawn anew from its nucleus to the cistern, per side (pipeline/brainstem_build.py third_nerve_fit, which
+ * says what each is): what it keeps of the model's nerve, where it leaves the brainstem, how often each of its four lines passes
+ * the surface, and its room (mm) from the brainstem, the peduncle, the midline and the three arteries it passes */
+const ThirdNerveFitSchema = z.object({
+  keptVertices: z.number().int().positive(), ofVertices: z.number().int().positive(), keptTriangles: z.number().int().positive(), ofTriangles: z.number().int().positive(),
+  exitMm: z.tuple([z.number(), z.number(), z.number()]), crossings: z.array(z.number().int()).length(4), insideMm: z.array(z.number()).length(4),
+  underSurfaceMm: z.number(), clearMm: z.number(), peduncleMm: z.number(), midlineMm: z.number(), arteriesMm: z.record(z.string(), z.number()),
+});
 export type TractFit = z.infer<typeof TractFitSchema>;
 
 /** bs-manifest.json: the brainstem section's structures in MNI space (Z-Anatomy fitted to the template; AAN 2.0; four
@@ -452,6 +460,8 @@ export const BsManifestSchema = z.object({
     tracts: z.record(z.string(), z.object({ L: TractFitSchema, R: TractFitSchema })),
     /** the nerves V to XI, their courses inside the brainstem laid anew, by structure id and side */
     nerves: z.record(z.string(), z.object({ L: NerveFitSchema, R: NerveFitSchema })),
+    /** the oculomotor nerve, drawn anew outside the brainstem too */
+    thirdNerve: z.object({ L: ThirdNerveFitSchema, R: ThirdNerveFitSchema }),
   }),
   datasets: z.record(z.string(), DatasetInfoSchema),
   dataset: DatasetInfoSchema,

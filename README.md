@@ -822,6 +822,21 @@ entry zones for brainstem surgery.
   below z = −50 mm (and that of the streamlines that end higher in the tractography, from their own end), the place of
   the two salivatory nuclei (no atlas used shows them; a textbook's description), the depth of the spinothalamic tract
   and the spinal trigeminal shape in the medulla, the thickness of the facial, ambiguus and solitary nuclei. Not moved: the reticulospinal tract (neither atlas shows it).
+- **The oculomotor nerve** (December 2026; `nerves.oculomotor` in the same tables, `third_nerve` in
+  `brainstem_positions.py`): Z-Anatomy's own runs through its own cerebral peduncle, so the nerve is drawn anew from its
+  nucleus to the cistern. Three strands (past the inner side of the red nucleus, through its lowest part, under it; the
+  groups as Tomala 2026 reviews them, the distances from the midline read by eye on Rushmore 2020's plates) leave together
+  2.4 mm from the midline at z = −18.4 mm, between the peduncles; the height is approximate (NextBrain, a few voxels on one side). The
+  trunk is led by rule down behind the first part of the posterior cerebral artery, then between it and the superior
+  cerebellar artery, and joins the model's own nerve about 21 mm further on; from that ring outwards every vertex is the
+  model's. The build measures it on the fitted meshes themselves (`third_nerve_fit`: `fit.thirdNerve` in the manifest)
+  and refuses it if it leaves elsewhere than between the peduncles, passes the surface more than once, touches the peduncle or comes
+  within 0.2 mm of one of the three arteries.
+  The perioculomotor and supratrigeminal entry zones were placed from the source model's nerve and are held where they
+  were, on purpose, until they are designed anew (`zonesHeld` in the tables, `ZONES_FROM_SOURCE_NERVE` in
+  `brainstem_build.py`): their cards say so. In `bs-zones.json`, `oculomotorExit` is the exit of the nerve as drawn,
+  `oculomotorSourceModelEntersPeduncle` the place the two zones were placed from: where the source model's nerve enters the
+  cerebral peduncle, 5.9 mm from the midline (it came out of the peduncle's front at 7.4 mm).
 - **Ascending arousal network**: the ten brainstem nuclei of the Harvard AAN atlas 2.0 (CC0; MNI-native).
 - **Tracts**: the brainstem tracts of the white-matter section (HCP-1065), drawn as streamlines. Four tracts that
   atlas lacks are the section's own (`bs_t_*.glb`), drawn the same way: the medial longitudinal fasciculus, the central
@@ -869,13 +884,13 @@ entry zones for brainstem surgery.
   labelled as such. The trigeminal nuclei, the shared nuclei and the four HCP-YA tracts (November 2026) are each
   sourced from an open-access full text: Turnbull 2025, Kaya 2023, Henssen 2019a and 2019b, García Santos 2018,
   Stephani 2011, Li 2021, Donatelli 2023, Sitek 2019 and Yeh 2018 (its author manuscript). Where a structure was moved
-  the card cites the atlas it was read from (and Singh 2020, Kanbayashi 2021 and, for the salivatory nuclei, UTHealth's
+  the card cites the atlas it was read from (for the oculomotor nerve also Tomala 2026 and Hajrović 2026, and Singh 2020, Kanbayashi 2021 and, for the salivatory nuclei, UTHealth's
   Neuroanatomy Online, the one reference that is a web page). The Brainstem Navigator atlas was not used: its licence forbids redistributing information
   derived from it.
 - Pipeline: `pipeline/brainstem_export.py` (in Blender), then `pipeline/brainstem_build.py` (fit, meshes, zones,
   manifest), `node pipeline/compress.mjs brainstem`, `pipeline/brainstem_build.py finalize` (checks sides, positions,
   the fit, the zones, the tracts and the shared nuclei). `pipeline/brainstem_build.py positions` redoes only what
-  is moved in the pons and medulla (then `compress.mjs brainstem` on the files it names, and `finalize`);
+  `brainstem_positions.py` moves (then `compress.mjs brainstem` on the files it names, and `finalize`);
   `pipeline/brainstem_build.py tracts` redoes only the four
   HCP-YA tracts and the shared nuclei's lists in the manifest as built, leaving every other file as it is;
   `pipeline/brainstem_build.py aan` likewise the arousal network's nuclei. Those are moved 0.5 mm to the left: every

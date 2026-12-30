@@ -37,8 +37,8 @@ What comes from where
     them by half a voxel and checks them against the atlas's own volumes of the same tracts.
   - The positions put right in December 2026 (brainstem_positions.py, its numbers in sources/brainstem-positions.json):
     the four tracts above in the pons and medulla; the abducens, facial, vestibular, cochlear, salivatory, ambiguus and
-    solitary nuclei; the courses of nerves V to XI inside the brainstem; and one new shape, the spinal trigeminal tract
-    and nucleus. From two anatomical atlases, NextBrain (Casamitjana 2025, CC0) and Rushmore 2020 (CC BY 4.0), and by
+    solitary nuclei; the courses of nerves V to XI inside the brainstem; the oculomotor nerve from its nucleus to the
+    cistern; and one new shape, the spinal trigeminal tract and nucleus. From two anatomical atlases, NextBrain (Casamitjana 2025, CC0) and Rushmore 2020 (CC BY 4.0), and by
     rule where they are silent.
   - Safe entry zones: drawn by rule on the fitted surface from the published definitions (src/brainstem/content.ts
     carries the claims and their sources); each zone's construction is stated in bs-zones.json.
@@ -98,7 +98,8 @@ DATASETS = {
                          "then a smooth deformation, to the boundary between brainstem tissue and fluid on the T2 template. The "
                          "surface follows the template closely; nerves, arteries and the nuclei inside are carried along, so their "
                          "positions are approximate (the model's nuclei are simple shapes). In the pons and medulla some nuclei "
-                         "and the inner courses of cranial nerves V to XI were then put where two anatomical atlases have them."},
+                         "and the inner courses of cranial nerves V to XI were then put where two anatomical atlases have them, "
+                         "and the oculomotor nerve was drawn anew from its nucleus to the cistern."},
     "aan": {"name": AAN["name"], "licence": AAN["licence"], "url": "https://doi.org/10.5061/dryad.zw3r228d2",
             "attribution": ["Edlow BL, Kinney HC (2023). Harvard Ascending Arousal Network Atlas - Version 2.0. Dryad. CC0 1.0"],
             "cite": AAN["cite"],
@@ -123,8 +124,9 @@ DATASETS = {
                                   "Iglesias Gonzalez E et al. (2023), UCL Research Data Repository. CC0 1.0"],
                   "cite": ["casamitjana2025", "iglesias2023nextbrain"],
                   "note": "Made from the histology of five human hemispheres, anchored on the MNI template; the file of hard labels was used, one "
-                          "side. Read from it, level by level: the places of tracts and nuclei of the pons and medulla, and the "
-                          "shape of the vestibular nuclei and of the upper part of the spinal trigeminal tract and nucleus. Its "
+                          "side. Read from it, level by level: the places of tracts and nuclei of the pons and medulla, the "
+                          "height at which the oculomotor nerve leaves the midbrain, and the shape of the vestibular nuclei and of the "
+                          "upper part of the spinal trigeminal tract and nucleus. Its "
                           "own midline was put on x = 0; the shapes were laid into this section's fitted brainstem and mirrored "
                           "to the right side."},
     "rushmore2020": {"name": "3D exploration of the brainstem in 50-micron resolution MRI (Rushmore 2020)",
@@ -133,7 +135,7 @@ DATASETS = {
                      "cite": ["rushmore2020"],
                      "note": "One ex vivo human brainstem on MRI, with labelled plates. Distances from the midline and from the "
                              "floor of the fourth ventricle were measured on the plates and used to place tracts, nuclei and "
-                             "nerve courses in the pons and medulla. No picture of it is shown."},
+                             "nerve courses in the midbrain, pons and medulla. No picture of it is shown."},
 }
 
 GENERATED_BY = ("pipeline/brainstem_export.py (Blender) + pipeline/brainstem_fit.py + pipeline/brainstem_build.py (with "
@@ -209,7 +211,13 @@ NERVE_NOTE = {
     "vagus": "the inner ends of its rootlets led to the moved nucleus ambiguus",
     "accessory": "the inner end of its cranial rootlet led to the moved nucleus ambiguus",
 }
-NERVE_FROM = {"abducens": RUSH, "facial": NB_RUSH}
+NERVE_FROM = {"abducens": RUSH, "facial": NB_RUSH, BP.THIRD: NB_RUSH}
+# the one nerve drawn anew outside the brainstem too (BP.THIRD), and what its card says of it
+THIRD_NOTE = (
+    "Drawn anew from its nucleus to the cistern, as smooth lines by rule: three strands and a short branch from the Edinger-Westphal "
+    "nucleus, one exit in the interpeduncular fossa, and a trunk that joins the model's own nerve about 21 mm further on. Distances "
+    "from the midline: Rushmore 2020's plates, read by eye; the exit's height: NextBrain's label of the nerve's root, a few "
+    "voxels on one side; approximate (brainstem_positions.py).")
 # nuclei that serve more than one cranial nerve (the audit's D-008): every nerve, in order. The sources are with the
 # claims in src/brainstem/content.ts (SHARED_NUCLEI); `cranialNerve` above stays the one the list is sorted by
 SHARED_NUCLEI = {"bs_n_ambiguus": [9, 10, 11], "bs_n_solitary": [7, 9, 10], SPINAL_TRIGEMINAL: [5, 7, 9, 10]}
@@ -256,6 +264,16 @@ ARTERY_IN_MM = {"Posterior cerebral artery": 0.1}   # the build check: no tube v
                           # PATH_MM, and a ring's corner on a bend can still read a few hundredths in), ...
 ARTERY_IN_OTHER_MM = 1.25  # ... of any other artery deeper than this (December 2026, unrouted: the anterior inferior
                           # cerebellar artery 1.04 mm into the pons, the superior cerebellar 0.72; the PCA was 1.67 in the crus)
+# the build checks of the oculomotor nerve drawn anew (third_nerve_fit): where its centre line may leave the brainstem (mm
+# from the midline, y, z: the inner wall of the interpeduncular fossa; Rushmore 2020's plates have 1.1 to 2.6 mm), how far
+# before that its strands and after it its trunk are read (nearer, the tube is passing the surface), the arteries it must keep
+# clear of and by how much (its tube to theirs), and the least room between it and the brainstem and the peduncle
+THIRD_EXIT_MM = ((2.0, 3.0), (-17.0, -14.5), (-19.5, -17.5))
+THIRD_BEFORE_MM, THIRD_AFTER_MM = 1.6, 1.2
+THIRD_ARTERIES = ("Posterior cerebral artery", "Superior cerebellar artery", "Posterior communicating artery")
+THIRD_ARTERY_MM, THIRD_CLEAR_MM = 0.2, 0.02
+THIRD_KEPT = (43, 66)     # vertices and triangles of the model's rings 39 to 44 and their end cap, 6 corners a ring
+ZONE_HELD_MM = 0.05       # a zone held (BP.P["zonesHeld"]) lies this near its place
 NERVE_NEW_OUT_MM = 0.02   # the build check: no new vertex of a nerve's inner course further outside it than this (the grid's reading)
 # AAN 2.0 labels (README): midline nuclei, then the paired ones (left 73xx, right 74xx)
 AAN_MIDLINE = {7201: ("Dorsal raphe", "DR"), 7202: ("Median raphe", "MnR"), 7203: ("Periaqueductal grey", "PAG"),
@@ -631,6 +649,33 @@ class SolidField:
     def router(self) -> "VR.Router":
         """vessel_route's router against the solids alone (no bone in this view)."""
         return VR.Router(self.sd, np.full(self.sd.shape, -1e3, np.float32), self.lo, self.step)
+
+
+def mesh_distance(P: np.ndarray, v: np.ndarray, t: np.ndarray, reach: float = 3.0) -> np.ndarray:
+    """Signed distance (mm, negative inside) from points to a closed mesh, on its own triangles: the nearest point of each
+    and the winding number. Where no triangle is within `reach`, `reach` (the sign still true)."""
+    P, tri = np.atleast_2d(np.asarray(P, float)), np.asarray(v, float)[t]
+    lo, hi = tri.min(1) - reach, tri.max(1) + reach
+    out, turns = np.full(len(P), reach), np.zeros(len(P))
+    for i in range(0, len(P), 100):
+        p = P[i:i + 100]
+        near = tri[((lo < p.max(0)) & (hi > p.min(0))).all(1)]
+        if len(near):
+            a, b, c = (np.tile(near[:, k], (len(p), 1)) for k in range(3))
+            q = np.repeat(p, len(near), 0)
+            out[i:i + 100] = np.minimum(reach, np.linalg.norm(Surface._closest_on_tri(q, a, b, c) - q, axis=1).reshape(len(p), -1).min(1))
+        a, b, c = (tri[None, :, k] - p[:, None] for k in range(3))
+        la, lb, lc = (np.linalg.norm(x, axis=2) for x in (a, b, c))
+        den = la * lb * lc + (a * b).sum(2) * lc + (b * c).sum(2) * la + (c * a).sum(2) * lb
+        turns[i:i + 100] = np.arctan2((a * np.cross(b, c)).sum(2), den).sum(1) / (2 * np.pi)
+    return np.where(np.abs(turns) > 0.5, -out, out)
+
+
+def dense(line: np.ndarray, *values: np.ndarray, step: float = 0.1) -> list[np.ndarray]:
+    """A centre line read every `step` mm: its points, how far along each lies, and the values given at its own points."""
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+    u = np.linspace(0, d[-1], int(d[-1] / step) + 2)
+    return [np.stack([np.interp(u, d, line[:, i]) for i in range(3)], -1), u, *(np.interp(u, d, x) for x in values)]
 
 
 def route_runs(runs: list[np.ndarray], router: "VR.Router") -> list[np.ndarray]:
@@ -1102,9 +1147,95 @@ def tube_nodes(per: dict[str, list[np.ndarray]]) -> list[dict]:
     return out
 
 
+def artery_runs(ex: dict, F, surf: Surface, base: str, field: SolidField) -> dict[str, list[np.ndarray]]:
+    """An artery's fitted centre lines (x, y, z, radius) by side, as drawn: those of ROUTED_ARTERIES kept out of the
+    brainstem's solids; the basilar artery, one midline vessel, with the right side."""
+    names = [base] if base == "Basilar artery" else [base + ".l", base + ".r"]
+    per = fitted_runs(ex, F, surf, names, ARTERY_REACH_MM)
+    if base == "Basilar artery":
+        per = {"R": per["L"] + per["R"], "L": []}
+    if base in ROUTED_ARTERIES:
+        router = field.router()
+        per = {sd: route_runs(runs, router) for sd, runs in per.items()}
+    return per
+
+
+def third_nerve_fit(per: dict[str, list[np.ndarray]], nodes: dict[str, dict], bodies: dict[str, tuple[np.ndarray, np.ndarray]],
+                    arteries: dict[str, dict[str, list[np.ndarray]]]) -> dict:
+    """The oculomotor nerve as drawn anew (`nodes`), per side, against the model's own (`per`, its fitted runs), the
+    brainstem's solids (`bodies`: fitted meshes by their Z-Anatomy names; exact distances, mesh_distance, not BP.Solids,
+    whose grid ends below this nerve) and the arteries as drawn (their runs):
+      keptVertices, keptTriangles   of the model's rings from the joint outwards and their end cap, those in the new node
+                                    with the very same numbers (vertices: position and normal); ofVertices, ofTriangles: how many there are
+      exitMm           where the middle strand's centre line leaves the brainstem
+      crossings        how often each centre line passes the surface (middle strand and trunk, rostral, caudal, twig)
+      insideMm         how long each runs inside
+      underSurfaceMm   the least depth of a strand's or the twig's outer side under the surface, until THIRD_BEFORE_MM before it leaves
+      clearMm          the least room between the trunk and the brainstem, from THIRD_AFTER_MM beyond the exit
+      peduncleMm       the least distance of any of its vertices from the peduncle (negative: inside it)
+      midlineMm        the least distance of any of its vertices from the midline
+      arteriesMm       the least room between it and each artery, tube to tube, from the exit outwards"""
+    out = {}
+    for model in tube_nodes(per):
+        sd, nd = model["name"], nodes[model["name"]]
+        sg = -1 if sd == "L" else 1
+        tubes = BP.tubes_of(model, sg)
+        changes, _ = BP.third_nerve(tubes)
+        # what the join keeps of the model's first tube
+        rows = lambda n: [r.tobytes() for r in np.c_[n["positions"], n["normals"]]]  # noqa: E731
+        a, b = rows(model), rows(nd)
+        ids = np.r_[tubes[0].ids[changes[0]["ring"]:].ravel(), tubes[0].caps[-1]]
+        outer = tubes[0].t[np.isin(tubes[0].t, ids).all(1)]
+        have, faces = set(b), {tuple(sorted((b[i], b[j], b[k]))) for i, j, k in nd["indices"]}
+        # its centre lines, each from the nucleus outwards
+        flip = np.array([-sg, 1.0, 1.0])
+        lines = [(changes[0]["path"][::-1] * flip, changes[0]["r"][::-1])]
+        lines += [(c["path"] * flip, np.full(len(c["path"]), c["r"])) for c in changes if "tube" not in c]
+        own = [m for n, m in bodies.items() if n.rsplit(".", 1)[0] in SOLIDS and n.endswith("." + sd.lower())]
+        crossings, inside, under = [], [], []
+        for i, (line, r) in enumerate(lines):
+            p, u, r = dense(line, r)
+            d = np.min([mesh_distance(p, *m) for m in own], 0)
+            at = np.nonzero((d[:-1] < 0) != (d[1:] < 0))[0]
+            crossings.append(len(at))
+            inside.append(round(float((d < 0).sum() * u[1]), 1))
+            left = u[at[0]] if len(at) else np.inf
+            under.append((-d - r)[u < left - THIRD_BEFORE_MM].min())
+            if i == 0:
+                if not len(at):
+                    raise SystemExit(f"oculomotor nerve {sd}: its trunk never leaves the brainstem")
+                k = at[0]
+                leaves = p[k] + d[k] / (d[k] - d[k + 1]) * (p[k + 1] - p[k])
+                clear = (d - r)[u > left + THIRD_AFTER_MM].min()
+                trunk, tr = np.vstack([p[u > left], tubes[0].c[changes[0]["ring"]:] * flip]), np.r_[r[u > left], tubes[0].r[changes[0]["ring"]:]]
+        near = {}
+        for name in THIRD_ARTERIES:
+            c, r = (np.concatenate(x) for x in zip(*(dense(q[:, :3], np.maximum(q[:, 3], TUBE_MIN_RADIUS_MM))[::2] for q in arteries[name][sd])))
+            near[name] = round(float((np.linalg.norm(trunk[:, None] - c[None], axis=2) - r[None] - tr[:, None]).min()), 2)
+        out[sd] = {
+            "keptVertices": sum(a[i] in have for i in ids), "ofVertices": len(ids),
+            "keptTriangles": sum(tuple(sorted((a[i], a[j], a[k]))) in faces for i, j, k in outer), "ofTriangles": len(outer),
+            "exitMm": np.round(leaves, 1).tolist(), "crossings": crossings, "insideMm": inside,
+            "underSurfaceMm": round(float(min(under)), 2), "clearMm": round(float(clear), 2),
+            "peduncleMm": round(float(mesh_distance(nd["positions"], *bodies["Base of peduncle." + sd.lower()]).min()), 2),
+            "midlineMm": round(float((sg * nd["positions"][:, 0]).min()), 2), "arteriesMm": near}
+    return out
+
+
+def source_entry(found: list[np.ndarray]) -> np.ndarray:
+    """Where the source model's oculomotor nerve leaves the front of the midbrain's mesh, of its exits (exits()) on one side.
+    That mesh is without the cerebral peduncle, and the nerve enters the peduncle there: it comes out of the peduncle's
+    front 5.1 mm further on, 7.4 mm from the midline."""
+    front = [p for p in found if p[1] > -22]
+    if not front:
+        raise SystemExit("Oculomotor nerve (III): no exit point")
+    return np.array(front[0])
+
+
 def nerve_item(base: str, cn: int, per: dict[str, list[np.ndarray]], solids: "BP.Solids") -> tuple[dict, dict, dict]:
     """A cranial nerve's item (its file written), its nodes by side, and for the nerves of BP.NERVES, whose course inside
-    the brainstem is laid anew, what became of the model's tubes (nerve_kept)."""
+    the brainstem is laid anew, what became of the model's tubes (nerve_kept). (BP.THIRD, drawn anew outside it too, is
+    measured on its own: third_nerve_fit.)"""
     nodes, kept, short = tube_nodes(per), {}, base.lower().split(" nerve")[0]
     note = "Its course inside the brainstem is the model's: approximate."
     if short in BP.NERVES:
@@ -1112,6 +1243,8 @@ def nerve_item(base: str, cn: int, per: dict[str, list[np.ndarray]], solids: "BP
         kept = {a["name"]: nerve_kept(a, b, solids) for a, b in zip(model, nodes)}
         note = (f"Its course inside the brainstem is laid anew: {NERVE_NOTE[short]}; approximate. Outside the brainstem it is "
                 "unchanged (brainstem_positions.py).")
+    if short == BP.THIRD:
+        nodes, note = BP.move_nerve(short, nodes, solids), THIRD_NOTE
     item = structure("bs_cn_" + re.sub(r"[^a-z]+", "_", base.lower().split(" (")[0]).strip("_"), base, "tube", "sbNerve", nodes,
                      "Tube around the Z-Anatomy nerve's centre line (radius as the model draws it, at least "
                      f"{TUBE_MIN_RADIUS_MM} mm), fitted into MNI space with the brainstem; kept to {NERVE_REACH_MM:.0f} mm outside the "
@@ -1241,9 +1374,11 @@ def tracts_only() -> int:
 
 
 def positions_only() -> int:
-    """Redo what brainstem_positions.py moves (its nuclei, nerves V to XI, the HCP-YA tracts, the spinal trigeminal shape)
+    """Redo what brainstem_positions.py moves (its nuclei, nerves III and V to XI, the HCP-YA tracts, the spinal trigeminal shape)
     in the manifest as built, leaving every other structure and file as it is: what a full build would write for them (a
-    full build rewrites the other tracts' and the arousal network's files with small differences of order).
+    full build rewrites the other tracts' and the arousal network's files with small differences of order). The two safe
+    entry zones placed from the model's oculomotor nerve are not redrawn (ZONES_FROM_SOURCE_NERVE); only what their cards say
+    of it is written again.
 
       pipeline/.venv/bin/python -I -W ignore pipeline/brainstem_build.py positions
       node pipeline/compress.mjs brainstem <the files it names>
@@ -1270,10 +1405,18 @@ def positions_only() -> int:
     built += tract_items
     nerves, facial = {}, None
     for base, cn in NERVES.items():
-        if base.lower().split(" nerve")[0] not in BP.NERVES:
+        short = base.lower().split(" nerve")[0]
+        if short not in (*BP.NERVES, BP.THIRD):
             continue
-        it, nodes, kept = nerve_item(base, cn, fitted_runs(ex, F, surf, [base + ".l", base + ".r"], NERVE_REACH_MM), solids)
+        per = fitted_runs(ex, F, surf, [base + ".l", base + ".r"], NERVE_REACH_MM)
+        it, nodes, kept = nerve_item(base, cn, per, solids)
         built.append(it)
+        if short == BP.THIRD:
+            bodies = {**parts, **crus}
+            field = SolidField([m for n, m in bodies.items() if n.rsplit(".", 1)[0] in SOLIDS])
+            third = third_nerve_fit(per, nodes, bodies, {a: artery_runs(ex, F, surf, a, field) for a in THIRD_ARTERIES})
+            source_at = {sd: source_entry(exits(per[sd], surf)) for sd in ("L", "R")}
+            continue
         nerves[it["id"]] = kept
         facial = nodes["L"] if cn == 7 else facial
     new = spinal_trigeminal(facial, solids)
@@ -1286,12 +1429,16 @@ def positions_only() -> int:
     rest.insert(1 + max(i for i, it in enumerate(rest) if it.get("category") == "cnNucleus"), new)
     m["structures"] = rest
     m["fit"]["tracts"] = tract_report
-    m["fit"]["nerves"] = nerves
+    m["fit"]["nerves"], m["fit"]["thirdNerve"] = nerves, third
     m["fit"].update(tract_check(surf))
     m["datasets"], m["generatedBy"] = dataset_infos(), GENERATED_BY
     m["dataset"] = m["datasets"]["zanatomy"]
     for sd in ("L", "R"):
         z["measured"][f"abducensNucleusZ{sd}"] = round(float(drawn[f"Nucleus of abducens nerve.{sd.lower()}"].mean(0)[2]), 1)
+        z["measured"].update(third_exits(sd, third, source_at[sd]))
+    for zz in z["zones"]:
+        if zz["id"] in ZONES_FROM_SOURCE_NERVE:
+            zz["construction"] = next(it for it in m["structures"] if it["id"] == zz["id"])["derivation"] = ZONES_FROM_SOURCE_NERVE[zz["id"]]
     p.write_text(json.dumps(m, indent=1, ensure_ascii=False))
     pz.write_text(json.dumps(z, indent=1, ensure_ascii=False))
     (BUILD / "tracts-report.json").write_text(json.dumps(tract_report, indent=1))
@@ -1399,6 +1546,8 @@ def main() -> int:
         it, nodes, kept = nerve_item(base, cn, per, solids)
         items.append(it)
         nerve_nodes[base] = nodes
+        if base.lower().split(" nerve")[0] == BP.THIRD:
+            third_runs = per
         if kept:
             nerve_report[it["id"]] = kept
     # the spinal trigeminal tract and nucleus, clear of the facial nerve as drawn: listed after the model's nuclei
@@ -1407,15 +1556,9 @@ def main() -> int:
     # the brainstem's solids (the six halves and the crus): the routed arteries are kept out of them, every artery checked
     field = SolidField([m for n, m in {**parts, **crus}.items() if n.rsplit(".", 1)[0] in SOLIDS])
     artery_check: list[dict] = []
+    art_runs = {base: artery_runs(ex, F, surf, base, field) for base in ARTERIES}
     for base in ARTERIES:
-        names = [base] if base == "Basilar artery" else [base + ".l", base + ".r"]
-        per = fitted_runs(ex, F, surf, names, ARTERY_REACH_MM)
-        if base == "Basilar artery":   # one midline vessel: drawn with the right side
-            per = {"R": per["L"] + per["R"], "L": []}
-        if base in ROUTED_ARTERIES:
-            router = field.router()
-            per = {sd: route_runs(runs, router) for sd, runs in per.items()}
-        art_nodes = tube_nodes(per)
+        art_nodes = tube_nodes(art_runs[base])
         for nd in art_nodes:
             d = field.depth(nd["positions"])
             artery_check.append({"artery": base, "side": nd["name"], "routed": base in ROUTED_ARTERIES, "vertices": int(len(d)),
@@ -1432,6 +1575,9 @@ def main() -> int:
     report.update(wall_check(surf, (fitted_meshes["Fourth ventricle"], orient(fitted_meshes["Fourth ventricle"], np.array(ex["meshes"]["Fourth ventricle"]["tris"]))), drawn))
     report["tracts"] = tract_report
     report["nerves"] = nerve_report
+    report["thirdNerve"] = third_nerve_fit(third_runs, nerve_nodes["Oculomotor nerve (III)"], {**parts, **crus}, art_runs)
+    for sd in ("L", "R"):
+        measured.update(third_exits(sd, report["thirdNerve"], source_entry(nerve_exits["Oculomotor nerve (III)"][sd])))
     report["arteriesInSolids"] = artery_check
 
     # definitions (Z-Anatomy's Wikipedia texts) for the structures shown
@@ -1635,6 +1781,27 @@ def wall_check(surf: Surface, ventricle: tuple[np.ndarray, np.ndarray], drawn: l
 
 
 # ---------------------------------------------------------------- safe entry zones
+# The two zones placed from the oculomotor nerve, and how (the text on their cards). They are held where they are, on
+# purpose: placed from the SOURCE MODEL's nerve (where it enters the peduncle, source_entry), not from the nerve as drawn,
+# whose course was corrected in December 2026 (BP.THIRD). BP.P["zonesHeld"] has their places and why; validate() holds
+# them there.
+# TODO: a design of their own.
+ZONES_FROM_SOURCE_NERVE = {
+    "sez_perioculomotor": "A vertical line 6 mm long at the front of the midbrain, inside the peduncle for now, 2 mm lateral to where the source model's oculomotor nerve "
+                          "enters the cerebral peduncle (both values illustrative) (an incision parallel and lateral to the nerve, medial to the "
+                          "corticospinal fibres of the crus).",
+    "sez_supratrigeminal": "A vertical line 4 mm long on the front of the pons, starting just below the pontomesencephalic sulcus (the top of the "
+                           "model's pons there), in the sagittal plane where the source model's oculomotor nerve enters the cerebral peduncle.",
+}
+
+
+def third_exits(sd: str, third: dict, source: np.ndarray) -> dict[str, list[float]]:
+    """bs-zones.json's two places of one side: `oculomotorExit`, where the nerve as drawn leaves the midbrain, and
+    `oculomotorSourceModelEntersPeduncle`, where the source model's enters the cerebral peduncle, which
+    ZONES_FROM_SOURCE_NERVE are placed from."""
+    return {f"oculomotorExit{sd}": third[sd]["exitMm"], f"oculomotorSourceModelEntersPeduncle{sd}": source.round(1).tolist()}
+
+
 def safe_entry_zones(ex, F, surf: Surface, fm: dict[str, np.ndarray], nerve_exits, add) -> tuple[list[dict], dict]:
     """Each zone drawn by rule on the fitted surface, per side (sg = -1 left, +1 right). Returns the zone list for
     bs-zones.json and the model's measurements used."""
@@ -1678,14 +1845,11 @@ def safe_entry_zones(ex, F, surf: Surface, fm: dict[str, np.ndarray], nerve_exit
     # ---- midbrain
     per = {}
     for sd, sg in sides.items():
-        e3 = pick_exit("Oculomotor nerve (III)", sd, lambda p: p[1] > -22)
+        e3 = source_entry(nerve_exits["Oculomotor nerve (III)"][sd])      # (the source model's, not the drawn nerve's)
         lat = np.array([sg, 0, 0.0])
         p = e3 + 2.0 * lat
         per[sd] = line_zone([p + 3 * up, p - 3 * up], ant + 0.6 * lat, midbrain)
-        measured[f"oculomotorExit{sd}"] = e3.round(1).tolist()
-    zone("sez_perioculomotor", "Perioculomotor zone (anterior mesencephalic zone)", "midbrain", per,
-         "A vertical line 6 mm long on the front of the midbrain, 2 mm lateral to where the model's oculomotor nerve leaves it (both values illustrative) "
-         "(an incision parallel and lateral to the nerve, medial to the corticospinal fibres of the crus).", "line")
+    zone("sez_perioculomotor", "Perioculomotor zone (anterior mesencephalic zone)", "midbrain", per, ZONES_FROM_SOURCE_NERVE["sez_perioculomotor"], "line")
 
     per = {}
     crus = {"L": fm["Base of peduncle.l"], "R": fm["Base of peduncle.r"]}
@@ -1734,16 +1898,13 @@ def safe_entry_zones(ex, F, surf: Surface, fm: dict[str, np.ndarray], nerve_exit
     # ---- ventral pons
     per = {}
     for sd, sg in sides.items():
-        e3 = pick_exit("Oculomotor nerve (III)", sd, lambda p: p[1] > -22)
-        x = e3[0]
+        x = source_entry(nerve_exits["Oculomotor nerve (III)"][sd])[0]      # (the source model's, not the drawn nerve's)
         ventral = pons & (np.abs(V[:, 0] - x) < 0.75) & (N[:, 1] > 0.3)
         z_top = V[ventral, 2].max()
         y = V[ventral][np.argmax(V[ventral, 2]), 1]
         per[sd] = line_zone([np.array([x, y, z_top - 0.5]), np.array([x, y, z_top - 4.5])], ant, pons, 1.0)
         measured[f"pontomesencephalicSulcusZ{sd}"] = round(float(z_top), 1)
-    zone("sez_supratrigeminal", "Supratrigeminal zone (Cavalheiro 2015)", "pons", per,
-         "A vertical line 4 mm long on the front of the pons, starting just below the pontomesencephalic sulcus (the top of the "
-         "model's pons there), in the sagittal plane of the oculomotor nerve's exit.", "line")
+    zone("sez_supratrigeminal", "Supratrigeminal zone (Cavalheiro 2015)", "pons", per, ZONES_FROM_SOURCE_NERVE["sez_supratrigeminal"], "line")
 
     per = {}
     for sd, sg in sides.items():
@@ -2050,6 +2211,34 @@ def validate() -> int:
             check(k.get("outsideVertices", 0) > 0 and k["outsideVertices"] == k["outsideVerticesKept"] and k["outsideTriangles"] == k["outsideTrianglesKept"],
                   f"{sid} {sd}: changed outside the brainstem: {k}")
             check(k.get("newVertices", 0) > 0 and k["newOutsideMm"] <= NERVE_NEW_OUT_MM, f"{sid} {sd}: its new course up to {k.get('newOutsideMm')} mm outside the brainstem")
+    # the oculomotor nerve drawn anew (third_nerve_fit): from the ring it joins every vertex and triangle as the model has
+    # it; it leaves the brainstem once, between the peduncles; its strands under the surface, its trunk outside it, none of
+    # it in the peduncle or over the midline, and clear of the three arteries it passes
+    third = fit.get("thirdNerve", {})
+    check(set(third) == {"L", "R"}, f"the oculomotor nerve measured on both sides: {sorted(third)}")
+    for sd, k in third.items():
+        w = f"oculomotor nerve {sd}"
+        check((k["keptVertices"], k["keptTriangles"]) == (k["ofVertices"], k["ofTriangles"]) == THIRD_KEPT, f"{w}: changed beyond the ring it joins: {k}")
+        e = k["exitMm"]
+        side = -1 if sd == "L" else 1
+        check(all(lo <= q <= hi for q, (lo, hi) in zip((side * e[0], e[1], e[2]), THIRD_EXIT_MM)), f"{w}: leaves the brainstem at {e}, not between the peduncles")
+        check(k["crossings"] == [1, 1, 1, 0], f"{w}: its lines pass the surface {k['crossings']} times")
+        check(k["underSurfaceMm"] > 0, f"{w}: a strand {-k['underSurfaceMm']} mm out of the brainstem before the exit")
+        check(k["clearMm"] >= THIRD_CLEAR_MM, f"{w}: its trunk {k['clearMm']} mm from the brainstem")
+        check(k["peduncleMm"] >= THIRD_CLEAR_MM, f"{w}: {k['peduncleMm']} mm from the peduncle (negative: inside it)")
+        check(k["midlineMm"] > 0, f"{w}: over the midline: {k['midlineMm']} mm")
+        check(set(k["arteriesMm"]) == set(THIRD_ARTERIES), f"{w}: measured against {sorted(k['arteriesMm'])}")
+        for a, gap in k["arteriesMm"].items():
+            check(gap >= THIRD_ARTERY_MM, f"{w}: {gap} mm from the {a}")
+        check(z["measured"].get(f"oculomotorExit{sd}") == e, f"{w}: its exit on the cards {z['measured'].get(f'oculomotorExit{sd}')}, not {e}")
+    # the two zones placed from the source model's nerve: held where they were, both sides, and marked as placed from it
+    check(set(BP.P["zonesHeld"]["anchors"]) == set(ZONES_FROM_SOURCE_NERVE), f"the zones held: {sorted(BP.P['zonesHeld']['anchors'])}")
+    for zid, at in BP.P["zonesHeld"]["anchors"].items():
+        zz = next((x for x in z["zones"] if x["id"] == zid), {"anchor": {}, "construction": ""})
+        for sd, side in (("L", -1), ("R", 1)):
+            off = np.abs(np.array(zz["anchor"].get(sd, [99, 99, 99])) - np.array(at) * [side, 1, 1]).max()
+            check(off <= ZONE_HELD_MM, f"{zid} {sd}: moved from where it is held: {zz['anchor'].get(sd)}, not {at}")
+        check(zz["construction"] == ZONES_FROM_SOURCE_NERVE[zid] == by_id.get(zid, {}).get("derivation"), f"{zid}: how it is drawn: {zz['construction']}")
     # the arteries against the brainstem's solids (SolidField: midbrain, crus, pons, medulla): a routed artery's tube
     # wholly outside them, any other no deeper than ARTERY_IN_OTHER_MM (before December 2026 the posterior cerebral
     # artery ran 1.67 mm into the crus where it rounds the peduncle)

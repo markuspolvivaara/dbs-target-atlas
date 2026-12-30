@@ -248,3 +248,28 @@ export async function lineCrossings(file: string, zs: number[]): Promise<Record<
   }
   return out;
 }
+
+/**
+ * The outlines in which a surface (P, T) crosses the plane where coordinate `axis` (0 x, 1 y, 2 z) is `at`: of each, the
+ * middle of its points and their lowest and highest places. A tube crossed once gives one outline.
+ */
+export function outlinesAt(P: Float64Array, T: Uint32Array, axis: number, at: number): { mid: number[]; lo: number[]; hi: number[] }[] {
+  const key = (i: number) => [0, 1, 2].map((d) => P[3 * i + d].toFixed(3)).join();
+  const points = new Map<string, number[]>(), up = new Map<string, string>();
+  const root = (k: string): string => { let r = k; while (up.get(r) !== r) r = up.get(r)!; return r; };
+  for (let t = 0; t < T.length; t += 3) {
+    const cut: string[] = [];
+    for (const [i, j] of [[T[t], T[t + 1]], [T[t + 1], T[t + 2]], [T[t + 2], T[t]]]) {
+      const a = P[3 * i + axis] - at, b = P[3 * j + axis] - at;
+      if (a * b >= 0) continue;
+      const k = [key(i), key(j)].sort().join('|');      // (the edge, shared by two triangles)
+      if (!points.has(k)) { points.set(k, [0, 1, 2].map((d) => P[3 * i + d] + (a / (a - b)) * (P[3 * j + d] - P[3 * i + d]))); up.set(k, k); }
+      cut.push(k);
+    }
+    if (cut.length === 2) up.set(root(cut[0]), root(cut[1]));
+  }
+  const by = new Map<string, number[][]>();
+  for (const [k, q] of points) by.set(root(k), [...(by.get(root(k)) ?? []), q]);
+  const each = (q: number[][], f: (v: number[]) => number) => [0, 1, 2].map((d) => f(q.map((x) => x[d])));
+  return [...by.values()].map((q) => ({ mid: each(q, (v) => v.reduce((a, b) => a + b, 0) / v.length), lo: each(q, (v) => Math.min(...v)), hi: each(q, (v) => Math.max(...v)) }));
+}
