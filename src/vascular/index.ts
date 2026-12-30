@@ -46,7 +46,7 @@ export const kindOf = (id: string): Kind => {
 /** The aneurysm treatments the Aneurysms view can show (each on one drawn aneurysm). */
 export const TREATMENTS = LESIONS.filter((l) => l.kind === 'treatment');
 export const KIND_LABEL: Record<Kind, string> = {
-  artery: 'Artery (this CT angiogram)', vein: 'Vein or sinus (this CT angiogram)', bone: 'Bone (this CT)', brain: 'Brain (fitted template)',
+  artery: 'Artery (this CT angiogram)', vein: 'Vein or sinus (this CT angiogram)', bone: 'Bone (this CT and a fitted model)', brain: 'Brain (fitted template)',
   aneurysm: 'Aneurysm (drawn)', nidus: 'Nidus (drawn)', feeder: 'Feeding artery (drawn)', drainer: 'Draining vein (drawn)', fistula: 'Fistula (drawn)',
   device: 'Device (drawn)',
 };

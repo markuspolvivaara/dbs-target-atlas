@@ -189,7 +189,9 @@ What is covered by which terms
 12. Skull base, the default model ("v3" in the pipeline; public/assets/skullbase-v3/,
    public/assets/sbv3-manifest.json,
    src/data/generated/sbv3-*.json) shows Skull base v2's CT bone and vessel files
-   (section 10) with structures derived from the OpenEar library of human temporal
+   (section 10), the bone completed beyond the scan, in the face and at the brow by
+   Z-Anatomy's model fitted onto the CT (as in section 10, CC BY-SA),
+   with structures derived from the OpenEar library of human temporal
    bones (Sieber D, Erfurt P, John S, et al., Sci Data 2019;6:180297,
    https://zenodo.org/records/1473724), licensed CC BY 4.0. Changes made: specimen
    ALPHA's segmentations (facial nerve, chorda tympani, cochleovestibular nerve,

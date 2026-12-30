@@ -308,6 +308,10 @@ export const V3_FIT = z.object({
     fit: z.object({ scale: z.number(), warpedMedianMm: z.number() }),
     face: z.object({ medianBeforeMm: z.number(), medianAfterMm: z.number(), withinBefore: z.number(), withinAfter: z.number() }),
     edge: z.object({ medianBeforeMm: z.number(), medianAfterMm: z.number(), p90BeforeMm: z.number(), p90AfterMm: z.number() }),
+    /** the narrow gaps beside the blanked block filled by rule, at the temples (and with the brow drawn, under the CT's cut edge) */
+    joined: z.object({ templesMl: z.number(), browMl: z.number().optional() }),
+    /** the brow over the scan's defacing: the fitted model's, brought out to the CT's bone (pipeline/skullbase_v3_brow.py) */
+    brow: z.object({ drawn: z.boolean() }).passthrough(),
     faceBones: z.array(z.string()), seamMm: z.number(), blendMm: z.number(), edgeFitMm: z.number(),
     /** the CT's thin-bone rule left out inside the cavernous sinuses (finding MB-06) */
     thinRuleOutOfSinuses: z.object({ droppedMl: z.number() }).passthrough().optional(),

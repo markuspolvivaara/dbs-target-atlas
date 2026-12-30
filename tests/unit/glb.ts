@@ -72,8 +72,9 @@ export async function nodeExtentsX(file: string) {
   return out;
 }
 
-/** A shipped file's surface as one triangle soup: every mesh node's positions (mm, in the scene) and triangles. */
-export async function meshSoup(file: string): Promise<{ P: Float64Array; T: Uint32Array }> {
+/** A shipped file's surface as one triangle soup: every mesh node's positions (mm, in the scene) and triangles; of the
+ * nodes of one name only, where `only` gives one. */
+export async function meshSoup(file: string, only?: string): Promise<{ P: Float64Array; T: Uint32Array }> {
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
   const doc = await io.readBinary(new Uint8Array(readFileSync(new URL(`../../public/${file}`, import.meta.url))));
@@ -81,7 +82,7 @@ export async function meshSoup(file: string): Promise<{ P: Float64Array; T: Uint
   const el: number[] = [];
   for (const node of doc.getRoot().listNodes()) {
     const mesh = node.getMesh();
-    if (!mesh) continue;
+    if (!mesh || (only !== undefined && node.getName() !== only)) continue;
     const m = node.getWorldMatrix();
     for (const prim of mesh.listPrimitives()) {
       if (prim.getMode() !== 4) continue;
@@ -106,8 +107,10 @@ export function pointsInside(Q: Float64Array, P: Float64Array, T: Uint32Array, c
   return insideMask(Q, P, T, cell).reduce((a, b) => a + b, 0);
 }
 
-/** Which of the points Q lie inside the closed surface (P, T): 1 inside, 0 outside, by pointsInside's rule. */
-export function insideMask(Q: Float64Array, P: Float64Array, T: Uint32Array, cell = 2): Uint8Array {
+/** Which of the points Q lie inside the closed surface (P, T): 1 inside, 0 outside, by pointsInside's rule. With `signed`
+ * the crossings are counted by the way the triangles face (out against in) rather than by parity: for surfaces that lie
+ * double in places, as a cut bone's patch over the bone it was cut from. */
+export function insideMask(Q: Float64Array, P: Float64Array, T: Uint32Array, cell = 2, signed = false): Uint8Array {
   const nt = T.length / 3;
   let y0 = Infinity, z0 = Infinity, y1 = -Infinity, z1 = -Infinity, x0 = Infinity, x1 = -Infinity;
   for (let i = 0; i < P.length; i += 3) {
@@ -129,7 +132,7 @@ export function insideMask(Q: Float64Array, P: Float64Array, T: Uint32Array, cel
   for (let q = 0; q < Q.length; q += 3) {
     const x = Q[q], y = Q[q + 1] + 1.37e-4, z = Q[q + 2] + 0.71e-4;
     if (x < x0 || x > x1 || y < y0 || y > y1 || z < z0 || z > z1) continue;
-    let crossings = 0;
+    let crossings = 0, turns = 0;
     for (const t of buckets[cy(y) * nz + cz(z)]) {
       const a = 3 * T[3 * t], b = 3 * T[3 * t + 1], c = 3 * T[3 * t + 2];
       // the ray (x + s, y, z), s > 0, against the triangle: its (y, z) inside the triangle's projection, the hit ahead
@@ -137,9 +140,9 @@ export function insideMask(Q: Float64Array, P: Float64Array, T: Uint32Array, cel
       const w0 = by * cz_ - bz * cy_, w1 = cy_ * az - cz_ * ay, w2 = ay * bz - az * by;
       if (!((w0 > 0 && w1 > 0 && w2 > 0) || (w0 < 0 && w1 < 0 && w2 < 0))) continue;
       const hit = (w0 * P[a] + w1 * P[b] + w2 * P[c]) / (w0 + w1 + w2);
-      if (hit > x) crossings++;
+      if (hit > x) { crossings++; turns += w0 > 0 ? 1 : -1; }
     }
-    if (crossings % 2 === 1) inside[q / 3] = 1;
+    if (signed ? turns !== 0 : crossings % 2 === 1) inside[q / 3] = 1;
   }
   return inside;
 }

@@ -131,17 +131,22 @@ volumes from the 4–14 GB Zenodo zips (HTTP ranges) and pins their hashes.
   forehead, the lower maxillae and parts of the vault, and resolves the thin facial bones only in pieces (v2 leaves the
   face out). v3 draws every bone of the Z-Anatomy model: the CT's bone where the scan reaches, the fitted model beyond
   it, and the face (maxillae, zygomatic, nasal, lacrimal and palatine bones, vomer, inferior conchae) from the model,
-  except small areas beside the cranium. The model's face is fitted again on its own onto the CT's facial bone (pairs
+  except small areas beside the cranium. The scan was defaced before release: a block in front of the orbits is blank,
+  and with it parts of the brow ridges, the glabella and the nasion. The fits here leave that block out, as outside the
+  scan, and the model stands in there; its brow is brought forward by rule to the CT's bone at the cut
+  (`pipeline/skullbase_v3_brow.py`; the switch is `DRAWN_BROW`): a generic model's brow, not this person's, and the
+  hollow behind it is not a frontal sinus. The model's face is fitted again on its own onto the CT's facial bone (pairs
   both ways, an affine map held
   close to a rotation), the whole model again near the scan's edge; then one bone field (the CT inside, the model
-  beyond, blended over the last 6 mm inside the edge, the face blended in across the sutures over 1.5 mm, all voxels
+  beyond, blended over the last 6 mm inside the edge except where the model covers the CT's own bone on both sides, the
+  face blended in across the sutures over 1.5 mm, all voxels
   softened by about one voxel so gently sloping surfaces show no grid steps) gives one surface, split into bones as v2
-  splits it. On the skull's outer surface, v2's rule-drawn walls around enclosed air (they made ridges and a shelf over
+  splits it. At both temples a narrow gap beside the block is filled by rule (about 0.3 ml; the scan shows soft tissue there). On the skull's outer surface, v2's rule-drawn walls around enclosed air (they made ridges and a shelf over
   the frontal sinus) and the CT's bone within 5 mm of them give way to the model too. Inside the cavernous sinuses the
   CT's thin-bone rule (170–400 HU next to bone) is left out: there it took the contrast-filled venous blood for bone.
   The skull is carved round the maxillary and abducens nerves (their tube plus 0.5 mm), the oculomotor nerve and the
   petrosal sinuses (plus 0.3 mm), which are routed or laid on the CT's thinner bone and lay partly under it (V2
-  64–70 %, VI 9–14 %, the left III 5 % of the tube's surface as measured at the last build; audit finding MB-06); the carving keeps 1 mm off the air sinuses. Those structures come from the cavernous and petrosal
+  24–27 %, VI 2–3 %, the left III 7 % of the tube's surface as measured at the last build; audit finding MB-06); the carving keeps 1 mm off the air sinuses. Those structures come from the cavernous and petrosal
   steps' last run, so after a change that moves them this step runs again; the clearance step's check against the skull
   as shown fails until it has. The craniotomies are cut out of it. Each bone's card says how much of it is the model. No mandible.
 - **Registration** (`pipeline/skullbase_v3.py`): each specimen's bone, blurred to the CT's resolution, is matched to
@@ -211,7 +216,7 @@ volumes from the 4–14 GB Zenodo zips (HTTP ranges) and pins their hashes.
   "Interhemispheric transcallosal approach", "Telovelar approach", "Retrosigmoid approach"). The
   lateral supraorbital (LSO) craniotomy is a frontolateral flap over the orbital roof with one burr hole posteriorly below
   the temporal line, cut down to the anterior fossa floor and kept to the frontal bone (Cha 2012, Choque-Velasquez 2018),
-  its outline placed by hand; the bone it removes covers about 1180 mm² seen face on, 8% less than the mean LSO
+  its outline placed by hand; the bone it removes covers about 1220 mm² seen face on, about the size of the mean LSO
   craniotomy of 1275 mm² (Cha 2012); it shares the brain and its two sliders. What a craniotomy's card says of its
   opening is measured on the bone removed as it is drawn (`skullbase_v3_approach.py`, `Removed`: the area seen face
   on, the volume, how near it comes to the anterior clinoid process or the sinuses), not taken from the outline or
@@ -219,7 +224,7 @@ volumes from the 4–14 GB Zenodo zips (HTTP ranges) and pins their hashes.
   without cutting anew. The pterional drills the lateral two-thirds of the sphenoid ridge, as Yaşargil's modification
   removed two-thirds of the sphenoid wing (Yilmaz 2025): the ridge between the anterior and middle fossae as found on the
   skull, to two-thirds of the way from the pterion to the anterior clinoid process's tip; on this CT the bone removed
-  ends 17 mm from the process (before November 2026 the drilling followed a straight line that this CT's ridge does not
+  ends 18 mm from the process (before November 2026 the drilling followed a straight line that this CT's ridge does not
   lie on, and the smoothed cut left the thin ridge standing: it ended 36 mm away). Over the first half of that, the
   opening's edge where the ridge starts is taken back towards the cavity (the sphenoid, frontal and temporal bone within
   6 mm of both the opening and the cavity and 14 mm of the line, keeping 1.5 mm of bone over the orbit; illustrative):
@@ -950,8 +955,8 @@ shape.
   does. From each entry the four freehand trajectories (ipsilateral canthus, midpoint between the meatus,
   contralateral canthus, perpendicular) are followed 65 mm from the outer table (Chen: with no fluid by then the
   catheter is withdrawn and re-aimed) to the first lateral ventricle they meet: side, depth from the outer table,
-  course inside, or how far they miss. The card shows that result beside the published accuracy of the same
-  aim.
+  course inside, or how far they miss. This is measured where the line crosses the drawn ventricles' closed surface.
+  The card shows that result beside the published accuracy of the same aim.
 - **Around the ventricles** (`pipeline/ventricles_etv.py`): the fornix, septum pellucidum, choroid plexus, thalamus,
   caudate nucleus, stria terminalis, hypothalamus, mammillary bodies, optic chiasm and tracts, the commissures,
   habenula, pineal gland and corpus callosum are the Z-Anatomy model's (exported with its ventricles), carried onto
@@ -1018,7 +1023,7 @@ shape.
   `node pipeline/compress.mjs ventricles`,
   `pipeline/ventricles_build.py finalize` (checks sizes, the model's fit, the foramina, landmark positions and every
   trajectory). `pipeline/ventricles_build.py landmarks` takes the inion and Frazier's point again into the landmark
-  files without rebuilding anything else.
+  files without rebuilding anything else; `catheters` instead of `landmarks` measures the stored trajectories again.
 
 ## Vascular
 

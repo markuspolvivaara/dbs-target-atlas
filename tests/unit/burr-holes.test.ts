@@ -14,8 +14,8 @@ import { insideMask, meshSoup } from './glb';
 const HOLE_REACH_MM = 2.0;
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../../src/data/generated/${f}`, import.meta.url), 'utf8')) as unknown;
 type Stage = { id: string; bone: string | null; removed: string; burrHoles?: number[][]; burrHolesPlaced?: number[][]; burrHolesMovedMm?: number[] };
-const DX = read('dissection-manifest.json') as { structures: { id: string; file: string }[]; approaches: Record<string, Record<'R' | 'L', { stages: Stage[] }>> };
-const SB = read('sbv3-manifest.json') as { structures: { id: string; file: string }[] };
+const DX = read('dissection-manifest.json') as { structures: { id: string; file: string; replaces?: string }[]; approaches: Record<string, Record<'R' | 'L', { copies: string[]; stages: Stage[] }>> };
+const SB = read('sbv3-manifest.json') as { structures: { id: string; file: string; type: string; approach?: string }[] };
 const FILE = new Map([...SB.structures, ...DX.structures].map((s) => [s.id, s.file]));
 
 /** The distance from p to the triangle (a, b, c): to its plane where p's foot falls inside it, else to its nearest edge. */
@@ -81,6 +81,71 @@ describe('the dissection module\'s burr holes lie on the bone their craniotomy r
       expect(rec.burrHoles![2], `${k}: the temporal hole`).toEqual(rec.burrHolesPlaced![2]);
     }
     for (const k of ['pterional', 'orbitozygomatic']) expect(AP[k].how.split('then moved by rule').length - 1, k).toBe(1);
+  });
+
+  describe('the left pterional opening keeps off the hollow behind the drawn brow', () => {
+    // (the space the scan's defacing blanked out, which the brow and rim drawn from the fitted model close in front: it is no
+    // frontal sinus, and an opening that reached it would open a false pocket. The flap and the drilled ridge both keep 1.5 mm
+    // off it, as off the orbit (pipeline/skullbase_v3_approach.py, pterional(), HOLE_ORBIT_MM). Ten points of the hollow (mm),
+    // spread over the part of it that lies within 1 mm of the flap drawn without that rule: measured 29 December 2026)
+    const HOLLOW = [[-40.6, 44.0, 36.9], [-44.1, 29.8, 22.7], [-46.6, 35.1, 32.5], [-40.0, 38.0, 32.9], [-48.1, 29.8, 28.5],
+      [-42.0, 33.4, 28.0], [-44.4, 39.6, 34.9], [-43.1, 35.8, 30.8], [-45.0, 31.2, 25.9], [-41.1, 41.1, 34.9]];
+    const L = DX.approaches.clinoidectomy.L;
+    const OPENING = [[-52, 20, 26], [-46, 26, 28]];
+
+    it('the flap and the ridge as drawn lie more than 1 mm from it', async () => {
+      // (the bar leaves half a millimetre for the cut's smoothed edge: a test's bound)
+      for (const id of ['craniotomy', 'ridge']) {
+        const st = L.stages.find((x) => x.id === id)!;
+        const { P, T } = await meshSoup(FILE.get(st.bone ?? st.removed)!);
+        fromSurface(HOLLOW, P, T).forEach((x, i) => expect(x, `the hollow at ${JSON.stringify(HOLLOW[i])} lies ${x.toFixed(2)} mm from the ${id}`).toBeGreaterThan(1.0));
+      }
+    }, 60_000);
+
+    it('no passage leads from it through the bone left standing, every stage removed', async () => {
+      // (the bone kept, not the pieces: in the first build of the new face the pieces kept off the hollow while the leaf of
+      // bone between was worn through, a slit about 1 to 2.4 mm wide beside the keyhole. A box round the leaf (z 24 to 42),
+      // read every 0.4 mm: the air joined to the hollow inside the box must not reach the air of the opening. Rays run to the
+      // left, out of the skull: x is negated, insideMask's rays run along +x)
+      const replaced = new Set(DX.structures.filter((s) => L.copies.includes(s.id)).map((s) => s.replaces));
+      const files = [...L.copies.map((id) => FILE.get(id)!), ...SB.structures.filter((s) => s.type === 'bone' && !s.approach && !replaced.has(s.id)).map((s) => s.file)];
+      const V: number[] = [], F: number[] = [];
+      for (const f of files) {
+        const { P, T } = await meshSoup(f);
+        const base = V.length / 3;
+        for (let i = 0; i < P.length; i += 3) V.push(-P[i], P[i + 1], P[i + 2]);
+        for (const t of T) F.push(base + t);
+      }
+      const LO = [-56, 16, 24], N = [55, 80, 45], STEP = 0.4;
+      const Q = new Float64Array(3 * N[0] * N[1] * N[2]);
+      const at = (i: number, j: number, k: number) => (i * N[1] + j) * N[2] + k;
+      for (let i = 0; i < N[0]; i++) for (let j = 0; j < N[1]; j++) for (let k = 0; k < N[2]; k++) Q.set([-(LO[0] + i * STEP), LO[1] + j * STEP, LO[2] + k * STEP], 3 * at(i, j, k));
+      // (each point by the majority of five rays a tenth of a millimetre apart, counted by the way the faces look: the bones
+      // are meshes that meet at sutures, and a cut bone's patch lies double over the bone in places)
+      const VP = Float64Array.from(V), FP = Uint32Array.from(F), votes = new Uint8Array(Q.length / 3);
+      for (const [dy, dz] of [[0, 0], [0.1, 0.03], [-0.1, -0.03], [0.03, -0.1], [-0.03, 0.1]]) {
+        const inside = insideMask(Q.map((x, i) => x + (i % 3 === 1 ? dy : i % 3 === 2 ? dz : 0)), VP, FP, 2, true);
+        for (let i = 0; i < votes.length; i++) votes[i] += inside[i];
+      }
+      const bone = votes.map((n) => (n >= 3 ? 1 : 0));
+      const seen = new Uint8Array(bone.length);
+      const cell = (p: number[]) => p.map((x, a) => Math.round((x - LO[a]) / STEP));
+      const stack = [cell([-43, 40, 34])];      // (in the hollow, far from its walls)
+      for (const [i, j, k] of stack) { expect(bone[at(i, j, k)], 'the hollow is air').toBe(0); seen[at(i, j, k)] = 1; }
+      while (stack.length) {
+        const c = stack.pop()!;
+        for (let a = 0; a < 3; a++) for (const d of [-1, 1]) {
+          const n = [...c];
+          n[a] += d;
+          if (n[a] < 0 || n[a] >= N[a]) continue;
+          const q = at(n[0], n[1], n[2]);
+          if (!bone[q] && !seen[q]) { seen[q] = 1; stack.push(n); }
+        }
+      }
+      // (the opening: where the flap and the ridge were, a point inside each)
+      for (const p of OPENING) expect(bone[at(...(cell(p) as [number, number, number]))], `${JSON.stringify(p)} lies in the opening`).toBe(0);
+      for (const p of OPENING) expect(seen[at(...(cell(p) as [number, number, number]))], `the hollow is open to the opening at ${JSON.stringify(p)}`).toBe(0);
+    }, 120_000);
   });
 
   it.each(CASES)('%s: every burr hole within 2 mm of the piece', async (k, st) => {

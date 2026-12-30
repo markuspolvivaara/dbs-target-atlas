@@ -7,13 +7,15 @@ model fitted onto this CT, joined so that the seam does not show.
 
 How:
   1. The Z-Anatomy model is fitted onto the CT's bone as v2 fits it (skullbase_ct.fit: a similarity by ICP, then a smooth
-     non-rigid warp), and carried into v2's frame.
+     non-rigid warp), but with the block that the scan's defacing blanked out in front of the orbits (blanked_block())
+     counted as outside the scan (open_fit()), and carried into v2's frame. (v2's own fit is still made: the lines at the
+     end are carried by it.)
   2. Its face is fitted again on its own: the whole-skull fit scales the model to the cranium, and this patient's face
      is larger than the model's would then be. The model's facial bones (FACE_BONES), where they lie in the scan, are
      fitted onto the CT's bone there by an affine map held close to a rotation (trimmed ICP, FACE_PAIR_MM, the ridge
      FACE_RIDGE), and that correction is spread smoothly (Gaussian, FACE_SIGMA_MM) from the face onto the rest, fading
      with distance, so the face continues past the scan's edge where the CT's face does.
-     Near the scan's edge it is then fitted again, more finely: its points within EDGE_FIT_MM inside the edge are drawn onto
+     Near the scan's edge (here and below the blanked block's edge too) it is then fitted again, more finely: its points within EDGE_FIT_MM inside the edge are drawn onto
      the CT's bone surface there (skullbase_ct.nonrigid at EDGE_SIGMAS, pairs within EDGE_NEAR_MM), and that local
      correction carries on, fading, past the edge. So where the scan stops, the model continues the CT's own surface.
   3. The bones are rasterised on the CT's 0.5 mm grid, extended to hold them, with a soft edge like the CT's mask (each
@@ -23,8 +25,9 @@ How:
      and the vomer, listed in the report as "turned"; filled as they stood, the band round their surface came out the
      wrong way round: bone just outside it, in steps, and none just inside it). Where the nearest point of the surface lies on an edge or a corner, the side is read from the mean normal
      there, not from whichever of its faces was sampled last (which left crumbs along sharp edges, at the nasal bones).
-  4. One bone field on that grid: the CT's bone mask inside the scan, the fitted model outside it, the CT giving way to
-     the model over the last BLEND_MM inside the edge. The face (FACE_BONES) is the fitted model throughout, in the scan
+  4. One bone field on that grid: the CT's bone mask inside the scan, the fitted model outside it and in the blanked
+     block, the CT giving way to the model over the last BLEND_MM before either edge (its own solid bone only at the
+     scan's edge, and not there where the model covers it on both faces: covered()). The face (FACE_BONES) is the fitted model throughout, in the scan
      too: this CT resolves the thin facial bones (the orbital floors, the walls of the maxillary sinuses) only as beads,
      and its rule-drawn sinus walls as one-voxel shells, which mesh as a terraced sheet. Every voxel goes to the face or
      the cranium by the nearest bone of the fitted model, and the two are blended across that boundary (the sutures)
@@ -36,20 +39,25 @@ How:
      rescaled by CT_GAIN, the rule-drawn bone by WALL_SOFT_MM and WALL_GAIN, so a plate one voxel thick keeps its surface
      and thick bone moves by about a tenth of a millimetre. On the skull's outer surface (within OUTER_MM of the head's
      bone envelope, its holes closed over ENVELOPE_MM) the rule-drawn walls are not this patient's surface but ridges and
-     a shelf over the frontal sinus: there, and within PATCH_REACH_MM of them, the fitted model stands in for the CT,
+     a shelf over the frontal sinus (the walls v2 drew round the blanked block, taking it for enclosed air, are dropped
+     altogether after the fits): there, and within PATCH_REACH_MM of them, the fitted model stands in for the CT,
      blended in over PATCH_MM. Inside the scan the CT's own solid bone (above K.BONE_HU on the CT) never gives way to it:
      where the patch acts, the field is at least the CT's own softened field wherever that bone is solid (the smaller of
      the CT's field and its solid bone softened as the CT's bone is, solid_ct, faded by the scan-edge blend alone), so
-     the CT's solid bone shows there with the CT's own surface, and where the patch does not act nothing changes: most
-     of those walls lie along the scan's defacing (the face blanked out before release, which removed the brow ridges,
-     the glabella and the nasion from the CT; measured in December 2026), and where the model has no bone the patch had
-     dropped the CT's cortical bone with them (the left lateral orbital wall and pterion, a strip across the frontal
-     bone, the right lateral orbital rim, both mastoids: about 5.7 ml).
+     the CT's solid bone shows there with the CT's own surface, and where the patch does not act nothing changes (while
+     the walls round the blanked block were still drawn, the patch had dropped the CT's cortical bone with them where the
+     model has none: the left lateral orbital wall and pterion, a strip across the frontal bone, the right lateral
+     orbital rim, both mastoids: about 5.7 ml, December 2026). Beside the blanked block the CT's thin bone (170 to 400 HU)
+     stays too, along the cranial cavity's wall.
      After the face is split off, some of the scan's own cranial bone is still not drawn: beside the sutures, where the
      face's fitted model stands in for it, and over the last BLEND_MM inside the scan's edge, where the CT gives way.
      scan_bone() lays part of it back: where it closes an opening of the skull drawn so far (the left greater sphenoid
      wing, the floor under the sphenoid sinus), and, beside the scan's air cells near its edge (both mastoids), up to the
-     scan's edge.
+     scan's edge. Then join_beside_block() fills by rule the narrow gap between the model's bone and the CT's beside the
+     blanked block, at both temples (the CT shows soft tissue there: a drawn join).
+     The blanked block took the brow ridges, the glabella and the front of the orbital rims. With DRAWN_BROW the fitted
+     model's brow is brought out to meet the CT's bone at the cut (skullbase_v3_brow.py) and this step is run once more
+     with it: a generic model's brow, not this person's. The space left behind it is not a frontal sinus.
      Two corrections near the nerves of the cavernous sinus (the audit of November 2026, finding MB-06: the maxillary
      and abducens nerves lay 50 to 70 % and 25 to 30 % under the bone drawn here):
        inside the cavernous sinuses (as skullbase_v3_cavernous.py draws them, grown THIN_SINUS_GROW_MM) the CT's
@@ -116,6 +124,10 @@ PATCH_REACH_MM = 5.0        # ... and in this much around them (the CT's beads o
 PATCH_MM = 2.0              # ... blended in with a Gaussian this wide
 BLEND_MM = 6.0              # the CT gives way to the model over this, inside the edge
 PAD_MM = 6.0                # the grid is extended this far beyond the fitted model
+DRAWN_BROW = True           # the model's brow brought out to the CT's bone at the defacing's cut (skullbase_v3_brow.py);
+                            # False: left where the fits put it, behind a ledge of the CT's bone over both orbits. The
+                            # skull and the cards follow this switch; the methods page's sentences on the brow do not
+                            # (src/ui/skullbase-pages.ts): change them by hand with it
 SHELL_MM = 1.0              # a bone mesh that is not closed is drawn as a shell this thick
 FACES = 720_000             # the whole skull's surface after decimation (v2: 640,000 for the cranial bones in the scan)
 SINUSES = ("Sinus of frontal bone", "Sinus of sphenoid bone")
@@ -177,7 +189,7 @@ def outer_zone(bone: np.ndarray, cavity: np.ndarray) -> np.ndarray:
 
 
 def params_hash() -> str:
-    """The whole-skull fit's inputs (it depends on nothing set here)."""
+    """The whole-skull fits' inputs (v2's fit depends on nothing set here; open_fit() does, see there)."""
     h = hashlib.sha1()
     for p in (CT_BUILD / "bone.npz", CT_BUILD / "frame.npz", ZEXPORT, ROOT / "skullbase_ct.py"):
         h.update(hashlib.sha1(p.read_bytes()).digest())
@@ -195,6 +207,75 @@ def fitted_model(ex: dict, p: np.ndarray, a: np.ndarray, R: np.ndarray, fossa: n
     for n, b in ex["bones"].items():
         v = np.array(b["verts"], float)
         out[n] = (warp(s * v @ Rz.T + t) - fossa) @ R
+    names = list(out)
+    np.savez(cache, names=json.dumps(names), report=json.dumps(rep), **{f"v_{i}": out[n] for i, n in enumerate(names)})
+    return out, rep
+
+
+def blanked_block(p: np.ndarray, walls: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The block the CT's defacing blanked out, on the CT's grid: the largest connected piece of the fill (the scan's most
+    common stored value); each voxel's distance to it on edge_distance's footing (mm: 0 at the first voxel outside it,
+    negative inside); and which of the rule-drawn walls (walls) v2 drew round it alone, taking it for enclosed air (a wall
+    voxel belongs to the kind of air with the larger share of it)."""
+    ct, a = K.load_ct()
+    vals, counts = np.unique(ct, return_counts=True)
+    fill = ct == vals[counts.argmax()]
+    lab, _ = ndimage.label(fill)
+    size = np.bincount(lab.ravel())
+    size[0] = 0
+    fill = lab == size.argmax()
+    del lab
+    zooms = np.sqrt((a[:3, :3] ** 2).sum(0))
+    air = K.enclosed_air(ct, zooms)
+    drawn_walls = K.sinus_walls(ct, np.asanyarray(nib.load(K.LABELS).dataobj).astype(np.uint8), zooms)
+    it = max(1, int(round(K.SINUS_SHELL_MM / float(zooms.min()))))
+    only = drawn_walls & ndimage.binary_dilation(air & fill, iterations=it) & ~ndimage.binary_dilation(air & ~fill, iterations=it)
+    every = K.resample(drawn_walls.astype(np.float32), a, K.GRID_MM, 1)[0]
+    others = K.resample((drawn_walls & ~only).astype(np.float32), a, K.GRID_MM, 1)[0]
+    round_it = walls & (np.load(CT_BUILD / "bone_raw.npz")["b"].astype(np.float32) > 0.5) & (every - others > others)
+    del air, drawn_walls, only, every, others
+    scale = (np.array(ct.shape) - 1) / (np.array(p.shape) - 1)
+    block = fill[np.ix_(*[np.rint(np.arange(n) * k).astype(int) for n, k in zip(p.shape, scale)])]
+    mm = np.where(block, -ndimage.distance_transform_edt(block) * STEP, ndimage.distance_transform_edt(~block) * STEP - STEP)
+    return block, mm.astype(np.float32), round_it
+
+
+def open_fit(ex: dict, p: np.ndarray, a: np.ndarray, R: np.ndarray, fossa: np.ndarray, block_mm: np.ndarray) -> tuple[dict, dict]:
+    """Step 1 with the blanked block outside the scan: v2's fit (skullbase_ct.fit, its scales and distances) without the CT's
+    points at the block's cut (within EDGE_SKIP_MM), and with no pair for the model's points that lie in the block (they
+    follow their neighbours). v2's own fit pairs the model's face with the bone behind the cut, which squashed the
+    maxillae to about half their depth. v2 keeps that fit, and so do the lines and the PICA it carries (fitted_model).
+    The cache's name says nothing of blanked_block()'s rule, of EDGE_SKIP_MM or of the numbers below: delete
+    skull_open_fit_*.npz after changing one of them."""
+    cache = BUILD / f"skull_open_fit_{params_hash()}.npz"
+    if cache.exists():
+        c = np.load(cache, allow_pickle=False)
+        return {n: c[f"v_{i}"] for i, n in enumerate(json.loads(str(c["names"])))}, json.loads(str(c["report"]))
+    inv = np.linalg.inv(a)
+    to_block = lambda P: ndimage.map_coordinates(block_mm, nib.affines.apply_affine(inv, P).T, order=1, mode="constant", cval=99.0)   # noqa: E731
+    pts = K.surface_points(p, a, 10 ** 9)
+    pts = pts[to_block(pts) > EDGE_SKIP_MM]
+    pts = pts[:: max(1, len(pts) // 60000)]
+    s, Rz, t, _, _ = K.fit(ex, pts)
+    z = s * K.zanatomy_points(ex, K.FIT_BONES) @ Rz.T + t
+    warp, tree, moved = K.Warp(), cKDTree(pts), z[:: max(1, len(z) // 40000)]
+    start = moved.copy()
+    for sigma in (24.0, 14.0, 9.0, 6.0):        # (skullbase_ct.nonrigid's scales, steps and pair distance)
+        cell = np.floor(moved / (sigma / 3)).astype(np.int64)
+        ctrl = moved[np.sort(np.unique(cell, axis=0, return_index=True)[1])].copy()
+        for _ in range(6):
+            d, j = tree.query(ctrl)
+            ok = ((d < 6.0) & (to_block(ctrl) > EDGE_SKIP_MM)).astype(float)
+            m, w = K.gauss(ctrl, ctrl, 0.5 * (pts[j] - ctrl) * ok[:, None], sigma, ok)
+            m = m / np.maximum(w, 1e-9)[:, None]
+            m[w < 1e-6] = 0
+            warp.levels.append((ctrl.copy(), m, sigma))
+            ctrl = ctrl + m
+        moved = warp(start)
+    d0, d1 = tree.query(z)[0], tree.query(warp(z))[0]
+    rep = {"scale": round(s, 3), "similarityMedianMm": round(float(np.median(d0)), 2), "similarityP90Mm": round(float(np.percentile(d0, 90)), 2),
+           "warpedMedianMm": round(float(np.median(d1)), 2), "warpedP90Mm": round(float(np.percentile(d1, 90)), 2)}
+    out = {n: (warp(s * np.array(b["verts"], float) @ Rz.T + t) - fossa) @ R for n, b in ex["bones"].items()}
     names = list(out)
     np.savez(cache, names=json.dumps(names), report=json.dumps(rep), **{f"v_{i}": out[n] for i, n in enumerate(names)})
     return out, rep
@@ -720,51 +801,105 @@ def clear_note(sid: str) -> str | None:
             f"{before} lay under the bone shown; now {after}. {where}")
 
 
-def main() -> int:
-    BUILD.mkdir(parents=True, exist_ok=True)
-    ex = json.loads(ZEXPORT.read_text())
-    c = np.load(CT_BUILD / "bone.npz")
-    b, p, a = c["b"].astype(np.float32), c["p"].astype(np.float32), c["a"]
-    # the CT's rule-drawn bone (walls around enclosed air, the orbital roofs' plates) softened; its own bone as it is
-    walls = (b > 0.5) & (p < 0.5)
-    b = soften(p, walls)
-    fr = np.load(CT_BUILD / "frame.npz")
-    R, fossa = fr["R"], fr["fossa"]
-    a_f = frame_affine(a, R, fossa)
+def covered(zocc: np.ndarray, a_x: np.ndarray) -> np.ndarray:
+    """How far the fitted model covers each voxel (0 to 1, a soft edge one voxel wide): 1 between its outer surface (with
+    its openings bridged: envelope) and the inner surface it gives the cranial cavity. There the CT's own bone can show
+    right up to the scan's edge without coming out of the skull drawn, on either face, so its cut cannot be seen."""
+    bone = zocc > 0.5
+    cavity = K.cavity(zocc, a_x, STEP)
+    inside = envelope(bone | cavity, int(ENVELOPE_MM / STEP) + 4) & ~cavity
+    del bone, cavity
+    return np.clip(ndimage.distance_transform_edt(inside).astype(np.float32) - 0.5, 0, 1)
+
+
+def closed(bone: np.ndarray, r: float) -> np.ndarray:
+    """The bone closed with a ball of radius r (mm): 0 to 1, with a soft edge one voxel wide (0.5 at its surface)."""
+    reach = ndimage.distance_transform_edt(~bone) * STEP <= r
+    return np.clip(ndimage.distance_transform_edt(reach).astype(np.float32) - r / STEP + 0.5, 0, 1)
+
+
+def join_beside_block(field: np.ndarray, face: np.ndarray, solid: np.ndarray, block: np.ndarray, block_mm: np.ndarray, a_x: np.ndarray,
+                      sl: tuple, names: list, tuned: dict, brow: bool) -> dict:
+    """The model's bone joined to the CT's beside the blanked block (in place, by maximum: bone is only added, and none of the
+    CT's is moved), by EDGE_NEAR_MM, as far as the near-edge fit pairs the model with the CT's bone:
+      1. at the temples, in the scan's last BLEND_MM before the block: there the model's outer surface runs up to
+         EDGE_NEAR_MM outside the CT's bone and ended as the free edge of a thin sheet, a crack above the pterion. The gap
+         under the sheet is filled where a ball that just fits a gap EDGE_NEAR_MM wide cannot enter, and the step at the
+         sheet's end with it, as far beside the gap as that ball's radius. Under the sheet: the line from the side has met the
+         model's bone, and no bone more than EDGE_NEAR_MM + SHELL_MM further out (not the orbits, not the nose); not in the
+         face's zone. (A ball twice as large, let in beside the CT's bone where no sheet covers it, left a ragged ledge on
+         the left greater wing of the sphenoid. Tried with 0 to 4 mm beside the gap: no ledge with any; 2, 3 and 4 mm
+         close both cracks alike, 0 and 1 mm leave a thin line.);
+      2. with the brow drawn (brow), in the block itself: the steps in which the defacing cut the CT's bone stand out over the
+         brow, and the corner under them is filled with a ball of radius EDGE_NEAR_MM; only in front of the first bone met
+         from the front (nothing in the openings of the orbits), and only nearest the frontal bone.
+    What 1 adds stands where the CT shows soft tissue (temporalis): it is a drawn join, not this person's bone."""
+    lo = np.array([s.start for s in sl])
+    near = np.argwhere(block_mm < BLEND_MM)
+    pad = int(round(2 * EDGE_NEAR_MM / STEP)) + 2
+    i0, i1 = np.maximum(near.min(0) + lo - pad, 0), np.minimum(near.max(0) + lo + pad + 1, field.shape)
+    del near
+    box = tuple(slice(i, j) for i, j in zip(i0, i1))
+    a = a_x.copy()
+    a[:3, 3] = nib.affines.apply_affine(a_x, i0)
+
+    def cut(m, fill):
+        out = np.full(field.shape, fill, m.dtype)
+        out[sl] = m
+        return out[box]
+    mm = lambda m: ndimage.distance_transform_edt(~m) * STEP  # noqa: E731
+    f, face, solid, block, block_mm = field[box].copy(), face[box], cut(solid, False), cut(block, False), cut(block_mm, np.float32(99))
+    r, rep = EDGE_NEAR_MM, {}
+    # the first bone met from both sides: within the sheet and the gap of it (the grid's axis nearest to left-right)
+    bone = drawn(f)
+    x = int(np.abs(a[0, :3]).argmax())
+    mid = int(np.rint(nib.affines.apply_affine(np.linalg.inv(a), nib.affines.apply_affine(a, np.array(f.shape) / 2.0) * [0, 1, 1]))[x])
+    met = np.moveaxis(bone, x, 0)
+    deep = int(round((EDGE_NEAR_MM + SHELL_MM) / STEP))
+    passed = np.zeros(met.shape, bool)          # (bone met more than that far outside a voxel)
+    passed[deep:mid] = np.maximum.accumulate(met[:mid - deep], 0)
+    passed[mid:-deep] = np.maximum.accumulate(met[:mid + deep - 1:-1], 0)[::-1]
+    ct_bone = bone & (mm(solid) <= STEP)
+    where = (block_mm < BLEND_MM) & ~block & ~face & ~np.moveaxis(passed, 0, x) & (mm(ct_bone) <= 2 * r) & (mm(bone & ~ct_bone) <= 2 * r)
+    sheet = np.moveaxis(bone & ~ct_bone, x, 0)
+    under = np.zeros(met.shape, bool)           # (the gap: the model's bone met no more than that far outside a voxel)
+    for i in range(1, deep + 1):
+        under[i:mid] |= sheet[:mid - i]
+        under[mid:-i] |= sheet[mid + i:]
+    where &= mm(np.moveaxis(under, 0, x) & ~bone & where) <= r / 2
+    del met, passed, ct_bone, sheet, under
+    f = np.where(where, np.maximum(f, closed(bone, r / 2)), f)
+    now = drawn(f)
+    rep["templesMl"] = round(float((now & ~bone).sum()) * STEP ** 3 / 1000, 3)
+    if brow:
+        bone = now
+        y = int(np.abs(a[1, :3]).argmax())
+        front = np.moveaxis(bone, y, 0)
+        front = front[::-1] if a[1, y] > 0 else front       # (from the front backwards)
+        top = np.zeros(front.shape, bool)
+        for i in range(1, int(round(r / STEP)) + 1):
+            top[:-i] |= front[i:]
+        top &= ~np.maximum.accumulate(front, 0)
+        top = np.moveaxis(top[::-1] if a[1, y] > 0 else top, 0, y)
+        where = top & block & (mm(solid & ndimage.binary_dilation(block)) <= 2 * r)
+        g = np.where(where, closed(bone, r), 0)
+        q = np.argwhere(g > f)
+        _, j = cKDTree(np.vstack([tuned[n][::2] for n in names])).query(nib.affines.apply_affine(a, q))
+        lab = np.concatenate([np.full(len(tuned[n][::2]), n == "Frontal bone") for n in names])
+        q = tuple(q[lab[j]].T)
+        f[q] = g[q]
+        rep["browMl"] = round(float((drawn(f) & ~bone).sum()) * STEP ** 3 / 1000, 3)
+    field[box] = f
+    return rep
+
+
+def bone_field(tuned: dict, names: list, tris: dict, ct: dict, brow: bool = False) -> tuple[np.ndarray, np.ndarray, np.ndarray, tuple, dict]:
+    """Steps 3 and 4 for the fitted model tuned (names: its bones, without the sinuses; tris: their faces) and the CT (ct:
+    its softened field b, its bone mask p, its rule-drawn walls, the blanked block and the distance to it, its frame); brow: with the brow drawn.
+    Returns the field, where the model contributes to it, the field's affine, the CT's part of its grid and the report."""
+    b, p, walls, block_mm = ct["b"], ct["p"], ct["walls"], ct["block_mm"]
+    a_f = frame_affine(ct["a"], ct["R"], ct["fossa"])
     inv_f = np.linalg.inv(a_f)
-    model, fit_rep = fitted_model(ex, p, a, R, fossa)
-    model0 = dict(model)                        # (the whole-skull fit, for the lines it carries)
-    print("fit", fit_rep)
-    names = [n for n in model if n not in SINUSES]
-
-    # ---- 2. the face fitted again on its own, then the whole model near the scan's edge, onto the CT's bone there
-    edge = ndimage.binary_erosion(b > 0.5) ^ (b > 0.5)
-    e_idx = np.argwhere(edge)
-    e_d = edge_distance(b.shape, e_idx)
-    pe = ndimage.binary_erosion(p > 0.5) ^ (p > 0.5)       # the face fit: the CT's bone without the sinus walls (as v2's fit)
-    pe_idx = np.argwhere(pe)
-    face_pts = nib.affines.apply_affine(a_f, pe_idx[edge_distance(b.shape, pe_idx) > EDGE_SKIP_MM].astype(float))
-    inside = lambda P: edge_distance(b.shape, nib.affines.apply_affine(inv_f, P)) > EDGE_SKIP_MM   # noqa: E731
-    fwarp, face_rep = fit_face(model, names, face_pts, inside)
-    print("face fit", face_rep)
-    model = {n: fwarp(v) for n, v in model.items()}
-    ct_pts = nib.affines.apply_affine(a_f, e_idx[(e_d > EDGE_SKIP_MM) & (e_d < EDGE_FIT_MM + EDGE_NEAR_MM)].astype(float))
-    allv = np.vstack([model[n] for n in names])
-    d_in = edge_distance(b.shape, nib.affines.apply_affine(inv_f, allv))
-    band = allv[(d_in > EDGE_SKIP_MM) & (d_in < EDGE_FIT_MM)]
-    before = cKDTree(ct_pts).query(band)[0]
-    warp = K.nonrigid(band[:: max(1, len(band) // 30000)], ct_pts, sigmas=EDGE_SIGMAS, steps=6, max_d=EDGE_NEAR_MM)
-    tuned = {n: warp(model[n]) for n in model}
-    after = cKDTree(ct_pts).query(warp(band))[0]
-    near_b, near_a = before[before < EDGE_NEAR_MM], after[before < EDGE_NEAR_MM]
-    edge_rep = {"bandPoints": int(len(band)), "pairedShare": round(float(np.mean(before < EDGE_NEAR_MM)), 3),
-                "medianBeforeMm": round(float(np.median(near_b)), 2), "medianAfterMm": round(float(np.median(near_a)), 2),
-                "p90BeforeMm": round(float(np.percentile(near_b, 90)), 2), "p90AfterMm": round(float(np.percentile(near_a, 90)), 2)}
-    print("edge fit", edge_rep)
-    # (after the fits, which read the CT's bone as it is) the thin-bone rule out of the cavernous sinuses
-    thin_rep = thin_rule_out_of_sinuses(b, p, walls, a_f)
-    print("thin-bone rule out of the cavernous sinuses", thin_rep)
-
     # ---- 3. the grid extended to hold the model, and the model rasterised on it
     allt = np.vstack([tuned[n] for n in names])
     ijk = nib.affines.apply_affine(inv_f, allt)
@@ -779,7 +914,7 @@ def main() -> int:
     zocc = np.zeros(shape, np.float32)
     turned = []
     for n in names:
-        T = np.array(ex["bones"][n]["tris"], int)
+        T = tris[n]
         out = orient_outward(tuned[n], T)       # (wound inside out, its edge would be drawn reversed: rasterise)
         if (out != T).any():
             turned.append(n)
@@ -790,7 +925,7 @@ def main() -> int:
     sinuses = np.zeros(shape, bool)
     for n in SINUSES:    # the air sinuses are not bone (the model's frontal and sphenoid bones enclose them), but a wall
         if n in tuned:   # SHELL_MM thick is kept around them
-            m, box = rasterise(tuned[n], np.array(ex["bones"][n]["tris"], int), inv_x, shape)
+            m, box = rasterise(tuned[n], tris[n], inv_x, shape)
             sinuses[box] |= m > 0.5
             air = ndimage.binary_erosion(m > 0.5, iterations=int(round(SHELL_MM / STEP)))
             zocc[box] = np.where(air, 0.0, zocc[box])
@@ -799,13 +934,17 @@ def main() -> int:
     sl = tuple(slice(-x, -x + n) for x, n in zip(lo, b.shape))
     w = np.zeros(shape, np.float32)
     inside_mm = edge_grid(b.shape)
-    w[sl] = np.clip(inside_mm / BLEND_MM, 0, 1)
+    # (the blanked block counts as outside the scan: the model stands in it, and the CT gives way to it before it)
+    near_edge = np.minimum(inside_mm, block_mm) < BLEND_MM
+    w[sl] = np.clip(np.minimum(inside_mm, block_mm) / BLEND_MM, 0, 1)
     # the outer surface's rule-drawn walls: the model there instead (the surface taken from the completed skull, which,
     # unlike the CT's, encloses the cranial cavity: the scan cuts the vault open)
     whole = zocc > 0.5
     whole[sl] |= b > 0.5
-    outer_walls = walls & outer_zone(whole, K.cavity(whole.astype(np.float32), a_x, STEP))[sl]
-    del whole, walls
+    cavity = K.cavity(whole.astype(np.float32), a_x, STEP)
+    outer_walls = walls & outer_zone(whole, cavity)[sl]
+    cavity_wall = (ndimage.distance_transform_edt(~cavity) * STEP <= EDGE_NEAR_MM)[sl]      # (the cranial cavity's own wall)
+    del whole, cavity
     print("rule-drawn walls on the outer surface (ml)", round(float(outer_walls.sum()) * STEP ** 3 / 1000, 1))
     patch = ndimage.gaussian_filter((ndimage.distance_transform_edt(~outer_walls) * STEP <= PATCH_REACH_MM).astype(np.float32), PATCH_MM / STEP)
     del outer_walls
@@ -824,7 +963,13 @@ def main() -> int:
     solid = (p > 0.5) & (hu > K.BONE_HU)            # the CT's own solid bone: v2's mask without its rule-drawn walls
     ct_air = (hu < CLEAR_CT_AIR_HU) & ~blanked
     del hu, blanked
-    keep = np.clip(inside_mm / BLEND_MM, 0, 1) * np.minimum(soften_solid(solid), b)
+    # ... beside the blanked block, where the CT gives way to the model, its thin bone too, along the cranial cavity's wall
+    # (not in the orbits: contrast in their vessels is as dense as thin bone). And up to the scan's edge, without the fade,
+    # where the fitted model covers it on both faces (behind its outer surface and behind its inner one: covered())
+    own = solid | ((p > 0.5) & (block_mm < BLEND_MM) & cavity_wall)
+    del cavity_wall
+    keep = np.maximum(np.clip(inside_mm / BLEND_MM, 0, 1), covered(zocc, a_x)[sl]) * np.minimum(soften_solid(own), b)
+    del own
     ct_drawn = keep > field[sl]          # (there the surface is the CT's, not the model's: `beyond` below)
     field[sl] = np.maximum(field[sl], keep)
     del keep
@@ -842,7 +987,7 @@ def main() -> int:
     face = ndimage.gaussian_filter(face, SEAM_MM / STEP)
     field = face * zocc + (1 - face) * field
     beyond = np.ones(shape, bool)        # where the model contributes: beyond the scan, near its edge, and the face
-    beyond[sl] = (inside_mm < BLEND_MM) | ((patch > 0.25) & ~ct_drawn)     # (in the patch, where the CT's bone shows: the CT's)
+    beyond[sl] = near_edge | ((patch > 0.25) & ~ct_drawn)     # (in the patch, where the CT's bone shows: the CT's)
     del patch, ct_drawn
     beyond |= face > 0.5
     del face
@@ -851,12 +996,17 @@ def main() -> int:
     pre = field[sl].copy()
     laid, laid_rep = scan_bone(field, zocc, nearest_face, b, solid, ct_air, sinuses, inside_mm, a_x, sl)
     beyond[sl] &= ~((laid > 0) & (laid >= pre))      # (its surface is the scan's)
-    del pre, laid, nearest_face, solid, ct_air, sinuses
+    del pre, laid, ct_air, sinuses
     print("the scan's own bone laid in", laid_rep)
+
+    # beside the blanked block, where the model's bone runs alongside the CT's, the two joined
+    join_rep = join_beside_block(field, nearest_face, solid, ct["block"], block_mm, a_x, sl, names, tuned, brow)
+    del nearest_face, solid
+    print("joined beside the blanked block", join_rep)
 
     # the courses kept clear of it
     img = nib.load(K.CT)
-    clear_rep = clear_courses(field, a_x, np.asanyarray(img.dataobj).astype(np.float32), frame_affine(img.affine, R, fossa))
+    clear_rep = clear_courses(field, a_x, np.asanyarray(img.dataobj).astype(np.float32), frame_affine(img.affine, ct["R"], ct["fossa"]))
     del img
     print("courses cleared", clear_rep)
     # the internal acoustic meatus as wide as the CT's bone mask leaves it
@@ -867,6 +1017,76 @@ def main() -> int:
     meatus_rep = widen_meatus(field, a_x, sl, np.minimum(ndimage.gaussian_filter(raw, MEATAL.BONE_SMOOTH_MM / STEP), raw))
     del raw
     print("meatus widened", meatus_rep)
+
+    return field, beyond, a_x, sl, {"turned": turned, "scanBone": laid_rep, "joined": join_rep, "cleared": clear_rep, "meatus": meatus_rep}
+
+
+def main() -> int:
+    BUILD.mkdir(parents=True, exist_ok=True)
+    ex = json.loads(ZEXPORT.read_text())
+    c = np.load(CT_BUILD / "bone.npz")
+    b, p, a = c["b"].astype(np.float32), c["p"].astype(np.float32), c["a"]
+    # the CT's rule-drawn bone (walls around enclosed air, the orbital roofs' plates) softened; its own bone as it is
+    walls = (b > 0.5) & (p < 0.5)
+    b = soften(p, walls)
+    fr = np.load(CT_BUILD / "frame.npz")
+    R, fossa = fr["R"], fr["fossa"]
+    a_f = frame_affine(a, R, fossa)
+    inv_f = np.linalg.inv(a_f)
+    model, fit_rep = fitted_model(ex, p, a, R, fossa)
+    model0 = dict(model)                        # (the whole-skull fit, for the lines it carries)
+    # (the blanked block counts as outside the scan in every fit of the skull drawn here)
+    block, block_mm, block_walls = blanked_block(p, walls)
+    model, fit_rep = open_fit(ex, p, a, R, fossa, block_mm)
+    in_scan = lambda ijk: np.minimum(edge_distance(b.shape, ijk), ndimage.map_coordinates(      # noqa: E731
+        block_mm, np.asarray(ijk, float).T, order=1, mode="nearest"))
+    print("fit", fit_rep)
+    names = [n for n in model if n not in SINUSES]
+
+    # ---- 2. the face fitted again on its own, then the whole model near the scan's edge, onto the CT's bone there
+    edge = ndimage.binary_erosion(b > 0.5) ^ (b > 0.5)
+    e_idx = np.argwhere(edge)
+    e_d = in_scan(e_idx)
+    pe = ndimage.binary_erosion(p > 0.5) ^ (p > 0.5)       # the face fit: the CT's bone without the sinus walls (as v2's fit)
+    pe_idx = np.argwhere(pe)
+    face_pts = nib.affines.apply_affine(a_f, pe_idx[in_scan(pe_idx) > EDGE_SKIP_MM].astype(float))
+    inside = lambda P: in_scan(nib.affines.apply_affine(inv_f, P)) > EDGE_SKIP_MM   # noqa: E731
+    fwarp, face_rep = fit_face(model, names, face_pts, inside)
+    print("face fit", face_rep)
+    model = {n: fwarp(v) for n, v in model.items()}
+    ct_pts = nib.affines.apply_affine(a_f, e_idx[(e_d > EDGE_SKIP_MM) & (e_d < EDGE_FIT_MM + EDGE_NEAR_MM)].astype(float))
+    allv = np.vstack([model[n] for n in names])
+    d_in = in_scan(nib.affines.apply_affine(inv_f, allv))
+    band = allv[(d_in > EDGE_SKIP_MM) & (d_in < EDGE_FIT_MM)]
+    before = cKDTree(ct_pts).query(band)[0]
+    warp = K.nonrigid(band[:: max(1, len(band) // 30000)], ct_pts, sigmas=EDGE_SIGMAS, steps=6, max_d=EDGE_NEAR_MM)
+    tuned = {n: warp(model[n]) for n in model}
+    after = cKDTree(ct_pts).query(warp(band))[0]
+    near_b, near_a = before[before < EDGE_NEAR_MM], after[before < EDGE_NEAR_MM]
+    edge_rep = {"bandPoints": int(len(band)), "pairedShare": round(float(np.mean(before < EDGE_NEAR_MM)), 3),
+                "medianBeforeMm": round(float(np.median(near_b)), 2), "medianAfterMm": round(float(np.median(near_a)), 2),
+                "p90BeforeMm": round(float(np.percentile(near_b, 90)), 2), "p90AfterMm": round(float(np.percentile(near_a, 90)), 2)}
+    print("edge fit", edge_rep)
+    # (after the fits, which leave out what lies near the block) the walls v2 drew round the blanked block are not bone
+    walls &= ~block_walls
+    b = soften(p, walls)
+    # (after the fits, which read the CT's bone as it is) the thin-bone rule out of the cavernous sinuses
+    thin_rep = thin_rule_out_of_sinuses(b, p, walls, a_f)
+    print("thin-bone rule out of the cavernous sinuses", thin_rep)
+
+    # ---- 3 and 4. the bone field, and with DRAWN_BROW once more with the brow brought out on the skull so drawn
+    ct = {"b": b, "p": p, "walls": walls, "block": block, "block_mm": block_mm, "a": a, "R": R, "fossa": fossa}
+    tris = {n: np.array(ex["bones"][n]["tris"], int) for n in tuned}
+    field, beyond, a_x, sl, field_rep = bone_field(tuned, names, tris, ct)
+    brow_rep = {"drawn": False}
+    if DRAWN_BROW:
+        import skullbase_v3_brow as BROW
+        tuned["Frontal bone"], brow_rep = BROW.draw_brow(tuned, names, tris, field, a_x, sl, p, ct_on_grid(b.shape)[0], block)
+        brow_rep = {"drawn": True, **brow_rep}
+        print("brow", brow_rep)
+        del field, beyond
+        field, beyond, a_x, sl, field_rep = bone_field(tuned, names, tris, ct, brow=True)
+    inv_x, shape = np.linalg.inv(a_x), field.shape
 
     # ---- 5. its surface, split into bones by the nearest bone of the fitted model
     mesh = isosurface(field, a_x, K.SURFACE_LEVEL, 0.6, FACES)
@@ -890,8 +1110,8 @@ def main() -> int:
         share[n] = round(float(v_beyond[used].mean()), 3)
     print("bones", {n: (len(bones[n]["tris"]), share[n]) for n in bones})
     report = {"fit": fit_rep, "face": face_rep, "edge": edge_rep, "faceBones": list(FACE_BONES), "seamMm": SEAM_MM, "blendMm": BLEND_MM, "edgeFitMm": EDGE_FIT_MM, "edgeSigmasMm": list(EDGE_SIGMAS),
-              "beyondScanShare": share, "faces": int(len(F)), "turned": turned, "scanBone": laid_rep,
-              "thinRuleOutOfSinuses": thin_rep, "cleared": clear_rep, "meatus": meatus_rep}
+              "beyondScanShare": share, "faces": int(len(F)), "brow": brow_rep,
+              "thinRuleOutOfSinuses": thin_rep, **field_rep}
     (BUILD / "skull.json").write_text(json.dumps({"bones": bones, "lines": carry_lines(ex, model0), "report": report}))
     np.savez_compressed(BUILD / "skull_bone.npz", b=field.astype(np.float16), a=a_x)
     return 0

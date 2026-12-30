@@ -117,6 +117,8 @@ export const CHANGELOG: ChangeEntry[] = [
     text: 'The percutaneous route of the trigeminal neuralgia views is taken off this model: its trigeminal nerve runs about 12.6 mm above the petrous apex, and no straight line from the apex through the foramen ovale clears the bone. The default model shows the route.' },
   { date: '2026-12-01', section: 'skullbase', kind: 'correction', prs: [61],
     text: 'The default model’s tentorium has its free edge drawn round the midbrain, and the cerebrum and the cerebellum are fitted again on either side of it; no temporal cortex lies below the edge.' },
+  { date: '2026-12-30', section: 'brainstem', kind: 'addition', prs: [107],
+    text: 'Brainstem: four syndromes, Weber’s, Benedikt’s, the Millard–Gubler and the locked-in syndrome, each with a lesion drawn by rule (an illustration, not a patient’s lesion), the structures it takes, and a card with its signs, their side and the sources. Pointing at a sign lights the structure it comes from.' },
   { date: '2026-12-16', section: 'dissection', kind: 'addition', prs: [96],
     text: 'Skull base dissection (Beta): all four approaches are now cut on both sides, each from its own side’s landmarks, and the bone comes away in stages; new points mark structures such as the optic strut, Dorello’s canal and the jugular tubercle.' },
   { date: '2026-12-16', section: 'dissection', kind: 'addition', prs: [93],

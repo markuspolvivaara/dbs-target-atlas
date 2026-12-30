@@ -481,7 +481,7 @@ export const APPROACHES: ApproachContent[] = [
   },
   {
     id: 'orbitozygomatic', view: 'orbitozygomatic', name: 'Orbitozygomatic approach', camera: 'orbitozygomaticFront',
-    summary: 'This model’s pterional craniotomy extended by an orbitozygomatic piece: the superolateral orbital rim with the orbital roof behind it, and the zygomatic arch, cut out of this CT’s bone, over the same fitted brain. The view looks up from lower down, under the frontal lobe; the sliders open the Sylvian fissure and lift the frontal lobe. Deeper in, the optic chiasm, the pituitary stalk, both communicating arteries, the basilar artery with the posterior cerebral and superior cerebellar arteries, and the trochlear nerve are drawn too: turn the view to find them.',
+    summary: 'This model’s pterional craniotomy extended by an orbitozygomatic piece: the superolateral orbital rim with the orbital roof behind it, and the zygomatic arch, cut out of this model’s bone, over the same fitted brain. The view looks up from lower down, under the frontal lobe; the sliders open the Sylvian fissure and lift the frontal lobe. Deeper in, the optic chiasm, the pituitary stalk, both communicating arteries, the basilar artery with the posterior cerebral and superior cerebellar arteries, and the trochlear nerve are drawn too: turn the view to find them.',
     sections: [sec('The craniotomy', [
       c('An extension of the pterional craniotomy for anterior skull base and orbital lesions, reaching vascular and oncological lesions without adding morbidity; Hakuba described the orbitozygomatic infratemporal approach in 1986, Al-Mefty the cranio-orbitozygomatic approach after him.', 'yilmaz2025'),
       c('One piece: three burr holes (the McCarty keyhole, one in the temporal squama above the zygomatic root, one in the frontal bone lateral to the supraorbital notch or behind the superior temporal line), then six osteotomies through the orbit’s walls and roof, the zygoma’s body and the zygomatic root in front of the articular tubercle, the flap coming away whole.', 'yilmaz2025'),
@@ -495,7 +495,8 @@ export const APPROACHES: ApproachContent[] = [
       c('The facial nerve is preserved by interfascial or subfascial dissection, as in the pterional approach; the temporalis muscle is lifted leaving a cuff at the superior temporal line for reattaching it, and the subperiosteal dissection continues down along the zygomatic arch.', 'yilmaz2025'),
     ]), CLINOIDECTOMY],
     context: [...CONTEXT, ...BEYOND, 'Posterior cerebral artery (P1–P2)', 'Superior cerebellar artery', 'Trochlear nerve (IV)'],
-    notShown: 'The orbital piece’s and the arch’s extents are drawn by rule on this skull (illustrative). The temporalis and masseter muscles, the periorbita and the orbit’s contents, and the facial nerve’s frontal branch are not modelled. ' + NOT_SHOWN,
+    notShown: 'The orbital piece’s and the arch’s extents are drawn by rule on this skull (illustrative). The temporalis and masseter muscles, the periorbita and the orbit’s contents, and the facial nerve’s frontal branch are not modelled. ' + NOT_SHOWN
+      + ' The hollow that the cut opens behind the brow is not a frontal sinus.',
     focus: ['Middle cerebral artery (M2 segment)'],
     morphs: ['open', 'lift', 'ridge', 'clinoid'],
     // (the ridge opens drilled; the anterior clinoidectomy is a switch, off until the reader turns it on)

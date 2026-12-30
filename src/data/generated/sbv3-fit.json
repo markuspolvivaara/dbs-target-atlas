@@ -1675,35 +1675,35 @@
  "skull": {
   "fit": {
    "scale": 0.907,
-   "similarityMedianMm": 1.84,
-   "similarityP90Mm": 6.73,
+   "similarityMedianMm": 1.82,
+   "similarityP90Mm": 7.31,
    "warpedMedianMm": 1.51,
-   "warpedP90Mm": 3.45
+   "warpedP90Mm": 4.35
   },
   "face": {
-   "ctPoints": 14277,
-   "medianBeforeMm": 1.24,
-   "withinBefore": 0.702,
-   "medianAfterMm": 1.17,
-   "withinAfter": 0.739,
+   "ctPoints": 9308,
+   "medianBeforeMm": 1.23,
+   "withinBefore": 0.885,
+   "medianAfterMm": 1.15,
+   "withinAfter": 0.865,
    "scales": [
-    1.005,
-    0.973,
-    0.959
+    1.0,
+    0.985,
+    0.946
    ],
    "shiftMm": [
-    -0.4,
-    -3.4,
-    1.5
+    -0.1,
+    -2.1,
+    4.6
    ]
   },
   "edge": {
-   "bandPoints": 68398,
-   "pairedShare": 0.938,
-   "medianBeforeMm": 1.06,
-   "medianAfterMm": 0.83,
-   "p90BeforeMm": 2.58,
-   "p90AfterMm": 2.0
+   "bandPoints": 73988,
+   "pairedShare": 0.969,
+   "medianBeforeMm": 1.04,
+   "medianAfterMm": 0.84,
+   "p90BeforeMm": 2.52,
+   "p90AfterMm": 2.04
   },
   "faceBones": [
    "Maxilla",
@@ -1723,6 +1723,18 @@
    4.0
   ],
   "faces": 720000,
+  "brow": {
+   "drawn": true,
+   "ledgeVoxels": 348,
+   "movedMaxMm": 6.78,
+   "movedMedianMm": 0.92,
+   "rounds": 40
+  },
+  "thinRuleOutOfSinuses": {
+   "sinusGrowMm": 1.5,
+   "droppedMl": 0.51,
+   "medianHU": 270.0
+  },
   "turned": [
    "Temporal bone.l",
    "Inferior nasal concha bone.l",
@@ -1734,33 +1746,32 @@
    "Zygomatic bone.l"
   ],
   "scanBone": {
-   "closedMl": 0.902,
-   "atEdgeMl": 1.359,
-   "seedsMl": 0.655,
-   "solidStillNotDrawnMl": 13.76
+   "closedMl": 0.571,
+   "atEdgeMl": 1.261,
+   "seedsMl": 0.611,
+   "solidStillNotDrawnMl": 10.776
   },
-  "thinRuleOutOfSinuses": {
-   "sinusGrowMm": 1.5,
-   "droppedMl": 0.51,
-   "medianHU": 270.0
+  "joined": {
+   "templesMl": 0.312,
+   "browMl": 0.08
   },
   "cleared": {
    "tb_maxillary_nerve_v2": {
     "L": {
      "marginMm": 0.5,
-     "insideBefore": 0.236,
-     "carvedMl": 0.012,
+     "insideBefore": 0.27,
+     "carvedMl": 0.013,
      "keptOffAirVoxels": 0,
      "keptOffCtAirVoxels": 8,
      "insideAfter": 0.0
     },
     "R": {
      "marginMm": 0.5,
-     "insideBefore": 0.293,
+     "insideBefore": 0.241,
      "carvedMl": 0.009,
      "keptOffAirVoxels": 0,
      "keptOffCtAirVoxels": 106,
-     "insideAfter": 0.048
+     "insideAfter": 0.038
     }
    },
    "tb_abducens_nerve_vi": {
@@ -1843,13 +1854,13 @@
     "box": [
      [
       85,
-      179,
-      98
+      187,
+      86
      ],
      [
       132,
-      207,
-      126
+      215,
+      114
      ]
     ]
    },
@@ -1859,13 +1870,13 @@
     "box": [
      [
       182,
-      165,
-      109
+      173,
+      97
      ],
      [
       232,
-      196,
-      136
+      204,
+      124
      ]
     ]
    }
@@ -2100,11 +2111,11 @@
   },
   "Inferior ophthalmic vein": {
    "L": {
-    "share": 0.39,
+    "share": 0.407,
     "deepestMm": 1.6
    },
    "R": {
-    "share": 0.191,
+    "share": 0.237,
     "deepestMm": 1.0
    }
   },
@@ -2130,12 +2141,12 @@
   },
   "Superior ophthalmic vein": {
    "L": {
-    "share": 0.0,
-    "deepestMm": 0.1
+    "share": 0.151,
+    "deepestMm": 0.7
    },
    "R": {
-    "share": 0.0,
-    "deepestMm": 0.0
+    "share": 0.028,
+    "deepestMm": 0.6
    }
   },
   "Superior petrosal sinus": {
@@ -2180,11 +2191,11 @@
   },
   "Olfactory nerve (I)": {
    "L": {
-    "share": 0.128,
+    "share": 0.089,
     "deepestMm": 0.9
    },
    "R": {
-    "share": 0.124,
+    "share": 0.074,
     "deepestMm": 0.7
    }
   },
@@ -2244,7 +2255,7 @@
     "deepestMm": 0.1
    },
    "R": {
-    "share": 0.048,
+    "share": 0.038,
     "deepestMm": 0.5
    }
   },
@@ -2390,12 +2401,12 @@
   },
   "Anterior ethmoidal artery": {
    "L": {
-    "share": 0.248,
-    "deepestMm": 1.4
+    "share": 0.351,
+    "deepestMm": 2.0
    },
    "R": {
-    "share": 0.289,
-    "deepestMm": 2.2
+    "share": 0.552,
+    "deepestMm": 1.8
    }
   },
   "Anterior inferior cerebellar artery": {
@@ -2450,11 +2461,11 @@
   },
   "Posterior ethmoidal artery": {
    "L": {
-    "share": 0.686,
+    "share": 0.689,
     "deepestMm": 2.3
    },
    "R": {
-    "share": 0.62,
+    "share": 0.627,
     "deepestMm": 2.1
    }
   },
@@ -2550,8 +2561,8 @@
   },
   "Inferior anastomotic vein (of Labb\u00e9)": {
    "L": {
-    "share": 0.093,
-    "deepestMm": 1.4
+    "share": 0.095,
+    "deepestMm": 1.6
    },
    "R": {
     "share": 0.324,
