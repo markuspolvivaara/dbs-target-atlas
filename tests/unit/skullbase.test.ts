@@ -403,7 +403,7 @@ describe('e2e group list stays in step with the groups module', () => {
     const bone = (id: string) => SB_GROUP.get(id)!.structures.map((s) => SB_MANIFEST.structures.find((x) => x.id === s)!.name);
     expect(bone('bone_sphenoid_bone')).toEqual(['Sphenoid bone']);
     expect(bone('bone_frontal_and_ethmoid_bones').sort()).toEqual(['Ethmoid bone', 'Frontal bone']);
-    expect(bone('bone_all_bones')).not.toContain('Sphenoid ridge (drilled)');
+    expect(bone('bone_all_bones')).not.toContain('Sphenoid ridge and temporal squama (drilled)');
   });
 });
 
@@ -1205,7 +1205,7 @@ describe('v3 surgical view: the pterional craniotomy and the template brain fitt
       expect(geom[a].clinoidMl, a).toBeLessThan(2);
       expect(geom[a].how, a).toContain(`(${geom[a].clinoidMl!.toFixed(1)} ml, drawn by rule)`);
       expect(geom[a].ridgeMl, a).toBeGreaterThan(0.2);
-      expect(geom[a].how, a).toContain(`the ridge intact (${geom[a].ridgeMl!.toFixed(1)} ml)`);
+      expect(geom[a].how, a).toContain(`the ridge and the side wall intact (${geom[a].ridgeMl!.toFixed(1)} ml)`);
     }
   });
   it('a surgical view opens with its shapes full on, and a link that closes one keeps it closed', () => {

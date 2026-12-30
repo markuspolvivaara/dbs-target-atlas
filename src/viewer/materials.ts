@@ -72,6 +72,10 @@ export function applyLook(
   m.opacity = op;
   m.transparent = op < 0.999;
   m.depthWrite = !m.transparent;
+  // (a see-through piece sits a hair behind a solid one with the same surface, as the bone a craniotomy removes and its
+  // drilled piece drawn back as bone do: at the same depth the two showed as a mottled pattern)
+  m.polygonOffset = look === 'ghost';
+  m.polygonOffsetFactor = m.polygonOffsetUnits = look === 'ghost' ? 1 : 0;
   m.needsUpdate = true;
   mesh.material = m;
   mesh.renderOrder = look === 'ghost' ? 1 : look === 'shell' ? 2 : look === 'context' ? 2 : 0;

@@ -13,7 +13,7 @@ import { both, dxBoth, find, lab, MISHRA, opt, OTA, piece, SEVGI, src, TAYEBI } 
  *
  * Drawn on the skull base module's pterional view (Skull base v3), the bone in four cumulative stages on either side
  * (milestone 4: src/dissection/bone.ts): the craniotomy from step 1 (the lab's steps begin after it), the lateral
- * sphenoid ridge drilled at step 2, the optic canal's roof (the clinoid's anterior root) at step 4, the anterior clinoid
+ * sphenoid ridge drilled at step 2 with the side wall down to the middle fossa floor, the optic canal's roof (the clinoid's anterior root) at step 4, the anterior clinoid
  * process with the optic strut (its posterior root) at step 5, each outlined "to be removed" before. The `find` ids are
  * quoted from src/data/generated/sbv3-manifest.json, sbv3-landmarks.json and dissection-manifest.json; what the model
  * lacks is under `notShown` (gap list: .claude/dissection-module/gaps/REPORT.txt, rows S1.1 to S1.6).
@@ -60,7 +60,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
     ],
     // (the fissure's nerves at risk from a blade past the bony margin, Mishra 2017; the lacrimal nerve, the most
     // superficial, is not in the model: the review's CLI-4, the owner's decision of 16 December 2026)
-    find: [find('Sphenoid ridge (drilled part)', ...piece('clinoidectomy', 'ridge')), find('Lesser sphenoid wing', ...both('lesser_wing')), SOF, TROCHLEAR, V1],
+    find: [find('Sphenoid ridge and temporal squama (drilled part)', ...piece('clinoidectomy', 'ridge')), find('Lesser sphenoid wing', ...both('lesser_wing')), SOF, TROCHLEAR, V1],
     limits: [
       src('Periorbita and orbital contents stay intact.', [OTA]),
       src('Stay clear of the neural compartment of the fissure.', [TAYEBI, MISHRA]),
@@ -74,7 +74,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
       'The periorbita and the orbit’s soft tissue: not in this model.',
       'The lateral end of the superior orbital fissure and its compartments: not marked; the fissure’s one point lies where its nerves run closest together (its neural part), not at the lateral end where the band is cut.',
       'The lacrimal nerve (most superficial in the fissure, Mishra 2017) and the frontal nerve: not in this model.',
-      'The sphenoid ridge: drilled here by the skull base module’s pterional rule (its lateral two-thirds, towards the clinoid’s tip); the rest is bone of the sphenoid as drawn.',
+      'The sphenoid ridge: drilled here by the skull base module’s pterional rule (its lateral two-thirds, towards the clinoid’s tip), and with it the side wall down to the middle fossa floor; the rest is bone of the sphenoid as drawn.',
     ],
   },
   {
@@ -160,7 +160,7 @@ const steps: Omit<Step, 'id' | 'approach' | 'station'>[] = [
 export const CLINOIDECTOMY: Approach = {
   id: 'clinoidectomy', name: 'Extradural anterior clinoidectomy', station: 'supine', view: 'transsylvian', geom: 'pterional',
   toRemoveNote: {
-    ridge: 'The lateral sphenoid ridge that step {n} drills: outlined in this colour.',
+    ridge: 'The lateral sphenoid ridge that step {n} drills, with the side wall down to the middle fossa floor: outlined in this colour.',
     roof: 'The optic canal’s roof that step {n} removes: outlined in this colour.',
     clinoid: 'The anterior clinoid process with the optic strut that step {n} removes: outlined in this colour.',
   },

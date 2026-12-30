@@ -1186,6 +1186,10 @@ test('pterional: the anterior clinoidectomy and sphenoid ridge switches, by key 
   // the sphenoid ridge opens drilled (its piece see-through); the key puts it back, intact, and the link says so
   const ridge = page.locator('#sb-m-ridge');
   await expect(ridge).toBeChecked();
+  // (the drilling takes the side wall below the opening too, and the switch and the craniotomy's own card say so: the
+  // owner's wording, 29 December 2026; Z-Anatomy's model does not take it, below)
+  await expect(page.locator('#sb-m-ridge-note')).toContainText('and the opening’s edge where the ridge starts and the side wall below the opening down to the middle fossa floor (');
+  await expect(page.locator('#sb-m-ridge-note')).toContainText('Off, that bone is drawn back, the ridge and the side wall intact.');
   const ridgeOpacity = () => page.evaluate(() => {
     let o = -1;
     (window as unknown as { __atlas: { viewer: { scene: { traverse: (f: (x: { userData?: { id?: string }; material?: { opacity?: number; transparent?: boolean }; visible: boolean }) => void) => void } } } }).__atlas.viewer.scene
@@ -1200,6 +1204,9 @@ test('pterional: the anterior clinoidectomy and sphenoid ridge switches, by key 
   await expect.poll(hash).toContain('sr=0');
   await expect(ridge).not.toBeChecked();
   expect(await ridgeOpacity()).toBe(1);
+  await open(page, './skullbase-v1/#/atlas?g=transsylvian');
+  await expect(page.locator('#sb-m-ridge-note')).toContainText('Off, that bone is drawn back, the ridge intact.');
+  await expect(page.locator('#sb-m-ridge-note')).not.toContainText('side wall');
   expect(g.external).toEqual([]);
   expect(g.errors).toEqual([]);
 });

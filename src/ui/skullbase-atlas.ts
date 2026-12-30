@@ -71,8 +71,9 @@ const MORPH_UI: Record<string, { label: string; key: string; toggle?: boolean; s
   },
   ridge: {
     label: 'Sphenoid ridge drilled', key: 'd', toggle: true, note: (g) => {
+      const wall = SB_MODEL === 'v3';     // (v3's drilling takes the side wall below the opening too; v1's does not)
       const geom = g?.approach ? geomOf(g.approach) : undefined;
-      return geom?.ridgeMl ? `On (as the view opens), the lateral sphenoid ridge is drawn drilled: the ridge between the anterior and middle fossae to two-thirds of the way to the anterior clinoid process, and the opening’s edge where the ridge starts (${fmtMm(geom.ridgeMl)} ml on this model, drawn by rule). Off, that bone is drawn back, the ridge intact.` : null;
+      return geom?.ridgeMl ? `On (as the view opens), the lateral sphenoid ridge is drawn drilled: the ridge between the anterior and middle fossae to two-thirds of the way to the anterior clinoid process, and the opening’s edge where the ridge starts${wall ? ' and the side wall below the opening down to the middle fossa floor' : ''} (${fmtMm(geom.ridgeMl)} ml on this model, drawn by rule). Off, that bone is drawn back, the ridge ${wall ? 'and the side wall ' : ''}intact.` : null;
     },
   },
   clinoid: {

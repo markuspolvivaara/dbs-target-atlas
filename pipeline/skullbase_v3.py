@@ -1623,13 +1623,15 @@ def approach_items(items: list, ex2: dict, build: Path | None = None, kind: str 
             rc = rv.mean(0).round(2).tolist()
             sph = cut_of[SB.slug("Sphenoid bone")]
             items.append({**{k: sph[k] for k in ("colour", "dataset", "source", "licence", "citation", "citationUrls")},
-                          "id": rid, "name": "Sphenoid ridge (drilled)", "aliases": [], "type": "bone", "file": f"assets/{kind}/{rid}.glb",
+                          "id": rid, "name": "Sphenoid ridge and temporal squama (drilled)" if kind == KIND else "Sphenoid ridge (drilled)", "aliases": [], "type": "bone", "file": f"assets/{kind}/{rid}.glb",
                           "bytes": 0, "refIds": [], "category": "bone", "approach": aid, "ridge": True,
                           "derivation": (f"The bone the {ap['name'].lower()}'s drilling of the lateral sphenoid ridge takes, as a piece of its own "
                                          f"({ap['ridge']['ml']} ml): drawn as the bone removed, or as bone with the view's switch for the ridge off. "
                                          "The ridge between the anterior and middle fossae and the bone round the line from the pterion "
                                          "towards the anterior clinoid process, to two-thirds of the way, and the opening's edge where the "
                                          "ridge starts, "
+                                         # (v3's drilling takes the side wall too: skullbase_v3_approach.py, squama_to_floor())
+                                         + ("and the side wall below the opening down to the middle fossa floor, " if kind == KIND else "")
                                          # (v3's orbitozygomatic takes the thin bone its cut leaves beside them with the ridge: the
                                          # owner's wording, December 2026)
                                          + ("with the thin bone the cut leaves beside them, " if kind == KIND and aid == "orbitozygomatic" else "")

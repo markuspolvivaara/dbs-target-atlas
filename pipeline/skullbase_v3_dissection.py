@@ -13,7 +13,8 @@ frame (Skull.own); nothing of the right is mirrored. Where the fitted model has 
 own is the fitted model's point on the left where that is where it lies, else it is located on this CT by rule
 (located(), below). The pieces are cumulative stages (the plan of 15 December 2026, section 4):
 
-  clinoidectomy  the pterional craniotomy, the lateral sphenoid ridge (the skull base module's pterional pieces), the
+  clinoidectomy  the pterional craniotomy, the lateral sphenoid ridge with the side wall below the opening down to
+                 the middle fossa floor (the skull base module's pterional pieces), the
                  optic canal's roof (the clinoid's anterior root), the clinoid process with the optic strut
   kawase         the temporal craniotomy, the rhomboid drilled at the petrous apex
   retrosigmoid   the craniotomy along the transverse and sigmoid sinuses
@@ -534,7 +535,7 @@ def masks(only: list[str] | None = None) -> int:
 
 STAGE_NAMES = {
     ("clinoidectomy", "craniotomy"): "Pterional craniotomy",
-    ("clinoidectomy", "ridge"): "Sphenoid ridge (drilled)",
+    ("clinoidectomy", "ridge"): "Sphenoid ridge and temporal squama (drilled)",
     ("clinoidectomy", "roof"): "Optic canal roof",
     ("clinoidectomy", "clinoid"): "Anterior clinoid process and optic strut",
     ("kawase", "craniotomy"): "Temporal craniotomy",
@@ -676,7 +677,8 @@ def meshes(only: list[str] | None = None) -> int:
             for kind_, group in (("stages", st), ("outline", outl)):
                 for sid_, m in group:
                     lvl = K.SURFACE_LEVEL if soft else 0.5
-                    field = np.minimum(S.b, S.soft(A.soft_edge(m, airs.get(sid_)), soft, guard, keep)) if soft else m.astype(np.float32)
+                    # (in_parts: the pterional's ridge with the side wall, pterional()'s ridgeInParts)
+                    field = np.minimum(S.b, S.soft(A.soft_edge(m, airs.get(sid_)), soft, guard, keep, in_parts=sid_ == "ridge")) if soft else m.astype(np.float32)
                     piece = isosurface(field, S.a, lvl, 0.6, FACES.get(sid_, 20_000))
                     del field
                     V, T = np.asarray(piece.vertices).round(3), np.asarray(piece.faces)
@@ -786,7 +788,10 @@ PIECE_HOW = {
     ("clinoidectomy", "craniotomy"): ("The skull base module's pterional flap through four burr holes (pipeline/skullbase_v3_approach.py, "
                                       "pterional), without the drilled ridge."),
     ("clinoidectomy", "ridge"): ("The skull base module's drilling of the lateral sphenoid ridge, to two-thirds of the way from the pterion to "
-                                 "the anterior clinoid process's tip (Yasargil's modification, Yilmaz 2025)."),
+                                 "the anterior clinoid process's tip (Yasargil's modification, Yilmaz 2025). "
+                                 # (the owner's wording, 29 December 2026)
+                                 "With it, the temporal squama and greater wing left below the opening, down to the middle fossa floor and, "
+                                 "behind, to the upper surface of the zygomatic arch’s root (drawn by rule)."),
     ("clinoidectomy", "roof"): ("The optic canal's roof, the clinoid's anterior root (Mishra 2017; Tayebi Meybodi 2023): along the canal as "
                                 "this CT has it (where rays from the routed optic nerve meet bone on 60 % of sides within 2 mm of it), "
                                 "between the canal's medial and lateral walls, the bone straight above the canal up to where it ends."),
